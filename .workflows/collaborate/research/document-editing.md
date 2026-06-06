@@ -239,6 +239,20 @@ Resolves final-review finding F12 (node-diff3 merge without a human resolver):
 - **Conflict action is configurable (user, 2026-06-06).** What happens on an unresolvable agent-vs-git / session-vs-external conflict is a **configurable policy**, not a hardcoded behaviour — e.g. block/queue pending human review, prefer-ours / prefer-theirs, escalate asynchronously to a designated human. The system exposes the choice; start-simple can ship one sensible default (block/queue) with the policy surface designed in.
 - Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
 
+### Serialization-determinism — what it is and what breaks (2026-06-06)
+
+**Root mismatch:** Tiptap/ProseMirror store a **structured tree** (PM JSON), but the git artefact is a **markdown string**. Every commit runs `tree → serialize → markdown → git`, and load runs `markdown → parse → tree`. Determinism requires (1) the same logical doc always serializes to **byte-identical** markdown, and (2) `parse∘serialize` is a **stable fixed point**. Markdown is ambiguous (many byte-different spellings of the same content), so unpinned serialization makes equivalence and byte-equality diverge.
+
+**What breaks:**
+1. **Spurious git diffs (everyday):** `**bold**`↔`__bold__`, `-`/`*`/`+` bullets, ATX vs setext headings, inline vs reference links, list indentation, blank-line counts, trailing whitespace, fence style, escaping. A no-edit open+save can produce a diff → noisy PRs, broken `blame`, needless conflicts.
+2. **Round-trip drift (dangerous):** if `parse∘serialize ≠ identity`, the first open+save of an external file **reformats the whole file** (huge mis-attributed commit), and content can mutate (lists re-indented, hard breaks lost, tables/HTML mangled, frontmatter/footnotes dropped, worst case a semantic change).
+3. **The git seam amplifies it:** **no-op suppression breaks** (every debounce looks like a change → commit noise); **convergence check (F7) false-alarms** (`hash(serialized) ≠ blob`); **`node-diff3` 3-way merge corrupts** (spurious giant diffs vs base → constant conflicts/mis-merges); **comment anchors drift** (fuzzy text anchors re-resolve against shifted text → orphan).
+4. **Stress cases:** GFM tables, task lists, footnotes, YAML frontmatter, embedded HTML, **Mermaid fences (byte-exact)**, mixed/nested lists — each needs a serializer that is a faithful inverse of the parser.
+
+**Why it's the Tiptap-vs-Milkdown crux:** Tiptap converts a tree/HTML-centric model *to* markdown (lossy projection → hand-pinned serializers + round-trip tests; `tkjaer/graft` ships `roundtrip.test.ts` for exactly this). **Milkdown** *is* a markdown editor (remark/mdast + canonical stringifier) → `parse∘serialize` near-fixed-point out of the box; surface shrinks dramatically (doesn't vanish). **BlockNote** worst (block-JSON, markdown as export, no fidelity contract).
+
+**Mitigations (any editor):** pin all serializer options; run output through a **canonical formatter (Prettier/remark) on commit**; **round-trip tests** in CI; treat repo **first-import as a one-time "normalize" commit**; optionally normalize *incoming* external edits before diffing.
+
 ### Editor options — survey for our use case (2026-06-06)
 
 Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/Mermaid, Yjs binding, dual WYSIWYG+source, comments, clean-markdown→git).
