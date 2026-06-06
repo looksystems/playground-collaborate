@@ -170,6 +170,14 @@ Resolves the per-file-room vs whole-repo tension:
 
 This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
 
+### Seam observability — lightweight convergence detection (F7, 2026-06-06)
+
+Resolves final-review finding F7. **Start simple with a lightweight convergence check, not full seam-observability:**
+
+- **Mechanism:** compare the **serialized `Y.Doc`** against the **last-committed git blob** per file (hash/`savedContent` comparison) to detect silent drift between live state and committed git state; log/alert on mismatch.
+- **Triggers (user, 2026-06-06):** run the check **(a) on a configured interval** (backstop — catches missed webhooks / drift not caused by an external push) **and/or (b) on the git-host webhook** (GitHub/GitLab push) — reusing the webhook already present for (b)→(a) external-edit reconciliation, so no new infra.
+- Defers heavy observability (full metrics/traces/alert surface, conflict-frequency dashboards) until the two-way sync is actually in use; the cheap hash-convergence check is the day-one guardrail protecting real repository integrity.
+
 ### Offline / reconnection — what Yjs + Hocuspocus give us (F3, 2026-06-06)
 
 Resolves final-review finding F3. **The generic offline/reconnect problem is largely solved off-the-shelf:**
