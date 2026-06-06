@@ -157,3 +157,15 @@ Implications this framing surfaces (each an open thread, several co-owned with `
 3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
 4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
 5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
+
+### Unit of collaboration = project scope, on real git (user resolution, 2026-06-06)
+
+Resolves the per-file-room vs whole-repo tension:
+
+- **The collaborative unit is a *project*** — scopes several documents, plus *features* and *access to knowledge bases*. Not a single artefact, not the whole repo.
+- **Opening a workspace defines folder access / structure**, defaulting from **preexisting repo rules** but **overridable**. Explicit design goal: **flexibility of structure** — don't impose a rigid layout.
+- **Branches are real git branches; merges and PRs use idiomatic git patterns.** The product layers real-time editing *on top of* genuine git — it does not hide or replace the git model. A workspace is "at a branch"; branch switch / merge / PR are the real host operations.
+- **How the levels compose:** per-file CRDT rooms (level a) sit *under* a project/branch scope; multi-file git operations (level b — PR merge, branch advance, an agent's multi-file commit) are ordinary git, reconciled into the affected per-file rooms via the (b)→(a) 3-way-merge path. The project scope is the grouping/permission boundary; the file is the live-edit boundary; the branch is real git.
+- **Cross-topic wiring:** project→knowledge-base access ties to `knowledge-bases`; the *workspace* concept and folder-access UX tie to `client-surfaces`; "real branches / idiomatic PRs / merges" is the contract the `versioning-and-git` topic must honour (no bespoke branching abstraction).
+
+This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
