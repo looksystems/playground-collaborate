@@ -291,7 +291,8 @@ Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/
 **ProseMirror family** (richest Yjs ecosystem — `y-prosemirror` is the most battle-tested binding):
 
 - **Tiptap** — safe frontrunner. Headless PM wrapper, largest extension ecosystem, official Yjs collab, community Mermaid extensions, `tkjaer/graft` end-to-end proof. Markdown via serializers → round-trip fidelity (risk #4) is *yours to test*. Commercial line at comments/history.
-- **Milkdown** — most interesting alternative *for us*: PM + Yjs + **Remark** = **markdown-native**, so its model is a real markdown AST → directly **reduces the serialization-determinism risk (#4)** that Tiptap leaves to you. Plugin-driven, headless. Trade-off: **much smaller community/ecosystem**, fewer ready-made features (comments etc.).
+- **Milkdown** — most interesting alternative *for us*: PM + Yjs + **Remark** = **markdown-native**, so its model is a real markdown AST → directly **reduces the serialization-determinism risk (#4)** that Tiptap leaves to you. Plugin-driven, headless. Has an **official first-party Mermaid plugin** (`@milkdown/plugin-diagram`, `mermaid.render()`→SVG, remark-based so the source is a standard ` ```mermaid ` fence). Trade-off: **much smaller community/ecosystem**, fewer ready-made features (comments etc.).
+  - *Correction to the Mermaid point:* for Mermaid specifically the ecosystem edge is **Milkdown's**, not Tiptap's — Milkdown's diagram plugin is **official**, whereas Tiptap's Mermaid support is **community** (`md2docx/tiptap-extension-mermaid`). So Mermaid is *not* a reason to prefer Tiptap.
 - **BlockNote** — Notion-style **block** editor on PM+Tiptap, built-in Yjs/Liveblocks collab, polished OOB UX. But **React-only** and a **block-JSON model that *exports* markdown** → weakest for clean minimal-diff git artefacts. Good only if Notion-blocks UX is a product goal.
 
 **Non-ProseMirror:**
@@ -304,7 +305,7 @@ Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/
 - **CodeMirror 6** — clear pick: modular, strong markdown mode, `y-codemirror.next`, lightweight, good mobile; Graft pairs it with Tiptap exactly so.
 - **Monaco** — heavier, code-oriented; overkill for markdown source unless serious code editing is needed.
 
-**Sort against our priorities:** clean-markdown→git → **Milkdown** > Tiptap > BlockNote · Yjs maturity → PM family > Lexical > Slate · ecosystem (Mermaid/comments/NodeViews) → **Tiptap** · OOB polish → BlockNote · source pane → CodeMirror 6.
+**Sort against our priorities:** clean-markdown→git → **Milkdown** > Tiptap > BlockNote · Yjs maturity → PM family > Lexical > Slate · *general* ecosystem (comments/many nodes) → **Tiptap** · official **Mermaid** plugin → **Milkdown** (Tiptap's is community) · OOB polish → BlockNote · source pane → CodeMirror 6.
 
 **Synthesis (decision → discussion):** two-horse race — **Tiptap** (ecosystem + proven + Mermaid + Graft reference) vs **Milkdown** (markdown-native, structurally de-risks serialization). BlockNote trades markdown-cleanliness for block UX; Lexical/Slate hard to justify. CodeMirror 6 settled for the source pane regardless.
 
