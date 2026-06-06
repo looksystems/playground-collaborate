@@ -140,3 +140,20 @@ Source: https://github.com/tkjaer/graft
 - **Maturity / licensing caveat:** 2 stars, created + last-pushed Feb 2026 (single burst), no releases; `package.json` says MIT but **there is no LICENSE file** → grant is ambiguous, confirm before reusing code verbatim. Author's own "make it work" phase is mostly unchecked. Pattern source, not a dependency.
 
 New open questions raised by the deep-dive (added below): node-diff3-on-markdown adequacy in an agent-heavy flow with no human to resolve conflicts; orphan-branch comments vs our own store (couples to GitHub rate limits); and a second reference to chase — **GitHub Next's "Realtime GitHub" / rtgh** (lostintangent), a more institutionally-backed take on real-time edits over git.
+
+### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+
+User's key architectural point: versioning/merging is not one-directional (CRDT→git). It works at **two levels**, and changes can *originate* at either, so both directions must stay convergent:
+
+- **(a) CRDT-server level** — live editors and in-document agents mutate the `Y.Doc`; the CRDT auto-merges. The debounced **(a)→(b)** path serializes to clean text and commits to git.
+- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, and **agents that edit files on disk / via git** rather than in the live doc. The **(b)→(a)** path must detect those changes and reconcile them *back into* the live CRDT.
+
+**Graft proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent`, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+
+Implications this framing surfaces (each an open thread, several co-owned with `versioning-and-git` and `ai-agents`):
+
+1. **Two merge engines, different semantics.** Git merges at the commit-DAG / multi-file text level; the CRDT merges at the live-op level. A git-side merge must be *projected* into whatever CRDT rooms are open for the affected files. They are not the same merge and can disagree.
+2. **Branching maps onto rooms.** A room is keyed `owner/repo/branch/path` — so branch switches and branch merges change a room's *base*. Reconciling a branch advance is the same diff3-into-`Y.Doc` operation, but branch/PR operations span **many files** while CRDT rooms are **per-file** — how do multi-file git operations fan out across per-file live sessions?
+3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
+4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
+5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
