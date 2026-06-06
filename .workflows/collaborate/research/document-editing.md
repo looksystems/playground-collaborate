@@ -52,7 +52,7 @@ Supporting concerns: rich-text mapping (WYSIWYG ↔ markdown/HTML/Mermaid), inli
 
 - **Markdown** — Tiptap Markdown extension is bidirectional (parse → ProseMirror JSON, serialize back); custom serializers for nested lists/code-block indentation. On-disk artefact is markdown; *live* state is the `Y.Doc`.
 - **HTML** — ProseMirror JSON ↔ HTML is native (`@tiptap/static-renderer`).
-- **Mermaid** — no official Tiptap integration. Practical pattern: treat Mermaid as a **fenced code block** edited collaboratively as text and **rendered to SVG client-side** in a custom NodeView. CRDT only ever sees source text → diffable, git-friendly. Graphical co-editing (drag nodes) is a much larger effort — out of v1 scope.
+- **Mermaid** — no *first-party* Tiptap integration, but **community extensions exist and are drop-in** (e.g. `md2docx/tiptap-extension-mermaid`, `md2docx/prosemirror-mermaid`, `syfxlin/tiptap-starter-kit`). Notably they implement exactly the predicted pattern: extend `@tiptap/extension-code-block-lowlight` with a NodeView that **renders SVG client-side**, dual-mode (edit raw Mermaid when focused, render when blurred), debounced. So the **CRDT only ever holds the Mermaid source text** → diffable, git-friendly, and the plugin approach *aligns with* the architecture rather than fighting it. Caveat: third-party (maturity/maintenance to be checked), not official. Graphical co-editing (drag nodes) remains a much larger effort — out of v1 scope. ([md2docx/tiptap-extension-mermaid](https://github.com/md2docx/tiptap-extension-mermaid/), [syfxlin/tiptap-starter-kit mermaid](https://github.com/syfxlin/tiptap-starter-kit/blob/master/docs/nodes/mermaid.md))
 - **Design implication:** keep the CRDT representing **structured text with deterministic, stable serialization** so the git artefact is a clean, minimal-diff file. No binary/positional state in the document.
 
 ### Inline comments anchored to moving text
@@ -169,3 +169,7 @@ Resolves the per-file-room vs whole-repo tension:
 - **Cross-topic wiring:** project→knowledge-base access ties to `knowledge-bases`; the *workspace* concept and folder-access UX tie to `client-surfaces`; "real branches / idiomatic PRs / merges" is the contract the `versioning-and-git` topic must honour (no bespoke branching abstraction).
 
 This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
+
+### Preliminary lean — editor (user, 2026-06-06)
+
+User is **leaning toward Tiptap** as the editor, citing its **large plugin ecosystem (including Mermaid)** and extensibility. Consistent with the research's frontrunner. *Recorded as a preliminary position — the firm decision belongs to the discussion phase.* Supporting check: community Tiptap Mermaid extensions exist and implement Mermaid as a code-block→SVG NodeView, so the CRDT holds only source text — the plugin approach aligns with the git-friendly serialization requirement. Verify third-party extension maturity before committing in build.
