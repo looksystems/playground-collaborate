@@ -170,6 +170,16 @@ Resolves the per-file-room vs whole-repo tension:
 
 This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
 
+### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
+
+Resolves final-review finding F12 (node-diff3 merge without a human resolver):
+
+- **One *primary* edit-capable agent per session.** Only one agent can make edits in a given session.
+- **Secondary agents are read-only or human proxies** — they may communicate/participate in the session but don't write to the document directly (they act on behalf of, or feed, their human counterpart).
+- **Consequence:** no agent-vs-agent edit collisions *within* a session. Inside a live session the human + the single primary agent both edit the **CRDT (level a)** and converge automatically — no diff3, no manual conflict path needed for the in-session case.
+- **Residual conflict surface** is only **live-session ⇄ external git (level b)** — a PR merge, branch advance, or another session's commit landing while a session is live. The truly human-less variant ("autonomous agent session vs an external commit") is now a narrow case, reasonable to **defer** in the start-simple version (e.g. block/queue the commit pending review) rather than needing a full no-human auto-resolution engine on day one.
+- Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
+
 ### Preliminary lean — editor (user, 2026-06-06)
 
 User is **leaning toward Tiptap** as the editor, citing its **large plugin ecosystem (including Mermaid)** and extensibility. Consistent with the research's frontrunner. *Recorded as a preliminary position — the firm decision belongs to the discussion phase.* Supporting check: community Tiptap Mermaid extensions exist and implement Mermaid as a code-block→SVG NodeView, so the CRDT holds only source text — the plugin approach aligns with the git-friendly serialization requirement. Verify third-party extension maturity before committing in build.
