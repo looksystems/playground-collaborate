@@ -185,6 +185,12 @@ Important revision to the room-granularity model (supersedes the per-file-room s
 
 **Reframes the (a)⇄(b) seam concretely:** (a)→(b) = CRDT state → write files into the worktree → `git commit` → push; (b)→(a) = remote change → worktree `pull`/`merge` → propagate into the live room's per-document CRDTs. The `node-diff3` reconciliation and `savedContent` base still apply per document, but inside a real worktree rather than via REST file fetches.
 
+**Key bounding principle — always on branches, never on `main` (user, 2026-06-06):** live collaborative editing always happens on a **branch** worktree; nothing edits `main` directly. Integration to `main` is **plain git — rebase / merge / PR — as human-triggered actions in the familiar patterns**. Consequences:
+- The high-risk CRDT↔git seam is **bounded to within a single branch**; reaching `main` goes through ordinary review/PR flow.
+- **No new sync inventions or novel interactions required** for integration — branch→main is idiomatic git, not bespoke real-time merging. The "fancy syncing" stays contained to the live branch worktree.
+- Merge conflicts at integration time are **normal git conflicts**, resolved via normal git flow (human-triggered) — consistent with the configurable in-session conflict policy, but most conflict-handling is just git's, where humans already have mental models and tooling.
+- De-risks the whole topic: the genuinely novel part is real-time editing *on a branch*; everything from branch to `main` is conventional.
+
 ### Seam observability — lightweight convergence detection (F7, 2026-06-06)
 
 Resolves final-review finding F7. **Start simple with a lightweight convergence check, not full seam-observability:**
