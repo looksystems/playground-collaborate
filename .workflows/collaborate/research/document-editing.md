@@ -170,6 +170,15 @@ Resolves the per-file-room vs whole-repo tension:
 
 This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
 
+### Access-control model — app-owned RBAC (user, 2026-06-06)
+
+Resolves final-review finding F1 (project access-control model):
+
+- **Start simple: the app/project has its own RBAC**, authoritative at the app layer and **scoped per project** (the project is itself an RBAC boundary, consistent with project-as-unit-of-collaboration). The product's role model (not the git host's native permissions) governs who can do what.
+- **Git is accessed *through* the app**, gated by that RBAC — the app's integration identity/tokens (per the `versioning-and-git` GitLab-parity finding: GitHub app-installation token; GitLab OAuth/bot tokens) do the commits; app RBAC decides who may trigger them.
+- **Not mirroring host permissions to start** — no bidirectional sync with GitHub/GitLab teams or branch protections in the simple version; the app RBAC is the gate.
+- Open note (not blocking): app RBAC and host-native permissions can diverge (app-editor without host write access, or vice-versa); reconciling/surfacing that divergence is a later concern, parked for `versioning-and-git`. The agent tiers (primary editor / read-only / proxy) are the agent-side slice of this same RBAC.
+
 ### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
 
 Resolves final-review finding F12 (node-diff3 merge without a human resolver):
