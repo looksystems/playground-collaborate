@@ -98,6 +98,10 @@ The lowest-risk 2025–2026 shape that keeps surfacing: **Tiptap (ProseMirror) e
 6. **Snapshot retention & GC policy** — how long is fine-grained live history kept before git takes over; how is growth bounded.
 7. **Multi-artefact / cross-document operations** — is each artefact its own `Y.Doc`/room, and how do branch-level (multi-file) operations interact with per-document live sessions?
 8. **Track-changes / suggestion mode** — needed for product-dev review flows? Interacts with snapshots + comments, may push toward Tiptap paid features.
+9. **Multi-author commit attribution** — how to attribute a single debounced commit containing edits from multiple distinct authors (humans + agents)? Options: commit-per-author-flush, `Co-authored-by:` trailers, or attribute to the save-triggering user. Graft punts on this. Co-owned with `ai-agents` and `versioning-and-git`.
+10. **Is textual `node-diff3` 3-way merge good enough**, or does merging *markdown* (vs the structured ProseMirror tree) break documents on real conflicts? Graft falls back to *manual* MergeView — is manual resolution acceptable in an agent-heavy flow where no human may be present to resolve?
+11. **Orphan-branch comment storage vs our own datastore** — elegant + infra-free, but couples comment writes to git-host API rate limits and the content debounce. Scales for our workspace, or keep comments in our own store?
+12. **Chase GitHub Next "Realtime GitHub" / rtgh** (lostintangent) — a second, more institutionally-backed take on real-time edits over git; not yet investigated.
 
 *(Full sourced version with citations: `.workflows/collaborate/research-scratch/document-editing.md`.)*
 
@@ -125,3 +129,14 @@ User pointed to **https://github.com/tkjaer/graft** — confirmed a *different* 
 - Comments-as-orphan-branch and contextual anchoring are the two ideas most worth stealing.
 
 Source: https://github.com/tkjaer/graft
+
+**Source-level detail (from background deep-dive, read of actual server code):**
+
+- **Stack confirmed exactly:** `yjs ^13.6` + `y-websocket ^3` + `y-redis` pub/sub, Tiptap `extension-collaboration` + `collaboration-cursor`, CodeMirror 6, `tiptap-markdown ^0.8` with **explicit round-trip tests** (`test/roundtrip.test.ts`) — confirming markdown serialization determinism (our risk #4) is real and test-worthy. k8s HPA on WS connection count, sticky sessions on document ID.
+- **Commit seam mechanics (reusable pattern):** room ID = `owner/repo/branch/path` → one `Y.Doc` per file per branch. On load, fetch file via Octokit, seed the doc, and stash file `sha` + raw text as `savedContent` in a `Y.Map("meta")` — **`savedContent` is deliberately kept as the merge base**. Saves are **debounced on idle (default 60s)**, flushed on last-disconnect and SIGTERM; **no-op suppression** skips commits when content == `savedContent`; commits via `createOrUpdateFileContents` with the stored sha. This is our "debounced commit at a boundary, server as commit point" model in working code.
+- **External-edit reconciliation = answer to open-Q #3, implemented:** GitHub **push webhook** (HMAC-verified) detects changes to files with a live room; **skips the server's own commits** (loop-avoidance); resolves with **`node-diff3` 3-way merge** (base=`savedContent`, ours=live doc, theirs=HEAD). Clean merge → applied to the `Y.Doc` inside a `doc.transact` (all clients converge) + toast; conflict → **manual** client-side resolution via CodeMirror `@codemirror/merge` MergeView. Same path reused on a save-time HTTP 409. Validates "diff-apply, not doc-replace," with a concrete recipe: keep last-committed text as the CRDT merge base.
+- **Authorship gap (important for us):** commits use a **single server identity / bot token** with a fixed message — per-user identity is authenticated for presence/access but **not threaded into commit authorship**. Graft **does not solve multi-author attribution**, and a single debounced commit spanning several human+agent authors is unaddressed. Directly feeds `ai-agents` and open-Q #2.
+- **Comment anchoring is dual:** live source of truth is `Y.RelativePosition`; on persist it converts to a `TextAnchor` `{text, prefix, suffix}` (~50 chars context); on reload re-resolves **exact → fuzzy → orphaned**. (So RelativePosition *and* fuzzy text anchor, not one or the other.)
+- **Maturity / licensing caveat:** 2 stars, created + last-pushed Feb 2026 (single burst), no releases; `package.json` says MIT but **there is no LICENSE file** → grant is ambiguous, confirm before reusing code verbatim. Author's own "make it work" phase is mostly unchecked. Pattern source, not a dependency.
+
+New open questions raised by the deep-dive (added below): node-diff3-on-markdown adequacy in an agent-heavy flow with no human to resolve conflicts; orphan-branch comments vs our own store (couples to GitHub rate limits); and a second reference to chase — **GitHub Next's "Realtime GitHub" / rtgh** (lostintangent), a more institutionally-backed take on real-time edits over git.
