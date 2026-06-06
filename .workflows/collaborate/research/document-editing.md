@@ -239,6 +239,32 @@ Resolves final-review finding F12 (node-diff3 merge without a human resolver):
 - **Conflict action is configurable (user, 2026-06-06).** What happens on an unresolvable agent-vs-git / session-vs-external conflict is a **configurable policy**, not a hardcoded behaviour — e.g. block/queue pending human review, prefer-ours / prefer-theirs, escalate asynchronously to a designated human. The system exposes the choice; start-simple can ship one sensible default (block/queue) with the policy surface designed in.
 - Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
 
+### Editor options — survey for our use case (2026-06-06)
+
+Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/Mermaid, Yjs binding, dual WYSIWYG+source, comments, clean-markdown→git).
+
+**ProseMirror family** (richest Yjs ecosystem — `y-prosemirror` is the most battle-tested binding):
+
+- **Tiptap** — safe frontrunner. Headless PM wrapper, largest extension ecosystem, official Yjs collab, community Mermaid extensions, `tkjaer/graft` end-to-end proof. Markdown via serializers → round-trip fidelity (risk #4) is *yours to test*. Commercial line at comments/history.
+- **Milkdown** — most interesting alternative *for us*: PM + Yjs + **Remark** = **markdown-native**, so its model is a real markdown AST → directly **reduces the serialization-determinism risk (#4)** that Tiptap leaves to you. Plugin-driven, headless. Trade-off: **much smaller community/ecosystem**, fewer ready-made features (comments etc.).
+- **BlockNote** — Notion-style **block** editor on PM+Tiptap, built-in Yjs/Liveblocks collab, polished OOB UX. But **React-only** and a **block-JSON model that *exports* markdown** → weakest for clean minimal-diff git artefacts. Good only if Notion-blocks UX is a product goal.
+
+**Non-ProseMirror:**
+
+- **Lexical** (Meta) — fast, modern, lower-level. Caveats for us: more collab **infra is DIY**, and its Yjs binding **hardcodes the root node → ~one Lexical editor per Yjs doc** (a constraint given within-room multi-document). Pick only if performance-critical.
+- **Slate** — React-only, very customizable but build-a-lot; `slate-yjs` less battle-tested. Hard to justify over PM family here.
+
+**Source mode (dual-pane raw side):**
+
+- **CodeMirror 6** — clear pick: modular, strong markdown mode, `y-codemirror.next`, lightweight, good mobile; Graft pairs it with Tiptap exactly so.
+- **Monaco** — heavier, code-oriented; overkill for markdown source unless serious code editing is needed.
+
+**Sort against our priorities:** clean-markdown→git → **Milkdown** > Tiptap > BlockNote · Yjs maturity → PM family > Lexical > Slate · ecosystem (Mermaid/comments/NodeViews) → **Tiptap** · OOB polish → BlockNote · source pane → CodeMirror 6.
+
+**Synthesis (decision → discussion):** two-horse race — **Tiptap** (ecosystem + proven + Mermaid + Graft reference) vs **Milkdown** (markdown-native, structurally de-risks serialization). BlockNote trades markdown-cleanliness for block UX; Lexical/Slate hard to justify. CodeMirror 6 settled for the source pane regardless.
+
+Sources: [Lexical vs Tiptap vs BlockNote (PkgPulse 2026)](https://www.pkgpulse.com/guides/tiptap-vs-lexical-vs-slate-vs-quill-rich-text-editor-2026), [Liveblocks editor-framework guide](https://liveblocks.io/blog/which-rich-text-editor-framework-should-you-choose-in-2025), [Milkdown + Yjs (Yjs docs)](https://docs.yjs.dev/ecosystem/editor-bindings/milkdown), [Milkdown collaborative editing](https://milkdown.dev/docs/guide/collaborative-editing).
+
 ### Preliminary lean — editor (user, 2026-06-06)
 
 User is **leaning toward Tiptap** as the editor, citing its **large plugin ecosystem (including Mermaid)** and extensibility. Consistent with the research's frontrunner. *Recorded as a preliminary position — the firm decision belongs to the discussion phase.* Supporting check: community Tiptap Mermaid extensions exist and implement Mermaid as a code-block→SVG NodeView, so the CRDT holds only source text — the plugin approach aligns with the git-friendly serialization requirement. Verify third-party extension maturity before committing in build.
