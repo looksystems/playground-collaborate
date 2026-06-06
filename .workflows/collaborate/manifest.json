@@ -6,7 +6,50 @@
   "description": "A multi-user platform for AI-assisted creation, collaborative editing, and Git-backed version control of product-development artefacts, with real-time docs, chat, AI agents, and knowledge bases across multiple surfaces",
   "phases": {
     "discovery": {
-      "active_session": "001"
+      "items": {
+        "document-editing": {
+          "status": "in-progress",
+          "summary": "Real-time collaborative editing of artefacts (markdown, HTML, Mermaid) with comments and live version history",
+          "description": "Google-Docs-style real-time co-editing of product-development artefacts — markdown, HTML, Mermaid diagrams and similar static files — including inline comments and live versioning. This is the CRDT / operational-transform problem space; reference inputs include Yjs, Tiptap collaboration, and Hocuspocus. Tightly coupled to versioning-and-git at the seam where live edits become committed history.",
+          "routing": "research",
+          "source": "discovery"
+        },
+        "versioning-and-git": {
+          "status": "in-progress",
+          "summary": "Git-backed storage and version control via GitHub/GitLab: diffs, branching, merging, and reconciling live edits with commits",
+          "description": "Artefacts are stored and version-controlled in Git via GitHub and GitLab. Covers diff and version management, branching and merging workflows, and the hard seam of reconciling real-time collaborative edits with discrete git commits. Reference input: Graft.",
+          "routing": "research",
+          "source": "discovery"
+        },
+        "ai-agents": {
+          "status": "in-progress",
+          "summary": "Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work",
+          "description": "AI agents that modify documents based on discussions and comments, invoked by @-mentioning the agent or via a separate AI chat stream. Two models: a cloud-hosted standard coding agent (e.g. in a sandbox or Lambda), and an agent running on a user's own computer sharing their terminal and connected to the session (e.g. via Claude Code channels) — the latter is flagged as potentially central to the whole system. Agent activity should be visible, with Claude Code as the reference for surfacing agent work.",
+          "routing": "research",
+          "source": "discovery"
+        },
+        "knowledge-bases": {
+          "status": "in-progress",
+          "summary": "Projects and knowledge bases with an AI agent researching and co-curating them",
+          "description": "Management of both projects and knowledge bases, with an AI agent researching and/or co-curating content. Reference models: the Obsidian knowledge-graph approach and the Karpathy wiki; Maggie Appleton's zero-alignment piece as further inspiration.",
+          "routing": "research",
+          "source": "discovery"
+        },
+        "chat": {
+          "status": "in-progress",
+          "summary": "Multi-user, Slack-style chat layered over the workspace, tying discussion to artefacts and agents",
+          "description": "A multi-user chat layer on the Slack model, providing conversation over the workspace and the entry point for @-mentioning AI agents. Ties discussion to artefacts, comments, and agent activity.",
+          "routing": "discussion",
+          "source": "discovery"
+        },
+        "client-surfaces": {
+          "status": "in-progress",
+          "summary": "Delivery across web app, VS Code extension, possible mobile, and channels like Slack/WhatsApp",
+          "description": "The surfaces through which the platform is delivered: a primary web application, possibly a VS Code plugin/extension, potentially a mobile app, and possibly external channels such as Slack and WhatsApp. Concerns how the collaborative workspace, chat, and agents are exposed consistently across surfaces.",
+          "routing": "discussion",
+          "source": "discovery"
+        }
+      }
     }
   }
 }

@@ -82,8 +82,36 @@ discovery). Provisional mapping of references to likely topics:
 
 ## Topics Identified
 
-(none)
+### document-editing
+
+- Routing: research
+- Why: specific CRDT/collab tech (Yjs, Tiptap, Hocuspocus) the user wants investigated; real-time-editing feasibility is an open question.
+
+### versioning-and-git
+
+- Routing: research
+- Why: branching/merging and reconciling live collaborative edits with discrete git commits is an open integration problem; Graft to investigate.
+
+### ai-agents
+
+- Routing: research
+- Why: cloud sandbox/Lambda hosting, user-terminal sharing, and Claude-Code-style visibility carry open feasibility questions.
+
+### knowledge-bases
+
+- Routing: research
+- Why: the AI research/co-curation model needs investigation against the Obsidian and Karpathy-wiki references.
+
+### chat
+
+- Routing: discussion
+- Why: Slack-style chat is a familiar pattern — the work is design decisions, not unknowns.
+
+### client-surfaces
+
+- Routing: discussion
+- Why: multi-surface delivery (web, VS Code, mobile, channels) uses familiar patterns; choices to decide rather than research.
 
 ## Conclusion
 
-(none)
+6 topic(s) added. Map now has 6 topics.
