@@ -54,12 +54,29 @@
           "routing": "discussion",
           "source": "discovery",
           "order": 6
+        },
+        "content-security": {
+          "status": "in-progress",
+          "routing": "research",
+          "summary": "Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git",
+          "description": "Safe handling of content authored by multiple humans and by AI agents, then rendered in other participants' browsers and committed to real git. Rendered HTML and Mermaid-generated SVG execute client-side, creating XSS / SVG-script / HTML-injection surface; agent-authored content is untrusted input committed to git; secondary/proxy agents add semi-trusted authors. Covers sanitisation libraries (e.g. DOMPurify), Content-Security-Policy, sandboxed/srcdoc iframes, SVG sanitisation, Trusted Types, markdown-render hardening, and Mermaid securityLevel, plus where the sanitisation boundary sits relative to the CRDT and the git commit (sanitise-on-render vs on-store). Split from document-editing (final-review finding F2).",
+          "source": "research-split:artefact-generation"
+        },
+        "artefact-generation": {
+          "status": "in-progress",
+          "routing": "research",
+          "summary": "How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime",
+          "description": "Production of artefacts (the documents, diagrams and static files the workspace edits): AI-driven generation and authoring from discussions, comments and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact. Distinct from document-editing (the real-time editing/CRDT/git substrate that operates on artefacts once they exist) and from ai-agents (the agent runtime: cloud sandbox vs local terminal-shared/channels). Parent of the content-security subtopic (safely sanitising and rendering generated/authored output). Surfaced during document-editing research.",
+          "source": "research-split:document-editing"
         }
       }
     },
     "research": {
       "items": {
         "document-editing": {
+          "status": "in-progress"
+        },
+        "content-security": {
           "status": "in-progress"
         }
       }

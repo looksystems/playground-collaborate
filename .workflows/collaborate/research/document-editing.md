@@ -179,6 +179,8 @@ Resolves final-review finding F1 (project access-control model):
 - **Not mirroring host permissions to start** — no bidirectional sync with GitHub/GitLab teams or branch protections in the simple version; the app RBAC is the gate.
 - Open note (not blocking): app RBAC and host-native permissions can diverge (app-editor without host write access, or vice-versa); reconciling/surfacing that divergence is a later concern, parked for `versioning-and-git`. The agent tiers (primary editor / read-only / proxy) are the agent-side slice of this same RBAC.
 
+> **F2 split-off:** the *content-trust* half of review finding F2 (sanitising rendered HTML/SVG/Mermaid and agent-authored content) was spun out into a new **`content-security`** topic, itself a subtopic of a new **`artefact-generation`** topic (how artefacts are produced). The RBAC/authz half is resolved above. Best-practices research on content-security is running separately.
+
 ### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
 
 Resolves final-review finding F12 (node-diff3 merge without a human resolver):
