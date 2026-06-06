@@ -170,6 +170,24 @@ Resolves the per-file-room vs whole-repo tension:
 
 This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
 
+### Offline / reconnection — what Yjs + Hocuspocus give us (F3, 2026-06-06)
+
+Resolves final-review finding F3. **The generic offline/reconnect problem is largely solved off-the-shelf:**
+
+- **`y-indexeddb` (`IndexeddbPersistence`)** persists the `Y.Doc` to browser IndexedDB → offline edits survive tab-close/offline/reload; doc reloads from IndexedDB on revisit. *Opt-in* — without it, unsynced offline edits are in-memory only and **lost on crash/tab-close**.
+- **`HocuspocusProvider` auto-reconnect + Yjs sync protocol** exchanges state vectors and syncs missing updates both ways on reconnect; CRDT merge means offline edits **re-merge cleanly with concurrent remote changes, no clobber, no manual step**, regardless of offline duration.
+- **Server-side persistence** (Hocuspocus Database/SQLite/S3 extension) → authoritative doc survives server restarts.
+- Documented offline-first pattern = `HocuspocusProvider` + `IndexeddbPersistence` together.
+
+**Residual risk (our architecture, not stock):**
+
+1. **Must wire `y-indexeddb`** or the in-memory data-loss window is real.
+2. **Git-seam-during-offline edge (the bespoke part):** vanilla Yjs reconnection assumes a *continuous shared CRDT history*, but our (b)→(a) path can rebuild/replace the server doc from a `node-diff3` git merge while a client is offline. Reconnecting a stale offline client against a git-altered doc is **not** stock Yjs sync — it's the same `savedContent`/diff3 reconciliation, now with an offline participant. Folds into the existing git-seam work, not a new workstream.
+3. **Operational gotcha:** known Hocuspocus issue — provider may not re-send its auth token on reconnect (`isAuthenticated` stays true) → post-reconnect auth failure. Fixable but real.
+4. Awareness/presence is ephemeral (cleared on disconnect) — correct by design.
+
+Sources: [Yjs offline editing](https://docs.yjs.dev/getting-started/allowing-offline-editing), [Hocuspocus collaborative-editing guide](https://tiptap.dev/docs/hocuspocus/guides/collaborative-editing), [Hocuspocus reconnect-auth issue #566](https://github.com/ueberdosis/hocuspocus/issues/566).
+
 ### Access-control model — app-owned RBAC (user, 2026-06-06)
 
 Resolves final-review finding F1 (project access-control model):
