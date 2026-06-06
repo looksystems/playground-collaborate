@@ -1,0 +1,12 @@
+{
+  "name": "collaborate",
+  "work_type": "epic",
+  "status": "in-progress",
+  "created": "2026-06-06",
+  "description": "A multi-user platform for AI-assisted creation, collaborative editing, and Git-backed version control of product-development artefacts, with real-time docs, chat, AI agents, and knowledge bases across multiple surfaces",
+  "phases": {
+    "discovery": {
+      "active_session": "001"
+    }
+  }
+}
