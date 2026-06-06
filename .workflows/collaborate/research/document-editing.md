@@ -259,6 +259,21 @@ Resolves final-review finding F12 (node-diff3 merge without a human resolver):
 
 **Mitigations (any editor):** pin all serializer options; run output through a **canonical formatter (Prettier/remark) on commit** — the real fix for external input, but a **product decision** (it imposes our canonical style on everyone's files, restyling a repo the first time we touch it); **round-trip tests** in CI; treat repo **first-import as a one-time "normalize" commit**; optionally normalize *incoming* external edits before diffing. Markdown-native editors (Milkdown/remark) shrink the gap because parse is far less lossy and the stringifier is a tested canonical inverse.
 
+### Does serialization risk lose Mermaid? No — it's the safest case (2026-06-06)
+
+Common worry: does the lossy-parse / serialization risk mean we lose Mermaid or other markdown diagrams? **No — diagrams-as-code are the *safest* construct, not a casualty.**
+
+- A Mermaid diagram is a **fenced code block** (` ```mermaid `). Fenced code blocks are treated as **opaque verbatim text** by every markdown parser/serializer — a parser does not reach inside a fence to reformat it. So the **source round-trips byte-for-byte**.
+- The **CRDT holds only the Mermaid source text**; render-to-SVG is a **client-side NodeView** (presentation), which never touches stored bytes. Same mechanism GitHub/GitLab use to render Mermaid in markdown → host-consistent.
+- Only discipline needed is the *easy* part of pinning: keep the **info string** (`mermaid`, the render trigger) and the **fence wrapper** (fence char/length, surrounding blank lines) stable. The fence *content* is never at risk.
+
+**What the lossy-parse risk actually threatens (the real boundary):**
+- **GFM/extension constructs** (tables, footnotes, definition lists) are the round-trip-fragile ones — Mermaid is *safer than a table*.
+- **Binary/embedded diagram forms** — a diagram as embedded `<svg>`, raw HTML, or a referenced binary image — are the **F4 non-text-assets** concern, not a serialization loss.
+- **Graphical diagram *editing*** (drag-node canvas) is a much larger feature, already out of v1 scope; editing Mermaid *as text* with live render is fully supported.
+
+→ Rule of thumb: **diagrams-as-code survive (Mermaid/PlantUML/Graphviz fences); diagrams-as-binary or graphical-canvas editing are the hard cases.**
+
 ### Editor options — survey for our use case (2026-06-06)
 
 Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/Mermaid, Yjs binding, dual WYSIWYG+source, comments, clean-markdown→git).
