@@ -56,6 +56,13 @@
           "order": 6
         }
       }
+    },
+    "research": {
+      "items": {
+        "document-editing": {
+          "status": "in-progress"
+        }
+      }
     }
   }
 }
