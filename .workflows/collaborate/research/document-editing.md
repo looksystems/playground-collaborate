@@ -170,6 +170,21 @@ Resolves the per-file-room vs whole-repo tension:
 
 This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
 
+### Revised architecture — room = project/branch worktree (F11, F6; user, 2026-06-06)
+
+Important revision to the room-granularity model (supersedes the per-file-room shape inherited from Graft, for *our* design):
+
+- **Room = a project/branch you join or leave** — the collaborative session/sync boundary is the **project at a branch**, *not* a single file.
+- **Projects partition files (no overlap):** every file belongs to exactly one project → no cross-project file contention; aligns cleanly with per-project RBAC.
+- **Server manages real local worktrees/clones and runs real git:** it holds working copies per active project/branch and performs `merge`, branch, and PR operations against the remote (GitHub/GitLab/…). "Real branches, idiomatic PRs/merges" taken literally — the server is a genuine git client, not just REST-API file writes.
+- **Within a room, per-document CRDTs:** individual documents each still have their own `Y.Doc`/CRDT for live editing, sharing the one room/worktree/session context (per-file editing, intra-room, worktree as the shared git surface). *(One detail to confirm in discussion/spec — but the natural reading.)*
+
+**Resolves F11 (fan-out):** a multi-file change (PR merge, agent's N-file commit) is a **single git op on one worktree, reconciled into one room** — no fan-out across N independent per-file rooms, and the lazy-vs-eager question largely evaporates (a room is joined or not; when joined it reflects the worktree).
+
+**Reframes F6 (cost envelope):** scaling shifts from "in-memory `Y.Doc` per file" to **server-managed worktrees per active project/branch** — the cost model is **disk + git processes per live project/branch**, not per-file room count. A real but tractable, more conventional commitment (worktree lifecycle: clone/checkout on join, evict on idle).
+
+**Reframes the (a)⇄(b) seam concretely:** (a)→(b) = CRDT state → write files into the worktree → `git commit` → push; (b)→(a) = remote change → worktree `pull`/`merge` → propagate into the live room's per-document CRDTs. The `node-diff3` reconciliation and `savedContent` base still apply per document, but inside a real worktree rather than via REST file fetches.
+
 ### Seam observability — lightweight convergence detection (F7, 2026-06-06)
 
 Resolves final-review finding F7. **Start simple with a lightweight convergence check, not full seam-observability:**
