@@ -274,6 +274,16 @@ Common worry: does the lossy-parse / serialization risk mean we lose Mermaid or 
 
 → Rule of thumb: **diagrams-as-code survive (Mermaid/PlantUML/Graphviz fences); diagrams-as-binary or graphical-canvas editing are the hard cases.**
 
+**What the Tiptap Mermaid plugins actually do (mechanics, from `md2docx/tiptap-extension-mermaid` + `prosemirror-mermaid`):**
+- **Extends `@tiptap/extension-code-block-lowlight`** — a Mermaid diagram *is* a code block with language `mermaid`/`mmd`/`mindmap`. No new schema node.
+- **Source stays as the code block's text content** — the only thing in the document model (and thus the CRDT and git).
+- **Rendering is view-layer only:** injects the `prosemirror-mermaid` plugin which calls `mermaid.render()` → **SVG** (optimized via `@svg-fns/layout`); the **SVG lives in the DOM view, never in the document model**.
+- **Dual-mode:** raw source when focused, rendered diagram when blurred; re-render **debounced (default 300 ms)**.
+- **`data-id` node attribute** for stable render/caching identity.
+- **Serialization untouched** — only the *display* of mermaid-language code blocks changes; markdown output is still a vanilla ` ```mermaid ` fence.
+
+**Why it's right for us:** the predicted architecture shipped — source-as-fence in the model + CRDT + git; SVG purely in the view. ⇒ **zero serialization-determinism risk from Mermaid**; composes with Yjs cleanly (CRDT syncs the code-block *text*; each client renders SVG independently — rendering is not shared state). Watch only that the `data-id` view attribute doesn't leak into the markdown artefact (markdown fences can't carry attributes, so it naturally drops — confirm the serializer agrees).
+
 ### Editor options — survey for our use case (2026-06-06)
 
 Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/Mermaid, Yjs binding, dual WYSIWYG+source, comments, clean-markdown→git).
