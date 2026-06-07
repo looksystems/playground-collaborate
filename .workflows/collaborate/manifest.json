@@ -123,6 +123,9 @@
         },
         "versioning-and-git": {
           "status": "completed"
+        },
+        "ai-agents": {
+          "status": "in-progress"
         }
       },
       "analysis_cache": {

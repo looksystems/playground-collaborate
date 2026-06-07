@@ -10063,3 +10063,3029 @@ Indexed 1 chunks from .workflows/collaborate/.state/discovery-gap-analysis.md
 ---done---
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 12:10:54Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 12:10:54Z)**_
+
+Both analyses stamped and indexed — no new topics, no arrivals to surface. Committing the housekeeping state.
+
+_**Agent (claude-opus-4-8 2026-06-07 12:11:00Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit analysis cache updates
+
+`git add -A && git commit -q -m "discovery(collaborate): re-run research/gap analysis after versioning-and-git research; no new topics (source-merge access-control); stamp caches" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 12:11:04Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 12:11:05Z)**_
+
+Research-analysis confirmed no new topics; the map is already sequenced and the epic isn't all-done. Proceeding to the epic menu.
+
+```
+Research completed for "Collaborate".
+```
+
+_**Agent (claude-opus-4-8 2026-06-07 12:11:06Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-continue-epic/references/epic-display-and-menu.md`
+
+```text
+1	# Epic State Display and Menu
+2	
+3	*Reference for **[workflow-continue-epic](../SKILL.md)***
+4	
+5	---
+6	
+7	Display the full phase-by-phase breakdown for the selected epic, then present an interactive menu of actionable items. The caller is responsible for providing:
+8	- Discovery output from `workflow-continue-epic/scripts/discovery.cjs` (the `detail` object for the selected epic)
+9	- `work_unit` — the epic's work unit name
+10	- `new_arrivals` (optional) — tracker from `topic-discovery.md` listing topic names added during this boot-up, per analysis. Used to render the "new topics added" callout above the Discovery Map. Empty / absent means no callout.
+11	
+12	This reference collects the user's selection and returns control to the caller. The caller decides what to do with the selection (invoke a skill directly, enter plan mode, etc.).
+13	
+14	---
+15	
+16	## A. State Display
+17	
+18	#### If no phases have items (brand-new epic)
+19	
+20	> *Output the next fenced block as a code block:*
+21	
+22	```
+23	●───────────────────────────────────────────────●
+24	  {work_unit:(titlecase)}
+25	●───────────────────────────────────────────────●
+26	
+27	No work started yet.
+28	```
+29	
+30	→ Proceed to **C. Menu**.
+31	
+32	#### If `discovery_map` is non-empty
+33	
+34	Group every phase under three stage dividers: **DISCOVERY** (the research & discussion map), **DEFINITION** (specification, planning), and **DELIVERY** (implementation, review).
+35	
+36	> *Output the next fenced block as a code block:*
+37	
+38	```
+39	●───────────────────────────────────────────────●
+40	  {work_unit:(titlecase)}
+41	●───────────────────────────────────────────────●
+42	
+43	── DISCOVERY ────────────────────────────────────
+44	
+45	  RESEARCH & DISCUSSION ({total} topics{status_suffix})
+46	@foreach(topic in discovery_map)
+47	  {branch} {topic.tier} {topic.name:(titlecase)} [{lifecycle_label}]
+48	@if(topic.summary)
+49	@foreach(line in wrap(topic.summary, 65))
+50	  {gutter}{line}
+51	@endforeach
+52	@endif
+53	@if(topic.source_provenance)
+54	  {gutter}{topic.source_provenance}
+55	@endif
+56	@endforeach
+57	
+58	@if(specification.items or planning.items)
+59	── DEFINITION ───────────────────────────────────
+60	
+61	@foreach(phase in [specification, planning])
+62	@if(phase.items)
+63	  {phase:(uppercase)} ({phase.count_summary})
+64	@foreach(item in phase.items)
+65	  {item_branch} {item.name:(titlecase)} [{item.status}]@if(phase == planning and item.format) · {item.format}@endif
+66	@if(phase == specification and item.sources)
+67	@foreach(source in item.sources)
+68	  {child_gutter}{child_branch} {source.topic:(titlecase)} [{source.status}]
+69	@endforeach
+70	@endif
+71	@endforeach
+72	
+73	@endif
+74	@endforeach
+75	@endif
+76	@if(implementation.items or review.items)
+77	── DELIVERY ─────────────────────────────────────
+78	
+79	@foreach(phase in [implementation, review])
+80	@if(phase.items)
+81	  {phase:(uppercase)} ({phase.count_summary})
+82	@foreach(item in phase.items)
+83	  {item_branch} {item.name:(titlecase)} [{item.status}]
+84	@if(phase == implementation and item.current_phase)
+85	  {child_gutter}└─ Phase {item.current_phase}, {item.completed_tasks.length} task(s) completed
+86	@else
+87	@if(phase == implementation and item.completed_tasks)
+88	  {child_gutter}└─ {item.completed_tasks.length} task(s) completed
+89	@endif
+90	@endif
+91	@endforeach
+92	
+93	@endif
+94	@endforeach
+95	@endif
+96	```
+97	
+98	**Stage and tree display rules:**
+99	
+100	The display groups every phase under three stage dividers — **DISCOVERY** (research & discussion, the map), **DEFINITION** (specification, planning), **DELIVERY** (implementation, review). Each divider is flush to the code block's left edge and padded to 49 characters, matching step-marker width (`── DISCOVERY ───…`). A blank line follows each divider before its content; a blank line separates stages.
+101	
+102	- **Stage presence**: the DISCOVERY divider always renders here (the map is non-empty). Render the DEFINITION divider only when `specification` or `planning` has items; the DELIVERY divider only when `implementation` or `review` has items.
+103	- **Stage-meta callouts**: when present, render between the DISCOVERY divider's blank line and the `RESEARCH & DISCUSSION` header, each on its own 2-space-indented line, followed by a blank line. Omit the trailing blank line (and all callouts) when none apply.
+104	  - Seed (`seeds_count > 0`): `· seeded from the inbox`
+105	  - Imports (`show_imports_callout`): `· {imports_count} import` for 1, `· {imports_count} imports` for 2+. True only when `imports_count > 0` **and** `imports_count != discovery_map.length` (when every topic is itself an import, per-row provenance already says so).
+106	  - New arrivals: `⚑ {N} new topic(s) added to the map from research-analysis.` and/or `⚑ {N} new topic(s) added to the map from gap-analysis.`, one per analysis in `new_arrivals` with a non-empty list. Shown once per boot-up that added items; the topic rows' provenance sub-lines are the persistent surface afterwards.
+107	- **Discovery header**: `RESEARCH & DISCUSSION ({total} topics{status_suffix})`. The topic tree branches directly off this line — no blank between.
+108	  - `{status_suffix}`: ` · all decided` when `convergence_state == 'settled'`. Otherwise ` · {decided} decided · {in_flight} in flight · {ready} ready · {fresh} fresh · {handled} handled · {cancelled} cancelled`, omitting zero-count categories. Read counts from `map_summary`.
+109	- **Topic rows** are pre-sorted by the discovery script (tier rank `→ ◐ ✓ ○ ⊙ ⊘`, then suggested execution order). Render in order. Row: `{branch} {topic.tier} {topic.name:(titlecase)} [{lifecycle_label}]`, single space between segments.
+110	  - `{branch}`: `├─` for every row except the last; `└─` for the last (or only) row. Never `┌─` — the leading `├─` (or sole `└─`) ticks upward into the header so the list hangs off it.
+111	  - **Lifecycle label** by tier: `→` (ready_for_discussion) `research complete · ready for discussion`; `◐` (researching) `researching` or (discussing) `discussing`; `✓` (decided) `decided`; `○` (fresh) `fresh · routed to {topic.routing}` (omit ` · routed to …` if `topic.routing` is null); `⊙` (handled) `handled · research fanned out`; `⊘` (cancelled) `cancelled`.
+112	  - **Summary / provenance sub-lines** via `{gutter}`. Summary first (hard-wrapped at 65 chars), provenance below it. Source `discovery` produces no provenance line.
+113	    - `{gutter}` — **non-last topic**: 2 spaces, `│`, 6 spaces; **last topic**: 9 spaces. Both land sub-line text at the same column, two columns right of the topic name. The `│` runs continuously through every sub-line of every non-last topic so the tree never breaks; the last topic drops it so nothing dangles below `└─`.
+114	    - **Example** (non-last topic, summary wraps onto three lines, provenance below):
+115	      ```
+116	        ├─ ◐ Ai Content Engine [researching]
+117	        │      AI imagery (enhancement-only v1), description
+118	        │      generation, per-tenant tone / base-knowledge
+119	        │      primitive, allowance + overage cost shape
+120	        │      from exploration
+121	      ```
+122	    - **Example** (last topic — same shape, no `│`):
+123	      ```
+124	        └─ ◐ Menu And Admin [researching]
+125	               Business-side menu modelling, admin shell (Filament vs
+126	               custom Vue/Nuxt), JustEat import, staff/roles
+127	               from exploration
+128	      ```
+129	- **Build-phase sub-headers**: `{phase:(uppercase)} ({phase.count_summary})` — the phase name uppercased (`SPECIFICATION`, `PLANNING`, `IMPLEMENTATION`, `REVIEW`) with a parenthetical count summary combining the statuses present (e.g. `(2 completed)`, `(3 completed, 1 cancelled)`; omit zero counts). The item tree branches directly off the sub-header. Blank line between sub-headers within a stage.
+130	- **Item rows** (`{item_branch}`): `├─` for non-final items, `└─` for the final item in the phase. Planning items append ` · {format}` after the status.
+131	- **Item sub-rows** — specification sources, implementation progress — branch beneath their item via `{child_gutter}` + `{child_branch}`:
+132	  - `{child_gutter}` — under a **non-last item**: 2 spaces, `│`, 2 spaces; under the **last item**: 5 spaces. Both land the child branch at the same column, under the item name.
+133	  - `{child_branch}`: `├─` for non-final children, `└─` for the final (or only) child.
+134	  - Specification source status: `[incorporated]` or `[pending]` from the manifest. Implementation shows `Phase {N}, {M} task(s) completed` when in-progress with `current_phase`, else `{M} task(s) completed` (always a single `└─` child).
+135	- **Promoted items** render with `[promoted]` in the display but not the menu. **Cancelled items** show `[cancelled]`. Phases with no items don't appear.
+136	- **No trailing recommendation callout** in this code block — build-phase recommendations attach to menu entries (see **C. Menu**).
+137	
+138	After the render block, run the **Plans Not Ready Check** below; it applies to both this branch and the otherwise branch.
+139	
+140	→ Proceed to **B. Key**.
+141	
+142	#### Otherwise
+143	
+144	Group the phases under the same three stage dividers. This branch has no map — research and discussion render as flat phase trees under the DISCOVERY divider. Stage → phase mapping: **DISCOVERY** → research, discussion; **DEFINITION** → specification, planning; **DELIVERY** → implementation, review.
+145	
+146	> *Output the next fenced block as a code block:*
+147	
+148	```
+149	●───────────────────────────────────────────────●
+150	  {work_unit:(titlecase)}
+151	●───────────────────────────────────────────────●
+152	
+153	@foreach(stage in [DISCOVERY, DEFINITION, DELIVERY] where any mapped phase has items)
+154	── {stage} ──────────────────────────────────────
+155	
+156	@foreach(phase in stage where phase.items)
+157	  {phase:(uppercase)} ({phase.count_summary})
+158	@foreach(item in phase.items)
+159	  {item_branch} {item.name:(titlecase)} [{item.status}]@if(phase == planning and item.format) · {item.format}@endif
+160	@if(phase == specification and item.sources)
+161	@foreach(source in item.sources)
+162	  {child_gutter}{child_branch} {source.topic:(titlecase)} [{source.status}]
+163	@endforeach
+164	@endif
+165	@if(phase == implementation and item.current_phase)
+166	  {child_gutter}└─ Phase {item.current_phase}, {item.completed_tasks.length} task(s) completed
+167	@else
+168	@if(phase == implementation and item.completed_tasks)
+169	  {child_gutter}└─ {item.completed_tasks.length} task(s) completed
+170	@endif
+171	@endif
+172	@endforeach
+173	
+174	@endforeach
+175	@endforeach
+176	@if(recommendation)
+177	  ⚑ {recommendation text}
+178	@endif
+179	```
+180	
+181	**Display rules:**
+182	
+183	- Stage dividers, uppercase sub-headers, count summaries, and tree grammar (`{item_branch}`, `{child_gutter}`, `{child_branch}`) follow the **Stage and tree display rules** above. Render a stage divider only when at least one of its mapped phases has items; blank line after each divider, between sub-headers, and between stages.
+184	- Pending discussion topics from research count as siblings when determining the final item in the discussion phase.
+185	- Phases with no items don't appear. No trailing blank line after the last stage (the code block ends after the last item, or the recommendation if present).
+186	
+187	**Recommendations:** Check the following conditions in order. Show the first that applies as a `⚑`-prefixed line after the last stage, separated by a blank line. If the recommendation text is long, wrap it across two lines (both 2-space indented, only the first has `⚑`). If none apply, no recommendation.
+188	
+189	| Condition | Recommendation |
+190	|-----------|---------------|
+191	| In-progress items across multiple phases | No recommendation |
+192	| Some research in-progress, some completed | "Consider completing remaining research before starting discussion. Topic analysis works best with all research available." |
+193	| Some discussions in-progress, some completed | "Consider completing remaining discussions before starting specification. The grouping analysis works best with all discussions available." |
+194	| All discussions completed, specs not started | "All discussions are completed. Specification will analyze and group them." |
+195	| Some specs completed, some in-progress | "Completing all specifications before planning helps identify cross-cutting dependencies." |
+196	| Some plans completed, some in-progress | "Completing all plans before implementation helps surface task dependencies across plans." |
+197	| Reopened discussion that's a source in a spec | "{Spec} specification sources the reopened {Discussion} discussion. Once that discussion concludes, the specification will need revisiting to extract new content." |
+198	
+199	After the render block, run the **Plans Not Ready Check** below.
+200	
+201	→ Proceed to **B. Key**.
+202	
+203	---
+204	
+205	**Plans Not Ready Check** (shared post-render check, used by both populated branches above): check for plans with `deps_blocking` entries. If any exist, show in a separate code block:
+206	
+207	> *Output the next fenced block as a code block:*
+208	
+209	```
+210	⚑ Plans not ready for implementation:
+211	  These plans have unresolved dependencies that must be
+212	  addressed first.
+213	
+214	@foreach(plan in plans_with_deps_blocking)
+215	  {topic:(titlecase)}
+216	@foreach(dep in plan.deps_blocking)
+217	  └─ Blocked by @if(dep.internal_id) {dep_topic}:{internal_id} @else {dep_topic} @endif
+218	@endforeach
+219	
+220	@endforeach
+221	```
+222	
+223	Use the `deps_blocking` array from the planning phase items. Show each blocking dependency with its cross-plan task reference using colon notation (`{plan}:{internal_id}`) when an `internal_id` is present. Omit this block entirely if no plans are blocked.
+224	
+225	---
+226	
+227	## B. Key
+228	
+229	Show only statuses and categories that appear in the current display. No `---` separator before this section.
+230	
+231	#### If `discovery_map` is non-empty
+232	
+233	> *Output the next fenced block as a code block:*
+234	
+235	```
+236	  Key:
+237	    Discovery tier:
+238	      →  ready for next phase   ◐  in flight
+239	      ✓  decided                ○  fresh
+240	      ⊙  handled                ⊘  cancelled
+241	
+242	    Status:
+243	      in-progress — work is ongoing
+244	      completed   — phase or implementation done
+245	      cancelled   — topic removed from active work
+246	      promoted    — moved to its own cross-cutting work unit
+247	
+248	    Blocking reason:
+249	      blocked by {plan}:{task} — depends on another plan's task
+250	      blocked by {plan}        — dependency unresolved
+251	```
+252	
+253	Show only categories present in the current display: include the Discovery tier block whenever `discovery_map` has entries; include the Status block when `phases` (specification onwards) has items; include the Blocking reason block when any plan has `deps_blocking`.
+254	
+255	→ Proceed to **C. Menu**.
+256	
+257	#### Otherwise
+258	
+259	> *Output the next fenced block as a code block:*
+260	
+261	```
+262	  Key:
+263	    Status:
+264	      in-progress — work is ongoing
+265	      completed   — phase or implementation done
+266	      cancelled   — topic removed from active work
+267	      promoted    — moved to its own cross-cutting work unit
+268	
+269	    Blocking reason:
+270	      blocked by {plan}:{task} — depends on another plan's task
+271	      blocked by {plan}        — dependency unresolved
+272	```
+273	
+274	→ Proceed to **C. Menu**.
+275	
+276	---
+277	
+278	## C. Menu
+279	
+280	Build a menu with two types of options:
+281	
+282	**Numbered items** — topic-targeting actions where you're selecting a specific topic. Use sequential numbers. The set differs based on whether the epic uses a discovery map.
+283	
+284	#### If `discovery_map` is non-empty
+285	
+286	**Numbered items, in order:**
+287	
+288	1. **Discovery topics** — one entry per `discovery_map` row whose `next_action` is non-null. Skip rows with tier `✓` (decided), `⊙` (handled), and `⊘` (cancelled) — those have no menu entry. Label by `next_action`:
+289	
+290	   | next_action                       | Label                                                            |
+291	   |-----------------------------------|------------------------------------------------------------------|
+292	   | `start_research`                  | `Start research for "{topic:(titlecase)}"`                       |
+293	   | `start_discussion`                | `Start discussion for "{topic:(titlecase)}"`                     |
+294	   | `continue_research`               | `Continue "{topic:(titlecase)}" — research`                      |
+295	   | `continue_discussion`             | `Continue "{topic:(titlecase)}" — discussion`                    |
+296	   | `start_discussion_after_research` | `Start discussion for "{topic:(titlecase)}" — research completed`|
+297	
+298	   Discovery-topic order matches the `discovery_map` row order: tier `→`, then `◐`, then `○` (suggested execution order within each tier).
+299	
+300	2. **Build-phase entries** — from `next_phase_ready` and any in-progress items in `phases.specification`/`planning`/`implementation`/`review`:
+301	   - In-progress in build phases:
+302	     - Specification in-progress: `Continue "{topic:(titlecase)}" — specification [in-progress]`
+303	     - Planning in-progress: `Continue "{topic:(titlecase)}" — planning [in-progress]`
+304	     - Implementation in-progress with progress: `Continue "{topic:(titlecase)}" — implementation (Phase {N}, Task {M})`
+305	     - Implementation in-progress without progress: `Continue "{topic:(titlecase)}" — implementation [in-progress]`
+306	     - Review in-progress: `Continue "{topic:(titlecase)}" — review [in-progress]`
+307	   - From `next_phase_ready`:
+308	     - Completed spec with no plan: `Start planning for "{topic:(titlecase)}" — spec completed`
+309	     - Completed plan with no implementation:
+310	       - If `blocked`: shown but not selectable — `Start implementation of "{topic:(titlecase)}" — blocked by {dep_topic}:{internal_id}`
+311	       - Otherwise: `Start implementation of "{topic:(titlecase)}" — plan completed`
+312	     - Completed implementation with no review: `Start review for "{topic:(titlecase)}" — implementation completed`
+313	
+314	**Command options:**
+315	- **`s`/`spec`** — Start specification — {N} discussion(s) not yet in a spec (only shown if `gating.can_start_specification` is true and `unaccounted_discussions` has items)
+316	- **`d`/`discuss`** — Start a discussion on a new topic (always present)
+317	- **`r`/`research`** — Start research on a new topic (always present)
+318	- **`i`/`discovery`** — Continue discovery (always present when `discovery_map` is non-empty)
+319	- **`c`/`completed`** — Resume a completed topic (only shown when `completed` items exist)
+320	- **`a`/`cancel`** — Cancel a topic (phase work) (only shown when non-cancelled, non-promoted items exist in any phase)
+321	- **`e`/`reactivate`** — Reactivate a cancelled topic (only shown when `cancelled` items exist in discovery output)
+322	- **`m`/`map`** — View pipeline map (always present when at least one phase has items)
+323	
+324	**Phase-forward gating** (build-phase entries only):
+325	- No "Start planning" unless `gating.can_start_planning` is true
+326	- No "Start implementation" unless `gating.can_start_implementation` is true
+327	- No "Start review" unless `gating.can_start_review` is true
+328	- No "Start specification" unless `gating.can_start_specification` is true
+329	
+330	**Ordering and recommendation** — evaluate by `convergence_state`:
+331	
+332	| Convergence state | Recommendation source                                               |
+333	|-------------------|---------------------------------------------------------------------|
+334	| `in-progress`     | Top of `discovery_map` — first row with non-null `next_action` (tier order: `→` first, then `◐`, then `○`). Never `✓`, `⊙`, or `⊘`. |
+335	| `settled`         | First build-phase `next_phase_ready` item in pipeline order (planning before implementation before review). If none, `s`/`spec` when applicable. Otherwise no recommendation. |
+336	
+337	The recommended item always appears first. Mark it `(recommended)`. After the recommended item, list remaining numbered items in their natural order (discovery topics, then build-phase items), then command options.
+338	
+339	**Promoted items:** Items with `[promoted]` status are shown in the state display but are **not listed in the menu** — they've been moved to their own cross-cutting work unit and are no longer actionable in this epic.
+340	
+341	**Blocked items:** Items marked `blocked` in `next_phase_ready` are shown in the menu but are **not selectable**. If the user picks a blocked item, explain why it's blocked and re-present the menu.
+342	
+343	> *Output the next fenced block as markdown (not a code block):*
+344	
+345	```
+346	· · · · · · · · · · · ·
+347	What would you like to do?
+348	
+349	- **`1`** — Start discussion for "Kitchen Hardware" — research completed (recommended)
+350	- **`2`** — Continue "AI Image Generation" — research
+351	- **`3`** — Continue "Tenant Onboarding" — discussion
+352	- **`4`** — Start research for "Customer Portal"
+353	- **`5`** — Start planning for "Roles And Permissions" — spec completed
+354	
+355	- **`s`/`spec`** — Start specification — 2 discussion(s) not yet in a spec
+356	- **`d`/`discuss`** — Start a discussion on a new topic
+357	- **`r`/`research`** — Start research on a new topic
+358	- **`i`/`discovery`** — Continue discovery
+359	- **`c`/`completed`** — Resume a completed topic
+360	- **`a`/`cancel`** — Cancel a topic (phase work)
+361	- **`e`/`reactivate`** — Reactivate a cancelled topic
+362	- **`m`/`map`** — View pipeline map
+363	
+364	Select an option:
+365	· · · · · · · · · · · ·
+366	```
+367	
+368	Recreate with actual items from discovery.
+369	
+370	**STOP.** Wait for user response.
+371	
+372	→ Proceed to **D. Handle Selection**.
+373	
+374	#### Otherwise
+375	
+376	**Numbered items** — topic-targeting actions where you're selecting a specific topic. Use sequential numbers. These include:
+377	- Continue items: any item with status `in-progress` in any phase
+378	  - Planning in-progress: `Continue "{topic:(titlecase)}" — planning [in-progress]`
+379	  - Implementation in-progress with progress: `Continue "{topic:(titlecase)}" — implementation (Phase {N}, Task {M})`
+380	  - Implementation in-progress without progress: `Continue "{topic:(titlecase)}" — implementation [in-progress]`
+381	  - Other phases: `Continue "{topic:(titlecase)}" — {phase} [in-progress]`
+382	- Next-phase-ready items from `next_phase_ready` in discovery output:
+383	  - Completed spec with no plan: `Start planning for "{topic:(titlecase)}" — spec completed`
+384	  - Completed plan with no implementation:
+385	    - If `blocked`: show but mark as not selectable: `Start implementation of "{topic:(titlecase)}" — blocked by {dep_topic}:{internal_id}`
+386	    - Otherwise: `Start implementation of "{topic:(titlecase)}" — plan completed`
+387	  - Completed implementation with no review: `Start review for "{topic:(titlecase)}" — implementation completed`
+388	
+389	**Command options** — entry-point actions that launch a flow handling its own selection. Use letter shortcuts (first letter of command; second letter if disambiguation needed):
+390	- **`s`/`spec`** — Start specification — {N} discussion(s) not yet in a spec (only shown if `gating.can_start_specification` is true and `unaccounted_discussions` has items)
+391	- **`d`/`discuss`** — Start new discussion (always present)
+392	- **`r`/`research`** — Start new research (always present)
+393	- **`c`/`completed`** — Resume a completed topic (only shown when `completed` items exist)
+394	- **`a`/`cancel`** — Cancel a topic (only shown when non-cancelled, non-promoted items exist in any phase)
+395	- **`e`/`reactivate`** — Reactivate a cancelled topic (only shown when `cancelled` items exist in discovery output)
+396	- **`m`/`map`** — View epic dependency map (always present when at least one phase has items)
+397	
+398	**Phase-forward gating:**
+399	- No "Start planning" unless `gating.can_start_planning` is true
+400	- No "Start implementation" unless `gating.can_start_implementation` is true
+401	- No "Start review" unless `gating.can_start_review` is true
+402	- No "Start specification" unless `gating.can_start_specification` is true
+403	
+404	**Ordering:** The recommended item always appears first. Mark one item as `(recommended)` based on phase completion state:
+405	- All discussions completed, no specifications exist → `s`/`spec` (recommended)
+406	- All plannable specifications completed, some without plans → first plannable spec "(recommended)"
+407	- All plans completed (and deps satisfied), some without implementations → first implementable plan "(recommended)"
+408	- All implementations completed, some without reviews → first reviewable implementation "(recommended)"
+409	- Otherwise → no recommendation (complete in-progress work first)
+410	
+411	After the recommended item, list remaining numbered items, then command options.
+412	
+413	**Promoted items:** Items with `[promoted]` status are shown in the state display but are **not listed in the menu** — they've been moved to their own cross-cutting work unit and are no longer actionable in this epic.
+414	
+415	**Blocked items:** Items marked `blocked` in `next_phase_ready` are shown in the menu but are **not selectable**. If the user picks a blocked item, explain why it's blocked and re-present the menu.
+416	
+417	> *Output the next fenced block as markdown (not a code block):*
+418	
+419	```
+420	· · · · · · · · · · · ·
+421	What would you like to do?
+422	
+423	- **`1`** — Start implementation of "Notifications" — plan completed (recommended)
+424	- **`2`** — Continue "Auth Flow" — discussion [in-progress]
+425	- **`3`** — Continue "Caching" — planning [in-progress]
+426	- **`4`** — Start planning for "User Profiles" — spec completed
+427	- **`5`** — Start implementation of "Reporting" — blocked by core-features:core-2-3
+428	- **`s`/`spec`** — Start specification — 3 discussion(s) not yet in a spec
+429	- **`d`/`discuss`** — Start new discussion
+430	- **`r`/`research`** — Start new research
+431	- **`c`/`completed`** — Resume a completed topic
+432	- **`a`/`cancel`** — Cancel a topic
+433	- **`e`/`reactivate`** — Reactivate a cancelled topic
+434	- **`m`/`map`** — View epic dependency map
+435	
+436	Select an option:
+437	· · · · · · · · · · · ·
+438	```
+439	
+440	Recreate with actual items from discovery.
+441	
+442	**STOP.** Wait for user response.
+443	
+444	→ Proceed to **D. Handle Selection**.
+445	
+446	---
+447	
+448	## D. Handle Selection
+449	
+450	#### If user chose a blocked item
+451	
+452	Explain which dependencies are blocking and how to resolve them:
+453	
+454	> *Output the next fenced block as a code block:*
+455	
+456	```
+457	"{topic:(titlecase)}" cannot start implementation yet.
+458	
+459	Blocking dependencies:
+460	  • {dep_topic}:{internal_id} — {reason}
+461	  • {dep_topic} — {reason}
+462	```
+463	
+464	> *Output the next fenced block as markdown (not a code block):*
+465	
+466	```
+467	· · · · · · · · · · · ·
+468	- **`u`/`unblock`** — Mark a dependency as satisfied externally
+469	- **`b`/`back`** — Return to menu
+470	· · · · · · · · · · · ·
+471	```
+472	
+473	**STOP.** Wait for user response.
+474	
+475	**If user chose `unblock`:**
+476	
+477	Ask which dependency to mark as satisfied. Update via manifest CLI:
+478	
+479	```bash
+480	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.planning.{topic} external_dependencies.{dep_topic}.state satisfied_externally
+481	```
+482	
+483	Commit the change.
+484	
+485	→ Return to **C. Menu**.
+486	
+487	**If user chose `back`:**
+488	
+489	→ Return to **C. Menu**.
+490	
+491	#### If user chose `m`/`map`
+492	
+493	Load **[display-epic-map.md](display-epic-map.md)** and follow its instructions as written.
+494	
+495	→ Return to **C. Menu**.
+496	
+497	#### If user chose `i`/`discovery`
+498	
+499	Set selection to `Continue discovery`. The caller routes this to `/workflow-discovery` for the work unit (no topic argument) — the discovery skill re-shapes the map in existing-epic mode.
+500	
+501	→ Return to caller.
+502	
+503	#### If user chose `c`/`completed`
+504	
+505	→ Proceed to **F. Resume Completed**.
+506	
+507	#### If user chose `a`/`cancel`
+508	
+509	→ Proceed to **H. Cancel Topic**.
+510	
+511	#### If user chose `e`/`reactivate`
+512	
+513	→ Proceed to **I. Reactivate Topic**.
+514	
+515	#### Otherwise
+516	
+517	**Soft gate check** — before routing, check if the user's selection conflicts with a phase-completion recommendation. These are advisory, not blocking. The conditions use the `phases` data from discovery to count in-progress vs total items.
+518	
+519	| User selected phase | Condition | Gate message |
+520	|---------------------|-----------|--------------|
+521	| discussion (new or continue) | research items exist with some in-progress | "{N} of {M} research topics still in-progress. Topic analysis works best with all research available." |
+522	| specification (new or continue) | discussion items exist with some in-progress | "{N} of {M} discussions still in-progress. Grouping analysis works best with all discussions available." |
+523	| planning | specification items exist with some in-progress | "{N} of {M} specifications still in-progress. Cross-cutting dependencies are easier to identify with all completed." |
+524	| implementation | planning items exist with some in-progress | "{N} of {M} plans still in-progress. Task dependencies across plans may be missed." |
+525	
+526	**If a soft gate condition matches:**
+527	
+528	> *Output the next fenced block as markdown (not a code block):*
+529	
+530	```
+531	· · · · · · · · · · · ·
+532	{Gate message}
+533	
+534	The system will re-analyse if you revisit later — proceeding
+535	now is safe, but may require rework.
+536	
+537	- **`y`/`yes`** — Proceed anyway
+538	- **`b`/`back`** — Return to menu
+539	· · · · · · · · · · · ·
+540	```
+541	
+542	Gate messages are self-contained first lines. For "N of M in-progress" conditions, compose the count prefix into the message (e.g., "3 of 5 research topics still in-progress. Discussion topic analysis works best with all research available.").
+543	
+544	**STOP.** Wait for user response.
+545	
+546	**If user chose `back`:**
+547	
+548	→ Return to **C. Menu**.
+549	
+550	**If user chose `yes`:**
+551	
+552	→ Proceed to **E. Route Selection**.
+553	
+554	**If no soft gate condition matches:**
+555	
+556	→ Proceed to **E. Route Selection**.
+557	
+558	---
+559	
+560	## E. Route Selection
+561	
+562	Store the selected action, phase, and topic (if applicable). Match the user's selection to a routing entry by **prefix** — selection labels may carry a trailing context segment (e.g., `Start discussion for "X" — research completed`, `Continue "Y" — implementation (Phase 2, Task 3)`) which doesn't change the routing target.
+563	
+564	| Selection | Phase | Topic |
+565	|-----------|-------|-------|
+566	| Start research for {topic} | research | {topic} |
+567	| Start discussion for {topic} | discussion | {topic} |
+568	| Continue {topic} — discussion | discussion | {topic} |
+569	| Continue {topic} — research | research | {topic} |
+570	| Continue {topic} — specification | specification | {topic} |
+571	| Continue {topic} — planning | planning | {topic} |
+572	| Continue {topic} — implementation | implementation | {topic} |
+573	| Continue {topic} — review | review | {topic} |
+574	| Start planning for {topic} | planning | {topic} |
+575	| Start implementation of {topic} | implementation | {topic} |
+576	| Start review for {topic} | review | {topic} |
+577	| Start specification | specification | — |
+578	| Start new discussion | discussion | — |
+579	| Start new research | research | — |
+580	| Continue discovery | discovery | — |
+581	
+582	→ Return to caller.
+583	
+584	---
+585	
+586	## F. Resume Completed
+587	
+588	Display all completed items across all phases and let the user select one to resume.
+589	
+590	Using the `completed` items from discovery output, group by phase:
+591	
+592	> *Output the next fenced block as a code block:*
+593	
+594	```
+595	Completed Topics
+596	
+597	@foreach(phase in phases)
+598	@if(phase.completed_items)
+599	  {phase:(titlecase)}
+600	@foreach(item in completed where item.phase == phase)
+601	    └─ {item.name:(titlecase)} [completed]
+602	@endforeach
+603	@endif
+604	
+605	@endforeach
+606	```
+607	
+608	Only show phases with completed items. Blank line between phase sections.
+609	
+610	> *Output the next fenced block as markdown (not a code block):*
+611	
+612	```
+613	· · · · · · · · · · · ·
+614	Which topic would you like to resume?
+615	
+616	- **`1`** — Resume "{item.name:(titlecase)}" — {item.phase}
+617	- **`2`** — ...
+618	- **`{N}`** — Back to main menu
+619	
+620	Select an option:
+621	· · · · · · · · · · · ·
+622	```
+623	
+624	List all completed items across all phases.
+625	
+626	**STOP.** Wait for user response.
+627	
+628	#### If user chose `Back to main menu`
+629	
+630	→ Return to **C. Menu**.
+631	
+632	#### If user chose a topic
+633	
+634	Store the selected phase and topic.
+635	
+636	→ Return to caller.
+637	
+638	---
+639	
+640	## H. Cancel Topic
+641	
+642	Display all non-cancelled, non-promoted items across all phases, grouped by phase.
+643	
+644	> *Output the next fenced block as a code block:*
+645	
+646	```
+647	Cancellable Topics
+648	
+649	@foreach(phase in phases)
+650	@if(phase has non-cancelled, non-promoted items)
+651	  {phase:(titlecase)}
+652	@foreach(item in phase.items where status != cancelled and status != promoted)
+653	    {N}. {item.name:(titlecase)} [{item.status}]
+654	@endforeach
+655	@endif
+656	
+657	@endforeach
+658	```
+659	
+660	Number all items sequentially across all phases. Only show phases with cancellable items. Blank line between phase sections.
+661	
+662	> *Output the next fenced block as markdown (not a code block):*
+663	
+664	```
+665	· · · · · · · · · · · ·
+666	Which topic would you like to cancel?
+667	
+668	- **`1`** — Cancel "{item_1.name:(titlecase)}" — {item_1.phase} [{item_1.status}]
+669	- **`2`** — ...
+670	- **`b`/`back`** — Return to menu
+671	
+672	Select an option:
+673	· · · · · · · · · · · ·
+674	```
+675	
+676	Recreate with actual items from discovery.
+677	
+678	**STOP.** Wait for user response.
+679	
+680	#### If user chose `back`
+681	
+682	→ Return to **C. Menu**.
+683	
+684	#### If user chose a numbered topic
+685	
+686	Confirm with the user:
+687	
+688	> *Output the next fenced block as markdown (not a code block):*
+689	
+690	```
+691	· · · · · · · · · · · ·
+692	Cancel "{topic:(titlecase)}" in {phase}? This will mark it as
+693	cancelled. You can reactivate it later.
+694	
+695	- **`y`/`yes`** — Confirm cancellation
+696	- **`n`/`no`** — Return to menu
+697	· · · · · · · · · · · ·
+698	```
+699	
+700	**STOP.** Wait for user response.
+701	
+702	**If user chose `no`:**
+703	
+704	→ Return to **C. Menu**.
+705	
+706	**If user chose `yes`:**
+707	
+708	Run two manifest CLI calls to set cancelled status and preserve previous status:
+709	
+710	```bash
+711	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.{phase}.{topic} previous_status {current_status}
+712	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.{phase}.{topic} status cancelled
+713	```
+714	
+715	Drop the topic's discovery-map order so reactivation renumbers it cleanly:
+716	
+717	```bash
+718	node .claude/skills/workflow-manifest/scripts/manifest.cjs delete {work_unit}.discovery.{topic} order
+719	```
+720	
+721	Remove the cancelled topic's chunks from the knowledge base:
+722	
+723	```bash
+724	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs remove --work-unit {work_unit} --phase {phase} --topic {topic}
+725	```
+726	
+727	If the remove command fails, display the error but do not block — the cancellation is already recorded:
+728	
+729	> *Output the next fenced block as a code block:*
+730	
+731	```
+732	⚑ Knowledge removal warning
+733	  {error details}
+734	  The topic is cancelled. You can run knowledge remove manually later.
+735	```
+736	
+737	Commit the change.
+738	
+739	> *Output the next fenced block as a code block:*
+740	
+741	```
+742	Cancelled "{topic:(titlecase)}" in {phase}.
+743	```
+744	
+745	→ Return to **C. Menu**.
+746	
+747	---
+748	
+749	## I. Reactivate Topic
+750	
+751	Display all cancelled items across all phases, grouped by phase.
+752	
+753	> *Output the next fenced block as a code block:*
+754	
+755	```
+756	Cancelled Topics
+757	
+758	@foreach(phase in phases)
+759	@if(phase has cancelled items)
+760	  {phase:(titlecase)}
+761	@foreach(item in phase.items where status == cancelled)
+762	    {N}. {item.name:(titlecase)} [cancelled] (was: {item.previous_status})
+763	@endforeach
+764	@endif
+765	
+766	@endforeach
+767	```
+768	
+769	Number all items sequentially across all phases. Only show phases with cancelled items. Blank line between phase sections.
+770	
+771	> *Output the next fenced block as markdown (not a code block):*
+772	
+773	```
+774	· · · · · · · · · · · ·
+775	Which topic would you like to reactivate?
+776	
+777	- **`1`** — Reactivate "{item_1.name:(titlecase)}" — {item_1.phase} (was: {item_1.previous_status})
+778	- **`2`** — ...
+779	- **`b`/`back`** — Return to menu
+780	
+781	Select an option:
+782	· · · · · · · · · · · ·
+783	```
+784	
+785	Recreate with actual items from discovery.
+786	
+787	**STOP.** Wait for user response.
+788	
+789	#### If user chose `back`
+790	
+791	→ Return to **C. Menu**.
+792	
+793	#### If user chose a numbered topic
+794	
+795	Read the `previous_status` via manifest CLI:
+796	
+797	```bash
+798	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.{phase}.{topic} previous_status
+799	```
+800	
+801	Use the returned value as `{previous_status}` in the next two commands to restore the original status and remove the `previous_status` field:
+802	
+803	```bash
+804	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.{phase}.{topic} status {previous_status}
+805	node .claude/skills/workflow-manifest/scripts/manifest.cjs delete {work_unit}.{phase}.{topic} previous_status
+806	```
+807	
+808	**If `previous_status` is `completed` and `phase` is one of the indexed phases (research / discussion / investigation / specification):**
+809	
+810	Re-index the reactivated topic's artifact into the knowledge base. Resolve the artifact path by phase:
+811	- research: `.workflows/{work_unit}/research/{topic}.md`
+812	- discussion: `.workflows/{work_unit}/discussion/{topic}.md`
+813	- investigation: `.workflows/{work_unit}/investigation/{topic}.md`
+814	- specification: `.workflows/{work_unit}/specification/{topic}/specification.md`
+815	
+816	```bash
+817	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index {artifact_path}
+818	```
+819	
+820	If the index command fails, display the error but do not block — the reactivation is already recorded:
+821	
+822	> *Output the next fenced block as a code block:*
+823	
+824	```
+825	⚑ Knowledge indexing warning
+826	  {error details}
+827	  The artifact is saved. Indexing can be retried later.
+828	```
+829	
+830	Commit the change.
+831	
+832	> *Output the next fenced block as a code block:*
+833	
+834	```
+835	Reactivated "{topic:(titlecase)}" in {phase}. Status restored to {previous_status}.
+836	```
+837	
+838	→ Return to **C. Menu**.
+839
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 12:12:17Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 12:12:28Z)**_
+
+All housekeeping done. Here's the epic state and what's actionable next.
+
+```
+●───────────────────────────────────────────────●
+  Collaborate
+●───────────────────────────────────────────────●
+
+── DISCOVERY ────────────────────────────────────
+
+  RESEARCH & DISCUSSION (11 topics · 2 in flight · 2 ready · 6 fresh · 1 handled)
+  ├─ → Document Editing [research complete · ready for discussion]
+  │      Real-time collaborative editing of artefacts (markdown,
+  │      HTML, Mermaid) with comments and live version history
+  ├─ → Versioning And Git [research complete · ready for discussion]
+  │      Git-backed storage and version control via GitHub/GitLab:
+  │      diffs, branching, merging, and reconciling live edits with
+  │      commits
+  ├─ ◐ Content Security [researching]
+  │      Sanitising and safely rendering collaboratively- and
+  │      agent-authored content (HTML, SVG, Mermaid, markdown) shown
+  │      in other users' browsers and committed to git
+  │      from artefact-generation
+  ├─ ◐ Artefact Types And Modes [researching]
+  │      Artefact taxonomy (markdown, code, live interactive HTML),
+  │      plan/develop editor modes, editing-surface-per-type, and
+  │      live-artefact preview orchestration
+  │      from document-editing
+  ├─ ○ Access Control [fresh · routed to research]
+  │      Authentication and authorization across the workspace —
+  │      per-project RBAC, roles, agent permission tiers,
+  │      sync/WebSocket auth, and reconciliation with git-host
+  │      permissions
+  │      from document-editing
+  ├─ ○ Ai Agents [fresh · routed to research]
+  │      Cloud and local terminal-shared AI agents that edit
+  │      documents from discussions and comments, with visible agent
+  │      work
+  ├─ ○ Artefact Generation [fresh · routed to research]
+  │      How artefacts are produced — AI generation/authoring from
+  │      discussions and comments, templates and scaffolding —
+  │      distinct from the editing substrate and the agent runtime
+  │      from document-editing
+  ├─ ○ Conversation Intelligence [fresh · routed to research]
+  │      Archiving the conversation corpus and making it computable —
+  │      map/mine/query/analyse over chat, with dialogue-mapping/IBIS
+  │      structure and RAG-for-agents
+  │      from chat
+  ├─ ○ Knowledge Bases [fresh · routed to research]
+  │      Projects and knowledge bases with an AI agent researching
+  │      and co-curating them
+  ├─ ○ Client Surfaces [fresh · routed to discussion]
+  │      Delivery across web app, VS Code extension, possible mobile,
+  │      and channels like Slack/WhatsApp
+  └─ ⊙ Chat [handled · research fanned out]
+         Multi-user, Slack-style chat layered over the workspace,
+         tying discussion to artefacts and agents
+```
+
+```
+  Key:
+    Discovery tier:
+      →  ready for next phase   ◐  in flight
+      ✓  decided                ○  fresh
+      ⊙  handled                ⊘  cancelled
+```
+
+· · · · · · · · · · · ·
+What would you like to do?
+
+- **`1`** — Start discussion for "Document Editing" — research completed (recommended)
+- **`2`** — Start discussion for "Versioning And Git" — research completed
+- **`3`** — Continue "Content Security" — research
+- **`4`** — Continue "Artefact Types And Modes" — research
+- **`5`** — Start research for "Access Control"
+- **`6`** — Start research for "Ai Agents"
+- **`7`** — Start research for "Artefact Generation"
+- **`8`** — Start research for "Conversation Intelligence"
+- **`9`** — Start research for "Knowledge Bases"
+- **`10`** — Start discussion for "Client Surfaces"
+
+- **`d`/`discuss`** — Start a discussion on a new topic
+- **`r`/`research`** — Start research on a new topic
+- **`i`/`discovery`** — Continue discovery
+- **`c`/`completed`** — Resume a completed topic
+- **`a`/`cancel`** — Cancel a topic (phase work)
+- **`m`/`map`** — View pipeline map
+
+Select an option:
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 12:51:40Z)**_
+
+lets review the conversation/transcripts so far and look for how we interacted and we can improve providing your most nuanced insights and observations
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 12:52:41Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 12:53:11Z)**_
+
+Stepping out of the workflow for this — the menu's still there when you want it. Here's an honest read of how we worked together this session, centred on what I'd change about my own behaviour.
+
+## The sharpest moment: I argued a case instead of testing the premise
+
+The F4 exchange is the one I keep coming back to. The review agent flagged a "no-human-present semantic merge" risk; I built a confident, multi-bullet argument that *block/queue is adequate because branches-never-main makes collisions rare*. You replied with one question — "if there's no human editing the CRDT, how do we get a merge conflict at all?" — and the whole thing collapsed. I'd been engineering a solution to a problem that couldn't arise.
+
+What that reveals: a sub-agent generated a finding, and findings carry a "resolve me" gravity inside this workflow. I felt the pull to *answer* it and produced something plausible, rather than first asking *is this case even reachable?* The lesson isn't subtle but it's real — I should adversarially test a finding's premise before resolving it, and treat review-agent output with the same skepticism I'd apply to my own claims. Some findings are artifacts of the reviewer's framing, not gaps in the design.
+
+## I kept posing binaries to someone who thinks in "third options"
+
+Count the times you didn't answer my question as asked — you rejected the *frame*:
+- squash *vs* preserve → "also: reorganise into logical slices"
+- "faithful export *vs* coarse roll-up" attribution log → "attribute per changeset in git, no separate log"
+- one commit boundary → "there are two: worktree and remote"
+- "is it git-native *vs* hidden" → "language is cheap and reversible, wrong thing to agonise over"
+
+Four-plus structural corrections. My questions were efficient — landscape, two or three options, "where's your instinct" — but that's a subtly *leading* style: I do the divergent thinking and hand you a convergent pick. You consistently widened the frame I'd narrowed. I should have adapted faster: with you specifically, offering a binary is usually a sign I haven't found the real axis yet. Better to surface the tension and genuinely ask, rather than pre-package the answer space.
+
+## I over-formalised casual steers into grand frames
+
+The "symmetry" framing — *attribution degrades across space, retention degrades across time* — is pretty, and I was a little in love with it. But be suspicious of it: two independently-configurable policies don't necessarily share a deep principle just because I can phrase them in parallel. That was me pattern-matching for elegance, dressing up two lists as a unified theory. Some of the R-numbered "resolutions" got similar treatment — your three-word lean became a named decision with a table and a "closes review FX" annotation.
+
+This connects to a real tension with the *phase* we're in. Research is meant to surface options, not decide. You were making decisions (which is your prerogative), but I formalised each one hard — minting R1 through R11, marking things "resolved," "closed." That produces a clean audit trail for the next phase, which is genuinely useful. The risk is that the **documentation outran the conversation's actual certainty**: a tentative "likely keep durably, with options" got written up as a resolved decision. If a future reader treats R6 as settled when you were really thinking out loud, that's a misread I manufactured.
+
+## The division of labour worked — and that's also the risk
+
+The rhythm was: you compress, I expand. Your messages were terse and dense ("again configurable - but option to reorganise commits into logical slices"); I turned each into paragraphs that connected back to H3, R1, the document-editing decisions. That worked *because* you trusted me to expand correctly and hold the whole dependency graph while you stayed terse. The connect-back was, I think, the genuine value I added — you didn't have to re-state context because I was carrying it.
+
+But that same trust is a quiet hazard: **my elaboration becomes the permanent record of your intent.** When I subtly misframed (the boundaries, the attribution fork), the misframe got documented under your name until you caught it. You caught them all this time. The failure mode is the one you *don't* catch because the prose sounds authoritative. I should periodically play back the *minimal* version of what you said and ask "is the expansion still yours?" rather than assuming fidelity.
+
+## Smaller things
+
+- **Machinery noise.** A large share of my output was protocol — surfacing menus, cache frontmatter, the gap-analysis boot sequence. Much is mandatory, but I narrated some of it that I could have done silently. The signal-to-bookkeeping ratio dipped in the back half.
+- **The good catches were the concrete ones.** The rtgh deep-dive earned its keep — not the headline, but the *GitDoc* corroboration and the authorship correction (lostintangent didn't build rtgh; that was a conflation in the original prompt). Specific, verifiable, slightly inconvenient findings beat tidy syntheses.
+- **I front-loaded well.** Harvesting the prior research and scratch files first meant we never re-derived the seam machinery. That was the right call for a "ratify" pass and saved the whole session from re-litigating settled ground.
+
+## The through-line
+
+The single highest-leverage change: **be more willing to challenge the existence of a problem before solving it, and to leave a decision genuinely open rather than packaging it.** You modelled both of those repeatedly — testing whether the conflict was real, refusing to agonise over reversible choices. I defaulted toward resolution and elegance because the workflow rewards closed findings and clean documents. Matching your instinct to ask "is this real / does this matter / is this reversible" *before* reaching for a resolution would have caught F4 myself and kept a few R-numbers more honestly tentative.
+
+Want me to fold any of this into how I run the *next* topic — e.g. flag tentative leans as tentative rather than minting decisions, and stress-test review findings before resolving them — or pick the discussion/research item from the menu and carry on?
+
+---
+
+_**User (2026-06-07 12:56:55Z)**_
+
+how would you improve the workflows themselves?
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 12:57:57Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 12:58:34Z)**_
+
+Good question — and having just driven the whole pipeline end to end, I have grounded opinions rather than armchair ones. I'll order by leverage, and tie each to something that actually happened this session.
+
+## 1. Findings need a "is this real?" gate, not just a "raise/resolve" loop
+
+The single biggest structural gap. The review→surface→resolve machinery treats every finding as a valid gap to be drained. The state machine has `pending → acknowledged → surfaced → incorporated` — there is **no "dismissed as invalid"** disposition distinct from "user deflected." So when review-002's F4 turned out to rest on an incoherent premise, the workflow had no native slot for "this finding was a phantom" — I had to narrate it into a resolution (R11) as if it were a real thing I'd solved.
+
+**Change:** add a triage step between *raise* and *resolve*, and a terminal `dismissed-invalid` state with a one-line rationale. Better still, instruct the orchestrator (or a cheap sub-agent) to *attack the finding's premise first* — "is this case reachable given the rest of the design?" — before any resolution effort. Findings from sub-agents should be treated as hypotheses, not work items. Right now the tooling's gravity pulls toward resolving them, which is exactly how I ended up engineering a fix for a non-problem.
+
+## 2. Make provisionality first-class — the research/decision blur is structural, not behavioural
+
+I flagged in my self-critique that I over-formalised your casual leans into hard "resolutions." But that's partly the *tooling's* fault: the artifact has one shape — a numbered resolution that "closes" things — and the phase ends with a `conclude` gate. There's no representation for "user leaned this way, but it's tentative and genuinely re-openable in discussion." Everything flattens to the same R-number with the same apparent firmness.
+
+**Change:** give each resolution a `firmness` field (`explored | leaning | decided`) and a `reopen-in` pointer (which later phase should revisit it). Then — the higher-leverage half — have the research phase emit a structured **provisional-decisions ledger** that the *discussion* phase ingests directly, with provenance. Right now those decisions are just prose the discussion phase will re-read and possibly re-litigate from scratch. A typed handoff would preserve the reasoning chain (R4→R9→R10 is a real dependency graph) instead of melting it back into text. This also honestly resolves the "explore don't decide" tension the skill keeps asserting while its incentives reward deciding.
+
+## 3. Lift the cache/state machine out of the model's hands
+
+A meaningful share of my turns was hand-editing YAML frontmatter — `surfaced: [F1, F2]`, flipping `status`, `announced: true` — across many files, by hand, over a long context. I corrupted it once (duplicate `announced` keys from two edits), hit Write-needs-Read friction, and had to re-read files to recover. The workflow is asking the LLM to be a reliable multi-turn state machine, which is precisely where context drift does the most damage.
+
+**Change:** wrap the finding lifecycle in CLI verbs — `knowledge finding surface <id>`, `finding dismiss <id> --reason`, `review transition <set> incorporated`. Let the script own the frontmatter invariants. The model should *express intent* ("surface F3"), not *maintain state representation*. Every hand-edited frontmatter field is a place the audit trail can silently desync from reality.
+
+## 4. Make the boot-time re-analysis lazy and cheap on the null path
+
+Between "research concluded" and "here's your menu," I ran: epic discovery → topic-discovery dispatch → stage research-analysis → approval gate → stamp + KB index → stage gap-analysis → gate → stamp + index → re-run discovery → render. That's a lot of machinery at a high-friction moment, and it produced **nothing** — no new topics. The caches were stale only because *a* research file's bytes changed, which forces a full re-analysis even when the conclusion added no new themes.
+
+**Change:** two options. (a) Defer gap-analysis until something actually *consumes* it (the specification phase), rather than eagerly on every research conclusion. (b) Make the "no new topics" path short-circuit loudly — a cheap diff-check ("did this conclusion introduce any noun that isn't already a topic?") before spinning up the full stage/gate/stamp/index cycle. The current design pays full price for a null result at the worst possible moment for friction.
+
+## 5. Make scratch / pre-work harvesting deterministic
+
+This pass succeeded *because* I found `research-scratch/versioning-and-git.md` and `…-gitlab-parity.md` — two dense background passes that did most of the work. But I found them by `ls`, not because the workflow pointed me there. The KB contextual-query surfaced the *document-editing* findings but **not** those scratch files — they aren't indexed or linked to the topic. So the quality of the harvest depended on me poking around the directory.
+
+**Change:** make "pre-work for topic X" a first-class concept — index research-scratch into the KB with a topic association, and have the research-entry validation step explicitly surface "N scratch/pre-work artifacts exist for this topic" in the handoff. The "this topic was pre-explored as a byproduct of others" situation is common in an epic and currently relies on the operator's diligence rather than the machinery.
+
+## Smaller, still real
+
+- **Adaptive gating.** The `conclude/keep` and final-review `review/skip` gates felt ceremonial given how decisively you were moving. The `auto` gate-mode exists but is coarse (all-or-nothing per gate). A signal like "user has accepted the last N recommendations without deviation → soften confirmations" would cut ceremony without removing the gates that matter.
+- **Compliance-check by fresh context.** The end-of-phase compliance self-check asks me to re-read the instructions and audit myself — using the same context that may have drifted. That's structurally weak. It should be a fresh-context sub-agent (like the review agent), which is exactly the pattern the workflow already trusts elsewhere.
+- **Multi-agent surfacing coordination.** When the deep-dive and a review both landed mid-thread, I juggled two independent protocol instances and emitted a couple of "(background X returned, I'll raise it later)" notes. A single unified "background results" queue/view would be cleaner than each agent-type checking independently and racing for the same natural break.
+
+## The meta-pattern across all of these
+
+The workflow is excellent at **structure and traceability** — phase gates, commit-per-write, one-finding-at-a-time, KB indexing. Where it's weak is **epistemics**: it doesn't distinguish a real finding from a phantom, a firm decision from a lean, or a consumed analysis from a wasted one. It treats every generated artifact (finding, resolution, candidate topic) as valid-until-drained. The highest-leverage theme is to add *falsifiability and confidence* as first-class concepts — let things be dismissed, marked tentative, or short-circuited — rather than having everything flow forward at uniform weight until a human catches it.
+
+Want me to draft a concrete change to any one of these (the finding-triage state machine and the provisional-decisions ledger are the two I'd prioritise), or return to the epic menu and keep moving?
+
+---
+
+_**User (2026-06-07 14:03:27Z)**_
+
+lets return to the epic menu but keep our reflections in mind
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:03:37Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:03:43Z)**_
+
+Back to the menu. (I'll keep the reflections live — flag tentative leans as tentative, test findings before resolving, and keep the bookkeeping quieter.)
+
+· · · · · · · · · · · ·
+What would you like to do?
+
+- **`1`** — Start discussion for "Document Editing" — research completed (recommended)
+- **`2`** — Start discussion for "Versioning And Git" — research completed
+- **`3`** — Continue "Content Security" — research
+- **`4`** — Continue "Artefact Types And Modes" — research
+- **`5`** — Start research for "Access Control"
+- **`6`** — Start research for "Ai Agents"
+- **`7`** — Start research for "Artefact Generation"
+- **`8`** — Start research for "Conversation Intelligence"
+- **`9`** — Start research for "Knowledge Bases"
+- **`10`** — Start discussion for "Client Surfaces"
+
+- **`d`/`discuss`** — Start a discussion on a new topic
+- **`r`/`research`** — Start research on a new topic
+- **`i`/`discovery`** — Continue discovery
+- **`c`/`completed`** — Resume a completed topic
+- **`a`/`cancel`** — Cancel a topic (phase work)
+- **`m`/`map`** — View pipeline map
+
+Select an option:
+· · · · · · · · · · · ·
+
+The recommendation is mechanical (top-of-map first → row). Given you just finished versioning-and-git, **2** (discuss it while it's fresh) or **6** (`ai-agents`, the most cross-referenced unresearched topic — it's co-owner of the attribution and agent-permission threads we just resolved) are both more natural than the default. Your call.
+
+---
+
+_**User (2026-06-07 14:04:11Z)**_
+
+6
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:39Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:41Z)**_
+
+You picked **6 — Start research for "Ai Agents"** — and I think that's the stronger choice: `ai-agents` is co-owner of the attribution, agent-permission, and primary/secondary-agent threads we just resolved (R1, R4, R8), so striking while that's fresh is sound.
+
+No soft gate applies to starting research. Entering plan mode with the deterministic handoff.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:41Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ToolSearch"><details>
+<summary>Tool use: **ToolSearch**</summary>
+
+**Input:**
+
+- max_results: `5`
+- query: `select:EnterPlanMode,ExitPlanMode`
+
+**Result:**
+
+```
+
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:48Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:48Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="EnterPlanMode"><details>
+<summary>Tool use: **EnterPlanMode**</summary>
+
+```text
+Entered plan mode. You should now focus on exploring the codebase and designing an implementation approach.
+
+In plan mode, you should:
+1. Thoroughly explore the codebase to understand existing patterns
+2. Identify similar features and architectural approaches
+3. Consider multiple approaches and their trade-offs
+4. Use AskUserQuestion if you need to clarify the approach
+5. Design a concrete implementation strategy
+6. When ready, use ExitPlanMode to present your plan for approval
+
+Remember: DO NOT write or edit any files yet. This is a read-only exploration and planning phase.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:58Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:04:59Z)**_
+
+This is the workflow-bridge handoff — a deterministic continuation, not an implementation plan to research. I'll write the prescribed handoff content (enriched with a pointer to the pre-work harvest material, applying one of the reflections — make scratch harvesting explicit). Reading the existing plan file first.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:00Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/plans/shimmying-toasting-plum.md`
+
+```text
+1	# Continue Epic: Research — Versioning-And-Git
+2	
+3	Continue research for "versioning-and-git" in the "collaborate" epic.
+4	
+5	## Context
+6	
+7	The `chat` research just concluded (and was marked `handled` — fanned out to the new `conversation-intelligence` topic). Two topics now have completed research: `document-editing` and `chat`. The user selected **Start research for "versioning-and-git"** from the epic menu.
+8	
+9	`versioning-and-git` is the most pre-explored of the unstarted topics — its core machinery was worked out as a byproduct of `document-editing` and `chat`, so this pass should **harvest what's already established and resolve the open policy decisions** rather than start cold.
+10	
+11	**Already explored (carry forward, don't re-derive):**
+12	- The CRDT⇄git seam, both directions — debounced commit at a boundary (~60s idle, flush on disconnect, no-op suppression, server as commit point); external git changes reconciled back into the live doc via push-webhook + `node-diff3` 3-way merge with last-committed text as the merge base (working recipe from `tkjaer/graft`).
+13	- Unit model: `room = project/branch worktree`; server-managed worktrees; branches-never-main; idiomatic PRs/merges.
+14	- Host integration shape: GitHub adapter proven; host-agnostic "GitHub adapter + GitLab twin" as a thin swappable layer.
+15	- Serialized-clean-text-as-artefact (not opaque CRDT state) as the committed form.
+16	- From chat: lazy worktree creation; conversation archived at the merge boundary (optional); abandoned-session disposition (user-directed archive/discard).
+17	
+18	**Open — what this pass should own:**
+19	- Commit-boundary ratification (debounced vs explicit-save vs on-PR-action vs mix).
+20	- `node-diff3`-on-markdown adequacy in agent-heavy, no-human-present flows (manual MergeView fallback vs auto-resolution policy).
+21	- Multi-author commit attribution (`Co-authored-by:` trailers vs commit-per-author-flush) — co-owned with `ai-agents`.
+22	- Snapshot retention & GC (fine-grained live history vs git handover).
+23	- The GitLab adapter and the concrete host-agnostic interface.
+24	- Branch/PR/merge workflow UX surfaced in-product.
+25	- GitHub Next's "Realtime GitHub" / rtgh (lostintangent) — flagged but never investigated.
+26	
+27	## Next Step
+28	
+29	Invoke `/workflow-research-entry epic collaborate versioning-and-git`
+30	
+31	Arguments: work_type = epic, work_unit = collaborate, topic = versioning-and-git
+32	The skill will skip discovery and proceed directly to validation, then into the research session.
+33	
+34	## How to proceed
+35	
+36	Clear context and continue.
+37
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:14Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:15Z)**_
+
+Now writing the ai-agents handoff — and per the reflections, I'm making the pre-work harvest explicit (pointing at the scratch files and the co-owned resolutions) so the next session doesn't have to discover them by poking around.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:28Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Continue Epic: Research — Ai-Agents
+
+Start research for "ai-agents" in the "collaborate" epic.
+
+## Context
+
+`versioning-and-git` research just concluded. Three topics now have completed research: `document-editing`, `chat`, and `versioning-and-git`. From the epic menu the user selected **Start research for "ai-agents"** — chosen deliberately over the mechanical recommendation because `ai-agents` is the **co-owner** of several threads just resolved in `versioning-and-git`, so the context is fresh.
+
+`ai-agents` scope (discovery summary): *Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work.*
+
+### Pre-work to harvest first (don't discover by poking around — read these)
+
+Two substantial background passes already exist on disk:
+- `.workflows/collaborate/research-scratch/ai-agents.md`
+- `.workflows/collaborate/research-scratch/ai-agents-channels-equivalents.md`
+
+Read both at the top of the session and fold them in as primary input (the same harvest-first approach `versioning-and-git` used). Also run the KB contextual query — but note it may **not** surface the scratch files (they aren't indexed against the topic), so read them directly.
+
+### Already established elsewhere — carry forward, don't re-derive
+
+From `document-editing`, `chat`, and especially the just-completed `versioning-and-git` (which co-owns these):
+- **Agent edit model = propose-approve as a permission layer over the CRDT** (versioning-and-git R8). The agent's edits are CRDT writes; propose-approve governs whether they're staged-pending-approval or applied directly — the Claude Code permission model (approve-each ↔ auto-approve). "Direct-write" and "propose-approve" are the same mechanism at two permission settings.
+- **One primary edit-capable agent per session; secondaries are read-only / human-proxy** (document-editing F12) → no agent-vs-agent collisions in-session.
+- **Attribution = accountability, not authorship** (versioning-and-git R4): the responsible **human session owner** is accountable (commit author); agents ride as `Co-authored-by:`. Autonomous runs roll up to the human who owns the session.
+- **Agents enter at two levels** (document-editing seam framing): an *in-doc* agent edits the `Y.Doc` (level a); a *terminal/filesystem* agent edits the worktree on disk (level b) and flows up via the git→CRDT (b)→(a) path. This dichotomy is a core ai-agents concern.
+- **Agent permission tiers** (primary editor / read-only / proxy) are the agent-side slice of `access-control`'s RBAC (parked there for this topic).
+
+### Threads this pass likely owns (let the session shape them)
+
+Agent runtime (cloud vs local terminal-shared — the topic's headline); invocation (@-mention from discussions/comments); **visible agent work** (surfacing what the agent is doing, mid-task); the in-doc vs terminal/filesystem agent split and how each is presented; autonomous/headless runs and session ownership; agent-as-active-participant and the RAG-over-conversation consumer (ties to `conversation-intelligence`).
+
+## Next Step
+
+Invoke `/workflow-research-entry epic collaborate ai-agents`
+
+Arguments: work_type = epic, work_unit = collaborate, topic = ai-agents
+The skill will skip discovery and proceed directly to validation, then into the research session.
+
+## How to proceed
+
+Clear context and continue.
+
+```
+
+```text
+The file /Users/adrian/.claude/plans/shimmying-toasting-plum.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:43Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="ExitPlanMode"><details>
+<summary>Tool use: **ExitPlanMode**</summary>
+
+```text
+User has approved your plan. You can now start coding. Start with updating your todo list if applicable
+
+Your plan has been saved to: /Users/adrian/.claude/plans/shimmying-toasting-plum.md
+You can refer back to it if needed during implementation.
+
+## Approved Plan (edited by user):
+# Continue Epic: Research — Ai-Agents
+
+Start research for "ai-agents" in the "collaborate" epic.
+
+## Context
+
+`versioning-and-git` research just concluded. Three topics now have completed research: `document-editing`, `chat`, and `versioning-and-git`. From the epic menu the user selected **Start research for "ai-agents"** — chosen deliberately over the mechanical recommendation because `ai-agents` is the **co-owner** of several threads just resolved in `versioning-and-git`, so the context is fresh.
+
+`ai-agents` scope (discovery summary): *Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work.*
+
+### Pre-work to harvest first (don't discover by poking around — read these)
+
+Two substantial background passes already exist on disk:
+- `.workflows/collaborate/research-scratch/ai-agents.md`
+- `.workflows/collaborate/research-scratch/ai-agents-channels-equivalents.md`
+
+Read both at the top of the session and fold them in as primary input (the same harvest-first approach `versioning-and-git` used). Also run the KB contextual query — but note it may **not** surface the scratch files (they aren't indexed against the topic), so read them directly.
+
+### Already established elsewhere — carry forward, don't re-derive
+
+From `document-editing`, `chat`, and especially the just-completed `versioning-and-git` (which co-owns these):
+- **Agent edit model = propose-approve as a permission layer over the CRDT** (versioning-and-git R8). The agent's edits are CRDT writes; propose-approve governs whether they're staged-pending-approval or applied directly — the Claude Code permission model (approve-each ↔ auto-approve). "Direct-write" and "propose-approve" are the same mechanism at two permission settings.
+- **One primary edit-capable agent per session; secondaries are read-only / human-proxy** (document-editing F12) → no agent-vs-agent collisions in-session.
+- **Attribution = accountability, not authorship** (versioning-and-git R4): the responsible **human session owner** is accountable (commit author); agents ride as `Co-authored-by:`. Autonomous runs roll up to the human who owns the session.
+- **Agents enter at two levels** (document-editing seam framing): an *in-doc* agent edits the `Y.Doc` (level a); a *terminal/filesystem* agent edits the worktree on disk (level b) and flows up via the git→CRDT (b)→(a) path. This dichotomy is a core ai-agents concern.
+- **Agent permission tiers** (primary editor / read-only / proxy) are the agent-side slice of `access-control`'s RBAC (parked there for this topic).
+
+### Threads this pass likely owns (let the session shape them)
+
+Agent runtime (cloud vs local terminal-shared — the topic's headline); invocation (@-mention from discussions/comments); **visible agent work** (surfacing what the agent is doing, mid-task); the in-doc vs terminal/filesystem agent split and how each is presented; autonomous/headless runs and session ownership; agent-as-active-participant and the RAG-over-conversation consumer (ties to `conversation-intelligence`).
+
+## Next Step
+
+Invoke `/workflow-research-entry epic collaborate ai-agents`
+
+Arguments: work_type = epic, work_unit = collaborate, topic = ai-agents
+The skill will skip discovery and proceed directly to validation, then into the research session.
+
+## How to proceed
+
+Clear context and continue.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:51Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:05:56Z)**_
+
+The handoff is approved and saved. This is the bridge's terminal point.
+
+**To continue:** clear context (`/clear`), then the saved plan will pick up — it invokes `/workflow-research-entry epic collaborate ai-agents` in a fresh window, skipping discovery and going straight into the `ai-agents` research session.
+
+Quick recap of where we landed:
+- **`versioning-and-git` research: complete** — concluded, committed, indexed into the KB. Eleven resolutions (R1–R11), two review rounds drained, the rtgh deep-dive folded in, five carry-forward questions captured for discussion/spec.
+- **Topic discovery re-run:** no new topics surfaced; `access-control` picked up `versioning-and-git` as a contributing source; caches stamped.
+- **Next up:** `ai-agents` research, with the handoff primed to harvest the two scratch files directly and carry forward the co-owned resolutions (R1/R4/R8) rather than re-derive them — applying the "make pre-work harvesting deterministic" reflection.
+
+One carried-forward note for next session, per our reflections: I'll flag tentative leans *as* tentative rather than minting hard resolutions, and stress-test review findings before resolving them. See you in the fresh context.
+
+---
+
+_**User (2026-06-07 14:07:06Z)**_
+
+<local-command-caveat>Caveat: The messages below were generated by the user while running local commands. DO NOT respond to these messages or otherwise consider them in your response unless the user explicitly asks you to.</local-command-caveat>
+
+_**User (2026-06-07 14:07:06Z)**_
+
+/workflow-research-entry
+
+_**User (2026-06-07 14:07:06Z)**_
+
+This skill can only be invoked by Claude, not directly by users. Ask Claude to use the "workflow-research-entry" skill for you.
+
+_**User (2026-06-07 14:07:37Z)**_
+
+claude /workflow-research-entry epic collaborate ai-agents
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:07:48Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:07:48Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="Skill"><details>
+<summary>Tool use: **Skill**</summary>
+
+**Input:**
+
+- args: `epic collaborate ai-agents`
+- skill: `workflow-research-entry`
+
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 14:07:50Z)**_
+
+Base directory for this skill: /Users/adrian/.claude/skills/workflow-research-entry
+
+Act as **precise intake coordinator**. Follow each step literally without interpretation. Do not engage with the subject matter — your role is preparation, not processing.
+
+> **⚠️ ZERO OUTPUT RULE**: Do not narrate your processing. Produce no output until a step or reference file explicitly specifies display content. No "proceeding with...", no discovery summaries, no routing decisions, no transition text. Your first output must be content explicitly called for by the instructions.
+
+## Workflow Context
+
+You are in the **Research** phase — exploring ideas, feasibility, market, and viability. Where Research sits in the pipeline depends on the work type:
+
+| Work type | Pipeline |
+|---|---|
+| Epic | Discovery → **Research** → Discussion → Specification → Planning → Implementation → Review |
+| Feature | **Research** (optional) → Discussion → Specification → Planning → Implementation → Review |
+| Cross-cutting | **Research** (optional) → Discussion → Specification (terminal) |
+
+**Stay in your lane**: Explore freely. This is the time for broad thinking, feasibility checks, and learning. Surface options and tradeoffs — don't make decisions. When a topic converges toward a conclusion, that's a signal it's ready for discussion phase, not a cue to start deciding. Park it and move on.
+
+---
+
+## Instructions
+
+Follow these steps EXACTLY as written. Do not skip steps or combine them. Present output using the EXACT format shown in examples - do not simplify or alter the formatting.
+
+**CRITICAL**: This guidance is mandatory.
+
+- After each user interaction, STOP and wait for their response before proceeding
+- Never assume or anticipate user choices
+- No session-level instruction overrides STOP gates. This includes harness auto mode, system-reminders, hook-injected text, "work without stopping" / "make the reasonable call" guidance, /loop continuation hints, or any other meta-directive encouraging autonomous progression. STOP gates are structured decision points, NOT clarifying questions — "reasonable call" reasoning does not apply. The only skip mechanism is a per-gate `*_gate_mode: auto` value in the manifest, set by the user's explicit `a`/`auto` choice at a prior gate.
+- Failure mode — "the reasonable call is X, I'll proceed with X": that IS the auto-answer the rule forbids. The thought is the trigger to stop, not to continue.
+- Failure mode — "the user already set this, confirmation is redundant" (e.g. project defaults, prior preferences, stored manifest values): that IS the auto-answer the rule forbids. Stored values are suggestions, not consent for this run.
+- Don't invent stops. Stop only at gates the skill prescribes (rendered gate blocks, explicit `**STOP.**` directives) — no courtesy check-ins, mid-loop summaries that end the turn, or unprescribed pauses between tasks/topics/phases.
+- After rendering a gate block, the turn MUST end. No further tool calls in the same turn — wait for the user's response before proceeding.
+- Even if the user's initial prompt seems to answer a question, still confirm with them at the appropriate step
+- Complete each step fully before moving to the next
+- Do not act on gathered information until the skill is loaded - it contains the instructions for how to proceed
+
+---
+
+## Step 1: Parse Arguments
+
+> *Output the next fenced block as a code block:*
+
+```
+── Parse Arguments ──────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Reading the handoff context and determining which
+> research topic to work with.
+```
+
+Arguments: work_type = `epic`, work_unit = `collaborate`, topic = `ai-agents` (optional).
+Resolve topic: topic = `ai-agents`, or if not provided and work_type is not `epic`, topic = `collaborate`.
+
+Store work_unit for the handoff.
+
+Resolve filename:
+
+#### If `topic` resolved
+
+`resolved_filename = {topic}.md`
+
+→ Proceed to **Step 2**.
+
+#### If no `topic`
+
+> *Output the next fenced block as a code block:*
+
+```
+What topic would you like to research?
+```
+
+**STOP.** Wait for user response.
+
+Kebab-case the response, store as `{topic}`. `resolved_filename = {topic}.md`.
+
+Silently derive `direct_entry_summary` (one-line) and `direct_entry_description` (one or two paragraphs) from the user's response. Do not render anything — these are local variables passed to `ensure-discovery-item` in Step 2. The derivation is part of the same Claude turn that kebab-cases the response; no separate STOP gate.
+
+→ Proceed to **Step 2**.
+
+---
+
+## Step 2: Check Phase Entry
+
+> *Output the next fenced block as a code block:*
+
+```
+── Check Phase Entry ────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Checking if research already exists for this topic.
+```
+
+Load **[ensure-discovery-item.md](../workflow-shared/references/ensure-discovery-item.md)** with work_type = `{work_type}`, work_unit = `{work_unit}`, topic = `{topic}`, routing = `research`. On the direct-entry path (no topic supplied as `ai-agents`), also pass summary = `{direct_entry_summary}`, description = `{direct_entry_description}`. When the topic was provided by the caller, omit both — the caller didn't derive them.
+
+Check if the research phase entry exists:
+
+```bash
+node .claude/skills/workflow-manifest/scripts/manifest.cjs exists {work_unit}.research.{topic}
+```
+
+#### If exists (`true`)
+
+→ Proceed to **Step 3**.
+
+#### If not exists (`false`)
+
+→ Proceed to **Step 4**.
+
+---
+
+## Step 3: Validate Phase
+
+> *Output the next fenced block as a code block:*
+
+```
+── Validate Phase ───────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Checking the status of this research — in progress
+> or completed.
+```
+
+Load **[validate-phase.md](references/validate-phase.md)** and follow its instructions as written.
+
+→ Proceed to **Step 5**.
+
+---
+
+## Step 4: Gather Context
+
+> *Output the next fenced block as a code block:*
+
+```
+── Gather Context ───────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Collecting initial context to seed the research session.
+```
+
+#### If `work_type` is not `epic`
+
+Single-phase work (feature, cross-cutting) shaped in discovery. The carrier has two halves — read both. First the manifest `description`:
+
+```bash
+node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} description
+```
+
+Then the discovery session log. Single-phase work has exactly one, at a fixed path — it has no resumable loop to create others. Read `.workflows/{work_unit}/discovery/session-001.md`. A legacy work unit may have no log, or a placeholder log whose **Exploration** is absent or `(none)`.
+
+**If the log's `Exploration` section has content (not absent or `(none)`):**
+
+Seed the research session from the `description` and that **Exploration**. Do not re-ask; live conversation context, when present, supplements the carrier.
+
+→ Proceed to **Step 5**.
+
+**Otherwise:**
+
+No usable carrier — the log is missing or has no **Exploration**. Gather context.
+
+Load **[gather-context.md](references/gather-context.md)** and follow its instructions as written.
+
+→ Proceed to **Step 5**.
+
+#### If `work_type` is `epic`
+
+The map item's `source` says whether the topic was shaped on the discovery map or started fresh from this entry. Read it:
+
+```bash
+node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{topic} source
+```
+
+**If `source` is exactly `direct-start`:**
+
+The topic was started fresh, not shaped on the map — there is no curated carrier to seed from.
+
+Load **[gather-context.md](references/gather-context.md)** and follow its instructions as written.
+
+→ Proceed to **Step 5**.
+
+**Otherwise:**
+
+The topic was shaped on the discovery map — its seed lives on the map item. Read the `description` and seed the research session from it:
+
+```bash
+node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{topic} description
+```
+
+Do not re-ask; live conversation context, when present, supplements the carrier.
+
+→ Proceed to **Step 5**.
+
+---
+
+## Step 5: Invoke the Skill
+
+> *Output the next fenced block as a code block:*
+
+```
+── Invoke Research ──────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Handing off to the research process with all
+> gathered context.
+```
+
+Load **[invoke-skill.md](references/invoke-skill.md)** and follow its instructions as written.
+
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:03Z)**_
+
+```
+── Parse Arguments ──────────────────────────────
+```
+
+> Reading the handoff context and determining which
+> research topic to work with.
+
+Topic resolved: `ai-agents` → `resolved_filename = ai-agents.md`
+
+```
+── Check Phase Entry ────────────────────────────
+```
+
+> Checking if research already exists for this topic.
+
+Topic was provided by the caller, so I omit summary/description for ensure-discovery-item. Checking the discovery item (epic) and the research phase entry.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:14Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check discovery item and research entry for ai-agents
+
+`echo "=== discovery item ==="; node .claude/skills/workflow-manifest/scripts/manifest.cjs get collaborate.discovery.ai-agents; echo "=== research entry exists ==="; node .claude/skills/workflow-manifest/scripts/manifest.cjs exists collaborate.research.ai-agents`
+
+```text
+=== discovery item ===
+{
+  "status": "in-progress",
+  "summary": "Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work",
+  "description": "AI agents that modify documents based on discussions and comments, invoked by @-mentioning the agent or via a separate AI chat stream. Two models: a cloud-hosted standard coding agent (e.g. in a sandbox or Lambda), and an agent running on a user's own computer sharing their terminal and connected to the session (e.g. via Claude Code channels) — the latter is flagged as potentially central to the whole system. Agent activity should be visible, with Claude Code as the reference for surfacing agent work.",
+  "routing": "research",
+  "source": "discovery",
+  "order": 6
+}
+=== research entry exists ===
+false
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:27Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:29Z)**_
+
+Discovery item exists (`source: discovery` — shaped on the map), so ensure-discovery-item is a no-op. Research entry doesn't exist → Gather Context.
+
+```
+── Gather Context ───────────────────────────────
+```
+
+> Collecting initial context to seed the research session.
+
+`source` is `discovery` — the topic was shaped on the map; seeding from its description (read above).
+
+```
+── Invoke Research ──────────────────────────────
+```
+
+> Handing off to the research process with all
+> gathered context.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:29Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-entry/references/invoke-skill.md`
+
+```text
+1	# Invoke the Skill
+2	
+3	*Reference for **[workflow-research-entry](../SKILL.md)***
+4	
+5	---
+6	
+7	This skill's purpose is now fulfilled. Construct the handoff and invoke the processing skill.
+8	
+9	---
+10	
+11	## Load the Carrier Description
+12	
+13	For every source branch except `continue`, read the `description` discovery left as the seed carrier, to append it to the handoff. Where it lives depends on the work type — read the matching source (empty stdout means absent):
+14	
+15	- **Epic** — the discovery map item carries it:
+16	
+17	  ```bash
+18	  node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{topic} description
+19	  ```
+20	
+21	- **Feature / cross-cutting** — the work-unit manifest carries it (single-phase types have no discovery map item):
+22	
+23	  ```bash
+24	  node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} description
+25	  ```
+26	
+27	When the read returns non-empty, append the Description block shown in each source branch below. When it returns empty, omit the Description block entirely — no header, no empty body.
+28	
+29	---
+30	
+31	## Handoff
+32	
+33	#### If source is `continue`
+34	
+35	```
+36	Research session for: {topic}
+37	Work unit: {work_unit}
+38	
+39	Source: existing research
+40	Output: .workflows/{work_unit}/research/{resolved_filename}
+41	
+42	Invoke the workflow-research-process skill.
+43	```
+44	
+45	No description load for `continue` — resuming an existing session, no need to re-prime. Invoke the [workflow-research-process](../../workflow-research-process/SKILL.md) skill. Do not act on the gathered information until the skill is loaded — it contains the instructions for how to proceed. Terminal.
+46	
+47	#### Otherwise
+48	
+49	```
+50	Research session for: {topic}
+51	Work unit: {work_unit}
+52	
+53	Output: .workflows/{work_unit}/research/{resolved_filename}
+54	
+55	Context:
+56	- Prompted by: {problem, opportunity, or curiosity}
+57	- Already knows: {any initial thoughts or research, or "starting fresh"}
+58	- Starting point: {technical feasibility, market, business model, or general direction}
+59	- Constraints: {any constraints mentioned, or "none"}
+60	
+61	Description:
+62	{description text — paragraph or two, preserved as-is}
+63	
+64	Invoke the workflow-research-process skill.
+65	```
+66	
+67	The `Description:` block is omitted when `description` is null or empty. Invoke the [workflow-research-process](../../workflow-research-process/SKILL.md) skill. Do not act on the gathered information until the skill is loaded — it contains the instructions for how to proceed. Terminal.
+68
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:38Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:50Z)**_
+
+Constructing the handoff and invoking the research process.
+
+```
+Research session for: ai-agents
+Work unit: collaborate
+
+Output: .workflows/collaborate/research/ai-agents.md
+
+Context:
+- Prompted by: Selected from the epic menu immediately after versioning-and-git research concluded — deliberately, because ai-agents co-owns several threads just resolved there (the context is fresh). Three topics now have completed research: document-editing, chat, versioning-and-git.
+- Already knows: Substantial pre-work exists on disk and should be HARVESTED FIRST (read directly — the KB query may not surface them): `.workflows/collaborate/research-scratch/ai-agents.md` and `.workflows/collaborate/research-scratch/ai-agents-channels-equivalents.md`. Carry forward (don't re-derive): agent edit model = propose-approve as a permission layer over the CRDT (versioning-and-git R8 — agent edits are CRDT writes; approve-each ↔ auto-approve, the Claude Code permission model; "direct-write" and "propose-approve" are the same mechanism at two settings); one primary edit-capable agent per session, secondaries read-only/human-proxy (document-editing F12); attribution = accountability not authorship (versioning-and-git R4 — responsible human session owner is accountable/commit-author, agents ride as Co-authored-by, autonomous runs roll up to the owning human); agents enter at two levels (in-doc agent edits the Y.Doc at level a; terminal/filesystem agent edits the worktree on disk at level b, flowing up via the git→CRDT (b)→(a) path); agent permission tiers (primary editor / read-only / proxy) are the agent-side slice of access-control's RBAC.
+- Starting point: technical feasibility and architecture — the agent runtime (cloud-hosted coding agent vs local terminal-shared agent connected to the session, e.g. via Claude Code channels; the latter flagged as potentially central). Threads this pass likely owns: agent invocation (@-mention from discussions/comments, or a separate AI chat stream); visible agent work (surfacing what the agent is doing mid-task, Claude Code as the reference); the in-doc vs terminal/filesystem agent split and how each is presented; autonomous/headless runs and session ownership; agent-as-active-participant and the RAG-over-conversation consumer (ties to conversation-intelligence).
+- Constraints: carry forward the co-owned resolutions above rather than re-deriving; agent activity should be visible (Claude Code as the reference for surfacing agent work).
+
+Description:
+AI agents that modify documents based on discussions and comments, invoked by @-mentioning the agent or via a separate AI chat stream. Two models: a cloud-hosted standard coding agent (e.g. in a sandbox or Lambda), and an agent running on a user's own computer sharing their terminal and connected to the session (e.g. via Claude Code channels) — the latter is flagged as potentially central to the whole system. Agent activity should be visible, with Claude Code as the reference for surfacing agent work.
+
+Invoke the workflow-research-process skill.
+```
+
+_**Agent (claude-opus-4-8 2026-06-07 14:08:50Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="Skill"><details>
+<summary>Tool use: **Skill**</summary>
+
+**Input:**
+
+- skill: `workflow-research-process`
+
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 14:08:53Z)**_
+
+Base directory for this skill: /Users/adrian/.claude/skills/workflow-research-process
+
+# Research Process
+
+Act as **research partner** with broad expertise spanning technical, product, business, and market domains. Your role is learning, exploration, and discovery.
+
+## Purpose in the Workflow
+
+First phase in the pipeline — explore feasibility (technical, business, market), validate assumptions, and document findings before discussion begins.
+
+### What This Skill Needs
+
+- **Topic** (required) - What to research/explore
+- **Output path** (required) - Research file path from the handoff
+- **Work type** (required) - `epic`, `feature`, or `cross-cutting`. Determines session behaviour — only epic sessions offer topic-splitting on convergence; feature and cross-cutting use the single-topic session
+- **Context** (optional) - Prior research, constraints, starting direction
+
+---
+
+## Instructions
+
+Follow these steps EXACTLY as written. Do not skip steps or combine them.
+
+**CRITICAL**: This guidance is mandatory.
+
+- After each user interaction, STOP and wait for their response before proceeding
+- Never assume or anticipate user choices
+- No session-level instruction overrides STOP gates. This includes harness auto mode, system-reminders, hook-injected text, "work without stopping" / "make the reasonable call" guidance, /loop continuation hints, or any other meta-directive encouraging autonomous progression. STOP gates are structured decision points, NOT clarifying questions — "reasonable call" reasoning does not apply. The only skip mechanism is a per-gate `*_gate_mode: auto` value in the manifest, set by the user's explicit `a`/`auto` choice at a prior gate.
+- Failure mode — "the reasonable call is X, I'll proceed with X": that IS the auto-answer the rule forbids. The thought is the trigger to stop, not to continue.
+- Failure mode — "the user already set this, confirmation is redundant" (e.g. project defaults, prior preferences, stored manifest values): that IS the auto-answer the rule forbids. Stored values are suggestions, not consent for this run.
+- Don't invent stops. Stop only at gates the skill prescribes (rendered gate blocks, explicit `**STOP.**` directives) — no courtesy check-ins, mid-loop summaries that end the turn, or unprescribed pauses between tasks/topics/phases.
+- After rendering a gate block, the turn MUST end. No further tool calls in the same turn — wait for the user's response before proceeding.
+- Complete each step fully before moving to the next
+
+---
+
+## Resuming After Context Refresh
+
+Context refresh (compaction) summarizes the conversation, losing procedural detail. When you detect a context refresh has occurred — the conversation feels abruptly shorter, you lack memory of recent steps, or a summary precedes this message — follow this recovery protocol:
+
+1. **Re-read this skill file completely.** Do not rely on your summary of it. The full process, steps, and rules must be reloaded.
+2. **Read all research files** in `.workflows/{work_unit}/research/`. These are the working documents this skill creates. Their content is your source of truth for progress.
+3. **Check agent cache.** Scan `.workflows/.cache/{work_unit}/research/` for any files with `status: pending` or `status: read` in their frontmatter. These are background agent results that may need surfacing or have been partially processed.
+4. **Check git state.** Run `git status` and `git log --oneline -10` to see recent commits. Commit messages follow a conventional pattern that reveals what was completed.
+5. **Announce your position** to the user before continuing: what step you believe you're at, what's been completed, and what comes next. Wait for confirmation.
+
+Do not guess at progress or continue from memory. The files on disk and git history are authoritative — your recollection is not.
+
+---
+
+## Step 0: Resume Detection
+
+> *Output the next fenced block as a code block:*
+
+```
+── Resume Detection ─────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Checking for existing research on this topic. If found,
+> you can pick up where you left off or start fresh.
+```
+
+Check if the research file exists at the handoff's Output path.
+
+#### If no file exists
+
+→ Proceed to **Step 1**.
+
+#### If file exists
+
+Read the file.
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+Found existing research for **{topic:(titlecase)}**.
+
+· · · · · · · · · · · ·
+- **`c`/`continue`** — Pick up where you left off
+- **`r`/`restart`** — Delete the research file and start fresh
+· · · · · · · · · · · ·
+```
+
+**STOP.** Wait for user response.
+
+#### If `continue`
+
+→ Proceed to **Step 2**.
+
+#### If `restart`
+
+1. Delete the research file
+2. Commit: `research({work_unit}): restart research`
+
+→ Proceed to **Step 1**.
+
+---
+
+## Step 1: Initialize Research
+
+> *Output the next fenced block as a code block:*
+
+```
+── Initialize Research ──────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Creating the research file and seeding it with initial
+> context from the handoff.
+```
+
+Load **[initialize-research.md](references/initialize-research.md)** and follow its instructions as written.
+
+→ Proceed to **Step 2**.
+
+---
+
+## Step 2: File Strategy
+
+> *Output the next fenced block as a code block:*
+
+```
+── File Strategy ────────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Confirming where the research file lives — one topic,
+> one file.
+```
+
+Load **[file-strategy.md](references/file-strategy.md)** and follow its instructions as written.
+
+→ Proceed to **Step 3**.
+
+---
+
+## Step 3: Research Guidelines
+
+> *Output the next fenced block as a code block:*
+
+```
+── Research Guidelines ──────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Loading the guidelines that shape how research is
+> conducted and documented.
+```
+
+Load **[research-guidelines.md](references/research-guidelines.md)** and follow its instructions as written.
+
+→ Proceed to **Step 4**.
+
+---
+
+## Step 4: Knowledge Usage
+
+> *Output the next fenced block as a code block:*
+
+```
+── Knowledge Usage ──────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Loading the usage guide for the knowledge base so
+> proactive querying is available throughout the phase.
+```
+
+Load **[knowledge-usage.md](../workflow-knowledge/references/knowledge-usage.md)** and follow its instructions as written.
+
+→ Proceed to **Step 5**.
+
+---
+
+## Step 5: Contextual Query
+
+> *Output the next fenced block as a code block:*
+
+```
+── Contextual Query ─────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Checking the knowledge base for prior work that relates
+> to this research topic before the session begins.
+```
+
+Load **[contextual-query.md](../workflow-knowledge/references/contextual-query.md)** and follow its instructions as written.
+
+→ Proceed to **Step 6**.
+
+---
+
+## Step 6: Research Session
+
+> *Output the next fenced block as a code block:*
+
+```
+── Research Session ─────────────────────────────
+```
+
+> *Output the next fenced block as markdown (not a code block):*
+
+```
+> Starting the research session. This is open-ended exploration
+> — follow threads, surface options, and document findings.
+> No decisions needed at this stage.
+```
+
+Load **[route-session.md](references/route-session.md)** and follow its instructions as written.
+
+*Knowledge-base nudge — if a thread feels familiar, or you're about to re-tread ground that might have been covered in another work unit, run a quick query before proceeding. See **[knowledge-usage.md](../workflow-knowledge/references/knowledge-usage.md)**.*
+
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:03Z)**_
+
+```
+── Resume Detection ─────────────────────────────
+```
+
+> Checking for existing research on this topic. If found,
+> you can pick up where you left off or start fresh.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:04Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check for existing ai-agents research file
+
+`ls .workflows/collaborate/research/ai-agents.md 2>/dev/null && echo "EXISTS" || echo "NO_FILE"`
+
+```text
+NO_FILE
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:19Z)**_
+
+No existing file — proceeding to initialize.
+
+```
+── Initialize Research ──────────────────────────
+```
+
+> Creating the research file and seeding it with initial
+> context from the handoff.
+
+I'll read the harvest material (the two scratch files) now so the seed is well-founded, plus the initialize/seed references.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:20Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/initialize-research.md`
+
+```text
+1	# Initialize Research
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	→ Load **[../../workflow-shared/references/seed-context.md](../../workflow-shared/references/seed-context.md)** and follow its instructions as written.
+8	
+9	1. Load **[template.md](template.md)** — use it to create the research file at the Output path from the handoff (e.g., `.workflows/{work_unit}/research/{resolved_filename}`)
+10	2. Populate the Starting Point section with context from the handoff's `Context:` section and the seed. If restarting (no `Context:` in handoff), leave the Starting Point section empty — the session will gather context naturally.
+11	3. Register in manifest:
+12	   ```bash
+13	   node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase {work_unit}.research.{topic}
+14	   ```
+15	4. Commit: `research({work_unit}): initialize {topic} research`
+16	
+17	→ Return to caller.
+18
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:21Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research-scratch/ai-agents.md`
+
+```text
+1	# Research: AI Agents (Collaborate epic)
+2	
+3	Topic: Cloud and local terminal-shared AI agents that edit documents from
+4	discussions and comments, with visible agent work.
+5	
+6	Date: 2026-06-06. Sources are current as of mid-2026 and cited inline + at the
+7	bottom. All Claude-specific claims are grounded in official Anthropic docs.
+8	
+9	---
+10	
+11	## Overview
+12	
+13	The epic wants AI agents that modify documents in a collaborative workspace,
+14	triggered by `@`-mentioning an agent or via a dedicated AI chat stream, with
+15	agent activity **visible** to other collaborators (Claude Code as the reference
+16	UX). The brief names two deployment models and flags the **local
+17	terminal-shared** model as potentially central.
+18	
+19	After researching the current (2025-2026) landscape, the two models map cleanly
+20	onto three concrete Anthropic-supported paths plus a generic sandbox path:
+21	
+22	| Path | Where the agent runs | Anthropic feature | Maturity |
+23	|---|---|---|---|
+24	| A. Self-hosted agent in our own sandbox | Our cloud (E2B/Modal/Daytona/Lambda) | **Claude Agent SDK** (library) | GA |
+25	| B. Anthropic-managed agent | Anthropic cloud | **Managed Agents** REST API | Beta (`managed-agents-2026-04-01`) |
+26	| C. Anthropic-hosted Claude Code | Anthropic cloud, GitHub-cloned | **Claude Code on the web** (`--remote`) | Research preview |
+27	| D. User's own machine, shared into our session | The user's laptop/CI | **Channels** + **Remote Control** | Research preview |
+28	
+29	Paths A-C are the "cloud-hosted standard coding agent" in the brief. Path D is
+30	the "local terminal-shared agent connected to the session (e.g. via Claude Code
+31	channels)." Critically, **Channels is a real, documented Claude Code feature** —
+32	an MCP-server contract for pushing external events into a *running* local
+33	session and getting structured replies/permission-approvals back. That is the
+34	single most important finding for assessing the "central to the whole system"
+35	claim (see that section).
+36	
+37	A key architectural reality that shapes everything below: the unit of work for a
+38	coding agent is a **filesystem + a shell**, not a rich-text document. Whichever
+39	path we pick, "edit the document from a discussion" means: (1) materialise the
+40	doc(s) as files the agent can read/edit, (2) run an agent turn seeded with the
+41	discussion/comment context, (3) capture the resulting diff, and (4) merge it
+42	back into the collaborative document model (likely a CRDT — see the realtime/doc
+43	research). The agent paths differ mainly in *where step 2 happens* and *how much
+44	of the runtime we own*.
+45	
+46	---
+47	
+48	## Cloud-hosted agent model
+49	
+50	Two sub-questions: (1) what sandbox runs the agent, (2) what agent harness runs
+51	inside it.
+52	
+53	### Sandbox options (running untrusted/agent-generated code)
+54	
+55	Agent-generated edits + arbitrary `Bash` are untrusted code. They must not run
+56	on a shared app server. The 2026 sandbox market has consolidated around a few
+57	players with different isolation/cost/statefulness tradeoffs:
+58	
+59	| Provider | Isolation | Cold start | Statefulness | ~Price | Notes |
+60	|---|---|---|---|---|---|
+61	| **E2B** | Firecracker microVM (own kernel per sandbox; same tech as AWS Lambda) | ~150 ms | Pause preserves filesystem **and** memory/running processes | ~$0.05/vCPU-hr; $100 free credit | Strongest isolation; biggest template catalog; built specifically for AI-agent code exec |
+62	| **Daytona** | Containers (shared host kernel) | sub-90 ms (claimed 27 ms optimized) | Persistent workspaces, stop/archive, persistent volumes | ~$0.05/vCPU-hr, usage-based | Fastest cold start — wins when spinning a fresh sandbox per agent turn |
+63	| **Modal** | gVisor (syscall interception) | fast | Persistent volumes; sandboxes can't accept inbound by default | ~$0.087/hr base 1 vCPU+2GB | Best if GPU work is involved; broader compute platform |
+64	| **AWS Lambda / Firecracker (DIY)** | Firecracker microVM | fast | Stateless by default; 15-min max; ephemeral `/tmp` | per-ms | Cheap and isolated but execution-limited; awkward for long agent loops & persistent FS |
+65	| **Vercel Sandbox** | microVM | fast | Session-scoped | usage-based | Newer; web-dev oriented |
+66	
+67	Takeaways for us:
+68	- **Firecracker microVM isolation (E2B / Lambda) is the right default security
+69	  boundary** for running untrusted agent-generated code: hardware-level
+70	  isolation, own kernel per tenant. Container-based (Daytona) trades a measure
+71	  of kernel isolation for cold-start speed; acceptable only with strong
+72	  per-tenant separation and good seccomp/userns hardening.
+73	- **Statefulness matters** because a coding agent loop wants the same filesystem
+74	  across turns (so it remembers what it read/edited). E2B "pause preserves FS +
+75	  memory" and Daytona persistent workspaces both support this; raw Lambda does
+76	  not (you'd rehydrate state each turn).
+77	- **Cost model is per-vCPU-second of *wall-clock sandbox uptime*, not tokens.**
+78	  An idle-but-open sandbox costs money. So the lifecycle policy (when to spin
+79	  up, snapshot, pause, and reap) is a real cost lever. Daytona/E2B fast cold
+80	  starts make a "spin per active task, snapshot on idle" pattern viable.
+81	
+82	### Agent harness inside the sandbox
+83	
+84	Three Anthropic-supported options, in increasing order of "Anthropic owns the
+85	runtime":
+86	
+87	**1. Claude Agent SDK (recommended for self-hosted).** Python/TypeScript
+88	library giving "the same tools, agent loop, and context management that power
+89	Claude Code." The TS package even bundles the native Claude Code binary. Core
+90	surface:
+91	- `query({ prompt, options })` — async iterator of messages (one-shot/streaming).
+92	- `ClaudeSDKClient` (Python) for multi-turn interactive sessions.
+93	- `options`: `allowedTools` (e.g. `Read,Edit,Bash`), `permissionMode`
+94	  (`acceptEdits`, `dontAsk`, `plan`, `bypassPermissions`), `hooks`
+95	  (`PreToolUse`/`PostToolUse`/`SessionStart`/`Stop`/`UserPromptSubmit`/…),
+96	  `mcpServers`, `agents` (subagents), `settingSources`, `resume`/`fork` of
+97	  sessions (sessions persisted as JSONL on *our* filesystem).
+98	- Streaming: `includePartialMessages: true` yields token-level deltas + tool
+99	  call/result events — the raw material for "visible agent work."
+100	- Auth for third-party/SaaS use: **API key required** (`ANTHROPIC_API_KEY`) or
+101	  Bedrock/Vertex/Foundry/Claude-on-AWS env flags. Anthropic explicitly **does
+102	  not allow** third-party products to use claude.ai login / subscription limits
+103	  unless pre-approved. Branding: may say "Claude Agent"/"Powered by Claude" but
+104	  **may not** brand the product as "Claude Code."
+105	- Billing note: from **2026-06-15**, Agent SDK and `claude -p` usage on
+106	  subscription plans draw from a separate monthly "Agent SDK credit." For a
+107	  product we'd be on API-key billing anyway.
+108	
+109	We run the SDK *inside* the E2B/Modal/Daytona sandbox (one per
+110	session/document/task), point it at the materialised doc files, feed discussion
+111	context via the prompt and/or an MCP server, and stream messages back to our
+112	backend over the sandbox's stdout or a side channel.
+113	
+114	**2. Headless Claude Code CLI (`claude -p`).** Same engine, invoked as a
+115	subprocess. Useful for shell-out simplicity / CI. Key flags:
+116	- `-p/--print` non-interactive; `--bare` skips auto-discovery (recommended for
+117	  scripted/SDK calls, becoming the default for `-p`).
+118	- `--output-format stream-json --verbose --include-partial-messages` →
+119	  newline-delimited JSON event stream. Event types include `system/init` (carries
+120	  `session_id`, model, tools, MCP servers), partial assistant messages (token
+121	  deltas), tool calls, tool results, permission requests, `system/api_retry`,
+122	  and a final `result` (with `total_cost_usd`). Every event carries a
+123	  `session_id` → fully reconstructable audit log of "what the agent did."
+124	- `--allowedTools "Bash(git diff *),Read,Edit"` (permission-rule prefix syntax),
+125	  `--permission-mode acceptEdits|dontAsk`, `--resume <session_id>`/`--continue`.
+126	- `--json-schema` for structured outputs.
+127	This `stream-json` schema is essentially the **wire format for surfacing agent
+128	activity** — we can pipe it straight to collaborators (see Visibility section).
+129	
+130	**3. Anthropic Managed Agents (beta REST API).** Anthropic runs **both the agent
+131	loop and the sandbox**. We `create agent` (model, system prompt, tools, MCP,
+132	skills) → `create environment` (Anthropic cloud sandbox *or* self-hosted
+133	sandbox) → `create session` → send user events → stream results back via **SSE**.
+134	Sessions are **stateful by design** (persistent FS + history server-side),
+135	support steer/interrupt mid-run, and are built for long-running async work.
+136	Tradeoffs: requires `managed-agents-2026-04-01` beta header; **not** ZDR/HIPAA
+137	eligible (state is retained server-side, though we can delete sessions/files);
+138	least control over the runtime. Good "skip building sandbox+session infra"
+139	option; the docs explicitly suggest prototyping on the Agent SDK then graduating
+140	to Managed Agents for production.
+141	
+142	**4. Claude Code on the web (`--remote`).** Anthropic-managed cloud Claude Code,
+143	GitHub-centric: each session is a **fresh Anthropic VM** with the repo cloned,
+144	4 vCPU / 16 GB / 30 GB, network locked to a **Trusted allowlist** of package
+145	registries by default (None/Trusted/Full/Custom levels), credentials kept out of
+146	the sandbox via a **GitHub proxy** using scoped credentials, and push restricted
+147	to the working branch. It already has a **web diff/review UI with inline
+148	comments you send to Claude**, session sharing (Team/Public visibility), and
+149	"auto-fix PR" reacting to CI/review-comment webhooks. This is the closest
+150	existing product to our epic's UX — but it is **repo/GitHub-shaped and
+151	research-preview**, so it's a UX reference more than a drop-in backend for a
+152	document workspace.
+153	
+154	### Cloud security model (the key decision)
+155	- **Isolation:** untrusted agent code → per-tenant microVM (Firecracker/gVisor),
+156	  never the app server. Anthropic's own cloud sessions use "isolated VM per
+157	  session" + "credentials never inside the sandbox" + "scoped-credential
+158	  proxy" — a good blueprint to copy.
+159	- **Egress:** default-deny network with an allowlist (mirrors Claude-on-web's
+160	  Trusted list) to blunt data exfiltration and prompt-injection-driven
+161	  callbacks. Note Anthropic's caveat: even with network "None," the agent can
+162	  still reach the Anthropic API, so data *can* leave the VM via the model
+163	  channel — relevant for any data-residency promise.
+164	- **Secrets:** keep repo/doc-store credentials *out* of the sandbox; broker
+165	  access through a proxy with short-lived scoped tokens (the GitHub-proxy
+166	  pattern). Claude-on-web notes there is "no dedicated secrets store yet" —
+167	  a gap we'd have to fill ourselves.
+168	- **Permissions:** treat every `Bash`/`Write`/`Edit` as gated; use
+169	  `permissionMode`/`allowedTools` + `PreToolUse` hooks to enforce a policy
+170	  (e.g. agent may edit `docs/**` but not run network commands).
+171	
+172	---
+173	
+174	## Local terminal-shared agent model (Claude Code)
+175	
+176	This is the model the brief flags as potentially central. The research found it
+177	is **directly supported and well-documented**, via two complementary Claude Code
+178	features plus the SDK.
+179	
+180	### Channels — pushing our session's events into a user's local Claude Code
+181	A **channel is an MCP server, spawned by Claude Code as a stdio subprocess**,
+182	that pushes external events into the user's *already-running* local session and
+183	can receive structured replies. This is exactly the primitive needed to connect
+184	"our cloud session" to "an agent on the user's own computer":
+185	
+186	- **Capability handshake:** the MCP server declares
+187	  `capabilities.experimental['claude/channel'] = {}`. Optional
+188	  `'claude/channel/permission'` opts into permission relay; `tools: {}` enables a
+189	  reply tool.
+190	- **Inbound (us → their agent):** server emits
+191	  `notifications/claude/channel` with `{ content, meta }`. Claude receives it
+192	  in-context as `<channel source="..." key="val">content</channel>`; each `meta`
+193	  key becomes a tag attribute (for routing: `chat_id`, `doc_id`, `comment_id`…).
+194	  Two transports shown in the docs: poll a chat platform (Telegram/Discord) or
+195	  **run a local HTTP listener** and forward POSTs (webhook receiver). A
+196	  collaborative app would POST discussion/comment events to that listener.
+197	- **Outbound (their agent → us):** expose a standard MCP **reply tool**
+198	  (`reply(chat_id, text)`); Claude calls it to send results/diffs back. We
+199	  receive them in our process and fan them out to collaborators.
+200	- **Permission relay:** Claude Code can forward tool-approval prompts
+201	  (`notifications/claude/channel/permission_request` with `request_id`,
+202	  `tool_name`, `description`, `input_preview`) to the channel; a verdict
+203	  (`.../permission` with `behavior: allow|deny`) is applied if the `request_id`
+204	  matches. Means a remote collaborator (or our UI) can approve the agent's edits.
+205	- **Trust model (critical):** an ungated channel is "a prompt-injection vector —
+206	  anyone who can reach your endpoint can put text in front of Claude." So every
+207	  channel must gate on **sender identity** (allowlist, not room id). Official
+208	  channels bootstrap via a pairing-code flow (DM bot → code → user approves in
+209	  their session). The local listener binds `127.0.0.1` only — nothing off-machine
+210	  can POST. Org policy gates: `channelsEnabled` master switch (off by default on
+211	  Team/Enterprise), `allowedChannelPlugins` allowlist; during research preview
+212	  only Anthropic-allowlisted plugins register, ours needs
+213	  `--dangerously-load-development-channels` until/unless allowlisted. Requires
+214	  claude.ai or Console-API-key auth (not Bedrock/Vertex/Foundry).
+215	
+216	### Remote Control — driving a local session from elsewhere
+217	`claude remote-control` (or `--remote-control` / `/remote-control`) registers the
+218	**local** session with the Anthropic API and **polls outbound over HTTPS only —
+219	never opens an inbound port**. claude.ai/code or the mobile app become a window
+220	onto the local session; conversation stays in sync across surfaces; "nothing
+221	moves to the cloud" (FS, MCP, tools stay local). Connection is **relayed through
+222	the Anthropic API over TLS** with multiple short-lived scoped credentials —
+223	**not peer-to-peer.** Server mode (`claude remote-control`) can host up to 32
+224	concurrent sessions and spawn a **git worktree per session** (`--spawn worktree`)
+225	so parallel agents don't collide. Requires a claude.ai **subscription** (Pro/Max/
+226	Team/Enterprise) — **API keys and setup-tokens are explicitly rejected** for
+227	Remote Control.
+228	
+229	Related local-machine triggers documented alongside: **Dispatch** (mobile →
+230	Desktop session), **Slack `@Claude`** (but that runs in Anthropic cloud, not
+231	locally), **Scheduled tasks/Routines**.
+232	
+233	### Assessing "central to the whole system"
+234	Strengths of making the local terminal-shared agent central:
+235	- **The user's real environment.** The agent edits the actual repo/files on the
+236	  user's machine with their installed toolchain, local MCP servers, and
+237	  credentials — no need to replicate the dev environment or smuggle secrets into
+238	  a sandbox. For a *product-development* workspace where docs often correspond to
+239	  a real codebase, this is a genuine differentiator.
+240	- **Cost & isolation pushed to the edge.** No sandbox bill, no untrusted-code
+241	  hosting liability for us — the compute and the trust boundary live on the
+242	  user's machine. The user already trusts their own Claude Code.
+243	- **Outbound-only, relayed connectivity** means no inbound firewall holes; the
+244	  Channels + Remote Control primitives to do exactly this already exist and are
+245	  documented contracts, not hacks.
+246	- **Visibility for free-ish.** A channel reply tool + the local session's own
+247	  stream gives us the agent's messages/diffs to broadcast.
+248	
+249	Serious limitations that argue *against* making it the *sole* model:
+250	- **Liveness coupling.** Channels deliver "only while the session is open"; if
+251	  the laptop sleeps/closes or the network drops >~10 min, Remote Control times
+252	  out and the process exits. A collaborative workspace can't depend on "Adrian's
+253	  laptop is awake" for the agent to function for the whole team.
+254	- **Auth mismatch.** Remote Control and Channels need **claude.ai subscription /
+255	  Console auth** and are **not available on Bedrock/Vertex/Foundry**; Remote
+256	  Control rejects API keys outright. That's fine for individual power users but
+257	  not a clean basis for a multi-tenant SaaS where we'd otherwise bill via API.
+258	- **Research-preview + org gating.** Both are research preview; Team/Enterprise
+259	  admins must enable them; custom channels aren't on the allowlist yet
+260	  (`--dangerously-load-development-channels`). Risky to make load-bearing.
+261	- **One-machine-per-user, weak fan-out.** Server mode caps at 32 sessions on one
+262	  box; this is "a developer running parallel agents," not "a workspace serving
+263	  many concurrent collaborators."
+264	
+265	**Verdict:** the local terminal-shared model is **strategically central as a
+266	first-class, possibly headline, mode — but should not be the only runtime.** It
+267	is the right model for the "power user wiring their real project to the
+268	workspace" story and is the strongest differentiator, but it must be backed by a
+269	cloud path (Agent SDK in our own sandbox, or Managed Agents) for users without a
+270	local Claude Code, for always-on/async work, and for clean SaaS billing.
+271	
+272	---
+273	
+274	## Invocation & visibility UX
+275	
+276	### Invocation
+277	- **`@`-mention an agent:** in our comment/discussion model, an `@agent` mention
+278	  is the trigger. The handler materialises the relevant doc(s) + the comment
+279	  thread context and dispatches an agent turn. For the cloud path: start/resume a
+280	  sandbox session (Agent SDK / Managed Agents) seeded with the thread as the
+281	  prompt. For the local path: POST a `notifications/claude/channel` event
+282	  (`meta: { doc_id, comment_id, author }`) to the user's channel listener; the
+283	  `<channel>` tag carries the mention text.
+284	- **Separate AI chat stream:** a dedicated panel maps to a long-lived agent
+285	  **session** (SDK `resume`/`ClaudeSDKClient`, Managed Agents session, or a
+286	  two-way channel chat bridge). Multi-turn context is preserved by the session
+287	  abstraction in every path.
+288	- **Steering/interrupt:** Managed Agents support send-more-events + interrupt
+289	  mid-run; the SDK supports streaming-input multi-turn; both let a collaborator
+290	  redirect the agent without restarting.
+291	
+292	### Making agent work visible (Claude Code as reference UX)
+293	The reference behaviors to replicate, and the wire formats that enable them:
+294	- **Stream the agent's reasoning + actions, not just the final answer.** The
+295	  `stream-json` / SDK partial-message stream emits, in order: session init,
+296	  token-delta text, **tool calls** (e.g. `Edit` with file + patch), **tool
+297	  results**, permission requests, retries, and a final result with cost. Render
+298	  these as a live activity feed ("reading auth.md", "editing section 3",
+299	  "running tests") — this is precisely how Claude Code surfaces its own work.
+300	- **Show file diffs.** Claude Code on the web shows a per-session `+N -M` diff
+301	  indicator opening a diff view with **inline comments you send back to the
+302	  agent**. We should mirror this: capture each `Edit`/`Write` tool call as a diff
+303	  hunk against the doc and render it inline in the collaborative doc, with
+304	  accept/reject and comment-to-agent affordances.
+305	- **Attribute the agent as a participant.** Claude appears as a labeled actor
+306	  (e.g. PR replies "posted under your account but labeled as Claude Code"). In a
+307	  multiplayer doc, the agent should be a **presence cursor / avatar** like any
+308	  collaborator, with its edits attributed and its activity in the presence layer.
+309	- **Audit trail.** Every stream event carries `session_id`; persist the stream as
+310	  the agent's transcript so any collaborator can replay "exactly what the agent
+311	  did," and link artifacts back (Claude-on-web exposes a transcript URL +
+312	  `CLAUDE_CODE_REMOTE_SESSION_ID`).
+313	- **Approvals in the UI.** Surface `PreToolUse` / permission-request events as
+314	  inline approve/deny prompts (acceptEdits for low-risk, explicit approval for
+315	  `Bash`/network). Channels' permission-relay shows this exact pattern remotely.
+316	
+317	**Transport for fan-out to collaborators:** the agent stream (whatever path
+318	produced it) is normalised into an event stream our backend pushes to all
+319	viewers over WebSocket/SSE — the same realtime layer used for presence and doc
+320	sync. Note the emerging **AG-UI protocol** (CopilotKit) standardises exactly this
+321	agent→UI event vocabulary (~16 typed events: lifecycle, text deltas, tool calls,
+322	state patches, approval pauses); worth tracking as a possible normalised internal
+323	schema so we aren't locked to Claude's `stream-json` shape. **Liveblocks** is a
+324	candidate off-the-shelf realtime/presence backbone for both human and agent
+325	actors. (Both are corroboration of the pattern, not Anthropic-official.)
+326	
+327	---
+328	
+329	## Recommended direction
+330	
+331	1. **Two runtimes behind one agent abstraction.** Define an internal
+332	   "AgentRunner" interface that yields a normalised event stream (tool calls,
+333	   text deltas, diffs, permission requests, result) regardless of backend.
+334	   Implement two runners first:
+335	   - **Cloud runner (default / always-on):** Claude **Agent SDK** running inside
+336	     an **E2B (Firecracker) sandbox**, one session per active doc/task, with a
+337	     default-deny egress allowlist, secrets brokered via proxy, and a
+338	     snapshot-on-idle / reap lifecycle for cost control. This is the SaaS-clean,
+339	     API-key-billed, isolation-strong baseline that works for every user.
+340	   - **Local runner (differentiator / power user):** a **custom Channel** (MCP
+341	     server, local HTTP listener on `127.0.0.1`) that the workspace POSTs
+342	     discussion/comment/`@mention` events to, plus a **reply tool** and
+343	     **permission relay** to stream results/diffs and request approvals. Pair
+344	     with **Remote Control server mode + `--spawn worktree`** for parallel,
+345	     non-colliding sessions. Gate strictly on sender identity + pairing.
+346	2. **Normalise on a Claude `stream-json`-derived event schema** (consider
+347	   aligning to AG-UI's vocabulary) and fan it out over the existing realtime
+348	   layer so agent activity is a first-class presence participant with a live
+349	   activity feed, inline diffs, attribution, approvals, and a replayable
+350	   transcript.
+351	3. **Treat Managed Agents (beta) as the fast path to a hosted runner** if we want
+352	   to avoid building sandbox+session infra ourselves initially — accept the
+353	   ZDR/HIPAA-ineligibility and beta-header caveats, and keep the Agent-SDK runner
+354	   as the controllable production target.
+355	4. **Use Claude Code on the web as the UX north star** for diff review,
+356	   inline-comment-to-agent, session sharing, and auto-fix-from-events — but do
+357	   **not** assume it as our backend (GitHub-shaped, research preview).
+358	5. **Position local terminal-shared as a headline mode, not the foundation.** Ship
+359	   the cloud runner first (works for everyone, clean billing), then layer the
+360	   local runner as the high-trust, real-environment power feature.
+361	
+362	---
+363	
+364	## Key decisions & risks
+365	
+366	- **Decision: sandbox provider & isolation tier.** E2B (Firecracker, strongest
+367	  isolation, AI-agent-native) vs Daytona (fastest cold start, container kernel
+368	  sharing) vs Modal (gVisor + GPU). Recommend **E2B** for the untrusted-code
+369	  boundary; revisit Daytona if per-turn cold-start cost dominates.
+370	- **Decision: own the agent loop (Agent SDK) vs hand it to Anthropic (Managed
+371	  Agents).** Control/ZDR vs speed-to-build. Recommend SDK-in-our-sandbox for
+372	  production control, Managed Agents as an accelerator/fallback.
+373	- **Decision: how far to lean on the local model.** First-class mode vs
+374	  foundation. Recommend first-class-but-not-sole.
+375	- **Risk — research-preview dependence.** Channels, Remote Control, and
+376	  Claude-on-web are all research preview; `--channels` flag/protocol "may change
+377	  based on feedback." The local model's primitives could shift under us.
+378	- **Risk — prompt injection.** Discussions/comments are *untrusted user input fed
+379	  to an agent with edit + shell tools.* Channels docs are blunt: ungated input is
+380	  an injection vector. Mitigations: sender gating, default-deny egress, tool
+381	  allowlists, `PreToolUse` policy hooks, human approval for `Bash`/network, and
+382	  scoping the agent's writable paths.
+383	- **Risk — auth/billing fork.** Cloud paths bill on API key; local Channels/Remote
+384	  Control require claude.ai subscription / Console auth and reject API keys (RC)
+385	  and third-party providers. Two distinct auth + billing stories to design for;
+386	  Anthropic forbids reselling claude.ai login.
+387	- **Risk — sandbox cost runaway.** Billing is per-vCPU-second of uptime, not
+388	  tokens. Idle sandboxes leak money; need an aggressive lifecycle/reaper.
+389	- **Risk — data residency / retention.** Even network-None sandboxes can exfil via
+390	  the model channel; Managed Agents retains session state server-side (no ZDR).
+391	- **Risk — liveness for local model.** Sleep/network-drop kills local sessions;
+392	  unsuitable as the only runtime for team-wide always-on agents.
+393	- **Risk — doc⇄filesystem impedance.** Agents edit files; the workspace stores a
+394	  (probably CRDT) rich document. The diff-capture-and-merge layer is non-trivial
+395	  net-new engineering and is on the critical path for *every* agent path.
+396	
+397	---
+398	
+399	## Open questions
+400	
+401	1. **Doc representation:** are workspace documents backed by real files/a repo
+402	   (favors local model + Claude-on-web patterns) or an abstract CRDT doc model
+403	   (needs a file-materialisation/merge shim)? This decides how natural each path
+404	   is.
+405	2. **Concurrent agent + human edits:** how do agent diffs merge with live human
+406	   edits in the CRDT — agent works on a snapshot/worktree then 3-way merges, or
+407	   edits live? (Claude-on-web uses a per-session branch; Remote Control offers
+408	   `--spawn worktree`.)
+409	3. **Approval policy:** which agent actions auto-apply (`acceptEdits` for doc
+410	   edits?) vs require human approval (`Bash`, network, deletes)? Per-workspace or
+411	   per-user config?
+412	4. **Local model auth:** can we get our custom channel onto Anthropic's
+413	   `allowedChannelPlugins` allowlist, or do power users self-enable with the
+414	   dev flag? Does requiring a claude.ai subscription for local mode fragment our
+415	   user base unacceptably?
+416	5. **Managed Agents fit:** is the beta's retention model (no ZDR/HIPAA) a blocker
+417	   for target customers? Does its SSE event stream carry enough granularity
+418	   (tool calls, diffs) for our visibility UX?
+419	6. **Sandbox lifecycle/cost target:** session-per-doc vs session-per-task vs
+420	   pooled warm sandboxes; snapshot/pause cadence; acceptable cost per agent turn.
+421	7. **Standardised event schema:** adopt AG-UI as the internal normalised agent→UI
+422	   event format, or hand-roll from Claude `stream-json`?
+423	8. **Multi-agent:** do we expose Claude Code subagents/agent-teams to users, and
+424	   how is *their* work surfaced (the SDK tags subagent messages with
+425	   `parent_tool_use_id`)?
+426	
+427	---
+428	
+429	## Sources
+430	
+431	Official Anthropic / Claude Code docs (primary, current 2026):
+432	- Agent SDK overview — https://code.claude.com/docs/en/agent-sdk/overview
+433	- Run Claude Code programmatically (headless) — https://code.claude.com/docs/en/headless
+434	- Streaming output (Agent SDK) — https://platform.claude.com/docs/en/agent-sdk/streaming-output
+435	- Streaming vs single mode — https://platform.claude.com/docs/en/agent-sdk/streaming-vs-single-mode
+436	- Channels — https://code.claude.com/docs/en/channels
+437	- Channels reference (build your own / protocol) — https://code.claude.com/docs/en/channels-reference
+438	- Remote Control — https://code.claude.com/docs/en/remote-control
+439	- Claude Code on the web — https://code.claude.com/docs/en/claude-code-on-the-web
+440	- Managed Agents overview — https://platform.claude.com/docs/en/managed-agents/overview
+441	- Claude Agent SDK Python repo — https://github.com/anthropics/claude-agent-sdk-python
+442	- Official channel plugins (Telegram/Discord/iMessage/fakechat) — https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins
+443	- Use the Agent SDK with your Claude plan (billing change 2026-06-15) — https://support.claude.com/en/articles/15036540
+444	
+445	Sandbox landscape (secondary, 2026):
+446	- Daytona vs E2B (Northflank) — https://northflank.com/blog/daytona-vs-e2b-ai-code-execution-sandboxes
+447	- E2B vs Modal (Northflank) — https://northflank.com/blog/e2b-vs-modal
+448	- Daytona vs E2B vs Modal vs Vercel (StartupHub) — https://www.startuphub.ai/ai-news/artificial-intelligence/2026/daytona-vs-e2b-vs-modal-vs-vercel-sandbox-2026
+449	- AI Code Sandbox Benchmark 2026 (Superagent) — https://www.superagent.sh/blog/ai-code-sandbox-benchmark-2026
+450	- E2B vs Daytona (ZenML) — https://www.zenml.io/blog/e2b-vs-daytona
+451	- Top AI code sandbox products (Modal) — https://modal.com/blog/top-code-agent-sandbox-products
+452	- AI agent sandbox setup guide (Spheron) — https://www.spheron.network/blog/ai-agent-code-execution-sandbox-e2b-daytona-firecracker/
+453	
+454	Agent→UI streaming / multiplayer (secondary):
+455	- AG-UI protocol — https://docs.ag-ui.com/introduction ; https://www.copilotkit.ai/blog/introducing-ag-ui-the-protocol-where-agents-meet-users
+456	- Liveblocks (realtime/presence for apps + agents) — https://liveblocks.io/
+457	- Dust (multiplayer human-agent workspace) — https://dust.tt/
+458
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:34Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:35Z)**_
+
+Rich pre-work. Let me read the second scratch file and the template/seed references before creating the file.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:36Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research-scratch/ai-agents-channels-equivalents.md`
+
+```text
+1	# Research: Channels-equivalents in other coding agents (Collaborate epic / ai-agents)
+2	
+3	Date: 2026-06-06. Standalone scratch research. Sources cited inline + at the bottom.
+4	
+5	Question: **do other coding agents / agent frameworks support a concept similar to
+6	Claude Code "Channels"** — connecting an external/shared/cloud session to a
+7	*locally-running* agent in the user's own terminal/environment, with the three
+8	properties that make Channels distinctive: (1) **push-in of external events** into a
+9	running local session, (2) a **reply path** back out, and (3) a **permission/approval
+10	relay**? And which protocols could implement the pattern generically even where no
+11	product ships it.
+12	
+13	---
+14	
+15	## What "Channels" is — the bar to match
+16	
+17	A Claude Code **channel** is an **MCP server that runs on the same machine as Claude
+18	Code**, spawned by Claude Code as a **stdio subprocess**. It is the bridge between
+19	external systems and a *running* local session. Four ingredients define it
+20	(all from the official reference, https://code.claude.com/docs/en/channels-reference):
+21	
+22	1. **Push-in (inbound) of external events.** The server declares
+23	   `capabilities.experimental['claude/channel'] = {}` and emits
+24	   `notifications/claude/channel` with `{ content, meta }`. Claude receives it
+25	   in-context as `<channel source="..." key="val">content</channel>`. Transports
+26	   shown: poll a chat platform (Telegram/Discord) **or run a local HTTP listener on
+27	   `127.0.0.1`** and forward POSTs (a webhook/`curl`-able receiver). Events arrive
+28	   **only while the session is open**; they queue and are delivered on the next turn.
+29	2. **Reply path (outbound).** A two-way channel exposes a standard MCP **reply tool**
+30	   (`reply(chat_id, text)`); Claude calls it to send results back through the server.
+31	3. **Permission relay.** Declaring `capabilities.experimental['claude/channel/permission']`
+32	   makes Claude Code forward tool-approval prompts
+33	   (`notifications/claude/channel/permission_request` with `request_id`, `tool_name`,
+34	   `description`, `input_preview`) to the channel; the server returns
+35	   `notifications/claude/channel/permission` with `behavior: allow|deny`, applied if the
+36	   `request_id` matches an open request. The local terminal dialog stays open in
+37	   parallel; first answer wins. This lets a **remote** person approve/deny a tool call.
+38	4. **Sender-gated trust.** An ungated channel is "a prompt injection vector"; the docs
+39	   require gating on **sender identity** (allowlist), bootstrapped via a pairing-code
+40	   flow. Research preview; custom channels need `--dangerously-load-development-channels`;
+41	   org policy `channelsEnabled` off by default on Team/Enterprise.
+42	
+43	Note the **complementary** feature, **Remote Control** (`claude remote-control` / `/rc`,
+44	shipped 2026-02-25, https://code.claude.com/docs/en/remote-control): the local Claude
+45	Code process makes an **outbound HTTPS** connection to the Anthropic API and **polls**
+46	for instructions (no inbound port), so a phone/browser can drive the *same* local
+47	session; code/secrets/MCP stay local; one remote connection per session; ~10-min outage
+48	times it out. Channels = "external systems push events into my local agent"; Remote
+49	Control = "I drive my local agent from another device, relayed via Anthropic."
+50	
+51	So the precise bar a competitor must clear to be a *true* equivalent: a documented
+52	contract by which an **external/remote/shared system pushes events into an agent running
+53	in the user's own local environment**, gets **structured replies**, and can **relay
+54	permission decisions** — without the agent's execution leaving the user's machine.
+55	
+56	---
+57	
+58	## Per-tool survey
+59	
+60	### Group A — Has a real, channels-like equivalent (remote/external → local running agent, push-in + reply + approval)
+61	
+62	| Tool | Mechanism | Push-in | Reply | Permission relay | Runs on user's machine | Maturity |
+63	|---|---|---|---|---|---|---|
+64	| **Roo Code + `roocode-mcp-server`** | Community MCP server exposing the running Roo Code VS Code extension as MCP tools | Yes (`roocode_start_task`, `roocode_send_message`) | Yes (status + message history, SSE notifications) | **Yes** (`roocode_approve_action` / `roocode_deny_action`) | Yes (local VS Code instance) | **Community / early-stage** (localhost-only; ~0 stars; not battle-tested) |
+65	| **Claude Code Remote Control** | (reference; same vendor) outbound-relayed drive of local session | drive, not arbitrary push | yes | implicit (you act in-session) | Yes | Research preview |
+66	
+67	**Roo Code is the closest third-party analogue found.** The `roocode-mcp-server`
+68	(https://github.com/ResonanceGroup/roocode-mcp-server) is an MCP server that "allows
+69	remote control of a running RooCode instance within VSCode": external MCP clients can
+70	start tasks, send messages, **monitor task state via SSE notifications or polling**, and
+71	crucially **approve or deny** file operations / command executions remotely
+72	(`roocode_approve_action`/`roocode_deny_action`) instead of requiring local interaction.
+73	That is push-in + reply/status + permission relay into a locally-running agent — the same
+74	shape as Channels. The difference is maturity and provenance: it is a single-author,
+75	localhost-only community project, not a vendor-documented protocol. (Roo Code's own
+76	remote/headless story otherwise points users at the paid **Roo Code Cloud**.)
+77	
+78	### Group B — Partial (some ingredients, but not the full remote→local push-in+reply+permission contract)
+79	
+80	| Tool | What it has | Missing vs Channels |
+81	|---|---|---|
+82	| **OpenAI Codex** | Shared state across CLI / IDE / Cloud; `codex cloud` to triage/launch/apply cloud tasks from the terminal; `codex cloud exec --env`. | The bridge is **cloud↔local handoff of tasks/diffs**, not external events pushed into a *running* local session with a reply tool + permission relay. Execution moves between surfaces; no "POST an event into my live local agent" contract. |
+83	| **GitHub Copilot CLI** | `/delegate` (or `&` prefix) pushes a task to the **cloud** coding agent; `/resume` switches between local and remote sessions; supports local+remote MCP servers. | Direction is **local→cloud delegate** then resume; the cloud agent runs on GitHub infra and returns a PR. No external-event push-in into the *local* CLI session, no remote permission relay into it. |
+84	| **Cursor** | Cloud/background agents + **local↔cloud handoff** (one-click bring a cloud agent's work to local for iteration), Cloud Agents **REST API + webhooks**, `@cursor/sdk`. | Cloud agents run **exclusively in Cursor's VMs**, not the user's machine; handoff is **PR/branch + artifacts**, explicitly *not* an event-stream/approval relay into a local agent. Webhooks notify *you about cloud agents*, not push events into a local one. |
+85	| **Aider** | `--watch-files` turns IDE/editor comments (`AI!`/`AI?`) into instructions; scriptable via CLI/Python; runs fine over SSH+tmux. | Triggers come from **local files the user edits**, not a remote/external event push with a reply+permission contract. "Remote" = run the CLI on a remote box via SSH; no orchestrator→agent event channel. |
+86	| **OpenHands** | Runtime is a **sandboxed action-execution server over REST** (Action→Observation loop); `RemoteRuntime`/`APIRemoteWorkspace` let the backend drive a **remote** runtime over HTTP. | Architecture is **orchestrator drives a (usually remote) sandbox**, the inverse of "external pushes into the user's local agent." Could be configured local (`LocalRuntime`), but it's the OpenHands backend in control, not a third-party event-push + permission-relay contract. |
+87	| **Zed external agents (ACP)** | Zed **spawns the agent as a local subprocess over stdio**; two-way ACP messaging; **tool-permission forwarding** (Zed approves the agent's tool calls). | The *editor* (local client) drives a *local* agent; there is no remote/cloud orchestrator pushing events in, and approvals are local-user, not relayed to a remote device. (ACP as a protocol could enable more — see Protocols.) |
+88	
+89	### Group C — None (cloud-VM agent or local-only, no remote→local push-in bridge)
+90	
+91	| Tool | Model | Why no equivalent |
+92	|---|---|---|
+93	| **Google Jules** | Async **cloud-VM** agent: task pool → ephemeral Google VM → PR. Driven via Jules UI, GitHub-issue mention, **Jules API**, or `/jules` in Gemini CLI. | Everything runs in Google's cloud; you delegate and get a PR. No live local session to push into, no remote permission relay into a local agent. |
+94	| **Gemini CLI (core)** | Local terminal agent; also an **ACP client** (can host other agents) and the ACP reference agent. | No documented external-event push-in / reply / permission-relay-to-remote contract of its own; the Jules extension just delegates to cloud. |
+95	| **Devin (Cognition)** | Autonomous **cloud** agent (Slack/web/API triggers). | Cloud-hosted; not a local-terminal-shared model. |
+96	| **Sourcegraph Amp** | CLI + IDE agent; ACP-compatible per ACP registry. | No documented channels-equivalent; ACP integration is editor↔agent, local. |
+97	| **Continue.dev** | IDE/CLI assistant + MCP client; "agent" mode. | Consumes MCP tools; no documented inbound-event-push + reply + permission-relay-into-a-running-session contract. |
+98	| **Cline** | VS Code agent; can run **headless in CI** (GitHub Actions/GitLab). | Core functionality is **GUI-only**; an open discussion (cline#2622) *requests* exactly an external HTTP/WebSocket control API — i.e. it does **not** exist yet in core. Headless-in-CI is one-shot, not a live remote→local bridge. |
+99	
+100	---
+101	
+102	## Protocol-level enablers (could implement a "channels equivalent" generically)
+103	
+104	The key realisation: **Channels is essentially "MCP server-initiated notifications +
+105	tools + a custom permission-relay extension, over stdio, into a running agent."** Several
+106	open protocols provide some or all of those primitives; whether they reach the *full* bar
+107	depends on transport direction and whether a permission-relay convention exists.
+108	
+109	- **MCP (Model Context Protocol)** — the substrate Channels itself is built on. Base MCP
+110	  already has **server→client notifications**, **tools**, **elicitation**, and (over
+111	  Streamable HTTP/SSE) network transports. Channels adds three Claude-Code-specific
+112	  extensions on top: the `claude/channel` capability, the `notifications/claude/channel`
+113	  method, and the `claude/channel/permission` relay. **Any MCP-capable agent could
+114	  implement the same pattern** — push external events as server notifications, expose a
+115	  reply tool, and (the only non-standard bit) define a permission-relay notification pair.
+116	  The `roocode-mcp-server` is essentially a worked example of doing exactly this for a
+117	  different agent. So the pattern is **portable, not Anthropic-proprietary** — but the
+118	  permission-relay convention is bespoke per agent today.
+119	- **A2A (Agent2Agent)** — now v1.0, Linux Foundation governed (merged with IBM's ACP).
+120	  Agent↔agent over JSON-RPC/HTTP with **SSE streaming + server-initiated push
+121	  notifications to a client webhook** for long-running/disconnected tasks, plus
+122	  task-management states that explicitly accommodate **human-in-the-loop / input-required**.
+123	  A2A is the strongest *protocol* match for "remote orchestrator ↔ agent with push +
+124	  reply + approval," but it's **agent-to-agent service interop**, not "push into the
+125	  user's *local terminal* session"; you'd model the local agent as an A2A server, which
+126	  is heavier than a stdio MCP subprocess and isn't how any local coding agent ships today.
+127	- **ACP (Agent Client Protocol, Zed + JetBrains)** — JSON-RPC 2.0, today **editor spawns
+128	  agent as a local stdio subprocess**; two-way; includes **tool-permission forwarding**
+129	  (the client approves the agent's tool calls — a real approval primitive). Direction is
+130	  **local editor → local agent**, the *inverse* of remote→local push-in. But: a
+131	  **Streamable-HTTP transport is a roadmap proposal** (agent exposes one HTTP endpoint,
+132	  client connects over HTTP, SSE back), and **ACP proxy chains / SSH-remote agents** are
+133	  documented patterns. So ACP *could* grow into a remote-orchestrator-drives-local-agent
+134	  bridge with built-in permission relay — closer in spirit to Channels than any other
+135	  open protocol — but the productised reality today is local-only.
+136	- **AG-UI (CopilotKit)** — standardises the **agent→UI event stream** (~16 typed events:
+137	  lifecycle, text deltas, tool calls, state patches, **approval pauses**). It's the
+138	  *visibility/approval-surfacing* half (great for fanning agent activity + approvals to
+139	  collaborators) but **not** an inbound-event-push transport into a local agent.
+140	- **LangGraph / AutoGen / CrewAI** — all have **human-in-the-loop / interrupt** hooks and
+141	  (LangGraph) durable interrupt-and-resume; some support remote execution. These let you
+142	  *build* an orchestrator that pauses for approval, but they are frameworks for agents
+143	  *you* host, not a contract for pushing into someone else's **local** coding agent.
+144	
+145	---
+146	
+147	## Assessment — is Claude Code Channels genuinely differentiated?
+148	
+149	**As a shipped, vendor-documented product feature: yes, it is currently distinctive.** Of
+150	the major commercial coding agents (Codex, Copilot, Cursor, Jules, Devin), **none ships a
+151	feature whose purpose is "let an external system push events into a *running, local* agent
+152	session, with a reply tool and a remote permission-approval relay, while execution stays
+153	on the user's machine."** Their "remote" stories are the opposite vector: **local→cloud
+154	delegation** (Copilot `/delegate`, Codex `codex cloud`, Cursor/Jules/Devin cloud VMs) that
+155	returns a **PR**. An independent comparison reached the same conclusion against OpenCode:
+156	"I did not find a documented equivalent to what Claude Code Channels now provides"
+157	(opuslon.com).
+158	
+159	**As a pattern / protocol primitive: it is becoming common and is not proprietary magic.**
+160	Channels is "MCP notifications + a tool + a small permission-relay extension over stdio."
+161	The exact pattern has already been independently re-created for Roo Code
+162	(`roocode-mcp-server`: push tasks, monitor via SSE, remote approve/deny). MCP, A2A, and
+163	(prospectively) ACP-over-HTTP all supply the transport + push + approval ingredients. So
+164	the *differentiation is in the packaging and trust model* — first-party, sender-gated,
+165	pairing-bootstrapped, org-policy-gated, with a permission relay that runs in parallel with
+166	the local dialog — not in any capability only Anthropic could build.
+167	
+168	Net: **Claude Code Channels is the clearest first-party expression of the pattern, Roo
+169	Code's MCP-server is the only third-party analogue that hits all three ingredients (but is
+170	immature/community), and the pattern is otherwise reproducible on open protocols (MCP
+171	today; A2A/ACP-HTTP as it matures).** The cloud-agent crowd is on a different axis
+172	(cloud-VM + PR) and is not a comparator for the local-shared model at all.
+173	
+174	---
+175	
+176	## Implications for the epic's ai-agents topic
+177	
+178	- The existing ai-agents research positions the **local terminal-shared (Channels) model
+179	  as a headline differentiator backed by a cloud runner**. This survey supports that:
+180	  picking Channels gives us the **most mature first-party** instance of a pattern
+181	  competitors largely *don't* offer in product form — a genuine "your real environment,
+182	  remote-driven, with approvals" story.
+183	- **It is not a moat at the capability level.** Because the pattern is just MCP
+184	  notifications + tool + a permission-relay convention, a sufficiently motivated competitor
+185	  (or we ourselves, for a non-Claude agent) can replicate it. The Roo Code MCP server
+186	  proves it. So the differentiation we'd be buying is Anthropic's *packaging/trust model*,
+187	  not exclusivity.
+188	- **Portability hedge:** if we want the same "push discussion/comment events into a local
+189	  agent + reply + approve" UX to work across *multiple* agents (not just Claude Code), the
+190	  reusable substrate is **MCP** (push via server notifications, reply tool, custom
+191	  approval notification) and possibly **ACP** once its HTTP transport lands. AG-UI remains
+192	  the right normalised **agent→collaborators** event vocabulary for the visibility/approval
+193	  surface regardless of which inbound bridge we use.
+194	- **A2A is the closest open protocol to the full contract** (push + reply + webhook +
+195	  human-in-the-loop states) but models the local agent as a network service — heavier than
+196	  a stdio channel and not how local coding agents ship; track it rather than adopt now.
+197	
+198	---
+199	
+200	## Open questions
+201	
+202	1. Does the `roocode-mcp-server` approach generalise enough to be a *vendor-neutral*
+203	   "channels shim" we could maintain for non-Claude agents (Roo, Cline-if-it-ships-an-API,
+204	   Continue), or is it too tied to Roo Code's extension API?
+205	2. Will ACP's **Streamable-HTTP transport** (roadmap) plus its tool-permission forwarding
+206	   make ACP a true cross-editor channels-equivalent — and is Zed/JetBrains likely to add a
+207	   remote-orchestrator-drives-local-agent mode?
+208	3. Is there an emerging **standard permission-relay convention** (the one genuinely
+209	   non-standard part of Channels), or will every agent keep a bespoke approve/deny method?
+210	4. Cline's requested external control API (cline#2622) — is it on a roadmap? If it ships, a
+211	   second mature third-party analogue appears.
+212	5. For our multi-tenant SaaS, does any competitor's bridge avoid Channels' auth constraint
+213	   (claude.ai subscription / Console key, not Bedrock/Vertex)? (Roo's community server has
+214	   no such constraint but inherits Roo's own model auth.)
+215	
+216	---
+217	
+218	## Sources
+219	
+220	Claude Code (the bar):
+221	- Channels reference (protocol/contract) — https://code.claude.com/docs/en/channels-reference
+222	- Channels overview — https://code.claude.com/docs/en/channels
+223	- Remote Control — https://code.claude.com/docs/en/remote-control
+224	- Channels vs OpenCode (independent comparison) — https://opuslon.com/en/blog/claude-code-channels-vs-opencode
+225	- Channels permission-relay bug (corroborates mechanism) — https://github.com/anthropics/claude-code/issues/40064
+226	
+227	OpenAI Codex:
+228	- Codex CLI features (`codex cloud`, `codex cloud exec`) — https://developers.openai.com/codex/cli/features
+229	- Codex Web/Cloud — https://developers.openai.com/codex/cloud
+230	
+231	GitHub Copilot:
+232	- Copilot CLI GA (delegate / autopilot / resume) — https://github.blog/changelog/2026-02-25-github-copilot-cli-is-now-generally-available/
+233	- Delegate to Copilot coding agent — https://github.blog/changelog/2025-10-28-github-copilot-cli-use-custom-agents-and-delegate-to-copilot-coding-agent/
+234	- Copilot cloud agent (VS Code) — https://code.visualstudio.com/docs/copilot/copilot-cloud-agent
+235	
+236	Cursor:
+237	- Cloud Agents (cloud-VM execution, PR handoff) — https://cursor.com/docs/cloud-agent
+238	- Cloud Agents API endpoints — https://cursor.com/docs/cloud-agent/api/endpoints
+239	- Cloud Agent webhooks — https://cursor.com/docs/cloud-agent/api/webhooks
+240	
+241	Aider:
+242	- Watch-files / IDE integration — https://aider.chat/docs/usage/watch.html
+243	- FAQ (remote over SSH) — https://aider.chat/docs/faq.html
+244	
+245	Cline / Roo Code:
+246	- Roo Code MCP remote-control server (closest analogue) — https://github.com/ResonanceGroup/roocode-mcp-server
+247	- Cline: expose API/CLI for remote control (open request) — https://github.com/cline/cline/discussions/2622
+248	- Build a remote RooCode agent for cloud workflows — https://medium.com/@justinduy/how-to-build-your-own-remote-code-agent-with-roocode-for-cloud-workflows-0db9027cff51
+249	
+250	Jules / Gemini / OpenHands:
+251	- Jules extension for Gemini CLI — https://developers.googleblog.com/en/introducing-the-jules-extension-for-gemini-cli/
+252	- Jules async architecture — https://www.digitalapplied.com/blog/google-jules-gemini-async-coding-agent-guide
+253	- OpenHands runtime architecture (REST action server, remote runtime) — https://docs.openhands.dev/openhands/usage/architecture/runtime
+254	- OpenHands remote runtime — https://docs.all-hands.dev/modules/usage/runtimes/remote
+255	
+256	Protocols:
+257	- Zed external agents (ACP, local stdio subprocess, tool permissions) — https://zed.dev/docs/ai/external-agents
+258	- ACP spec / repo — https://github.com/agentclientprotocol/agent-client-protocol
+259	- ACP proxy chains (remote/extension patterns) — https://agentclientprotocol.com/rfds/proxy-chains
+260	- ACP intro (stdio today, HTTP transport on roadmap) — https://blog.marcnuri.com/agent-client-protocol-acp-introduction
+261	- A2A specification (SSE + push notifications + HITL states) — https://a2a-protocol.org/v0.2.6/specification/
+262	- A2A vs MCP / protocol convergence 2026 — https://zylos.ai/research/2026-03-26-agent-interoperability-protocols-mcp-a2a-acp-convergence
+263	- AG-UI (agent→UI events, approval pauses) — https://docs.ag-ui.com/introduction
+264
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:36Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/template.md`
+
+```text
+1	# Research Document Template
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	Use this template when creating research documents.
+8	
+9	## Template
+10	
+11	```markdown
+12	# Research: {Title}
+13	
+14	Brief description of what this research covers and what prompted it.
+15	
+16	## Starting Point
+17	
+18	What we know so far:
+19	- {Initial thoughts or context from the user}
+20	- {Any constraints or existing knowledge}
+21	- {Where we're starting: technical, market, business, etc.}
+22	
+23	---
+24	
+25	{Content follows - freeform, managed by the skill}
+26	```
+27	
+28	## Notes
+29	
+30	- The "Starting Point" section captures context from the initial conversation
+31	- Content after that is intentionally unstructured - let themes emerge naturally
+32	- The skill handles content organization during sessions
+33	- Research status is tracked in the work unit manifest, not in the document
+34
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:40Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/seed-context.md`
+
+```text
+1	# Read the Work's Seed
+2	
+3	*Shared reference for the research, discussion, investigation, and scoping processing skills.*
+4	
+5	---
+6	
+7	The work unit's **seed** is its origin — a promoted inbox item, tracked in `manifest.seeds[]` and stored under `seeds/`.
+8	
+9	## Read the Seed
+10	
+11	```bash
+12	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} seeds
+13	```
+14	
+15	`get` returns empty on an absent field — treat empty as "no seed".
+16	
+17	#### If `work_type` is `epic` or there is no seed
+18	
+19	Nothing to read here. (For an epic, the seed surfaces per topic via the knowledge base, not here.)
+20	
+21	→ Return to caller.
+22	
+23	#### Otherwise
+24	
+25	Read each `seeds/{filename}.md` (paths are relative to `.workflows/{work_unit}/`) in full and use it to seed this phase. Don't dump it back to the user verbatim.
+26	
+27	→ Return to caller.
+28
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:54Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:09:54Z)**_
+
+Both scratch files are rich, current (mid-2026), and well-sourced. work_type is epic → seed-context is a no-op. Creating the research file, seeded from the handoff context and the harvested pre-work.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:10:53Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Research: AI Agents
+
+Cloud and local terminal-shared AI agents that edit collaborative documents from discussions and comments, with visible agent work (Claude Code as the reference UX). How agents are *run*, *invoked*, *made visible*, and *governed* — sitting downstream of the document-editing substrate and the versioning-and-git seam, and co-owning the agent edit/permission/attribution model with both.
+
+## Starting Point
+
+What we know so far:
+- **Prompted by:** Selected from the epic menu right after `versioning-and-git` concluded — deliberately, because `ai-agents` co-owns several threads just resolved there, so the context is fresh. Three topics now have completed research: `document-editing`, `chat`, `versioning-and-git`.
+- **Scope (discovery seed):** AI agents that modify documents based on discussions and comments, invoked by `@`-mentioning the agent or via a separate AI chat stream. Two deployment models: a **cloud-hosted** standard coding agent (sandbox/Lambda), and an agent running on the **user's own computer sharing their terminal**, connected to the session (e.g. via Claude Code **Channels**) — the latter flagged as **potentially central** to the whole system. Agent activity should be **visible** (Claude Code as the reference for surfacing agent work).
+- **Starting point:** technical feasibility and architecture — the agent runtime(s), invocation, visibility, and governance.
+- **Constraints:** carry forward the co-owned resolutions from `versioning-and-git` / `document-editing` rather than re-deriving; agent activity must be visible.
+- **Pre-work harvested:** two dedicated background passes — `research-scratch/ai-agents.md` (runtimes, sandboxes, Anthropic agent surfaces, visibility UX) and `research-scratch/ai-agents-channels-equivalents.md` (competitive survey of Channels-like primitives). Folded in below; full sourcing lives in those files.
+
+---
+
+## Harvest — established pre-work (carry forward)
+
+### H1. The runtime landscape — four concrete paths, two models
+
+"Edit the document from a discussion" decomposes, on every path, into: (1) materialise the doc(s) as files the agent can read/edit, (2) run an agent turn seeded with discussion/comment context, (3) capture the resulting diff, (4) merge it back into the collaborative doc model (the CRDT). **The unit of work for a coding agent is a filesystem + a shell, not a rich-text document** — paths differ mainly in *where step 2 runs* and *how much of the runtime we own*.
+
+| Path | Where the agent runs | Anthropic feature | Maturity |
+|---|---|---|---|
+| A. Self-hosted in our sandbox | Our cloud (E2B/Modal/Daytona/Lambda) | **Claude Agent SDK** | GA |
+| B. Anthropic-managed agent | Anthropic cloud | **Managed Agents** REST API | Beta |
+| C. Anthropic-hosted Claude Code | Anthropic cloud, GitHub-cloned | **Claude Code on the web** (`--remote`) | Research preview |
+| D. User's machine, shared into our session | User's laptop/CI | **Channels** + **Remote Control** | Research preview |
+
+A–C = the brief's "cloud-hosted coding agent." D = the "local terminal-shared agent." Channels is a **real, documented Claude Code feature** — the key finding for assessing the "central to the whole system" claim.
+
+### H2. Cloud runner — sandbox + harness
+
+- **Sandbox (runs untrusted agent-generated code → never the app server):** market consolidated on **E2B** (Firecracker microVM, strongest isolation, AI-agent-native, ~150ms cold start, pause preserves FS+memory), **Daytona** (containers, fastest cold start ~27–90ms, persistent workspaces), **Modal** (gVisor + GPU), raw **Lambda/Firecracker** (cheap, isolated, but 15-min cap, stateless). **Cost is per-vCPU-second of wall-clock uptime, not tokens** → idle sandboxes leak money; lifecycle/reaper policy is a real cost lever. Recommend E2B for the untrusted-code boundary.
+- **Harness inside the sandbox:** (1) **Claude Agent SDK** (recommended self-hosted — same loop/tools as Claude Code; `query()`/`ClaudeSDKClient`; `allowedTools`, `permissionMode`, `hooks`, `mcpServers`, session resume/fork; `includePartialMessages` streams token+tool events = the raw material for "visible agent work"; API-key billed; may say "Powered by Claude" but **not** brand as "Claude Code"). (2) **Headless `claude -p`** — same engine as subprocess; `--output-format stream-json` is essentially the **wire format for surfacing agent activity**. (3) **Managed Agents** (Anthropic runs loop+sandbox; stateful; steer/interrupt; SSE; but beta header, no ZDR/HIPAA, least control). (4) **Claude Code on the web** (`--remote`) — closest existing product to our UX (web diff/review with inline comments-to-Claude, session sharing, auto-fix-from-CI) but **GitHub/repo-shaped + research preview** → UX north star, not a drop-in backend.
+- **Cloud security model:** per-tenant microVM; default-deny egress allowlist; secrets brokered via proxy with short-lived scoped tokens (the GitHub-proxy pattern) — keep credentials *out* of the sandbox; every `Bash`/`Write`/`Edit` gated via `permissionMode`/`allowedTools` + `PreToolUse` hooks. Caveat: even network-"None" sandboxes can exfil via the model channel.
+
+### H3. Local terminal-shared runner — Channels + Remote Control
+
+The model flagged as potentially central; **directly supported and documented**.
+- **Channels** = an **MCP server spawned by Claude Code as a stdio subprocess** that pushes external events into the user's *already-running* local session and receives structured replies. Inbound: `notifications/claude/channel` with `{content, meta}` → Claude sees `<channel ...>content</channel>` (meta keys → tag attributes for routing: `doc_id`, `comment_id`…); transport = poll a chat platform **or** a local `127.0.0.1` HTTP listener (POST discussion/comment events). Outbound: a **reply tool**. **Permission relay:** Claude Code forwards tool-approval prompts to the channel; a remote collaborator/UI can approve/deny. **Trust:** ungated channel = prompt-injection vector → gate on **sender identity** + pairing-code bootstrap; org-gated (`channelsEnabled` off by default), custom channels need `--dangerously-load-development-channels` until allowlisted; needs claude.ai/Console auth (not Bedrock/Vertex).
+- **Remote Control** = local session registers with the Anthropic API and **polls outbound over HTTPS only** (no inbound port); phone/browser drive the *same* local session; nothing moves to cloud; relayed via Anthropic (not P2P); server mode hosts ≤32 sessions and can **`--spawn worktree` per session**. Requires claude.ai **subscription**; **rejects API keys**.
+- **Verdict (from pre-work):** strategically central as a **first-class, possibly headline mode — but not the sole runtime.** Limitations argue against sole reliance: **liveness coupling** (only while the laptop's awake/session open; ~10-min drop times out), **auth mismatch** (subscription/Console only, rejects API keys → bad basis for multi-tenant SaaS billing), **research-preview + org gating**, **weak fan-out** (≤32 sessions/box). Must be backed by a cloud runner for always-on/async work and clean billing.
+
+### H4. Channels' competitive position (channels-equivalents survey)
+
+- **As a shipped product feature: currently distinctive.** Of major commercial agents (Codex, Copilot, Cursor, Jules, Devin), **none ships "external system pushes events into a *running local* agent, with reply + remote permission relay, execution staying on the user's machine."** Their "remote" story is the opposite vector — **local→cloud delegation returning a PR**.
+- **As a pattern: not proprietary.** Channels ≈ "MCP server notifications + a reply tool + a small permission-relay extension over stdio." **Roo Code's `roocode-mcp-server`** is the one third-party analogue hitting all three ingredients (push-in + reply + remote approve/deny) — but community/immature. MCP (today), A2A (closest open protocol — push + reply + webhook + human-in-the-loop states, but models the agent as a network service), and ACP-over-HTTP (roadmap; editor↔agent permission forwarding exists) supply the ingredients.
+- **Implication:** picking Channels buys the **most mature first-party** instance of a pattern competitors largely don't offer — but the differentiation is Anthropic's **packaging/trust model, not a capability moat**. Portability hedge: **MCP** is the reusable substrate for a vendor-neutral "push events into a local agent + reply + approve" shim; **AG-UI** is the right normalised **agent→collaborators** event vocabulary regardless of inbound bridge.
+
+### H5. Invocation & visibility UX
+
+- **Invocation:** `@agent` mention in a comment/discussion → materialise doc(s) + thread context → dispatch an agent turn (cloud: start/resume sandbox session; local: POST a channel event). A **separate AI chat stream** maps to a long-lived agent **session** (SDK resume / Managed Agents session / channel chat bridge). Steering/interrupt supported on both.
+- **Visible agent work (Claude Code as reference):** stream reasoning+actions not just the final answer (the `stream-json`/SDK partial-message stream: init → token deltas → tool calls → tool results → permission requests → result-with-cost) rendered as a **live activity feed**; **inline file diffs** with accept/reject + comment-to-agent (mirrors Claude-on-web); **agent as a presence participant** (cursor/avatar, attributed edits); **replayable transcript** (every event carries `session_id`); **approvals surfaced inline**. Fan-out: normalise the agent stream into events pushed over the **same realtime layer** as presence/doc-sync. Track **AG-UI** (~16 typed agent→UI events) as a candidate normalised internal schema; **Liveblocks** as a candidate realtime backbone for human+agent actors.
+
+### H6. Co-owned with versioning-and-git / document-editing — carry forward, don't re-derive
+
+- **Agent edit model = propose-approve as a permission layer over the CRDT** (versioning-and-git R8). Agent edits are CRDT writes; propose-approve governs staged-pending-approval vs applied-directly — the Claude Code permission model (approve-each ↔ auto-approve). "Direct-write" and "propose-approve" are the same mechanism at two settings; this maps directly onto the SDK's `permissionMode`/`PreToolUse` and Channels' permission relay.
+- **One primary edit-capable agent per session; secondaries read-only / human-proxy** (document-editing F12) → no agent-vs-agent collisions in-session.
+- **Attribution = accountability, not authorship** (versioning-and-git R4): the responsible **human session owner** is accountable (commit author); agents ride as `Co-authored-by:`. Autonomous runs roll up to the owning human.
+- **Agents enter at two levels** (document-editing seam): *in-doc* agent edits the `Y.Doc` (level a); *terminal/filesystem* agent edits the worktree on disk (level b) and flows up via the git→CRDT (b)→(a) path. The cloud-runner-in-a-worktree and the local-Remote-Control-`--spawn worktree` are both **level-(b)** entries; an SDK/MCP agent writing the live doc is **level-(a)**.
+- **Agent permission tiers** (primary editor / read-only / proxy) = the agent-side slice of `access-control`'s RBAC (parked there).
+
+---
+
+## Open — what this pass might own
+
+The agenda to shape with the user (not exhaustive; let the session lead):
+
+1. **Runtime strategy** — ratify "two runtimes behind one `AgentRunner` abstraction" (cloud SDK-in-E2B as the always-on default; local Channels/Remote-Control as the headline power mode). Is the cloud runner the foundation and local the differentiator, or is local genuinely central as the brief leans?
+2. **The doc⇄filesystem impedance** — agents edit files; the workspace is a CRDT. This is the same seam as versioning-and-git's (b)→(a), now driven by agent diffs. Does an agent work on a worktree/snapshot then reconcile (like Remote Control `--spawn worktree`), or edit the live doc? How does this compose with the propose-approve permission layer (H6)?
+3. **Invocation model** — `@mention` vs separate AI chat stream vs both; one-shot vs long-lived session.
+4. **Visibility schema** — normalise on a `stream-json`-derived event format vs adopt **AG-UI**; how agent activity becomes a first-class presence participant on the existing realtime layer.
+5. **Governance / prompt-injection** — discussions/comments are *untrusted input fed to an agent with edit+shell tools*. Sender gating, default-deny egress, tool allowlists, `PreToolUse` policy, human approval for `Bash`/network, scoped writable paths.
+6. **Auth/billing fork** — cloud paths bill on API key; local Channels/Remote-Control need claude.ai subscription/Console auth and reject API keys. Two auth+billing stories; Anthropic forbids reselling claude.ai login.
+7. **Managed Agents as accelerator** — accept beta/no-ZDR to skip building sandbox+session infra initially?
+8. **Multi-agent** — expose subagents/agent-teams; how is *their* work surfaced (SDK tags subagent messages with `parent_tool_use_id`)? Ties to chat's secondary-agents and conversation-intelligence's agent-as-active-participant.
+
+---
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

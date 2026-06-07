@@ -1,0 +1,78 @@
+# Research: AI Agents
+
+Cloud and local terminal-shared AI agents that edit collaborative documents from discussions and comments, with visible agent work (Claude Code as the reference UX). How agents are *run*, *invoked*, *made visible*, and *governed* — sitting downstream of the document-editing substrate and the versioning-and-git seam, and co-owning the agent edit/permission/attribution model with both.
+
+## Starting Point
+
+What we know so far:
+- **Prompted by:** Selected from the epic menu right after `versioning-and-git` concluded — deliberately, because `ai-agents` co-owns several threads just resolved there, so the context is fresh. Three topics now have completed research: `document-editing`, `chat`, `versioning-and-git`.
+- **Scope (discovery seed):** AI agents that modify documents based on discussions and comments, invoked by `@`-mentioning the agent or via a separate AI chat stream. Two deployment models: a **cloud-hosted** standard coding agent (sandbox/Lambda), and an agent running on the **user's own computer sharing their terminal**, connected to the session (e.g. via Claude Code **Channels**) — the latter flagged as **potentially central** to the whole system. Agent activity should be **visible** (Claude Code as the reference for surfacing agent work).
+- **Starting point:** technical feasibility and architecture — the agent runtime(s), invocation, visibility, and governance.
+- **Constraints:** carry forward the co-owned resolutions from `versioning-and-git` / `document-editing` rather than re-deriving; agent activity must be visible.
+- **Pre-work harvested:** two dedicated background passes — `research-scratch/ai-agents.md` (runtimes, sandboxes, Anthropic agent surfaces, visibility UX) and `research-scratch/ai-agents-channels-equivalents.md` (competitive survey of Channels-like primitives). Folded in below; full sourcing lives in those files.
+
+---
+
+## Harvest — established pre-work (carry forward)
+
+### H1. The runtime landscape — four concrete paths, two models
+
+"Edit the document from a discussion" decomposes, on every path, into: (1) materialise the doc(s) as files the agent can read/edit, (2) run an agent turn seeded with discussion/comment context, (3) capture the resulting diff, (4) merge it back into the collaborative doc model (the CRDT). **The unit of work for a coding agent is a filesystem + a shell, not a rich-text document** — paths differ mainly in *where step 2 runs* and *how much of the runtime we own*.
+
+| Path | Where the agent runs | Anthropic feature | Maturity |
+|---|---|---|---|
+| A. Self-hosted in our sandbox | Our cloud (E2B/Modal/Daytona/Lambda) | **Claude Agent SDK** | GA |
+| B. Anthropic-managed agent | Anthropic cloud | **Managed Agents** REST API | Beta |
+| C. Anthropic-hosted Claude Code | Anthropic cloud, GitHub-cloned | **Claude Code on the web** (`--remote`) | Research preview |
+| D. User's machine, shared into our session | User's laptop/CI | **Channels** + **Remote Control** | Research preview |
+
+A–C = the brief's "cloud-hosted coding agent." D = the "local terminal-shared agent." Channels is a **real, documented Claude Code feature** — the key finding for assessing the "central to the whole system" claim.
+
+### H2. Cloud runner — sandbox + harness
+
+- **Sandbox (runs untrusted agent-generated code → never the app server):** market consolidated on **E2B** (Firecracker microVM, strongest isolation, AI-agent-native, ~150ms cold start, pause preserves FS+memory), **Daytona** (containers, fastest cold start ~27–90ms, persistent workspaces), **Modal** (gVisor + GPU), raw **Lambda/Firecracker** (cheap, isolated, but 15-min cap, stateless). **Cost is per-vCPU-second of wall-clock uptime, not tokens** → idle sandboxes leak money; lifecycle/reaper policy is a real cost lever. Recommend E2B for the untrusted-code boundary.
+- **Harness inside the sandbox:** (1) **Claude Agent SDK** (recommended self-hosted — same loop/tools as Claude Code; `query()`/`ClaudeSDKClient`; `allowedTools`, `permissionMode`, `hooks`, `mcpServers`, session resume/fork; `includePartialMessages` streams token+tool events = the raw material for "visible agent work"; API-key billed; may say "Powered by Claude" but **not** brand as "Claude Code"). (2) **Headless `claude -p`** — same engine as subprocess; `--output-format stream-json` is essentially the **wire format for surfacing agent activity**. (3) **Managed Agents** (Anthropic runs loop+sandbox; stateful; steer/interrupt; SSE; but beta header, no ZDR/HIPAA, least control). (4) **Claude Code on the web** (`--remote`) — closest existing product to our UX (web diff/review with inline comments-to-Claude, session sharing, auto-fix-from-CI) but **GitHub/repo-shaped + research preview** → UX north star, not a drop-in backend.
+- **Cloud security model:** per-tenant microVM; default-deny egress allowlist; secrets brokered via proxy with short-lived scoped tokens (the GitHub-proxy pattern) — keep credentials *out* of the sandbox; every `Bash`/`Write`/`Edit` gated via `permissionMode`/`allowedTools` + `PreToolUse` hooks. Caveat: even network-"None" sandboxes can exfil via the model channel.
+
+### H3. Local terminal-shared runner — Channels + Remote Control
+
+The model flagged as potentially central; **directly supported and documented**.
+- **Channels** = an **MCP server spawned by Claude Code as a stdio subprocess** that pushes external events into the user's *already-running* local session and receives structured replies. Inbound: `notifications/claude/channel` with `{content, meta}` → Claude sees `<channel ...>content</channel>` (meta keys → tag attributes for routing: `doc_id`, `comment_id`…); transport = poll a chat platform **or** a local `127.0.0.1` HTTP listener (POST discussion/comment events). Outbound: a **reply tool**. **Permission relay:** Claude Code forwards tool-approval prompts to the channel; a remote collaborator/UI can approve/deny. **Trust:** ungated channel = prompt-injection vector → gate on **sender identity** + pairing-code bootstrap; org-gated (`channelsEnabled` off by default), custom channels need `--dangerously-load-development-channels` until allowlisted; needs claude.ai/Console auth (not Bedrock/Vertex).
+- **Remote Control** = local session registers with the Anthropic API and **polls outbound over HTTPS only** (no inbound port); phone/browser drive the *same* local session; nothing moves to cloud; relayed via Anthropic (not P2P); server mode hosts ≤32 sessions and can **`--spawn worktree` per session**. Requires claude.ai **subscription**; **rejects API keys**.
+- **Verdict (from pre-work):** strategically central as a **first-class, possibly headline mode — but not the sole runtime.** Limitations argue against sole reliance: **liveness coupling** (only while the laptop's awake/session open; ~10-min drop times out), **auth mismatch** (subscription/Console only, rejects API keys → bad basis for multi-tenant SaaS billing), **research-preview + org gating**, **weak fan-out** (≤32 sessions/box). Must be backed by a cloud runner for always-on/async work and clean billing.
+
+### H4. Channels' competitive position (channels-equivalents survey)
+
+- **As a shipped product feature: currently distinctive.** Of major commercial agents (Codex, Copilot, Cursor, Jules, Devin), **none ships "external system pushes events into a *running local* agent, with reply + remote permission relay, execution staying on the user's machine."** Their "remote" story is the opposite vector — **local→cloud delegation returning a PR**.
+- **As a pattern: not proprietary.** Channels ≈ "MCP server notifications + a reply tool + a small permission-relay extension over stdio." **Roo Code's `roocode-mcp-server`** is the one third-party analogue hitting all three ingredients (push-in + reply + remote approve/deny) — but community/immature. MCP (today), A2A (closest open protocol — push + reply + webhook + human-in-the-loop states, but models the agent as a network service), and ACP-over-HTTP (roadmap; editor↔agent permission forwarding exists) supply the ingredients.
+- **Implication:** picking Channels buys the **most mature first-party** instance of a pattern competitors largely don't offer — but the differentiation is Anthropic's **packaging/trust model, not a capability moat**. Portability hedge: **MCP** is the reusable substrate for a vendor-neutral "push events into a local agent + reply + approve" shim; **AG-UI** is the right normalised **agent→collaborators** event vocabulary regardless of inbound bridge.
+
+### H5. Invocation & visibility UX
+
+- **Invocation:** `@agent` mention in a comment/discussion → materialise doc(s) + thread context → dispatch an agent turn (cloud: start/resume sandbox session; local: POST a channel event). A **separate AI chat stream** maps to a long-lived agent **session** (SDK resume / Managed Agents session / channel chat bridge). Steering/interrupt supported on both.
+- **Visible agent work (Claude Code as reference):** stream reasoning+actions not just the final answer (the `stream-json`/SDK partial-message stream: init → token deltas → tool calls → tool results → permission requests → result-with-cost) rendered as a **live activity feed**; **inline file diffs** with accept/reject + comment-to-agent (mirrors Claude-on-web); **agent as a presence participant** (cursor/avatar, attributed edits); **replayable transcript** (every event carries `session_id`); **approvals surfaced inline**. Fan-out: normalise the agent stream into events pushed over the **same realtime layer** as presence/doc-sync. Track **AG-UI** (~16 typed agent→UI events) as a candidate normalised internal schema; **Liveblocks** as a candidate realtime backbone for human+agent actors.
+
+### H6. Co-owned with versioning-and-git / document-editing — carry forward, don't re-derive
+
+- **Agent edit model = propose-approve as a permission layer over the CRDT** (versioning-and-git R8). Agent edits are CRDT writes; propose-approve governs staged-pending-approval vs applied-directly — the Claude Code permission model (approve-each ↔ auto-approve). "Direct-write" and "propose-approve" are the same mechanism at two settings; this maps directly onto the SDK's `permissionMode`/`PreToolUse` and Channels' permission relay.
+- **One primary edit-capable agent per session; secondaries read-only / human-proxy** (document-editing F12) → no agent-vs-agent collisions in-session.
+- **Attribution = accountability, not authorship** (versioning-and-git R4): the responsible **human session owner** is accountable (commit author); agents ride as `Co-authored-by:`. Autonomous runs roll up to the owning human.
+- **Agents enter at two levels** (document-editing seam): *in-doc* agent edits the `Y.Doc` (level a); *terminal/filesystem* agent edits the worktree on disk (level b) and flows up via the git→CRDT (b)→(a) path. The cloud-runner-in-a-worktree and the local-Remote-Control-`--spawn worktree` are both **level-(b)** entries; an SDK/MCP agent writing the live doc is **level-(a)**.
+- **Agent permission tiers** (primary editor / read-only / proxy) = the agent-side slice of `access-control`'s RBAC (parked there).
+
+---
+
+## Open — what this pass might own
+
+The agenda to shape with the user (not exhaustive; let the session lead):
+
+1. **Runtime strategy** — ratify "two runtimes behind one `AgentRunner` abstraction" (cloud SDK-in-E2B as the always-on default; local Channels/Remote-Control as the headline power mode). Is the cloud runner the foundation and local the differentiator, or is local genuinely central as the brief leans?
+2. **The doc⇄filesystem impedance** — agents edit files; the workspace is a CRDT. This is the same seam as versioning-and-git's (b)→(a), now driven by agent diffs. Does an agent work on a worktree/snapshot then reconcile (like Remote Control `--spawn worktree`), or edit the live doc? How does this compose with the propose-approve permission layer (H6)?
+3. **Invocation model** — `@mention` vs separate AI chat stream vs both; one-shot vs long-lived session.
+4. **Visibility schema** — normalise on a `stream-json`-derived event format vs adopt **AG-UI**; how agent activity becomes a first-class presence participant on the existing realtime layer.
+5. **Governance / prompt-injection** — discussions/comments are *untrusted input fed to an agent with edit+shell tools*. Sender gating, default-deny egress, tool allowlists, `PreToolUse` policy, human approval for `Bash`/network, scoped writable paths.
+6. **Auth/billing fork** — cloud paths bill on API key; local Channels/Remote-Control need claude.ai subscription/Console auth and reject API keys. Two auth+billing stories; Anthropic forbids reselling claude.ai login.
+7. **Managed Agents as accelerator** — accept beta/no-ZDR to skip building sandbox+session infra initially?
+8. **Multi-agent** — expose subagents/agent-teams; how is *their* work surfaced (SDK tags subagent messages with `parent_tool_use_id`)? Ties to chat's secondary-agents and conversation-intelligence's agent-as-active-participant.
+
+---
