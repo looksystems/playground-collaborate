@@ -128,19 +128,36 @@ This is a much more tractable shape (producer/consumer + a job in flight) than l
 
 **Bearing on `ai-agents` N6 (open: one central orchestrator vs per-agent escalation):** this leans toward **iteration being per-artefact**, not funnelled through one room brain — a data point for that still-open topic. (A single agent *runtime* could still service multiple artefacts; what's per-artefact is the *version line + lock*, not necessarily the process.)
 
-### The cross-sandbox comment bridge (review F1) — UNDER DEEP-DIVE (dispatched 2026-06-07)
+### Type detection — resolved: declared-on-generation, extension-on-import (user, 2026-06-07; review F9 / Q2)
 
-Everything in mode-3 commenting crosses the Part-B sandbox boundary: the clicked element lives *inside* the untrusted `srcdoc` iframe (separate origin); the comment layer is the trusted parent; they talk only via `postMessage`, and mode-3 *forces this bidirectional* (parent←iframe "clicked element X"; parent→iframe "highlight X"). That bidirectional channel into untrusted, agent-authored code is the threat surface.
+- **Agent-generated artefacts: the type/mode is declared at creation** — the generator knows what it made, so no detection needed (ties to Part C: generation declares type as part of the produce step).
+- **Imported / human-authored files: just the extension** (`.ext`) → mode. The user explicitly kept it simple — **no content-sniffing layer** for v1.
+- The **Q1 override** remains the backstop for the ambiguous case (an `.html` that should open as code (mode 2) vs as a live artefact (mode 3)). So detection is: *declared if we generated it, extension if we imported it, override if the user disagrees.*
+- Not a uniform single path — provenance-split. Cheap and deterministic for the common case (we generate most live artefacts), extension-simple for imports.
 
-**Working posture (to be confirmed/replaced by deep-dive-002):** keep the **parent a thin controller**; everything from the iframe is **inert data**, never DOM-injected or eval'd:
-- parent validates `event.origin` (note: `allow-scripts` without `allow-same-origin` ⇒ opaque origin — deep-dive to confirm how origin-checking works there);
-- iframe may only send a **fixed tiny schema** (opaque element token + event kind);
-- element identity is a **token the parent mints and injects at render time** — the iframe only *echoes back* a value the parent already knows, rather than the parent trusting a selector the untrusted side invented;
-- rate-limit / size-cap inbound messages.
+### The cross-sandbox comment bridge (review F1) — RESOLVED via deep-dive-002 (2026-06-07)
 
-**Deep-dive brief:** secure parent↔untrusted-iframe bridge best-practice + options; **what Claude artifacts (web + desktop) actually do** (sandbox flags, `*.claudeusercontent.com`-style origin, host↔artifact messaging, click-to-improve/selection); prior art — v0, bolt.new/WebContainers, Lovable, Onlook, Sandpack, and the element-anchored "comment on live preview" tools (Vercel Preview Comments, BugHerd, Pastel, Markup.io). Output: `.workflows/.cache/.../deep-dive-002-sandbox-comment-bridge.md`.
+Deep-dive `deep-dive-002-sandbox-comment-bridge.md` (10 findings, well-sourced) investigated the secure parent↔untrusted-iframe bridge, what Claude artifacts actually do, and prior art. Folded results:
 
-**Open sub-question raised to user (pending):** parent-mints-the-token + iframe-echoes-it (less trust on untrusted side) vs the artefact itself *declaring* its commentable elements (more trust on untrusted side). — *carried into the deep-dive's element-identity comparison.*
+**Headline — Claude artifacts are NOT the anchoring prior art; we're ahead of them here.**
+- Claude artifacts render on a **separate origin (`www.claudeusercontent.com`)**, code injected via `postMessage`, sanitised with DOMPurify, strict CSP — the separate-origin model, *not* `srcdoc` on the main origin (F5). But Claude's iteration loop is **chat-driven only — it has NO element-anchored commenting** (F5, high confidence). The "click rendered element → pin comment → agent regenerates" feature this project wants is **not demonstrated by Claude**; closest prior art is **visual editors / visual-feedback tools** (F7, F8), not Claude.
+- A documented **confused-deputy breach** in Claude's artifact system (untrusted artifact code reaching `api.anthropic.com` in the viewing user's authenticated session; WebRTC exfil outside CSP) proves the bidirectional channel + ambient iframe capabilities ARE the live threat surface (F6).
+
+**The mechanical constraint that shapes everything (F1):** the chosen sandbox (`allow-scripts` WITHOUT `allow-same-origin`, so the frame can't strip its own sandbox) yields an **opaque/`null` origin**. So `event.origin` is **unusable for trust** — it's the literal string `"null"`. Consequences: parent→iframe must use `targetOrigin: '*'` (⇒ put nothing sensitive in outbound messages); iframe→parent trust rests on **identity-by-reference** (`event.source === frame.contentWindow`, or a dedicated `MessagePort`), not origin.
+
+**The defensible spine (low-controversy across sources, F4/F9/F10):**
+- **Parent is a thin controller** owning a **bootstrap/preload script** injected into the frame — the only trusted code inside it; it must seize the channel *before* agent code runs and refuse later re-init.
+- **Anchoring = parent-mints-a-token, iframe-echoes-it-back** (F4a) — *confirms the posture I proposed to the user*. Proven by **Onlook's build-time `data-oid` injection + penpal** (F7) ("works like a sourcemap, survives re-renders"). The untrusted side **never computes identity**, only matches a parent-issued opaque key; inbound messages are **echoes of parent state, never authority**. Strictly dominates trusting an iframe-computed selector/XPath for untrusted code.
+- **Inert-data discipline (cardinal rule):** every inbound message → strict schema validation; the only use of an inbound token is *look it up in the parent's own minted-token store; reject if absent*. **Never** route an inbound field into `innerHTML`, a URL/navigation, `eval`, a parent-side `querySelector`, or any privileged action (the confused-deputy rule from F6).
+- **Channel:** `MessageChannel`/`MessagePort` (fresh port per render/version, strongest isolation given origin is unusable) or window `postMessage` + `event.source` checks; **Penpal** is ergonomics, not a security guarantee (doesn't cleanly cover the opaque-origin case) (F2).
+- **Ambient-capability lockdown:** frame CSP + `Permissions-Policy` to deny WebRTC / unexpected `connect-src` / fetch (the F6 lesson — separate origin + CSP is necessary but not sufficient).
+- **Highlight path:** resolve highlights against the **stored DOM snapshot** (the artefacts option-3 we already liked) — it's simultaneously the **most non-determinism-robust** AND the **most secure** (re-highlighting runs *no agent JS at all*) (F4). The two arguments converge on snapshot for the highlight direction.
+
+**The one genuine open decision the deep-dive surfaces — Fork A: mount model:**
+- **`srcdoc` + sandbox-without-same-origin** — simpler infra (no extra origin to host), but forces opaque-origin handling (F1): `targetOrigin:'*'`, `origin==='null'`, identity only via `event.source`/port, and awkward CSP inheritance (a `srcdoc` doc inherits the parent CSP and is *same-origin unless sandboxed* — F3).
+- **Separate-origin `src` iframe** (the Claude `claudeusercontent.com` model) — more infra (stand up an artefact-rendering origin, get code in via postMessage/serve), but a **stronger, independently-CSP'd boundary AND it restores `event.origin` validation to the bridge** (a real security upgrade), and aligns with Part B's "separate origin is the true boundary." → *surfaced to user as the key decision.* (Couples to Part B content-security Q on separate-origin availability — review F12.)
+
+**Lesser open forks (carried):** channel transport (window+source vs MessagePort vs library) (F2); re-render robustness level 1/2/3 — but security + robustness both point to **snapshot for highlight** (F4); who runs the **token-stamping render-prep pass** (server-side at version-commit time makes tokens part of the reproducible versioned artefact) (F10 open-Q4); **JS-generated DOM** elements can't carry build-time tokens → either accepted limitation (only static elements commentable) or forces the snapshot path (F10 open-Q5); whether to add **visual-feedback multi-signal redundancy** (token + coords + screenshot, à la BugHerd/Vercel) for graceful degradation (F8).
 
 **Why this is the clean resolution:**
 - The earlier "two different comment models in one product" worry is **by design**, split on purpose: **ephemeral agent-direction** (DOM/version-pinned, single-version) vs **durable human-collaboration** (Tiptap-style, saved, flowing). Not an inconsistency — two jobs.
@@ -205,7 +222,7 @@ Production of artefacts: **AI-driven generation/authoring from discussions, comm
 
 **Types & modes:**
 1. ~~How are **modes** modelled — explicit toggle, inferred from type, or per-project default? Can a project mix modes?~~ **Resolved (2026-06-07):** three modes (markdown/Tiptap, code/CodeMirror, html-artefact/custom-with-commenting); **inferred from type, user-overridable**; `type → {default, allowed modes}`, no heavyweight mode object. Residual sub-questions: ~~(a) mode-3 comment anchoring — source vs rendered-DOM~~ **resolved → `(DOM element, version)` pair mapped to source** (creates reproducible-render + cross-sandbox-bridge requirements; see Part A); (b) override freeform vs per-type allowed set; (c) what counts as a pinnable "version" — lean: committed/saved versions.
-2. **Type detection** — extension, content sniffing, or explicit declaration?
+2. ~~**Type detection** — extension, content sniffing, or explicit declaration?~~ **Resolved (2026-06-07):** declared-on-generation (agent knows what it made), extension-on-import (`.ext`, no content-sniffing in v1), Q1 override as backstop for the ambiguous `.html` case.
 3. How far does **live-artefact interactivity** go in v1 — view-only render, or fully interactive?
 4. **"Custom editing interfaces"** (artefact writes back to workspace data) — in scope? data-binding/permission model?
 5. **External resources** in artefacts — allowed, under what sandbox/CSP policy?
