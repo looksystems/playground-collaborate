@@ -139,8 +139,10 @@ This is a much more tractable shape (producer/consumer + a job in flight) than l
 
 Deep-dive `deep-dive-002-sandbox-comment-bridge.md` (10 findings, well-sourced) investigated the secure parent↔untrusted-iframe bridge, what Claude artifacts actually do, and prior art. Folded results:
 
-**Headline — Claude artifacts are NOT the anchoring prior art; we're ahead of them here.**
-- Claude artifacts render on a **separate origin (`www.claudeusercontent.com`)**, code injected via `postMessage`, sanitised with DOMPurify, strict CSP — the separate-origin model, *not* `srcdoc` on the main origin (F5). But Claude's iteration loop is **chat-driven only — it has NO element-anchored commenting** (F5, high confidence). The "click rendered element → pin comment → agent regenerates" feature this project wants is **not demonstrated by Claude**; closest prior art is **visual editors / visual-feedback tools** (F7, F8), not Claude.
+**Headline — sandbox model from Claude; anchoring/commenting from Claude *Design* (deep-dive F5 corrected by user + web check, 2026-06-07).**
+- Claude *Artifacts* render on a **separate origin (`www.claudeusercontent.com`)**, code injected via `postMessage`, sanitised with DOMPurify, strict CSP — the separate-origin model, *not* `srcdoc` on the main origin (F5).
+- **CORRECTION to F5:** the deep-dive concluded Claude has "no element-anchored commenting." **Wrong — it surveyed classic Artifacts, not Claude *Design*.** **Claude Design** (released **2026-04-17**; AI visual-creation tool: prompt → interactive prototypes, decks, UI mockups) **supports exactly the mode-3 feature**: *click an element on the canvas → leave a comment → **queue up multiple changes → send them all at once** → Claude **processes all comments simultaneously in one generation***. This is **direct prior art** for the whole mode-3 loop — and it **independently validates our queue-by-default + batch model** (Claude defaults to *queue-and-send-as-a-batch*, regenerating once per batch). Sources: buildfastwithai Claude Design guide, Design Systems Collective workflow guide (2026-04).
+- So the prior-art map is: **sandbox/origin model ← Claude Artifacts**; **element-comment-queue-regenerate UX ← Claude Design**; **stable-token anchoring mechanics ← Onlook (F7)**; **multi-signal graceful degradation ← BugHerd/Vercel (F8).** We are *not* ahead of the field on the feature concept (Claude Design ships it); we are differentiating on **multiplayer + real-git + agnostic-substrate**, not on the single-user click-to-comment idea.
 - A documented **confused-deputy breach** in Claude's artifact system (untrusted artifact code reaching `api.anthropic.com` in the viewing user's authenticated session; WebRTC exfil outside CSP) proves the bidirectional channel + ambient iframe capabilities ARE the live threat surface (F6).
 
 **The mechanical constraint that shapes everything (F1):** the chosen sandbox (`allow-scripts` WITHOUT `allow-same-origin`, so the frame can't strip its own sandbox) yields an **opaque/`null` origin**. So `event.origin` is **unusable for trust** — it's the literal string `"null"`. Consequences: parent→iframe must use `targetOrigin: '*'` (⇒ put nothing sensitive in outbound messages); iframe→parent trust rests on **identity-by-reference** (`event.source === frame.contentWindow`, or a dedicated `MessagePort`), not origin.
@@ -199,6 +201,20 @@ Safe handling of content authored by multiple humans and by AI agents, rendered 
 - **Secondary agents / proxies** — semi-trusted authors (ties to the `document-editing` session model + `ai-agents`).
 
 **Options space to evaluate** (best-practices, partly in the scratch): sanitisation libraries (DOMPurify), Content-Security-Policy, sandboxed/`srcdoc` iframes, SVG sanitisation, Trusted Types, markdown-render hardening, Mermaid `securityLevel`, server- vs client-side sanitisation — and **where the boundary sits relative to the CRDT and the git commit** (sanitise-on-render vs on-store; carried decision leans **on render**, so stored source isn't corrupted).
+
+### Sanitisation expectation + the sanitise-vs-execute tension (user, 2026-06-07)
+
+User: *"i'd expect artefacts would be sanitised."* Captured — confirms sanitisation is in-scope and (per carried decision) **on render**. But there's a real tension to pin down, because **"sanitise" and "live HTML artefact" partly conflict**:
+
+- **Inert / non-executing content** (markdown render, prose-embedded HTML, Mermaid→SVG output): sanitisation (DOMPurify, SVG sanitiser, markdown hardening, Mermaid `securityLevel`) **can be the primary defence** — strip scripts/handlers/`javascript:` to a safe subset and render. No execution needed, so stripping loses nothing.
+- **Live executing HTML artefacts (mode 3):** the artefact's JS **is the point** — DOMPurify's default (strip `<script>`/handlers) would **kill the artefact**. You can't sanitise-away what must execute. Here **isolation is the primary defence** (sandbox + the srcdoc→separate-origin mount + CSP + ambient-capability lockdown), with sanitisation a **complementary layer**, not the thing that makes it safe.
+
+**Reconciliation — sanitisation and isolation are layers, not alternatives (defence-in-depth).** This is exactly what **Claude does**: the deep-dive found Claude artifacts use **DOMPurify *and* sandbox *and* CSP** together (F5). So "artefacts are sanitised" and "live artefacts execute untrusted JS" both hold — sanitisation hardens the structure / catches known-dangerous patterns, while isolation contains the executing code. Which layer carries the *weight* depends on whether the artefact executes.
+
+**The disambiguating question this raises (→ probing):** for **live HTML artefacts specifically**, does "sanitised" mean —
+- **(a) restricted to a sanitisable subset** — artefacts are effectively declarative (HTML/CSS, no arbitrary JS), so DOMPurify can strip-and-render and isolation is backup. Much safer; **much less capable** (no interactive JS prototypes — cuts against the Claude-Design-style "interactive prototype" use case and `ai-agents`' "agent builds a working prototype"). Or
+- **(b) arbitrary JS allowed, contained by isolation** — DOMPurify/CSP harden but do **not** strip the artefact's own JS; the sandbox + separate-origin + CSP carry the real weight (the Claude model). Full capability; leans entirely on the isolation stack being right.
+This choice **defines how capable a live artefact can be**, so it's foundational, not a detail.
 
 ---
 
