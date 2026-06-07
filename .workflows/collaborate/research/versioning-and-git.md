@@ -129,4 +129,32 @@ The commit boundary isn't a single policy — there are **two distinct boundarie
 
 ---
 
+## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)
+
+Investigated decision #7. Findings in `.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md`.
+
+**What rtgh is.** A real, **archived** (Nov 2023) GitHub Next research prototype — "multiplayer collaboration for your whole repo," Google-Docs-style editing where a **branch = a room** and you merge back to main when ready. Credited to **Jake Donham & Devon Rifkin** — *not* lostintangent (that was a conflation; lostintangent's relevant artefact is GitDoc, below). No public source; all architecture claims are from the project page.
+
+**rtgh made the opposite bet from us on the live layer** — a genuine "second institutionally-backed take," and the contrast is instructive:
+
+| Axis | Our design (graft-derived) | rtgh |
+|---|---|---|
+| Live working-copy | **Yjs CRDT** | **No CRDT** — OT-style ProseMirror-transaction rebasing against a server-held branch hash (prosemirror-collab) |
+| Live authority | CRDT merge | **Central server** holds authoritative branch hash |
+| Committed form | **clean serialized text** | **opaque ProseMirror/Tiptap JSON** |
+| (b)→(a) reconcile | `node-diff3` 3-way merge on *text* | git-style 3-way merge on *JSON structure* (conflicts as in-doc nodes) — *was unimplemented at archival* |
+| Host coupling | host-agnostic (GH+GL) | GitHub-specific |
+
+**Where they converge (validation):** branch = collaboration room; integrate via PR/merge; **a three-way merge is the right primitive** for reconciling branch divergence against a live doc; git-is-storage, not git-as-realtime-transport. Two independent teams landing on the same structural skeleton is a strong signal it's sound.
+
+**What rtgh surfaces that we should weigh:**
+- **Structured/semantic merge (deep-dive F4/F5).** rtgh merges the *document's JSON tree*, guaranteeing a structurally-valid document, and renders conflicts as **first-class in-editor nodes** two humans resolve live — *not* `<<<<<<<` text markers. Our `node-diff3`-on-text can in principle inject a conflict marker mid-Mermaid/HTML block and break the artefact. Tension: structured-JSON-in-git is *worse* for human PR review/grep — which is exactly why we chose clean text. rtgh's authors consider plain line-diff3 "fatal" for structured realtime edits; **we should confirm our debounced cadence keeps the text-merge surface small enough to stay safe** (feeds decision #2).
+- **"Conflict-as-document-node" UX (F4)** — a concrete pattern for decision #6 (branch/PR/merge in a realtime context).
+- **Hash-CAS concurrency (F3)** — "client submits change + last-seen branch hash; server accepts or tells you to rebase-and-retry." A clean compare-and-swap model for **our (a)→(b) commit step**: a debounced commit succeeds only if HEAD is unchanged, else rebase/merge then retry.
+- **Unlogged prior art (F-open):** rtgh cites **Irmin** (git-like DB with mergeable types) and **Replicache** (sync engine, server authority + client rebase) — adjacent to our seam, not yet logged.
+
+**GitDoc (lostintangent) — the actual relevant artefact (deep-dive F6).** A single-user VS Code extension that auto-commits on save with a **debounce (default 30s)**, auto-push/pull, supports **squash**, and **refuses to commit files with pending errors**. No realtime/CRDT layer. It's independent corroboration of our **(a)-boundary** stance — *debounced, error-gated, coarse commits, never per-keystroke* — and the source of R2's "error-gated" framing. (Caveat the review flagged: GitDoc gates on language-server diagnostics for *code*; our validity oracle for markdown/Mermaid/HTML is not yet defined — open.)
+
+---
+
 {Content follows}
