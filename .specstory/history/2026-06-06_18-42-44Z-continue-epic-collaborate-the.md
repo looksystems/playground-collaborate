@@ -23557,3 +23557,174 @@ What would you like to do?
 
 Select an option:
 · · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 06:37:33Z)**_
+
+lets research chat options - what's out there that would work well with our current stack direction?
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:20Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:21Z)**_
+
+You want to research **chat** — I'll route that into a fresh chat research session (chat was map-routed to discussion, but starting with research is the right call given you want to survey options first). Since `document-editing` just wrapped an enormous research session, the bridge hands this off via plan mode so the chat research starts with a clean context budget — and "what's out there that fits our stack" is exactly what that session will explore.
+
+Mapping your selection and entering plan mode.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:22Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ToolSearch"><details>
+<summary>Tool use: **ToolSearch**</summary>
+
+**Input:**
+
+- max_results: `5`
+- query: `select:EnterPlanMode,ExitPlanMode`
+
+**Result:**
+
+```
+
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:26Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:26Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="EnterPlanMode"><details>
+<summary>Tool use: **EnterPlanMode**</summary>
+
+```text
+Entered plan mode. You should now focus on exploring the codebase and designing an implementation approach.
+
+In plan mode, you should:
+1. Thoroughly explore the codebase to understand existing patterns
+2. Identify similar features and architectural approaches
+3. Consider multiple approaches and their trade-offs
+4. Use AskUserQuestion if you need to clarify the approach
+5. Design a concrete implementation strategy
+6. When ready, use ExitPlanMode to present your plan for approval
+
+Remember: DO NOT write or edit any files yet. This is a read-only exploration and planning phase.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:36Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:36Z)**_
+
+This is a workflow-bridge handoff with a deterministic continuation plan — I don't need codebase exploration here; the plan is simply to launch the chat research session in a fresh context. Writing the continuation plan.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Continue Epic: Research — Chat
+
+Continue research for "chat" in the "collaborate" epic.
+
+## Context
+
+The `document-editing` research just concluded with a strong architectural direction: a self-hosted, CRDT/Yjs-based (or possibly prosemirror-collab) editing substrate over **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges), per-project app-owned RBAC, humans + agents co-editing, and a build-not-buy posture. The user now wants to research **chat** — the multi-user, Slack-style conversation layer over the workspace and the entry point for @-mentioning AI agents — specifically: **what chat options/technologies are out there that would work well with this stack direction?**
+
+## Next Step
+
+Invoke `/workflow-research-entry epic collaborate chat`
+
+Arguments: work_type = epic, work_unit = collaborate, topic = chat
+The skill will skip discovery and proceed directly to validation, then into the research session.
+
+The research session should explore chat solutions that fit the established stack: self-hostable / open-source chat backends and realtime infrastructure, build-vs-buy options, how chat ties to artefacts + comments + agents (@-mention entry point), and how a chat layer composes with the existing realtime/presence layer (Yjs/Hocuspocus or equivalent), per-project RBAC, and the git-backed model.
+
+## How to proceed
+
+Clear context and continue.
+
+```
+
+```text
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:44Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:45Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/plans/shimmying-toasting-plum.md`
+
+```text
+1	# Continue Epic: collaborate
+2	
+3	The discovery session has concluded. Return to the epic menu to pick the next move from the discovery map.
+4	
+5	## Next Step
+6	
+7	Invoke `/workflow-continue-epic collaborate`
+8	
+9	The epic menu will render the discovery map and let you start, continue, or refine any topic.
+10	
+11	## How to proceed
+12	
+13	Clear context and continue.
+14
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:38:53Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Continue Epic: Research — Chat
+
+Continue research for "chat" in the "collaborate" epic.
+
+## Context
+
+The `document-editing` research just concluded with a strong architectural direction: a self-hosted, CRDT/Yjs-based (or possibly prosemirror-collab) editing substrate over **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges), per-project app-owned RBAC, humans + agents co-editing, and a build-not-buy posture. The user now wants to research **chat** — the multi-user, Slack-style conversation layer over the workspace and the entry point for @-mentioning AI agents — specifically: **what chat options/technologies are out there that would work well with this stack direction?**
+
+## Next Step
+
+Invoke `/workflow-research-entry epic collaborate chat`
+
+Arguments: work_type = epic, work_unit = collaborate, topic = chat
+The skill will skip discovery and proceed directly to validation, then into the research session.
+
+The research session should explore chat solutions that fit the established stack: self-hostable / open-source chat backends and realtime infrastructure, build-vs-buy options, how chat ties to artefacts + comments + agents (the @-mention entry point), and how a chat layer composes with the existing realtime/presence layer (Yjs/Hocuspocus or equivalent), per-project RBAC, and the git-backed worktree model.
+
+## How to proceed
+
+Clear context and continue.
+
+```
+
+```text
+The file /Users/adrian/.claude/plans/shimmying-toasting-plum.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:39:04Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="ExitPlanMode"><details>
+<summary>Tool use: **ExitPlanMode**</summary>
+
+```text
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.
+```
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 06:39:04Z)**_
+
+[Request interrupted by user for tool use]

@@ -8355,3 +8355,1983 @@ _**Agent (claude-opus-4-8 2026-06-07 07:59:52Z)**_
 46
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:02Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Set status completed, commit, index into knowledge base
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research.chat status completed && git add -A && git commit -q -m "research(collaborate): complete chat research" && echo "committed" && node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/collaborate/research/chat.md 2>&1 | tail -20`
+
+```text
+committed
+Indexed 7 chunks from .workflows/collaborate/research/chat.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:09Z)**_
+
+Research complete and indexed.
+
+> Research complete. The discussion phase will use these findings to make decisions about architecture and approach.
+
+Let me hand off to the pipeline bridge.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:09Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="Skill"><details>
+<summary>Tool use: **Skill**</summary>
+
+**Input:**
+
+- args: `Pipeline bridge for: collaborate
+Completed phase: research
+
+Invoke the workflow-bridge skill to enter plan mode with continuation instructions.`
+- skill: `workflow-bridge`
+
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 08:00:19Z)**_
+
+Base directory for this skill: /Users/adrian/.claude/skills/workflow-bridge
+
+Enter plan mode with deterministic continuation instructions.
+
+This skill is invoked when a phase concludes — to create a plan-mode handoff that survives context compaction. For most phases it derives the next phase from state; for the discovery handoff the destination is supplied, because discovery is the first phase and the next phase isn't in state yet, so there's nothing to derive.
+
+> **⚠️ ZERO OUTPUT RULE**: Do not narrate your processing. Produce no output until a step or reference file explicitly specifies display content. No "proceeding with...", no discovery summaries, no routing decisions, no transition text. Your first output must be content explicitly called for by the instructions.
+
+## Instructions
+
+This skill receives context from the calling processing skill:
+- **Work unit**: The work unit name (directory under `.workflows/`) = `{work_unit}`
+- **Completed phase**: The phase that just completed — `discovery` or any later phase = `{completed_phase}`
+- **Next phase** (optional): supplied when the caller already knows the destination — discovery handing a single-phase work type to its first phase = `{next_phase}`. Other callers omit it and the continuation computes the next phase from discovery output.
+
+---
+
+## Step 1: Read Work Type and Run Discovery
+
+Read work type from the manifest:
+
+```bash
+node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} work_type
+```
+
+#### If completed phase is `discovery`
+
+The discovery handoff needs no state computation. Discovery is the first phase, so the next phase isn't in pipeline state yet — the destination is *given*, not derived: an epic returns to its menu, and single-phase types use the `next_phase` the discovery endpoint decided and supplied. Skip the discovery script.
+
+→ Proceed to **Step 2**.
+
+#### If work type is `epic`
+
+→ Proceed to **Step 2** (epic continuation runs its own enriched discovery).
+
+#### Otherwise
+
+Run the discovery script with the work unit:
+
+```bash
+node .claude/skills/workflow-bridge/scripts/discovery.cjs {work_unit}
+```
+
+The output contains: `work_type`, `phases` (per-phase status), and `next_phase`.
+
+→ Proceed to **Step 2**.
+
+---
+
+## Step 2: Route to Continuation Reference
+
+Based on the completed phase and work type, load the appropriate continuation reference. The completed-phase check runs first so an epic concluding discovery routes to the deterministic discovery continuation; non-discovery epic completions fall through to the work-type branches below.
+
+#### If completed phase is `discovery`
+
+Load **[discovery-continuation.md](references/discovery-continuation.md)** and follow its instructions as written.
+
+#### If work type is `feature`
+
+Load **[feature-continuation.md](references/feature-continuation.md)** and follow its instructions as written.
+
+#### If work type is `bugfix`
+
+Load **[bugfix-continuation.md](references/bugfix-continuation.md)** and follow its instructions as written.
+
+#### If work type is `quick-fix`
+
+Load **[quickfix-continuation.md](references/quickfix-continuation.md)** and follow its instructions as written.
+
+#### If work type is `cross-cutting`
+
+Load **[cross-cutting-continuation.md](references/cross-cutting-continuation.md)** and follow its instructions as written.
+
+#### If work type is `epic`
+
+Load **[epic-continuation.md](references/epic-continuation.md)** and follow its instructions as written.
+
+---
+
+## Notes
+
+**Feature/bugfix** continuation references:
+1. Use discovery output to compute a single `next_phase`
+2. Call `EnterPlanMode` tool, write plan file with instructions to invoke `workflow-{next_phase}-entry` with work_unit + work_type
+3. Call `ExitPlanMode` tool for user approval
+
+The user will then clear context, and the fresh session will invoke the appropriate phase entry skill with the work_unit and work_type provided, causing it to skip discovery and proceed directly to validation/processing.
+
+**Epic** continuation is interactive — epic is phase-centric with multiple actionable items, so there is no single next phase. The reference displays state, presents a menu of choices, waits for user selection, then enters plan mode with that specific choice. The plan mode content is deterministic (same as feature/bugfix) once the user has chosen.
+
+
+ARGUMENTS: Pipeline bridge for: collaborate
+Completed phase: research
+
+Invoke the workflow-bridge skill to enter plan mode with continuation instructions.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:26Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Read work type from manifest
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs get collaborate work_type`
+
+```text
+epic
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:29Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-bridge/references/epic-continuation.md`
+
+```text
+1	# Epic Continuation
+2	
+3	*Reference for **[workflow-bridge](../SKILL.md)***
+4	
+5	---
+6	
+7	Present epic state, let the user choose what to do next, then enter plan mode with that specific choice.
+8	
+9	Epic is phase-centric — all artifacts in a phase complete before moving to the next. Unlike feature/bugfix pipelines, epic doesn't route to a single next phase. Instead, present what's actionable across all phases and let the user choose.
+10	
+11	## A. Run Epic Discovery
+12	
+13	The bridge's own discovery provides minimal epic data. Run the workflow-continue-epic discovery scoped to this work unit for enriched state (dependencies, implementation progress, format):
+14	
+15	```bash
+16	node .claude/skills/workflow-continue-epic/scripts/discovery.cjs {work_unit}
+17	```
+18	
+19	Parse the output. Use the epic's `detail` object as the discovery data for the display.
+20	
+21	→ Proceed to **B. Topic Discovery**.
+22	
+23	## B. Topic Discovery
+24	
+25	A research or discussion conclusion may have changed source files since the last analysis. Read `analysis_caches` from the `detail` object parsed in A, then load **[topic-discovery-dispatch.md](../../workflow-shared/references/topic-discovery-dispatch.md)** with work_unit = `{work_unit}`, analysis_caches = `{analysis_caches}`.
+26	
+27	On return, `new_arrivals` is populated — section E reads it to render the callout above the discovery map.
+28	
+29	→ Proceed to **C. Sequence Map**.
+30	
+31	## C. Sequence Map
+32	
+33	A new topic may have arrived without a suggested execution order — from section B's analyses, or from a prior edit. Read `needs_sequencing` from the most recent discovery `detail` (section B re-runs discovery when its analyses add topics, so it may be newer than A's).
+34	
+35	#### If `needs_sequencing` is true
+36	
+37	→ Load **[sequence-discovery-map.md](../../workflow-shared/references/sequence-discovery-map.md)** with work_unit = `{work_unit}`.
+38	
+39	On return, re-run discovery so section E sees the new order:
+40	
+41	```bash
+42	node .claude/skills/workflow-continue-epic/scripts/discovery.cjs {work_unit}
+43	```
+44	
+45	Use the refreshed `detail` object for the remaining sections.
+46	
+47	→ Proceed to **D. Check All-Done**.
+48	
+49	#### Otherwise
+50	
+51	The map is already sequenced.
+52	
+53	→ Proceed to **D. Check All-Done**.
+54	
+55	## D. Check All-Done
+56	
+57	Using the enriched discovery data from section A, check if ALL topics across ALL phases have review status `completed`. Specifically: check if any review items exist, and if so, whether every one has `status: completed`, and no topics in earlier phases are still `in-progress`.
+58	
+59	#### If all topics have completed review
+60	
+61	> *Output the next fenced block as markdown (not a code block):*
+62	
+63	```
+64	· · · · · · · · · · · ·
+65	All topics have completed review for "{work_unit:(titlecase)}".
+66	
+67	- **`y`/`yes`** — Mark this epic as completed
+68	- **`n`/`no`** — Return to the epic menu
+69	
+70	· · · · · · · · · · · ·
+71	```
+72	
+73	**STOP.** Wait for user response.
+74	
+75	**If user chose `y`/`yes`:**
+76	
+77	Set the work unit status to completed:
+78	
+79	```bash
+80	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit} status completed
+81	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit} completed_at $(date +%Y-%m-%d)
+82	```
+83	
+84	Commit: `workflow({work_unit}): complete epic pipeline`
+85	
+86	> *Output the next fenced block as a code block:*
+87	
+88	```
+89	Epic Completed
+90	
+91	"{work_unit:(titlecase)}" has completed all topics through review.
+92	```
+93	
+94	**STOP.** Do not proceed — terminal condition.
+95	
+96	**If user chose `n`/`no`:**
+97	
+98	→ Proceed to **E. Display and Menu**.
+99	
+100	#### Otherwise
+101	
+102	→ Proceed to **E. Display and Menu**.
+103	
+104	## E. Display and Menu
+105	
+106	> *Output the next fenced block as a code block:*
+107	
+108	```
+109	{completed_phase:(titlecase)} completed for "{work_unit:(titlecase)}".
+110	```
+111	
+112	→ Load **[epic-display-and-menu.md](../../workflow-continue-epic/references/epic-display-and-menu.md)** with new_arrivals = `{new_arrivals}` (or empty when section B did not load the orchestrator).
+113	
+114	> **CHECKPOINT**: Do not proceed until the above has returned with the user's selection.
+115	
+116	→ Proceed to **F. Enter Plan Mode**.
+117	
+118	---
+119	
+120	## F. Enter Plan Mode
+121	
+122	Map the selection to a skill invocation using this routing table:
+123	
+124	| Selection | Skill | Work Type | Work Unit | Topic |
+125	|-----------|-------|-----------|-----------|-------|
+126	| Continue discussion | `/workflow-discussion-entry` | epic | {work_unit} | {topic} |
+127	| Continue specification | `/workflow-specification-entry` | epic | {work_unit} | {topic} |
+128	| Continue plan | `/workflow-planning-entry` | epic | {work_unit} | {topic} |
+129	| Continue implementation | `/workflow-implementation-entry` | epic | {work_unit} | {topic} |
+130	| Continue research | `/workflow-research-entry` | epic | {work_unit} | {topic} |
+131	| Start specification | `/workflow-specification-entry` | epic | {work_unit} | — |
+132	| Start planning for {topic} | `/workflow-planning-entry` | epic | {work_unit} | {topic} |
+133	| Start implementation of {topic} | `/workflow-implementation-entry` | epic | {work_unit} | {topic} |
+134	| Start review for {topic} | `/workflow-review-entry` | epic | {work_unit} | {topic} |
+135	| Start new research | `/workflow-research-entry` | epic | {work_unit} | — |
+136	| Start new discussion | `/workflow-discussion-entry` | epic | {work_unit} | — |
+137	
+138	Skills receive positional arguments: `$0` = work_type, `$1` = work_unit, `$2` = topic (optional).
+139	
+140	#### If topic is present
+141	
+142	Call the `EnterPlanMode` tool to enter plan mode. Then write the following content to the plan file:
+143	
+144	```
+145	# Continue Epic: {selected_phase:(titlecase)}
+146	
+147	Continue {selected_phase} for "{topic}" in "{work_unit}".
+148	
+149	## Next Step
+150	
+151	Invoke `/workflow-{selected_phase}-entry epic {work_unit} {topic}`
+152	
+153	Arguments: work_type = epic, work_unit = {work_unit}, topic = {topic}
+154	The skill will skip discovery and proceed directly to validation.
+155	
+156	## How to proceed
+157	
+158	Clear context and continue.
+159	```
+160	
+161	Call the `ExitPlanMode` tool to present the plan to the user for approval.
+162	
+163	#### If topic is absent
+164	
+165	Call the `EnterPlanMode` tool to enter plan mode. Then write the following content to the plan file:
+166	
+167	```
+168	# Continue Epic: {selected_phase:(titlecase)}
+169	
+170	Start {selected_phase} phase for "{work_unit}".
+171	
+172	## Next Step
+173	
+174	Invoke `/workflow-{selected_phase}-entry epic {work_unit}`
+175	
+176	Arguments: work_type = epic, work_unit = {work_unit}
+177	The skill will run discovery with epic context.
+178	
+179	## How to proceed
+180	
+181	Clear context and continue.
+182	```
+183	
+184	Call the `ExitPlanMode` tool to present the plan to the user for approval.
+185
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:44Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Run enriched epic discovery
+
+`node .claude/skills/workflow-continue-epic/scripts/discovery.cjs collaborate`
+
+```text
+=== EPICS (1) ===
+summary: 1 active epic(s)
+  collaborate: discovery, research
+    research:
+      - document-editing (completed)
+      - content-security (in-progress)
+      - artefact-types-and-modes (in-progress)
+      - chat (completed)
+    discovery_map (10 topics — 0 decided, 2 in-flight, 2 ready, 6 fresh, 0 handled, 0 cancelled, convergence: in-progress, needs_sequencing: false):
+      - → document-editing [ready_for_discussion] -> start_discussion_after_research [summary: present, description: present]
+             summary: Real-time collaborative editing of artefacts (markdown, HTML, Mermaid) with comments and live version history
+      - → chat [ready_for_discussion] -> start_discussion_after_research [summary: present, description: present]
+             summary: Multi-user, Slack-style chat layered over the workspace, tying discussion to artefacts and agents
+      - ◐ content-security [researching] -> continue_research [summary: present, description: present] (from artefact-generation)
+             summary: Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git
+      - ◐ artefact-types-and-modes [researching] -> continue_research [summary: present, description: present] (from document-editing)
+             summary: Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration
+      - ○ versioning-and-git [fresh] -> start_research [summary: present, description: present]
+             summary: Git-backed storage and version control via GitHub/GitLab: diffs, branching, merging, and reconciling live edits with commits
+      - ○ access-control [fresh] -> start_research [summary: present, description: present] (from document-editing)
+             summary: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+      - ○ ai-agents [fresh] -> start_research [summary: present, description: present]
+             summary: Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work
+      - ○ artefact-generation [fresh] -> start_research [summary: present, description: present] (from document-editing)
+             summary: How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime
+      - ○ knowledge-bases [fresh] -> start_research [summary: present, description: present]
+             summary: Projects and knowledge bases with an AI agent researching and co-curating them
+      - ○ client-surfaces [fresh] -> start_discussion [summary: present, description: present]
+             summary: Delivery across web app, VS Code extension, possible mobile, and channels like Slack/WhatsApp
+    in-progress:
+      - content-security (research)
+      - artefact-types-and-modes (research)
+    analysis_caches: research_analysis=stale, gap_analysis=stale
+    completed:
+      - document-editing (research)
+      - chat (research)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:49Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:50Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/topic-discovery-dispatch.md`
+
+```text
+1	# Topic Discovery Dispatch
+2	
+3	*Shared reference. Loaded by `workflow-continue-epic` and `workflow-bridge`.*
+4	
+5	---
+6	
+7	Wraps the cache-status check and conditional dispatch around [topic-discovery.md](topic-discovery.md). Both `workflow-continue-epic` (Step 6) and `workflow-bridge` (section B of `epic-continuation.md`) run the same dispatch pattern: read analysis-cache status from a prior discovery output, fire the analyses when caches are stale, re-run discovery to pick up auto-added items.
+8	
+9	## Parameters
+10	
+11	The caller provides these via context before loading:
+12	
+13	- `work_unit` — the epic's work unit name. Always present.
+14	- `analysis_caches` — the `analysis_caches` object from the caller's prior `workflow-continue-epic/scripts/discovery.cjs` invocation. Shape: `{research_analysis: {status, ...}, gap_analysis: {status, ...}}`.
+15	
+16	The caller is also responsible for surfacing `new_arrivals` afterwards (e.g. as a callout above the discovery map).
+17	
+18	## A. Initialise Tracker
+19	
+20	Initialise an in-conversation tracker:
+21	
+22	```
+23	new_arrivals = {}
+24	```
+25	
+26	This tracker is populated by `topic-discovery.md` when analyses fire below. The caller reads it after this reference returns.
+27	
+28	→ Proceed to **B. Cache Status Check**.
+29	
+30	## B. Cache Status Check
+31	
+32	Read `analysis_caches` from the caller's prior discovery output:
+33	
+34	- `analysis_caches.research_analysis.status` — `valid` | `stale` | `absent`
+35	- `analysis_caches.gap_analysis.status` — same
+36	
+37	#### If both caches are `valid` or `absent`
+38	
+39	No analyses to run. `new_arrivals` stays empty.
+40	
+41	→ Return to caller.
+42	
+43	#### If at least one cache is `stale`
+44	
+45	→ Proceed to **C. Dispatch and Re-discover**.
+46	
+47	## C. Dispatch and Re-discover
+48	
+49	→ Load **[topic-discovery.md](topic-discovery.md)** with work_unit = `{work_unit}`.
+50	
+51	On return, `topic-discovery.md` has populated `new_arrivals` with any items added by the analyses.
+52	
+53	Re-run discovery so the caller sees fresh state including any auto-added items:
+54	
+55	```bash
+56	node .claude/skills/workflow-continue-epic/scripts/discovery.cjs {work_unit}
+57	```
+58	
+59	→ Return to caller.
+60
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:55Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:56Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/topic-discovery.md`
+
+```text
+1	# Topic Discovery
+2	
+3	*Shared reference. Loaded by [topic-discovery-dispatch.md](topic-discovery-dispatch.md), which `workflow-continue-epic` and `workflow-bridge` run.*
+4	
+5	---
+6	
+7	Drives cache-based dispatch of `research-analysis` and `discovery-gap-analysis` against an epic's discovery map. For each stale analysis the flow is **stage → present → approve → write → stamp**: the analysis stages its genuinely-new candidates to a per-analysis staging file, the approval gate ([analysis-approval-gate.md](analysis-approval-gate.md)) presents each for per-topic approval, approved candidates are written to `phases.discovery.items.{topic}` with `source` provenance, and the cache is stamped once the gate completes. The no-gate cases (already-on-map, dismissed) are resolved silently at stage time and respect the per-work-unit `phases.discovery.dismissed[]` list.
+8	
+9	The gate runs before the dashboard — it is the boot-time review surface for both callers. Hosting the orchestration here covers both boot callers (`workflow-continue-epic` Step 6 and `workflow-bridge` section B) via the shared dispatch.
+10	
+11	Each analysis self-gates on a precondition (research-analysis needs at least one completed research item; gap-analysis needs at least one completed research OR discussion item). When the precondition fails the analysis returns without staging, gating, or stamping — dispatching on `stale` is safe even when no qualifying inputs exist yet.
+12	
+13	**Decline vs defer.** Skipping every candidate (decline-all) still stamps the cache, so the analysis won't re-fire. **Deferring** at the gate leaves every candidate `pending` and does **not** stamp — the still-valid staging file is re-presented next boot rather than re-running the analysis. Keep these strictly distinct.
+14	
+15	The caller is responsible for surfacing the result — `workflow-continue-epic` shows a callout above the discovery map; `workflow-bridge` does the same on its epic-continuation display.
+16	
+17	## Parameters
+18	
+19	The caller provides these via context before loading:
+20	
+21	- `work_unit` — the epic's work unit name. Always present.
+22	
+23	## A. Read Cache State
+24	
+25	> *Output the next fenced block as a code block:*
+26	
+27	```
+28	·· Cache Check ··································
+29	```
+30	
+31	Run discovery for the work unit:
+32	
+33	```bash
+34	node .claude/skills/workflow-discovery/scripts/discovery.cjs {work_unit}
+35	```
+36	
+37	Parse `analysis_caches` from the output:
+38	
+39	- `analysis_caches.research_analysis` — `{status, generated, files}` for the research-analysis cache. `status` is `valid` | `stale` | `absent`.
+40	- `analysis_caches.gap_analysis` — same shape for the gap-analysis cache.
+41	
+42	Initialise an in-conversation tracker:
+43	
+44	```
+45	new_arrivals = { research_analysis: [], gap_analysis: [] }
+46	```
+47	
+48	This tracker captures topic names **approved and written** during this run, per analysis — the approval gate appends a name only when the user approves the candidate, so the caller's `⚑ N new topics` callout counts approvals, not proposals. The caller reads it after **E. Return**.
+49	
+50	→ Proceed to **B. Run Research Analysis if Stale**.
+51	
+52	## B. Run Research Analysis if Stale
+53	
+54	Research-analysis runs first because gap-analysis reads its cache file as a secondary input.
+55	
+56	#### If `analysis_caches.research_analysis.status` is `stale`
+57	
+58	> *Output the next fenced block as a code block:*
+59	
+60	```
+61	·· Research Analysis ····························
+62	```
+63	
+64	**Stage or reuse.** Check `.workflows/{work_unit}/.state/research-analysis-candidates.md`. If it exists with at least one `status: pending` candidate, the analysis was deferred on a prior boot — reuse it and skip staging. Otherwise stage fresh:
+65	
+66	→ Load **[research-analysis.md](research-analysis.md)** with work_unit = `{work_unit}`.
+67	
+68	On return (or on reuse), run the approval gate over the staged candidates:
+69	
+70	→ Load **[analysis-approval-gate.md](analysis-approval-gate.md)** with analysis = `research-analysis`, work_unit = `{work_unit}`, tracker = `new_arrivals.research_analysis`, staging_file = `.workflows/{work_unit}/.state/research-analysis-candidates.md`.
+71	
+72	On return, read `gate_outcome`.
+73	
+74	**If `gate_outcome` is `processed`:**
+75	
+76	Stamp the cache (a decline-all pass still stamps, so the analysis won't re-fire):
+77	
+78	→ Load **[research-analysis.md](research-analysis.md)** for **E. Update Cache** and follow its instructions. When it returns:
+79	
+80	→ Proceed to **C. Run Gap Analysis if Stale**.
+81	
+82	**If `gate_outcome` is `deferred`:**
+83	
+84	Leave the cache stale so the still-valid staging file is re-presented next boot.
+85	
+86	→ Proceed to **C. Run Gap Analysis if Stale**.
+87	
+88	#### Otherwise (`valid` or `absent`)
+89	
+90	No dispatch.
+91	
+92	→ Proceed to **C. Run Gap Analysis if Stale**.
+93	
+94	## C. Run Gap Analysis if Stale
+95	
+96	#### If `analysis_caches.gap_analysis.status` is `stale`
+97	
+98	> *Output the next fenced block as a code block:*
+99	
+100	```
+101	·· Gap Analysis ·································
+102	```
+103	
+104	**Stage or reuse.** Check `.workflows/{work_unit}/.state/discovery-gap-analysis-candidates.md`. If it exists with at least one `status: pending` candidate, the analysis was deferred on a prior boot — reuse it and skip staging. Otherwise stage fresh:
+105	
+106	→ Load **[discovery-gap-analysis.md](discovery-gap-analysis.md)** with work_unit = `{work_unit}`.
+107	
+108	On return (or on reuse), run the approval gate over the staged candidates:
+109	
+110	→ Load **[analysis-approval-gate.md](analysis-approval-gate.md)** with analysis = `discovery-gap-analysis`, work_unit = `{work_unit}`, tracker = `new_arrivals.gap_analysis`, staging_file = `.workflows/{work_unit}/.state/discovery-gap-analysis-candidates.md`.
+111	
+112	On return, read `gate_outcome`.
+113	
+114	**If `gate_outcome` is `processed`:**
+115	
+116	Stamp the cache (a decline-all pass still stamps, so the analysis won't re-fire):
+117	
+118	→ Load **[discovery-gap-analysis.md](discovery-gap-analysis.md)** for **E. Update Cache** and follow its instructions. When it returns:
+119	
+120	→ Proceed to **D. Dedupe Sources**.
+121	
+122	**If `gate_outcome` is `deferred`:**
+123	
+124	Leave the cache stale so the still-valid staging file is re-presented next boot.
+125	
+126	→ Proceed to **D. Dedupe Sources**.
+127	
+128	#### Otherwise (`valid` or `absent`)
+129	
+130	No dispatch.
+131	
+132	→ Proceed to **D. Dedupe Sources**.
+133	
+134	## D. Dedupe Sources
+135	
+136	When both analyses surface the same kebab-case theme, research-analysis runs first; if the user approves it, the item is on the map by the time gap-analysis stages. Gap-analysis's **D. Filter and Stage** then takes the already-on-map branch and silently merges the source (`research-analysis:{parent},gap-analysis`) instead of staging a duplicate.
+137	
+138	If a name appears in both `new_arrivals.research_analysis` and `new_arrivals.gap_analysis`, treat it as a research-analysis arrival only for caller-side display purposes (single callout entry, single Topic Discovery Arrivals bullet). The manifest already records the comma-joined source.
+139	
+140	→ Proceed to **E. Return**.
+141	
+142	## E. Return
+143	
+144	The caller reads `new_arrivals` from conversation memory:
+145	
+146	- **`workflow-continue-epic`** — passes `new_arrivals` to `epic-display-and-menu.md` for the `⚑ N new topics added to the map from {analysis}` callout above the Discovery Map. Callout is rendered once at this boot-up; subsequent boots without changes don't repeat it.
+147	- **`workflow-bridge`** — same callout pattern on its epic-continuation menu, populated by the same `new_arrivals` tracker.
+148	
+149	→ Return to caller.
+150
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:00:59Z)**_
+
+```
+·· Cache Check ··································
+```
+
+_**Agent (claude-opus-4-8 2026-06-07 08:01:03Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Run discovery to read analysis cache state
+
+`node .claude/skills/workflow-discovery/scripts/discovery.cjs collaborate 2>&1 | head -60`
+
+```text
+=== DISCOVERY DISCOVERY: collaborate ===
+map_summary: 10 topics — 0 decided, 2 in-flight, 2 ready, 6 fresh, 0 handled, 0 cancelled
+needs_sequencing: false
+
+discovery_map (10):
+  - → document-editing [ready_for_discussion] routing=research phase=research — Real-time collaborative editing of artefacts (markdown, HTML, Mermaid) with comments and live version history
+  - → chat [ready_for_discussion] routing=discussion phase=research — Multi-user, Slack-style chat layered over the workspace, tying discussion to artefacts and agents
+  - ◐ content-security [researching] routing=research source=research-split:artefact-generation phase=research — Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git
+  - ◐ artefact-types-and-modes [researching] routing=research source=research-split:document-editing phase=research — Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration
+  - ○ versioning-and-git [fresh] routing=research — Git-backed storage and version control via GitHub/GitLab: diffs, branching, merging, and reconciling live edits with commits
+  - ○ access-control [fresh] routing=research source=research-analysis:document-editing — Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+  - ○ ai-agents [fresh] routing=research — Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work
+  - ○ artefact-generation [fresh] routing=research source=research-split:document-editing — How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime
+  - ○ knowledge-bases [fresh] routing=research — Projects and knowledge bases with an AI agent researching and co-curating them
+  - ○ client-surfaces [fresh] routing=discussion — Delivery across web app, VS Code extension, possible mobile, and channels like Slack/WhatsApp
+
+dismissed (0):
+  (none)
+
+active_session: (none)
+
+analysis_caches:
+  research_analysis: stale (generated 2026-06-07T00:00:00Z) — completed research has changed since cache was generated
+  gap_analysis: stale (generated 2026-06-07T00:00:00Z) — completed research/discussion has changed since gap analysis was generated
+
+next_session_number: 002
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:01:11Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:01:12Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check for existing research-analysis staging file
+
+`cat .workflows/collaborate/.state/research-analysis-candidates.md 2>/dev/null | head -40 || echo "NO STAGING FILE"`
+
+```text
+---
+work_unit: collaborate
+analysis: research-analysis
+generated: 2026-06-07T00:00:00Z
+gate_mode: gated
+---
+
+## access-control
+status: approved
+summary: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+description: |
+  Access control surfaced repeatedly during document-editing research as a cross-cutting concern that was deferred each time it came up, spanning multiple topics. It covers both authentication (who you are — sync/WebSocket connection auth, token issuance/expiry/revocation, the app's integration identity to the git host) and authorization (what you can do — the per-project app-owned RBAC role model, how project membership is granted, how "overridable folder access" is expressed, and how product permissions reconcile with the git host's native collaborators/teams/branch-protections).
+  It also owns the agent-side slice: the primary edit-capable agent vs read-only/proxy secondary-agent permission tiers, and how agents are authorised within a project. Comment-store permissions (a viewer who may comment but not edit content) and the content-security boundary intersect here too.
+  Decided so far (start-simple): the app/project has its own RBAC, authoritative at the app layer, with git accessed through the app; host permissions are not mirrored initially. Unexplored: the concrete role/permission matrix, membership/invitation model, token lifecycle, agent authorization, and the product-vs-host permission reconciliation strategy. A genuinely cross-cutting topic (document-editing, versioning-and-git, ai-agents, content-security, client-surfaces all touch it).
+routing: research
+source: research-analysis:document-editing
+parent: document-editing
+fanout_offer: declined
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:01:20Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:01:21Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/research-analysis.md`
+
+```text
+1	# Research Analysis
+2	
+3	*Shared reference. Loaded by `workflow-shared/references/topic-discovery.md`.*
+4	
+5	---
+6	
+7	Identifies follow-up topics from completed per-topic research files and **stages** them as candidates for per-topic approval, with `source: research-analysis:{parent}` provenance. The orchestrator ([topic-discovery.md](topic-discovery.md)) handles the cache check and invokes this reference only when the cache is `stale`; it then runs the approval gate ([analysis-approval-gate.md](analysis-approval-gate.md)) and, once the gate completes, re-enters this reference at **E. Update Cache** to stamp.
+8	
+9	This reference does not write to the discovery map directly — it resolves the no-gate cases (already-on-map, dismissed) silently at stage time and stages genuinely-new candidates for the gate to approve.
+10	
+11	## Parameters
+12	
+13	The caller provides these via context before loading:
+14	
+15	- `work_unit` — the epic's work unit name.
+16	
+17	**Precondition.** Collect research items where `status == 'completed'`. If empty, return — no staging, no cache stamp, no manifest writes.
+18	
+19	## A. Identify Themes
+20	
+21	> *Output the next fenced block as a code block:*
+22	
+23	```
+24	Analyzing research documents...
+25	```
+26	
+27	**CRITICAL**: This analysis is the foundation for every downstream phase. The themes extracted here drive topic definition, which drives discussion, which drives specification, planning, and implementation. Anything missed here is invisible to the rest of the pipeline.
+28	
+29	Read `.workflows/{work_unit}/research/{name}.md` for each completed item from the precondition set. Skip files missing on disk. Items with `in-progress`, `superseded`, or `cancelled` status are not in the input set.
+30	
+31	Cross-reference across files — connections, contradictions, and shared concerns that span multiple documents are often the most important themes. Extract every distinct theme, concern, decision point, constraint, risk, open question, or nuance you find. Technical, business, operational, regulatory, user-facing, or otherwise — if the research mentions it, capture it. Even small details matter: a brief aside about a regulatory deadline, a passing mention of a dependency, a footnote about a limitation. These may not become their own topics, but they inform the grouping and ensure nothing is lost.
+32	
+33	This analysis is cached and only re-runs when completed-research content changes. Be exhaustive — this is the one opportunity to capture the full picture.
+34	
+35	For each theme, note the source file(s) that contributed to it and assess its depth: is it well-explored in the source material, or does it surface as an under-explored area that would benefit from its own research pass? The contributing files drive each candidate's `parent` in **B**.
+36	
+37	→ Proceed to **B. Define Candidate Topics**.
+38	
+39	## B. Define Candidate Topics
+40	
+41	Group the themes from A into candidate topics.
+42	
+43	→ Load **[topic-granularity.md](topic-granularity.md)**.
+44	
+45	For each candidate topic, write a one-line summary that covers the constituent themes — used as the discovery item's `summary` field.
+46	
+47	Record each candidate's `parent` — the completed research file (filename without `.md`) that primarily contributed it. When several files contribute, pick the primary one. The parent drives `source: research-analysis:{parent}` provenance and the fan-out offer in the approval gate.
+48	
+49	Assign each candidate a `routing` value.
+50	
+51	→ Load **[routing-decision.md](routing-decision.md)**.
+52	
+53	A single analysis may emit a mix of routings — apply the criteria per candidate.
+54	
+55	→ Proceed to **C. Anchor to Existing Discussions**.
+56	
+57	## C. Anchor to Existing Discussions
+58	
+59	**CRITICAL**: List existing discussion files under `.workflows/{work_unit}/discussion/` (one `.md` per existing discussion).
+60	
+61	When naming topics:
+62	- If a topic clearly maps to an existing discussion, you MUST use that discussion's filename (without the `.md` extension) as the kebab-case topic name. E.g., if `data-schema-design.md` exists and you identify a matching topic, name it `data-schema-design` — not `database-schema-architecture` or any variation.
+63	- Only create new names for topics with no matching existing discussion.
+64	
+65	→ Proceed to **D. Filter and Stage**.
+66	
+67	## D. Filter and Stage
+68	
+69	Read filter inputs from the work unit's manifest:
+70	
+71	```bash
+72	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery items
+73	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery dismissed
+74	```
+75	
+76	`items` is the active map (an object keyed by topic name). `dismissed` is the array of names previously removed from the map by the user.
+77	
+78	Initialise the staging file fresh (overwrite any prior pass) at `.workflows/{work_unit}/.state/research-analysis-candidates.md` with frontmatter — this reference is only invoked for staging when no pending candidates remain from a deferred run, so overwriting is safe:
+79	
+80	```markdown
+81	---
+82	work_unit: {work_unit}
+83	analysis: research-analysis
+84	generated: {ISO timestamp}
+85	gate_mode: gated
+86	---
+87	```
+88	
+89	For each candidate topic from **B** (kebab-case name + summary + description + routing + parent), evaluate the conditions below in order. The first two cases are resolved here at stage time without a gate; only genuinely-new candidates are staged for the approval gate. Each branch is self-contained and concludes by moving on to the next candidate.
+90	
+91	#### If the name is already on the active map (a key in `items`)
+92	
+93	Check if the existing item's `source` field already includes `research-analysis`. If not, the same theme is now surfacing both via the existing source and via research-analysis — extend the source list to record dual provenance. This is a silent merge — no staging entry, no gate.
+94	
+95	Read the existing source:
+96	
+97	```bash
+98	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{name} source
+99	```
+100	
+101	**If the existing source is empty or the literal string `null`:**
+102	
+103	The manifest CLI prints `"null"` for fields that exist with a JSON null value (intentional — `exists` is the way to distinguish missing from null). Treat both empty and `"null"` as "no real source" and set the new value alone:
+104	
+105	```bash
+106	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} source "research-analysis"
+107	```
+108	
+109	**Otherwise:**
+110	
+111	Set source to `{existing},research-analysis` (comma-joined):
+112	
+113	```bash
+114	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} source "{existing},research-analysis"
+115	```
+116	
+117	Do not change the existing item's routing — the user (or earlier analysis) already set it. Do not stage a candidate.
+118	
+119	#### If the name appears in `dismissed`
+120	
+121	Skip silently. The user removed this topic from the map; the dismissed semantic is "don't auto-re-propose." No staging entry.
+122	
+123	#### Otherwise (new candidate)
+124	
+125	Stage it for the approval gate by appending a block to the staging file:
+126	
+127	```markdown
+128	## {name}
+129	status: pending
+130	summary: {one-line summary}
+131	description: |
+132	  {paragraphs}
+133	routing: {routing-from-B}
+134	source: research-analysis:{parent}
+135	parent: {parent}
+136	fanout_offer: pending
+137	```
+138	
+139	`routing` is the value decided per-candidate in **B** (`discussion` or `research`). `source` carries the `parent` so provenance renders as `from {parent}`. `description` is a paragraph or two extracted from the analysis output for this topic — richer context than the one-line summary, loaded by entry skills as opening context when the user later picks the topic up. Do not write to the discovery map and do not append to any tracker here — the approval gate writes approved candidates and tracks them.
+140	
+141	---
+142	
+143	Once all candidates have been evaluated:
+144	
+145	→ Return to caller.
+146	
+147	## E. Update Cache
+148	
+149	Invoked by [topic-discovery.md](topic-discovery.md) after the approval gate has run, regardless of how many candidates were approved — a decline-all pass still stamps, so the analysis won't re-fire on every boot. Not reached when the gate is deferred (the host skips this section so the staging file is re-presented next boot).
+150	
+151	Update the existing cache file at `.workflows/{work_unit}/.state/research-analysis.md` (pure markdown, no frontmatter):
+152	
+153	```bash
+154	mkdir -p .workflows/{work_unit}/.state
+155	```
+156	
+157	Overwrite with the topic list:
+158	
+159	```markdown
+160	# Research Analysis Cache
+161	
+162	## Topics
+163	
+164	### {Topic Name}
+165	- **Summary**: {one-line summary}
+166	- **Routing**: {discussion|research}
+167	- **Sources**: {filename1}.md, {filename2}.md
+168	
+169	### {Another Topic}
+170	- **Summary**: {one-line summary}
+171	- **Routing**: {discussion|research}
+172	- **Sources**: {filename1}.md, {filename2}.md
+173	```
+174	
+175	List every topic from **B**, even those that filtered out in **D** — the cache file is the analysis output, not the diff. If re-entered on a reuse boot where **B** did not run this session (a deferred staging file was picked up), source the topic list from the staging file's candidate blocks instead.
+176	
+177	Compute the input checksum from the completed research files only:
+178	
+179	```bash
+180	node -e "
+181	const fs = require('fs');
+182	const crypto = require('crypto');
+183	const path = require('path');
+184	const manifest = JSON.parse(fs.readFileSync('.workflows/{work_unit}/manifest.json', 'utf8'));
+185	const items = ((manifest.phases || {}).research || {}).items || {};
+186	const dir = '.workflows/{work_unit}/research';
+187	const files = Object.entries(items)
+188	  .filter(([_, v]) => v && v.status === 'completed')
+189	  .map(([k]) => k + '.md')
+190	  .filter(f => fs.existsSync(path.join(dir, f)))
+191	  .sort();
+192	const hash = crypto.createHash('md5');
+193	for (const f of files) hash.update(fs.readFileSync(path.join(dir, f)));
+194	console.log(hash.digest('hex'));
+195	"
+196	```
+197	
+198	Update the manifest's analysis_cache:
+199	
+200	```bash
+201	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.research analysis_cache.checksum "{computed-checksum}"
+202	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.research analysis_cache.generated "{ISO timestamp}"
+203	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.research analysis_cache.files '[]'
+204	# Push one entry per completed research file:
+205	node .claude/skills/workflow-manifest/scripts/manifest.cjs push {work_unit}.research analysis_cache.files "{research-file}.md"
+206	```
+207	
+208	Index the cache file into the knowledge base so its content surfaces in future contextual queries:
+209	
+210	```bash
+211	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/{work_unit}/.state/research-analysis.md
+212	```
+213	
+214	If the index call fails, surface the error to the user but do not abort — the cache file is already on disk and the manifest is updated; the user can re-run `knowledge index` manually or wait for the next analysis re-run to retry.
+215	
+216	→ Return to caller.
+217
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:03Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:06Z)**_
+
+Both analysis caches are stale because chat just completed. Running the research analysis over the completed research to surface any new topics.
+
+```
+·· Research Analysis ····························
+```
+
+Analyzing research documents...
+
+The newly-completed `chat` research explicitly spun out one genuinely-new topic — the **conversation-intelligence / mining layer** (it was repeatedly flagged as "a SEPARATE TOPIC"). Everything else chat surfaced routes to topics already on the map (ai-agents, access-control, versioning-and-git, content-security, artefact-types-and-modes). Staging the one new candidate.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:10Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+List map topic keys and existing discussions
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs get collaborate.discovery items 2>&1 | python3 -c "import sys,json; d=json.load(sys.stdin); print(list(d.keys()))" 2>/dev/null; ls .workflows/collaborate/discussion/ 2>/dev/null || echo "no discussion dir"`
+
+```text
+['document-editing', 'versioning-and-git', 'ai-agents', 'knowledge-bases', 'chat', 'client-surfaces', 'content-security', 'artefact-generation', 'artefact-types-and-modes', 'access-control']
+no discussion dir
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:13Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:26Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+work_unit: collaborate
+analysis: research-analysis
+generated: 2026-06-07T00:00:00Z
+gate_mode: gated
+---
+
+## conversation-intelligence
+status: pending
+summary: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+description: |
+  The chat research repeatedly and explicitly split out the "conversation-intelligence layer" (Layer B) as its own topic, distinct from the chat substrate itself. Its premise: in a world where code/implementation is cheap, the scarce high-value signal is intent, discussion, and the path to alignment — so the whole conversation corpus is a first-class artefact to be archived and made computable, not throwaway chatter. Two consumers: humans (the how/why behind the what, pulling on unexplored/rejected threads, and an intent↔artefact fidelity check — does the generated doc/PR genuinely capture what we meant?) and agents (a structured, non-linear, non-lossy queryable memory surface that beats feeding a compacted linear transcript — closing Appleton's principle 6, agents synthesising conversation history to surface context/decisions).
+  Scope to explore: the four capabilities — query (self-hostable hybrid search: pgvector + BM25/FTS fused via RRF), map (relationship/argumentation graph via Apache AGE in-Postgres or Graphiti temporal-KG on Neo4j), mine (extract decisions, rationale, action items, unresolved threads), analyse (alignment gaps, recurring tensions). The distinctive "map" schema is dialogue mapping / IBIS (issues → positions → arguments; Conklin) — the deliberation structure, not just generic entities. RAG-over-conversation prior art: Mem0 / Letta / Graphiti.
+  Maturity roadmap from chat: this is the structured-later Phase 2 — chat ships flat persistence + search now (persist-rich so nothing the structured layer needs is discarded), and this topic builds the extraction/map/mine layer over the already-captured corpus, growing toward the agent as an active participant that maintains the dialogue map. Build-not-buy / self-host posture applies; the chat deep-dive captured candidate tech (pgvector, Apache AGE, Graphiti, GraphRAG extraction, Mem0/Letta) for this topic to evaluate properly. Ties to chat (source), ai-agents (the agent-as-active-participant + RAG consumer), and any knowledge-base capability.
+routing: research
+source: research-analysis:chat
+parent: chat
+fanout_offer: pending
+
+```
+
+```text
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:29Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/research-analysis-candidates.md`
+
+```text
+1	---
+2	work_unit: collaborate
+3	analysis: research-analysis
+4	generated: 2026-06-07T00:00:00Z
+5	gate_mode: gated
+6	---
+7	
+8	## access-control
+9	status: approved
+10	summary: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+11	description: |
+12	  Access control surfaced repeatedly during document-editing research as a cross-cutting concern that was deferred each time it came up, spanning multiple topics. It covers both authentication (who you are — sync/WebSocket connection auth, token issuance/expiry/revocation, the app's integration identity to the git host) and authorization (what you can do — the per-project app-owned RBAC role model, how project membership is granted, how "overridable folder access" is expressed, and how product permissions reconcile with the git host's native collaborators/teams/branch-protections).
+13	  It also owns the agent-side slice: the primary edit-capable agent vs read-only/proxy secondary-agent permission tiers, and how agents are authorised within a project. Comment-store permissions (a viewer who may comment but not edit content) and the content-security boundary intersect here too.
+14	  Decided so far (start-simple): the app/project has its own RBAC, authoritative at the app layer, with git accessed through the app; host permissions are not mirrored initially. Unexplored: the concrete role/permission matrix, membership/invitation model, token lifecycle, agent authorization, and the product-vs-host permission reconciliation strategy. A genuinely cross-cutting topic (document-editing, versioning-and-git, ai-agents, content-security, client-surfaces all touch it).
+15	routing: research
+16	source: research-analysis:document-editing
+17	parent: document-editing
+18	fanout_offer: declined
+19
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:40Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+work_unit: collaborate
+analysis: research-analysis
+generated: 2026-06-07T00:00:00Z
+gate_mode: gated
+---
+
+## conversation-intelligence
+status: pending
+summary: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+description: |
+  The chat research repeatedly and explicitly split out the "conversation-intelligence layer" (Layer B) as its own topic, distinct from the chat substrate itself. Its premise: in a world where code/implementation is cheap, the scarce high-value signal is intent, discussion, and the path to alignment — so the whole conversation corpus is a first-class artefact to be archived and made computable, not throwaway chatter. Two consumers: humans (the how/why behind the what, pulling on unexplored/rejected threads, and an intent↔artefact fidelity check — does the generated doc/PR genuinely capture what we meant?) and agents (a structured, non-linear, non-lossy queryable memory surface that beats feeding a compacted linear transcript — closing Appleton's principle 6, agents synthesising conversation history to surface context/decisions).
+  Scope to explore: the four capabilities — query (self-hostable hybrid search: pgvector + BM25/FTS fused via RRF), map (relationship/argumentation graph via Apache AGE in-Postgres or Graphiti temporal-KG on Neo4j), mine (extract decisions, rationale, action items, unresolved threads), analyse (alignment gaps, recurring tensions). The distinctive "map" schema is dialogue mapping / IBIS (issues → positions → arguments; Conklin) — the deliberation structure, not just generic entities. RAG-over-conversation prior art: Mem0 / Letta / Graphiti.
+  Maturity roadmap from chat: this is the structured-later Phase 2 — chat ships flat persistence + search now (persist-rich so nothing the structured layer needs is discarded), and this topic builds the extraction/map/mine layer over the already-captured corpus, growing toward the agent as an active participant that maintains the dialogue map. Build-not-buy / self-host posture applies; the chat deep-dive captured candidate tech (pgvector, Apache AGE, Graphiti, GraphRAG extraction, Mem0/Letta) for this topic to evaluate properly. Ties to chat (source), ai-agents (the agent-as-active-participant + RAG consumer), and any knowledge-base capability.
+routing: research
+source: research-analysis:chat
+parent: chat
+fanout_offer: pending
+
+```
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/research-analysis-candidates.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:44Z)**_
+
+Now the approval gate over the staged candidate.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:45Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/analysis-approval-gate.md`
+
+```text
+1	# Analysis Approval Gate
+2	
+3	*Shared reference. Loaded by [topic-discovery.md](topic-discovery.md).*
+4	
+5	---
+6	
+7	Presents the candidate topics an analysis staged, gates each per-topic before anything lands on the discovery map, and writes the approved ones. The analysis (`research-analysis` or `discovery-gap-analysis`) has already staged its genuinely-new candidates to a per-analysis staging file as `status: pending`; the already-on-map and dismissed cases were resolved silently at stage time and never reach this gate.
+8	
+9	The gate is the boot-time review surface — it runs before the dashboard. Approving a candidate writes it to `phases.discovery.items.{name}`; skipping it adds the name to `phases.discovery.dismissed[]` so the analysis won't re-propose it. Deferring leaves every candidate `pending` and signals the host to skip the cache stamp, so the same staging file is re-presented next boot without re-running the analysis.
+10	
+11	## Parameters
+12	
+13	The caller provides these via context before loading:
+14	
+15	- `analysis` — `research-analysis` or `discovery-gap-analysis`.
+16	- `work_unit` — the epic's work unit name.
+17	- `tracker` — a list (initially empty) the caller surfaces as the new-topics callout. The reference appends a name only when a candidate is **approved and written**.
+18	- `staging_file` — path to the analysis's staging file (`.workflows/{work_unit}/.state/{analysis}-candidates.md`).
+19	
+20	On return, the reference sets `gate_outcome` to `processed` (gate ran to completion — host stamps the cache) or `deferred` (host skips the stamp).
+21	
+22	`{analysis_label}`: `Research analysis` for `research-analysis`, `Gap analysis` for `discovery-gap-analysis`. Used in the lead-in.
+23	
+24	## A. Lead-In and Defer
+25	
+26	Read `staging_file`. Count the candidate blocks with `status: pending` — call it `K`.
+27	
+28	#### If `K` is `0`
+29	
+30	Nothing to review (every candidate was pre-resolved at stage time, or already approved/skipped on a prior pass).
+31	
+32	Set `gate_outcome` to `processed`.
+33	
+34	→ Return to caller.
+35	
+36	#### If `K` is `1` or more
+37	
+38	> *Output the next fenced block as a code block:*
+39	
+40	```
+41	{analysis_label} surfaced {K} candidate topic(s) — review before continuing.
+42	```
+43	
+44	> *Output the next fenced block as markdown (not a code block):*
+45	
+46	```
+47	· · · · · · · · · · · ·
+48	Review them now?
+49	
+50	- **`r`/`review`** — Review each candidate now
+51	- **`d`/`defer`** — Postpone all; review next time (nothing is written)
+52	· · · · · · · · · · · ·
+53	```
+54	
+55	**STOP.** Wait for user response.
+56	
+57	#### If `defer`
+58	
+59	Leave every candidate `status: pending`. Write nothing to the map. Append nothing to `tracker`.
+60	
+61	Set `gate_outcome` to `deferred`.
+62	
+63	→ Return to caller.
+64	
+65	#### If `review`
+66	
+67	→ Proceed to **B. Gate Each Candidate**.
+68	
+69	## B. Gate Each Candidate
+70	
+71	Walk the candidate blocks in staging-file order. For the next block with `status: pending`:
+72	
+73	#### If no `pending` block remains
+74	
+75	Set `gate_outcome` to `processed`.
+76	
+77	→ Return to caller.
+78	
+79	Render the candidate. `{provenance}` is `derived from research "{parent}"` when `analysis` is `research-analysis` (read `parent` from the block), or `surfaced by gap analysis` when `discovery-gap-analysis`.
+80	
+81	> *Output the next fenced block as a code block:*
+82	
+83	```
+84	{name:(titlecase)} [{routing}]
+85	  {summary}
+86	  {provenance}
+87	```
+88	
+89	Read `gate_mode` from the staging frontmatter.
+90	
+91	#### If `gate_mode` is `auto`
+92	
+93	> *Output the next fenced block as a code block:*
+94	
+95	```
+96	{name:(titlecase)} — approved [auto].
+97	```
+98	
+99	→ Proceed to **C. Write Approved Candidate**.
+100	
+101	#### If `gate_mode` is `gated`
+102	
+103	> *Output the next fenced block as markdown (not a code block):*
+104	
+105	```
+106	· · · · · · · · · · · ·
+107	Add this topic to the map?
+108	
+109	- **`y`/`yes`** — Approve and add to the map
+110	- **`a`/`auto`** — Approve this and all remaining candidates automatically
+111	- **`s`/`skip`** — Skip and dismiss (won't be re-proposed)
+112	- **Comment** — Tell me what to change (routing, summary, or description)
+113	· · · · · · · · · · · ·
+114	```
+115	
+116	**STOP.** Wait for user response.
+117	
+118	**If `yes`:**
+119	
+120	→ Proceed to **C. Write Approved Candidate**.
+121	
+122	**If `auto`:**
+123	
+124	Set `gate_mode: auto` in the staging frontmatter so subsequent candidates approve without a stop.
+125	
+126	→ Proceed to **C. Write Approved Candidate**.
+127	
+128	**If `skip`:**
+129	
+130	Set this block's `status: skipped` in the staging file and add the name to the dismissed list:
+131	
+132	```bash
+133	node .claude/skills/workflow-manifest/scripts/manifest.cjs push {work_unit}.discovery dismissed "{name}"
+134	```
+135	
+136	→ Return to **B. Gate Each Candidate**.
+137	
+138	**If comment:**
+139	
+140	Revise this block's `routing`, `summary`, or `description` in the staging file per the user's feedback. Leave `status: pending`.
+141	
+142	→ Return to **B. Gate Each Candidate**.
+143	
+144	## C. Write Approved Candidate
+145	
+146	Set this block's `status: approved` in the staging file, then write the discovery item from the block's stored fields:
+147	
+148	```bash
+149	node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase {work_unit}.discovery.{name}
+150	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} summary "{summary}"
+151	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} description "{description}"
+152	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} routing {routing}
+153	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} source "{source}"
+154	```
+155	
+156	`source` is the block's stored value verbatim — `research-analysis:{parent}` for research-analysis (provenance renders as `from {parent}`), `gap-analysis` for gap-analysis.
+157	
+158	Append `{name}` to the caller's `tracker`.
+159	
+160	#### If `analysis` is `research-analysis`
+161	
+162	→ Proceed to **D. Fan-Out Parent-Handled Offer**.
+163	
+164	#### Otherwise
+165	
+166	→ Return to **B. Gate Each Candidate**.
+167	
+168	## D. Fan-Out Parent-Handled Offer
+169	
+170	Research-analysis derives a candidate from a completed research file (its `parent`) **without moving content out of that parent** — so the parent may still legitimately want its own discussion. This offers, once per parent, to mark the parent `handled`: a fanned-out research umbrella that stays on the map but stops prompting to be discussed.
+171	
+172	Read this block's `parent`.
+173	
+174	#### If any other candidate block sharing the same `parent` has `fanout_offer` set to `marked` or `declined`
+175	
+176	The offer for this parent already ran this session. Skip it (dedup).
+177	
+178	→ Return to **B. Gate Each Candidate**.
+179	
+180	#### Otherwise
+181	
+182	Re-run discovery to read the parent's current lifecycle:
+183	
+184	```bash
+185	node .claude/skills/workflow-discovery/scripts/discovery.cjs {work_unit}
+186	```
+187	
+188	Find the `parent` row in `discovery_map`.
+189	
+190	#### If the parent is not on the map, or its lifecycle is `handled`, `decided`, or `cancelled`
+191	
+192	Not actionable — no offer. Set `fanout_offer: declined` on every block sharing this `parent` (so it isn't reconsidered).
+193	
+194	→ Return to **B. Gate Each Candidate**.
+195	
+196	#### Otherwise (parent on the map and actionable)
+197	
+198	> *Output the next fenced block as markdown (not a code block):*
+199	
+200	```
+201	· · · · · · · · · · · ·
+202	Derived from research "{parent:(titlecase)}". Mark "{parent:(titlecase)}"
+203	handled — fanned out, keep on the map but stop prompting to discuss it?
+204	
+205	- **`y`/`yes`** — Mark "{parent:(titlecase)}" handled
+206	- **`n`/`no`** — Leave it actionable
+207	· · · · · · · · · · · ·
+208	```
+209	
+210	**STOP.** Wait for user response.
+211	
+212	**If `yes`:**
+213	
+214	```bash
+215	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{parent} handled true
+216	```
+217	
+218	Set `fanout_offer: marked` on every block sharing this `parent`.
+219	
+220	→ Return to **B. Gate Each Candidate**.
+221	
+222	**If `no`:**
+223	
+224	Set `fanout_offer: declined` on every block sharing this `parent`.
+225	
+226	→ Return to **B. Gate Each Candidate**.
+227
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:47Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:02:49Z)**_
+
+```
+Research analysis surfaced 1 candidate topic — review before continuing.
+```
+
+· · · · · · · · · · · ·
+Review it now?
+
+- **`r`/`review`** — Review the candidate now
+- **`d`/`defer`** — Postpone; review next time (nothing is written)
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 08:03:21Z)**_
+
+r
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:03:25Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:03:27Z)**_
+
+```
+Conversation-Intelligence [research]
+  Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+  derived from research "chat"
+```
+
+· · · · · · · · · · · ·
+Add this topic to the map?
+
+- **`y`/`yes`** — Approve and add to the map
+- **`a`/`auto`** — Approve this and all remaining candidates automatically
+- **`s`/`skip`** — Skip and dismiss (won't be re-proposed)
+- **Comment** — Tell me what to change (routing, summary, or description)
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 08:03:42Z)**_
+
+y
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:03:49Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/research-analysis-candidates.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:04:04Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Write approved conversation-intelligence discovery item
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase collaborate.discovery.conversation-intelligence
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery.conversation-intelligence summary "Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery.conversation-intelligence description "The chat research repeatedly and explicitly split out the conversation-intelligence layer (Layer B) as its own topic, distinct from the chat substrate. Premise: when code/implementation is cheap, the scarce high-value signal is intent, discussion, and the path to alignment — so the whole conversation corpus is a first-class artefact to be archived and made computable. Two consumers: humans (the how/why behind the what, pulling on rejected/unexplored threads, and an intent-to-artefact fidelity check) and agents (a structured, non-linear, non-lossy queryable memory surface that beats a compacted linear transcript — Appleton principle 6). Scope: query (pgvector + BM25/FTS via RRF), map (Apache AGE in-Postgres or Graphiti temporal-KG; schema = dialogue-mapping/IBIS deliberation structure, not generic entities), mine (decisions, rationale, action items, unresolved threads), analyse (alignment gaps, recurring tensions); RAG-over-conversation prior art Mem0/Letta/Graphiti. This is the structured-later Phase 2 of chat's flat-now roadmap — built over the persist-rich corpus chat captures. Ties to chat (source), ai-agents, knowledge-bases."
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery.conversation-intelligence routing research
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery.conversation-intelligence source "research-analysis:chat"
+echo "---written---"
+```
+
+```text
+Initialized discovery phase for "conversation-intelligence" in "collaborate"
+---written---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:04:12Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:04:13Z)**_
+
+Added to the map. One more gate — since this topic was derived from the `chat` research without moving content out of it:
+
+· · · · · · · · · · · ·
+Derived from research "Chat". Mark "Chat" handled — fanned out, keep on the map but stop prompting to discuss it?
+
+- **`y`/`yes`** — Mark "Chat" handled
+- **`n`/`no`** — Leave it actionable
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 08:05:35Z)**_
+
+y
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:05:38Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:05:41Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Mark chat handled
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery.chat handled true
+echo "---marked---"
+```
+
+```text
+---marked---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:05:47Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/research-analysis-candidates.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:03Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:03Z)**_
+
+All candidates processed. Stamping the research-analysis cache so it won't re-fire.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:06Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Research Analysis Cache
+
+## Topics
+
+### Conversation Intelligence
+- **Summary**: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+- **Routing**: research
+- **Sources**: chat.md
+
+### Access Control
+- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+- **Routing**: research
+- **Sources**: document-editing.md
+
+```
+
+```text
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:10Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/research-analysis.md`
+
+```text
+1	# Research Analysis Cache
+2	
+3	## Topics
+4	
+5	### Access Control
+6	- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+7	- **Routing**: research
+8	- **Sources**: document-editing.md
+9
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:14Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Research Analysis Cache
+
+## Topics
+
+### Conversation Intelligence
+- **Summary**: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+- **Routing**: research
+- **Sources**: chat.md
+
+### Access Control
+- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+- **Routing**: research
+- **Sources**: document-editing.md
+
+```
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/research-analysis.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:25Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Stamp research-analysis cache and index
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+CHECKSUM=$(node -e "
+const fs = require('fs');
+const crypto = require('crypto');
+const path = require('path');
+const manifest = JSON.parse(fs.readFileSync('.workflows/collaborate/manifest.json', 'utf8'));
+const items = ((manifest.phases || {}).research || {}).items || {};
+const dir = '.workflows/collaborate/research';
+const files = Object.entries(items)
+  .filter(([_, v]) => v && v.status === 'completed')
+  .map(([k]) => k + '.md')
+  .filter(f => fs.existsSync(path.join(dir, f)))
+  .sort();
+const hash = crypto.createHash('md5');
+for (const f of files) hash.update(fs.readFileSync(path.join(dir, f)));
+console.log(hash.digest('hex'));
+")
+echo "checksum=$CHECKSUM"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research analysis_cache.checksum "$CHECKSUM"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research analysis_cache.generated "2026-06-07T00:00:00Z"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research analysis_cache.files '[]'
+node .claude/skills/workflow-manifest/scripts/manifest.cjs push collaborate.research analysis_cache.files "document-editing.md"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs push collaborate.research analysis_cache.files "chat.md"
+echo "---stamped---"
+node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/collaborate/.state/research-analysis.md 2>&1 | tail -3
+```
+
+```text
+checksum=98afcc09dfe116b039e0748181d83da6
+---stamped---
+Indexed 1 chunks from .workflows/collaborate/.state/research-analysis.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:31Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:32Z)**_
+
+Research analysis stamped. Now the gap analysis (also stale).
+
+```
+·· Gap Analysis ·································
+```
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:33Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check for existing gap-analysis staging file
+
+`cat .workflows/collaborate/.state/discovery-gap-analysis-candidates.md 2>/dev/null | head -50 || echo "NO STAGING FILE"`
+
+```text
+---
+work_unit: collaborate
+analysis: discovery-gap-analysis
+generated: 2026-06-07T00:00:00Z
+gate_mode: gated
+---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:38Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:06:39Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/discovery-gap-analysis.md`
+
+```text
+1	# Discovery Gap Analysis
+2	
+3	*Shared reference. Loaded by `workflow-shared/references/topic-discovery.md`.*
+4	
+5	---
+6	
+7	Identifies gap topics across completed research files and completed discussions, and **stages** them as candidates for per-topic approval, with `source: gap-analysis` provenance. The orchestrator ([topic-discovery.md](topic-discovery.md)) handles the cache check and invokes this reference only when the cache is `stale`; it then runs the approval gate ([analysis-approval-gate.md](analysis-approval-gate.md)) and, once the gate completes, re-enters this reference at **E. Update Cache** to stamp.
+8	
+9	This reference does not write to the discovery map directly — it resolves the no-gate cases (already-on-map, dismissed) silently at stage time and stages genuinely-new candidates for the gate to approve.
+10	
+11	## Parameters
+12	
+13	The caller provides these via context before loading:
+14	
+15	- `work_unit` — the epic's work unit name.
+16	
+17	**Precondition.** Collect `completed_research` and `completed_discussion` (items with `status: completed`). If both empty, return — no staging, no cache stamp, no manifest writes.
+18	
+19	## A. Read Artifacts
+20	
+21	> *Output the next fenced block as a code block:*
+22	
+23	```
+24	Analyzing completed research and discussions for coverage gaps...
+25	```
+26	
+27	Read `.workflows/{work_unit}/research/{name}.md` for each `completed_research` name and `.workflows/{work_unit}/discussion/{name}.md` for each `completed_discussion` name. Skip files missing on disk. Items with `in-progress`, `superseded`, or `cancelled` status are not in the input set.
+28	
+29	For each discussion, note:
+30	- The Discussion Map state (topics and their statuses: pending, exploring, converging, decided)
+31	- Any `↑ Elevated: {topic}` markers
+32	- Key decisions made and their dependencies on other topics
+33	- Deferred items, open threads, and unresolved questions
+34	- Integration points with other discussions
+35	
+36	For each research file, note key themes, open questions, and any threads identified as needing follow-up.
+37	
+38	Cross-reference across all documents — connections, contradictions, shared concerns, and gaps that span multiple artifacts are the primary targets.
+39	
+40	→ Proceed to **B. Identify Gaps**.
+41	
+42	## B. Identify Gaps
+43	
+44	Analyse the artifacts from A to identify gaps across five categories:
+45	
+46	1. **Cross-artifact themes** — concepts, concerns, or architectural patterns that appear in multiple artifacts but are not the primary focus of any. These often emerge as recurring assumptions or shared constraints that deserve dedicated exploration.
+47	
+48	2. **Elevated but uncreated** — `↑ Elevated: {topic}` markers in Discussion Maps where no corresponding discussion file or manifest entry exists. These are topics explicitly flagged during discussion as needing their own conversation.
+49	
+50	3. **Research themes uncovered** — themes from completed research files that are not addressed by any completed discussion. Only identify themes that are genuinely unaddressed — a theme partially touched in a discussion does not count as a gap.
+51	
+52	4. **Emergent topics** — open threads, deferred items, and new subtopics that emerged during work and suggest the need for a top-level topic. Look for "parking lot" items, questions deferred, and new concerns raised but not explored.
+53	
+54	5. **Integration gaps** — decisions made in separate artifacts that interact with each other but no existing artifact covers the integration between them. Look for shared data models, overlapping user journeys, competing resource needs, or architectural assumptions that span artifacts.
+55	
+56	For each gap, note:
+57	- The gap type (from the five above)
+58	- Which source artifacts contributed to identifying it
+59	- Why it matters — what would be missed without dedicated work
+60	- Depth assessment — is the gap well-scoped (ready for discussion) or under-explored (needs research first)?
+61	
+62	→ Proceed to **C. Define Gap Topics**.
+63	
+64	## C. Define Gap Topics
+65	
+66	Group the identified gaps into topic-sized chunks.
+67	
+68	→ Load **[topic-granularity.md](topic-granularity.md)**.
+69	
+70	**Gap-specific anti-patterns** (in addition to the shared ones above):
+71	- Creating a topic for each individual elevated marker when they relate to the same area
+72	- Splitting integration gaps into per-discussion-pair topics when they share the same integration boundary
+73	- Creating topics so narrow they'd be resolved in a few exchanges
+74	
+75	**Anchor to existing discussions:** List existing discussion files under `.workflows/{work_unit}/discussion/`. If a gap topic clearly maps to an existing discussion, use that discussion's filename (without the `.md` extension) as the kebab-case topic name. Only create new names for topics with no matching existing discussion.
+76	
+77	For each topic, write a one-line summary covering the constituent gaps — used as the discovery item's `summary` field.
+78	
+79	Assign each candidate a `routing` value.
+80	
+81	→ Load **[routing-decision.md](routing-decision.md)**.
+82	
+83	A single analysis may emit a mix of routings — apply the criteria per candidate.
+84	
+85	→ Proceed to **D. Filter and Stage**.
+86	
+87	## D. Filter and Stage
+88	
+89	Read filter inputs from the work unit's manifest:
+90	
+91	```bash
+92	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery items
+93	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery dismissed
+94	```
+95	
+96	`items` is the active map (an object keyed by topic name). `dismissed` is the array of names previously removed from the map by the user.
+97	
+98	Initialise the staging file fresh (overwrite any prior pass) at `.workflows/{work_unit}/.state/discovery-gap-analysis-candidates.md` with frontmatter — this reference is only invoked for staging when no pending candidates remain from a deferred run, so overwriting is safe:
+99	
+100	```markdown
+101	---
+102	work_unit: {work_unit}
+103	analysis: discovery-gap-analysis
+104	generated: {ISO timestamp}
+105	gate_mode: gated
+106	---
+107	```
+108	
+109	For each candidate topic from **C** (kebab-case name + summary + description + routing), evaluate the conditions below in order. The first two cases are resolved here at stage time without a gate; only genuinely-new candidates are staged for the approval gate. Each branch is self-contained and concludes by moving on to the next candidate.
+110	
+111	#### If the name is already on the active map (a key in `items`)
+112	
+113	Check if the existing item's `source` field already includes `gap-analysis`. If not, the same theme is now surfacing both via the existing source and via gap-analysis — extend the source list to record dual provenance. This is a silent merge — no staging entry, no gate.
+114	
+115	Read the existing source:
+116	
+117	```bash
+118	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{name} source
+119	```
+120	
+121	**If the existing source is empty or the literal string `null`:**
+122	
+123	The manifest CLI prints `"null"` for fields that exist with a JSON null value (intentional — `exists` is the way to distinguish missing from null). Treat both empty and `"null"` as "no real source" and set the new value alone:
+124	
+125	```bash
+126	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} source "gap-analysis"
+127	```
+128	
+129	**Otherwise:**
+130	
+131	Set source to `{existing},gap-analysis` (comma-joined):
+132	
+133	```bash
+134	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{name} source "{existing},gap-analysis"
+135	```
+136	
+137	Do not change the existing item's routing. Do not stage a candidate.
+138	
+139	#### If the name appears in `dismissed`
+140	
+141	Skip silently. The user removed this topic from the map; the dismissed semantic is "don't auto-re-propose." No staging entry.
+142	
+143	#### Otherwise (new candidate)
+144	
+145	Stage it for the approval gate by appending a block to the staging file:
+146	
+147	```markdown
+148	## {name}
+149	status: pending
+150	summary: {one-line summary}
+151	description: |
+152	  {paragraphs}
+153	routing: {routing-from-C}
+154	source: gap-analysis
+155	```
+156	
+157	`routing` is the value decided per-candidate in **C** (`discussion` or `research`). Gap-analysis keeps the bare `gap-analysis` source (no single-parent semantics — it synthesises across artifacts) and stages no `parent` or `fanout_offer`. `description` is a paragraph or two extracted from the gap analysis for this topic — richer context than the one-line summary, loaded by entry skills as opening context when the user later picks the topic up. Do not write to the discovery map and do not append to any tracker here — the approval gate writes approved candidates and tracks them.
+158	
+159	---
+160	
+161	Once all candidates have been evaluated:
+162	
+163	→ Return to caller.
+164	
+165	## E. Update Cache
+166	
+167	Invoked by [topic-discovery.md](topic-discovery.md) after the approval gate has run, regardless of how many candidates were approved — a decline-all pass still stamps, so the analysis won't re-fire on every boot. Not reached when the gate is deferred (the host skips this section so the staging file is re-presented next boot).
+168	
+169	Update the existing cache file at `.workflows/{work_unit}/.state/discovery-gap-analysis.md` (pure markdown, no frontmatter):
+170	
+171	```bash
+172	mkdir -p .workflows/{work_unit}/.state
+173	```
+174	
+175	Overwrite with the topic list:
+176	
+177	```markdown
+178	# Discovery Gap Analysis Cache
+179	
+180	## Topics
+181	
+182	### {Topic Name}
+183	- **Summary**: {one-line summary}
+184	- **Routing**: {discussion|research}
+185	- **Source artifacts**: {filename1}.md, {filename2}.md
+186	- **Gap type**: {cross-artifact|elevated|emergent|integration|uncovered}
+187	
+188	### {Another Topic}
+189	- **Summary**: {one-line summary}
+190	- **Routing**: {discussion|research}
+191	- **Source artifacts**: {filename1}.md, {filename2}.md
+192	- **Gap type**: {cross-artifact|elevated|emergent|integration|uncovered}
+193	```
+194	
+195	List every topic from **C**, even those that filtered out in **D** — the cache file is the analysis output, not the diff. If re-entered on a reuse boot where **C** did not run this session (a deferred staging file was picked up), source the topic list from the staging file's candidate blocks instead.
+196	
+197	Compute the input checksum from completed research files plus completed discussion files only:
+198	
+199	```bash
+200	node -e "
+201	const fs = require('fs');
+202	const crypto = require('crypto');
+203	const path = require('path');
+204	const manifest = JSON.parse(fs.readFileSync('.workflows/{work_unit}/manifest.json', 'utf8'));
+205	const rItems = ((manifest.phases || {}).research || {}).items || {};
+206	const dItems = ((manifest.phases || {}).discussion || {}).items || {};
+207	const rDir = '.workflows/{work_unit}/research';
+208	const dDir = '.workflows/{work_unit}/discussion';
+209	const inputs = [];
+210	for (const [k, v] of Object.entries(rItems)) {
+211	  if (v && v.status === 'completed') {
+212	    const p = path.join(rDir, k + '.md');
+213	    if (fs.existsSync(p)) inputs.push(p);
+214	  }
+215	}
+216	for (const [k, v] of Object.entries(dItems)) {
+217	  if (v && v.status === 'completed') {
+218	    const p = path.join(dDir, k + '.md');
+219	    if (fs.existsSync(p)) inputs.push(p);
+220	  }
+221	}
+222	inputs.sort();
+223	const hash = crypto.createHash('md5');
+224	for (const f of inputs) hash.update(fs.readFileSync(f));
+225	console.log(hash.digest('hex'));
+226	"
+227	```
+228	
+229	Update the manifest's gap_analysis_cache (note: now lives under `phases.discovery`, not `phases.discussion`):
+230	
+231	```bash
+232	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery gap_analysis_cache.checksum "{computed-checksum}"
+233	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery gap_analysis_cache.generated "{ISO timestamp}"
+234	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery gap_analysis_cache.input_files '[]'
+235	# Push one entry per input file (completed research + completed discussion):
+236	node .claude/skills/workflow-manifest/scripts/manifest.cjs push {work_unit}.discovery gap_analysis_cache.input_files "{file}.md"
+237	```
+238	
+239	Index the cache file into the knowledge base so its content surfaces in future contextual queries:
+240	
+241	```bash
+242	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/{work_unit}/.state/discovery-gap-analysis.md
+243	```
+244	
+245	If the index call fails, surface the error to the user but do not abort — the cache file is already on disk and the manifest is updated; the user can re-run `knowledge index` manually or wait for the next analysis re-run to retry.
+246	
+247	→ Return to caller.
+248
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:07:29Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:07:33Z)**_
+
+Analyzing completed research and discussions for coverage gaps...
+
+Reviewing both completed research files (`document-editing`, `chat`) against the now-11-topic map. The cross-artifact themes — the unified session/room object, presence, notifications — are each already owned by or actively being defined within existing topics (chat explicitly unified the room model with document-editing). The genuinely-cross-cutting concerns already have homes: `access-control`, `versioning-and-git`, `ai-agents`, `content-security`, and the just-added `conversation-intelligence`. No new top-level gap topic is warranted — the remaining integration (binding agents/git-lifecycle/access into the session object) will surface naturally when those topics are worked.
+
+```
+Gap analysis surfaced 0 candidate topics.
+```
+
+Stamping the gap-analysis cache.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:07:37Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Discovery Gap Analysis Cache
+
+## Topics
+
+(No new top-level gap topics identified this run.)
+
+## Analysed cross-cutting themes (already owned by existing topics — not staged)
+
+- **Unified session/room object model** (room = session = chat = branch/worktree, lazy worktree creation, lifecycle create → join → merge/abandon → archive) — an integration theme spanning document-editing, chat, ai-agents, versioning-and-git, access-control. Already being defined within document-editing ("room = project/branch worktree") and chat (explicit unification); remaining integration will surface when the constituent topics are worked. Not a separate topic (premature; inputs unresearched).
+- **Presence / awareness** — covered: reuses Yjs Awareness (document-editing, chat).
+- **Notifications / inbox / read-state** — a chat build sub-feature, not a top-level topic.
+- **Conversation corpus intelligence** — staged separately by research-analysis as `conversation-intelligence`.
+
+```
+
+```text
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:07:40Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Read existing gap-analysis cache file
+
+`cat .workflows/collaborate/.state/discovery-gap-analysis.md 2>/dev/null || echo "NO CACHE FILE"`
+
+```text
+# Discovery Gap Analysis Cache
+
+## Topics
+
+_No new gap topics identified. The cross-cutting access-control theme was captured via research-analysis; remaining emergent/integration items from document-editing research map onto existing topics (client-surfaces, versioning-and-git, ai-agents, content-security) or are research leads rather than topics._
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:07:45Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/discovery-gap-analysis.md`
+
+```text
+1	# Discovery Gap Analysis Cache
+2	
+3	## Topics
+4	
+5	_No new gap topics identified. The cross-cutting access-control theme was captured via research-analysis; remaining emergent/integration items from document-editing research map onto existing topics (client-surfaces, versioning-and-git, ai-agents, content-security) or are research leads rather than topics._
+6
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:07:52Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Discovery Gap Analysis Cache
+
+## Topics
+
+_No new gap topics identified._
+
+Analysed across completed research (document-editing, chat). Cross-cutting themes all map onto existing topics rather than warranting a new one:
+
+- **Unified session/room object model** (room = session = chat = branch/worktree, lazy worktree creation, lifecycle create → join → merge/abandon → archive) — an integration theme spanning document-editing, chat, ai-agents, versioning-and-git, access-control. Already being defined within document-editing ("room = project/branch worktree") and chat (explicit unification); remaining integration will surface when the constituent topics are worked. Not staged (premature; inputs unresearched).
+- **Presence / awareness** — covered: reuses Yjs Awareness (document-editing, chat).
+- **Notifications / inbox / read-state** — a chat build sub-feature, not a top-level topic.
+- **Conversation corpus intelligence** — staged separately by research-analysis as `conversation-intelligence`.
+- Remaining emergent/integration items map onto existing topics (client-surfaces, versioning-and-git, ai-agents, content-security) or are research leads rather than topics.
+
+```
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/discovery-gap-analysis.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:10Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Stamp gap-analysis cache and index
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+CHECKSUM=$(node -e "
+const fs = require('fs');
+const crypto = require('crypto');
+const path = require('path');
+const manifest = JSON.parse(fs.readFileSync('.workflows/collaborate/manifest.json', 'utf8'));
+const rItems = ((manifest.phases || {}).research || {}).items || {};
+const dItems = ((manifest.phases || {}).discussion || {}).items || {};
+const rDir = '.workflows/collaborate/research';
+const dDir = '.workflows/collaborate/discussion';
+const inputs = [];
+for (const [k, v] of Object.entries(rItems)) { if (v && v.status === 'completed') { const p = path.join(rDir, k + '.md'); if (fs.existsSync(p)) inputs.push(p); } }
+for (const [k, v] of Object.entries(dItems)) { if (v && v.status === 'completed') { const p = path.join(dDir, k + '.md'); if (fs.existsSync(p)) inputs.push(p); } }
+inputs.sort();
+const hash = crypto.createHash('md5');
+for (const f of inputs) hash.update(fs.readFileSync(f));
+console.log(hash.digest('hex'));
+")
+echo "checksum=$CHECKSUM"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery gap_analysis_cache.checksum "$CHECKSUM"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery gap_analysis_cache.generated "2026-06-07T00:00:00Z"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery gap_analysis_cache.input_files '[]'
+node .claude/skills/workflow-manifest/scripts/manifest.cjs push collaborate.discovery gap_analysis_cache.input_files "document-editing.md"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs push collaborate.discovery gap_analysis_cache.input_files "chat.md"
+echo "---stamped---"
+node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/collaborate/.state/discovery-gap-analysis.md 2>&1 | tail -2
+```
+
+```text
+checksum=98afcc09dfe116b039e0748181d83da6
+---stamped---
+Indexed 1 chunks from .workflows/collaborate/.state/discovery-gap-analysis.md
+```
+</details></tool-use>

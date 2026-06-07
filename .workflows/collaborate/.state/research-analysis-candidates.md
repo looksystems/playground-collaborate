@@ -5,14 +5,14 @@ generated: 2026-06-07T00:00:00Z
 gate_mode: gated
 ---
 
-## access-control
+## conversation-intelligence
 status: approved
-summary: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+summary: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
 description: |
-  Access control surfaced repeatedly during document-editing research as a cross-cutting concern that was deferred each time it came up, spanning multiple topics. It covers both authentication (who you are — sync/WebSocket connection auth, token issuance/expiry/revocation, the app's integration identity to the git host) and authorization (what you can do — the per-project app-owned RBAC role model, how project membership is granted, how "overridable folder access" is expressed, and how product permissions reconcile with the git host's native collaborators/teams/branch-protections).
-  It also owns the agent-side slice: the primary edit-capable agent vs read-only/proxy secondary-agent permission tiers, and how agents are authorised within a project. Comment-store permissions (a viewer who may comment but not edit content) and the content-security boundary intersect here too.
-  Decided so far (start-simple): the app/project has its own RBAC, authoritative at the app layer, with git accessed through the app; host permissions are not mirrored initially. Unexplored: the concrete role/permission matrix, membership/invitation model, token lifecycle, agent authorization, and the product-vs-host permission reconciliation strategy. A genuinely cross-cutting topic (document-editing, versioning-and-git, ai-agents, content-security, client-surfaces all touch it).
+  The chat research repeatedly and explicitly split out the "conversation-intelligence layer" (Layer B) as its own topic, distinct from the chat substrate itself. Its premise: in a world where code/implementation is cheap, the scarce high-value signal is intent, discussion, and the path to alignment — so the whole conversation corpus is a first-class artefact to be archived and made computable, not throwaway chatter. Two consumers: humans (the how/why behind the what, pulling on unexplored/rejected threads, and an intent↔artefact fidelity check — does the generated doc/PR genuinely capture what we meant?) and agents (a structured, non-linear, non-lossy queryable memory surface that beats feeding a compacted linear transcript — closing Appleton's principle 6, agents synthesising conversation history to surface context/decisions).
+  Scope to explore: the four capabilities — query (self-hostable hybrid search: pgvector + BM25/FTS fused via RRF), map (relationship/argumentation graph via Apache AGE in-Postgres or Graphiti temporal-KG on Neo4j), mine (extract decisions, rationale, action items, unresolved threads), analyse (alignment gaps, recurring tensions). The distinctive "map" schema is dialogue mapping / IBIS (issues → positions → arguments; Conklin) — the deliberation structure, not just generic entities. RAG-over-conversation prior art: Mem0 / Letta / Graphiti.
+  Maturity roadmap from chat: this is the structured-later Phase 2 — chat ships flat persistence + search now (persist-rich so nothing the structured layer needs is discarded), and this topic builds the extraction/map/mine layer over the already-captured corpus, growing toward the agent as an active participant that maintains the dialogue map. Build-not-buy / self-host posture applies; the chat deep-dive captured candidate tech (pgvector, Apache AGE, Graphiti, GraphRAG extraction, Mem0/Letta) for this topic to evaluate properly. Ties to chat (source), ai-agents (the agent-as-active-participant + RAG consumer), and any knowledge-base capability.
 routing: research
-source: research-analysis:document-editing
-parent: document-editing
-fanout_offer: declined
+source: research-analysis:chat
+parent: chat
+fanout_offer: marked
