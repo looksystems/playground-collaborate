@@ -6514,3 +6514,433 @@ _**Agent (claude-opus-4-8 2026-06-07 07:38:38Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:46Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit thread-closing resolutions
+
+`git add -A && git commit -q -m "research(collaborate/chat): close threads — (a) intelligence-layer is separate topic, (b) chat/comments distinct by scope, (c) agent msgs = AI-chat UX + 2 deferred (HTML artefacts, dialogue mapping)" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:51Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:52Z)**_
+
+We've converged — all the open threads are resolved or rightly split out. Let me follow the completion path for the topic.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:52Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/topic-completion.md`
+
+```text
+1	# Topic Completion
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	**Never decide for the user.** Even if the answer seems obvious, flag it and ask.
+8	
+9	The current topic is converging — tradeoffs are clear, it's approaching decision territory.
+10	
+11	→ Load **[final-review.md](final-review.md)** and follow its instructions as written.
+12	
+13	→ Load **[document-review.md](document-review.md)** and follow its instructions as written.
+14	
+15	→ Load **[compliance-check.md](../../workflow-shared/references/compliance-check.md)** and follow its instructions as written.
+16	
+17	> *Output the next fenced block as markdown (not a code block):*
+18	
+19	```
+20	· · · · · · · · · · · ·
+21	- **`c`/`conclude`** — Mark this topic as complete, ready for discussion
+22	- **`k`/`keep`** — Keep digging, there's more to understand
+23	· · · · · · · · · · · ·
+24	```
+25	
+26	**STOP.** Wait for user response.
+27	
+28	#### If the user concludes
+29	
+30	→ Load **[conclude-research.md](conclude-research.md)** and follow its instructions as written.
+31	
+32	#### If the user keeps digging
+33	
+34	Continue exploring. The convergence signal isn't a stop sign — it's an awareness check. The user might want to stress-test the emerging conclusion, explore edge cases, or understand the problem more deeply before moving on.
+35	
+36	→ Return to caller.
+37
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:55Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/final-review.md`
+
+```text
+1	# Final Gap Review
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	A final review ensures the research is thorough before moving to discussion. Even if review agents ran during the session, the research may have progressed significantly since the last one.
+8	
+9	This flow runs once per "user signals done" entry during Step 6 (Research Session). It dispatches a fresh review if needed, raises one finding via the shared protocol, then bounces back to the research session so the user can engage naturally. The next time the user signals done, this flow re-runs — eventually all findings are drained and the file transitions to `incorporated`, at which point control returns to topic-completion so the phase can proceed through document review, compliance, and the conclude menu.
+10	
+11	The **never-dump rules apply in full**. Findings are raised one at a time via the shared surfacing protocol.
+12	
+13	## A. Check Review State
+14	
+15	Find the most recent review file in `.workflows/.cache/{work_unit}/research/{topic}/` by set number.
+16	
+17	#### If no review files exist
+18	
+19	→ Proceed to **B. Dispatch Final Review**.
+20	
+21	#### If the most recent review has `status: incorporated`
+22	
+23	The prior review was fully drained. Dispatch a fresh one to catch anything that emerged since.
+24	
+25	→ Proceed to **B. Dispatch Final Review**.
+26	
+27	#### If the most recent review has `status: pending`
+28	
+29	A review is in flight or just returned unread.
+30	
+31	→ Proceed to **C. Surface via Shared Protocol**.
+32	
+33	#### If the most recent review has `status: acknowledged`
+34	
+35	Findings from the current review are still being drained.
+36	
+37	→ Proceed to **C. Surface via Shared Protocol**.
+38	
+39	---
+40	
+41	## B. Dispatch Final Review
+42	
+43	> *Output the next fenced block as a code block:*
+44	
+45	```
+46	·· Dispatch Final Review ························
+47	```
+48	
+49	> *Output the next fenced block as markdown (not a code block):*
+50	
+51	```
+52	> Dispatching a final review to catch any gaps before concluding.
+53	> This ensures the research is thorough for discussion.
+54	```
+55	
+56	Ensure the cache directory exists:
+57	
+58	```bash
+59	mkdir -p .workflows/.cache/{work_unit}/research/{topic}
+60	```
+61	
+62	Determine the next set number by checking existing files:
+63	
+64	```bash
+65	ls .workflows/.cache/{work_unit}/research/{topic}/ 2>/dev/null
+66	```
+67	
+68	Use the next available `{NNN}` (zero-padded, e.g., `001`, `002`).
+69	
+70	**Agent path**: `../../../agents/workflow-research-review.md`
+71	
+72	Dispatch **one agent** as a foreground task (omit `run_in_background` — results are needed before continuing).
+73	
+74	The review agent receives:
+75	
+76	1. **Research file path(s)** — `.workflows/{work_unit}/research/{topic}.md` (for epic, include all research files in `.workflows/{work_unit}/research/` relevant to the current topic)
+77	2. **Output file path** — `.workflows/.cache/{work_unit}/research/{topic}/review-{NNN}.md`
+78	3. **Frontmatter** — the frontmatter block to write:
+79	   ```yaml
+80	   ---
+81	   type: review
+82	   status: pending
+83	   created: {date}
+84	   set: {NNN}
+85	   findings: []   # sub-agent populates with F1/F2/... IDs
+86	   surfaced: []
+87	   announced: false
+88	   ---
+89	   ```
+90	
+91	When the agent returns:
+92	
+93	→ Proceed to **C. Surface via Shared Protocol**.
+94	
+95	---
+96	
+97	## C. Surface via Final Review Menu
+98	
+99	→ Load **[final-review-menu.md](../../workflow-shared/references/final-review-menu.md)** with cache_dir = `.workflows/.cache/{work_unit}/research/{topic}`, cache_glob = `review-*.md`, findings_key = `findings`.
+100	
+101	→ Proceed to **D. Route Next**.
+102	
+103	---
+104	
+105	## D. Route Next
+106	
+107	Re-read the most recent review file's `status:` and `surfaced:` fields.
+108	
+109	#### If `status: incorporated`
+110	
+111	All findings have been raised (or the review came back with zero gaps). The final-review gate is satisfied.
+112	
+113	→ Return to caller.
+114	
+115	#### If `status: acknowledged`
+116	
+117	A finding was just raised. Control belongs to the conversation — return the user to the research session so they can engage naturally. When the user signals done again, this flow re-runs and either raises the next finding or transitions the cache to `incorporated`.
+118	
+119	→ Return to **[the skill](../SKILL.md)** for **Step 6**.
+120
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:04Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:04Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/final-review-menu.md`
+
+```text
+1	# Final Review Menu
+2	
+3	*Shared reference for end-of-phase final reviews (research, discussion). Wraps the background-agent-surfacing protocol with phase-conclusion menu wording.*
+4	
+5	---
+6	
+7	This reference is loaded at phase conclusion when a final-review agent has produced a cache file. It renders a three-option menu (review / skip / back) and delegates the raise-one-finding loop to the shared surfacing protocol.
+8	
+9	**Parameters** (provided by caller via Load directive):
+10	
+11	- `cache_dir` — agent's cache directory (work-unit scoped)
+12	- `cache_glob` — glob pattern for cache files (e.g. `review-*.md`)
+13	- `findings_key` — frontmatter key containing the finding ID list (typically `findings`)
+14	
+15	The **never-dump rules apply in full**. Findings are raised one at a time.
+16	
+17	## A. Check Review State
+18	
+19	Find the most recent file in `{cache_dir}` matching `{cache_glob}` by set number.
+20	
+21	#### If status is `incorporated`
+22	
+23	→ Return to caller.
+24	
+25	#### If status is `pending`
+26	
+27	Read the file completely. Count findings in the frontmatter `{findings_key}` list. Transition the frontmatter: `status: pending` → `status: acknowledged`. The `surfaced: []` and `announced: false` fields were set by the orchestrator at dispatch time.
+28	
+29	**If the finding count is 0:**
+30	
+31	> *Output the next fenced block as a code block:*
+32	
+33	```
+34	Background review returned — nothing new beyond what we've already covered.
+35	```
+36	
+37	Transition the file directly to `status: incorporated`.
+38	
+39	→ Return to caller.
+40	
+41	**Otherwise:**
+42	
+43	→ Proceed to **B. Decide Action**.
+44	
+45	#### If status is `acknowledged`
+46	
+47	→ Proceed to **B. Decide Action**.
+48	
+49	## B. Decide Action
+50	
+51	Read `surfaced:` from the cache file frontmatter. Compute the unsurfaced set: IDs in `{findings_key}` not in `surfaced:`.
+52	
+53	#### If the unsurfaced set is empty
+54	
+55	Transition `status: acknowledged` → `status: incorporated`.
+56	
+57	→ Return to caller.
+58	
+59	#### If `surfaced:` is non-empty
+60	
+61	The user opted in via the `review` option on a prior iteration. Continue raising findings via the shared protocol — its state machine sees `surfaced:` non-empty and routes directly to its raise-one-finding step.
+62	
+63	→ Load **[background-agent-surfacing.md](background-agent-surfacing.md)** with agent_type = `review`, cache_dir = `{cache_dir}`, cache_glob = `{cache_glob}`, findings_key = `{findings_key}`.
+64	
+65	→ Return to caller.
+66	
+67	#### If `surfaced:` is empty
+68	
+69	→ Proceed to **C. Render Menu**.
+70	
+71	## C. Render Menu
+72	
+73	> *Output the next fenced block as markdown (not a code block):*
+74	
+75	```
+76	· · · · · · · · · · · ·
+77	Final review returned — flagged {N} area(s).
+78	
+79	- **`r`/`review`** — Walk through them one at a time
+80	- **`s`/`skip`** — Acknowledge and conclude the topic
+81	· · · · · · · · · · · ·
+82	```
+83	
+84	Set `announced: true` in the cache file frontmatter.
+85	
+86	**STOP.** Wait for user response.
+87	
+88	#### If `review`
+89	
+90	Apply the raise-one-finding step inline this turn (do not re-prompt):
+91	
+92	1. Read `{findings_key}` and `surfaced:` from the cache file.
+93	2. Compute the unsurfaced set.
+94	3. Pick the single most contextually relevant unsurfaced finding. Contextual relevance outranks sub-agent order. If nothing is particularly relevant, pick the one with the broadest implications.
+95	4. Append its ID to `surfaced:` in the cache file frontmatter.
+96	5. Reframe the finding as one concrete concern tied to the current context, phrased as a single question. Do not read it out verbatim.
+97	6. Raise it in the current turn. One question, no lists, no bundled follow-ups, no menu.
+98	
+99	→ Return to caller.
+100	
+101	#### If `skip`
+102	
+103	Transition `status: acknowledged` → `status: incorporated`. The cache file is preserved on disk for the record.
+104	
+105	→ Return to caller.
+106	
+107	## Never-Dump Checklist
+108	
+109	Before producing any surfacing output, verify:
+110	
+111	- □ Raising AT MOST one finding this turn
+112	- □ Asking AT MOST one question this turn
+113	- □ No bulleted list of gaps
+114	- □ Not reading the cache file contents verbatim
+115	
+116	If any box is unchecked, stop and reframe.
+117
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:36Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:38Z)**_
+
+The most recent review still has findings on file. Walking through them, nearly all have been answered as we went — backends (deep-dive), transport, git shape (archive-at-merge), presence (Yjs Awareness reuse), volume, and the chat-vs-comments and agent-symmetry questions you just resolved. One is genuinely still open, so let me raise just that and mark the rest as covered.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:40Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:45Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:39:50Z)**_
+
+The one thread we named but never actually opened: **@-mention routing mechanics** — and it may genuinely belong to the `ai-agents` topic rather than here, which is worth your call.
+
+We've established that @-mentioning an agent is *how it joins the session*. But the mechanical step underneath is unexplored: when you `@agent` in a room, what actually fires? Does the mention **spawn the agent into the session as a live participant** that then starts acting on the worktree (the document-editing "one primary edit-capable agent per session" model), or is it more like **dispatching a job** (queued, async) that posts back into the thread? And does the agent's response return as a first-class durable message in the same room, the same as a human's?
+
+**Is that something you want to consider part of *chat's* scope — the routing/dispatch from mention to agent action — or does that belong squarely to `ai-agents`, with chat owning only the mention *input* and the message surface the response lands in?**
+
+---
+
+_**User (2026-06-07 07:40:46Z)**_
+
+likely belongs in the ai-agent topic but i see this working like claude code channels
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:03Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:04Z)**_
+
+Right — that lands it where it belongs. Let me capture the scope boundary and your reference model.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:10Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+<tool_use_error>String to replace not found in file.
+String:   - **@-mention = bring an agent into the session/room.** The mention is how a participant (agent) joins the room — directly ties the @-mention entry point to the "invite participants / they join" mechanic. Routing the mention = adding the agent as a room participant. → ties to `ai-agents`, `access-control`.
+(note: Edit also tried swapping \uXXXX escapes and their characters; neither form matched, so the mismatch is likely elsewhere in old_string. Re-read the file and copy the exact surrounding text.)</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:12Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:13Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Find the @-mention bullet line
+
+`grep -n "bring an agent into the session" .workflows/collaborate/research/chat.md`
+
+```text
+137:- **@-mention = bring an agent into the session/room.** The mention is how a participant (agent) joins the room — directly ties the @-mention entry point to the "invite participants / they join" mechanic. Routing the mention = adding the agent as a room participant. → ties to `ai-agents`, `access-control`.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:17Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/chat.md`
+
+```text
+137	- **@-mention = bring an agent into the session/room.** The mention is how a participant (agent) joins the room — directly ties the @-mention entry point to the "invite participants / they join" mechanic. Routing the mention = adding the agent as a room participant. → ties to `ai-agents`, `access-control`.
+138	- **Access = room membership.** "Invite or join" is the RBAC surface (who can be in the room) — chat access *is* worktree/branch access. → `access-control`.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:20Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:25Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:28Z)**_
+
+Now let me transition the review to drained and run the document review and compliance check before the conclude menu.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:41:29Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
