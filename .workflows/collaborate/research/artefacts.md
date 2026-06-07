@@ -79,6 +79,22 @@ The user reframed: mode-3 "commenting" is **not one feature** — it's two, dist
 
 **Consequence for the comment model:** the divergence from prose comments is even sharper than first stated. Prose/markdown (modes 1) = **live human co-editing**, comments live-follow text. HTML artefact (mode 3) = **no human co-editing at all**, comments are agent-iteration feedback against versioned renders. The two comment systems aren't just "two anchoring strategies" — they serve **two entirely different authoring models** (human-typed text vs agent-generated artefact).
 
+### Both mode-3 mechanisms are version-tied — one anchoring substrate, two lifecycles (user, 2026-06-07; resolves review F2)
+
+Review **F2** challenged the determinism of `(DOM element, version)` anchoring: a self-contained artefact whose JS builds the DOM at runtime (`Date.now`, `Math.random`, generated ids, async) is *not* deterministic, so a **collaborative** pin (Mechanism 2) that must show consistently for other users / across time could point at the wrong element. The agent-direction pins (Mechanism 1) escape this (consumed live, never re-resolved) — but Mechanism 2 looked exposed.
+
+**Resolution (user):** **Mechanism 2 pins are version-tied too** — for exactly the same reason. They do **not** live-follow across versions. The model:
+- A comment is anchored to **`(version, DOM element)`** — same substrate as Mechanism 1. The two mechanisms now **share one anchoring model; they differ only in lifecycle** (M1 ephemeral, consumed by the agent, fresh each version; M2 saved, persists on its version, visible to others).
+- **UX:** comments are listed in a **sidebar**; clicking a comment **loads that version's render and highlights the pinned DOM element**. The sidebar has a **version filter, defaulting to latest** — so by default you see comments on the current version; older-version comments are reachable via the filter.
+- This accepts the constraint F2 surfaced rather than fighting it: comments are *of a version*, not a living overlay that chases the artefact forward.
+
+**Why this is the clean shape:** it collapses the earlier "two divergent comment models" worry within mode-3 into **one anchoring mechanism**. Across the epic there are still distinct anchoring families (prose live-follow; review-on-commit git-line+sha; mode-3 `(version, DOM)`) — review **F3** flags reconciling them into one coherent subsystem — but *inside* artefacts it's now a single substrate.
+
+**Residual (the part F2 leaves genuinely open): how does the highlight survive a non-deterministic re-render of the same version?** Even re-rendering the *same* source, JS-generated DOM may differ, so the stored element handle might not match on the viewer's machine. Three options, increasing robustness/cost:
+1. **Re-render + best-effort match** (selector/path) — cheap; degrades to "comment shown at version level, element not found" when the DOM diverges.
+2. **Require/encourage stable authored `id`s** on commentable elements — agent-generated artefacts could be prompted to emit them; makes anchors robust but constrains the artefact.
+3. **Snapshot the rendered DOM at comment time**, stored with the version — clicking shows *exactly what the commenter saw* (no re-execution), fully sidestepping non-determinism. Heaviest (stores a render snapshot per commented version) but the only option immune to runtime DOM variance. *(→ probing.)*
+
 **Why this is the clean resolution:**
 - The earlier "two different comment models in one product" worry is **by design**, split on purpose: **ephemeral agent-direction** (DOM/version-pinned, single-version) vs **durable human-collaboration** (Tiptap-style, saved, flowing). Not an inconsistency — two jobs.
 - The hard DOM-anchoring/reproducible-render problem is confined to Mechanism 1, where "doesn't survive a re-render" is the *intended* behaviour. The robust live-following machinery (Mechanism 2) reuses solved prose-comment tech.
