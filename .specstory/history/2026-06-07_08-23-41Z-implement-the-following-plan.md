@@ -8072,3 +8072,106 @@ _**Agent (claude-opus-4-8 2026-06-07 11:47:45Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:47:51Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit document review reconciliation
+
+`git add -A && git commit -q -m "docs(research): reconcile session — update stale in-flight markers to their resolutions; drop template placeholder" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:48:12Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:48:16Z)**_
+
+Document review and compliance self-check are clean — the file faithfully reflects the session, commits are disciplined, and the manifest is registered. No issues to surface.
+
+We've covered a lot of ground: all seven open decisions resolved or correctly parked (R1–R11), two review rounds fully drained, the rtgh deep dive folded in, and five genuine carry-forward questions (Q1–Q5) captured for discussion/spec. The shape that emerged is coherent — two commit boundaries, accountability-not-authorship attribution, propose-approve as a permission layer over CRDT, tiered retention, archiving≠publishing, and the concurrency-gated dissolution of the no-human-merge fear.
+
+This topic has converged.
+
+· · · · · · · · · · · ·
+- **`c`/`conclude`** — Mark this topic as complete, ready for discussion
+- **`k`/`keep`** — Keep digging, there's more to understand
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 12:05:36Z)**_
+
+c
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 12:05:41Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 12:05:41Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/conclude-research.md`
+
+```text
+1	# Conclude Research
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	1. Set research status to completed:
+8	   ```bash
+9	   node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.research.{topic} status completed
+10	   ```
+11	2. Final commit: `research({work_unit}): complete {topic} research`
+12	3. Index the completed artifact into the knowledge base:
+13	
+14	```bash
+15	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/{work_unit}/research/{topic}.md
+16	```
+17	
+18	If the index command fails, display the error but do not block — the artifact is already saved:
+19	
+20	> *Output the next fenced block as a code block:*
+21	
+22	```
+23	⚑ Knowledge indexing warning
+24	  {error details}
+25	  The artifact is saved. Indexing can be retried later.
+26	```
+27	
+28	4. Closure signpost:
+29	
+30	> *Output the next fenced block as markdown (not a code block):*
+31	
+32	```
+33	> Research complete. The discussion phase will use these findings
+34	> to make decisions about architecture and approach.
+35	```
+36	
+37	5. Invoke the `/workflow-bridge` skill:
+38	   ```
+39	   Pipeline bridge for: {work_unit}
+40	   Completed phase: research
+41	
+42	   Invoke the workflow-bridge skill to enter plan mode with continuation instructions.
+43	   ```
+44	
+45	**STOP.** Do not proceed — terminal condition.
+46
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 12:05:46Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Set research status completed and commit
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research.versioning-and-git status completed && git add -A && git commit -q -m "research(collaborate): complete versioning-and-git research" && echo committed`
+</details></tool-use>
