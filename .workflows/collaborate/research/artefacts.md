@@ -28,6 +28,20 @@ Everything `document-editing` decided — **CRDT-over-text + project/branch work
 
 "**Modes**" (plan = markdown / develop = code) is the **UX layer** over that mapping — same documents, same git, different surface + preview.
 
+### Modes — resolved: three modes, inferred-from-type with override (user, 2026-06-07)
+
+The user's working model is **three concrete modes**, not an open-ended per-type matrix:
+
+1. **Markdown** — Tiptap (rich-text prose surface).
+2. **Code editing** — CodeMirror (source surface for code & HTML/CSS/JS).
+3. **HTML artefact** — a **custom surface** for live HTML: rendered preview **with commenting on the rendered output**, "like Claude design / Claude artifacts." This is the *only* bespoke surface of the three — modes 1 & 2 are off-the-shelf (Tiptap, CodeMirror); mode 3 is where the real build cost sits.
+
+**Selection rule:** mode is **inferred from artefact type by default, with user override.** So the data model is `type → {default mode, allowed modes}` and a per-view override, *not* a heavyweight persistent "mode" object on the artefact. This confirms the earlier instinct (inferred-from-type) and adds the override affordance.
+
+**Why mode 3 ≠ "CodeMirror + preview" (the sharpest new wrinkle):** the file previously framed preview as *per-client, rendering-not-shared-state*. But "commenting on the rendered artefact, like Claude design" puts **shared state on the preview** — comments anchored to the *rendered* output, visible to all participants. That re-opens the comment-anchoring question from `document-editing` (which solved anchoring against *text*): anchoring against a **regenerated DOM** (the preview re-renders on every edit) is materially harder than anchoring against source text. Whether mode-3 comments anchor to **source** (a range in the HTML/CSS/JS — stable, reuses text anchoring) or to the **rendered DOM / visual region** (the Claude-design experience — richer but fragile across re-renders) is the live sub-question. *(→ probing next.)*
+
+**Override semantics (open):** is override freeform (any mode for any artefact) or constrained to a per-type allowed set? Natural reading: HTML has *two* valid surfaces (mode 2 source-edit vs mode 3 rendered-artefact); markdown plausibly has two (mode 1 rich-text vs mode 2 raw-source). So override is likely "pick from the allowed set for this type," not arbitrary.
+
 ### Supporting a live HTML artefact
 
 - **Edit:** CodeMirror 6 over HTML/CSS/JS source, collaboratively via Yjs — identical to markdown source-mode.
@@ -81,7 +95,7 @@ Production of artefacts: **AI-driven generation/authoring from discussions, comm
 ## Open questions (consolidated)
 
 **Types & modes:**
-1. How are **modes** modelled — explicit toggle, inferred from type, or per-project default? Can a project mix modes?
+1. ~~How are **modes** modelled — explicit toggle, inferred from type, or per-project default? Can a project mix modes?~~ **Resolved (2026-06-07):** three modes (markdown/Tiptap, code/CodeMirror, html-artefact/custom-with-commenting); **inferred from type, user-overridable**; `type → {default, allowed modes}`, no heavyweight mode object. Residual sub-questions: (a) mode-3 comment anchoring — source vs rendered-DOM; (b) override freeform vs per-type allowed set.
 2. **Type detection** — extension, content sniffing, or explicit declaration?
 3. How far does **live-artefact interactivity** go in v1 — view-only render, or fully interactive?
 4. **"Custom editing interfaces"** (artefact writes back to workspace data) — in scope? data-binding/permission model?
