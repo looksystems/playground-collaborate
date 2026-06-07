@@ -13089,3 +13089,196 @@ The agenda to shape with the user (not exhaustive; let the session lead):
 File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:11:07Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Register research phase and commit initialization
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase collaborate.research.ai-agents && git add -A && git commit -q -m "research(collaborate): initialize ai-agents research; harvest runtime/channels pre-work + co-owned resolutions" && echo committed`
+
+```text
+Initialized research phase for "ai-agents" in "collaborate"
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:11:27Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:11:29Z)**_
+
+File strategy is settled (one topic, one file) and the guidelines are in hand. Running through the pre-session steps.
+
+```
+── File Strategy ────────────────────────────────
+```
+```
+── Research Guidelines ──────────────────────────
+```
+```
+── Knowledge Usage ──────────────────────────────
+```
+```
+── Contextual Query ─────────────────────────────
+```
+
+> Checking the knowledge base for prior work that relates
+> to this research topic before the session begins.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:11:37Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Contextual KB query for ai-agents prior work
+
+`node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "AI agents editing collaborative documents from discussions and comments; cloud vs local terminal-shared runtime" "agent edit model propose-approve permission layer over CRDT; primary vs secondary agents in a session" "agent attribution accountability session owner; agents enter at two levels in-doc vs filesystem" "making agent work visible; agent as presence participant; streaming tool calls" --boost:work-unit collaborate 2>&1 | head -80`
+
+```text
+[10 results]
+
+[research | collaborate/chat | low | 2026-06-07]
+# Research: Chat
+
+Research into the multi-user, Slack-style chat layer over the collaborate workspace — the conversation surface tying discussion to artefacts, comments, and agent activity, and the entry point for @-mentioning AI agents. Focus: what chat options/technologies fit the established stack direction.
+Source: .workflows/collaborate/research/chat.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
+
+Resolves final-review finding F12 (node-diff3 merge without a human resolver):
+
+- **One *primary* edit-capable agent per session.** Only one agent can make edits in a given session.
+- **Secondary agents are read-only or human proxies** — they may communicate/participate in the session but don't write to the document directly (they act on behalf of, or feed, their human counterpart).
+- **Consequence:** no agent-vs-agent edit collisions *within* a session. Inside a live session the human + the single primary agent both edit the **CRDT (level a)** and converge automatically — no diff3, no manual conflict path needed for the in-session case.
+- **Residual conflict surface** is only **live-session ⇄ external git (level b)** — a PR merge, branch advance, or another session's commit landing while a session is live. The truly human-less variant ("autonomous agent session vs an external commit") is now a narrow case, reasonable to **defer** in the start-simple version (e.g. block/queue the commit pending review) rather than needing a full no-human auto-resolution engine on day one.
+- **Conflict action is configurable (user, 2026-06-06).** What happens on an unresolvable agent-vs-git / session-vs-external conflict is a **configurable policy**, not a hardcoded behaviour — e.g. block/queue pending human review, prefer-ours / prefer-theirs, escalate asynchronously to a designated human. The system exposes the choice; start-simple can ship one sensible default (block/queue) with the policy surface designed in.
+- Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/versioning-and-git | low | 2026-06-07]
+## Session resolutions (2026-06-07)
+
+### R1. Agent edit model — propose-approve, not direct co-write (user)
+
+Refines (and partly supersedes) `document-editing`'s "one primary edit-capable agent edits the CRDT directly" model:
+
+- **The human sees and owns the live document.** The agent does **not** co-write the CRDT as an equal author.
+- **The agent offers diffs and asks permission** — the **same permission flow as Claude Code** (propose an edit → human accepts / rejects / accept-all-in-session auto-accept toggle).
+- **Consequences:**
+  - **Multi-author attribution (open decision #3) falls out for free** — this is exactly Claude Code's model: the **human is the committing author**; the agent rides along as a **`Co-authored-by:` trailer** on the diffs the human accepted. No commit-per-author-flush, no "who really wrote this" ambiguity. Mechanism parity already confirmed (H4), so this works identically on GitHub and GitLab.
+  - **The scary "no-human-present auto-merge" case shrinks** (open decision #2) — agent edits are never unattended writes into the live doc; a human is in the loop approving. The hard conflict surface stays bounded to live-session ⇄ external-git (level b), as `document-editing` already narrowed.
+  - **Tension to stay deliberate about:** this pulls the agent *out* of the CRDT as a direct writer. The earlier "agent edits CRDT, converges automatically" framing is superseded for the approval-gated flow. (An always-in-doc agent that writes level-(a) ops directly may still exist as a separate mode — not yet reconciled.)
+
+### R2. Two commit boundaries, not one (user) — ratifies decision #1
+
+The commit boundary isn't a single policy — there are **two distinct boundaries** with different philosophies:
+
+- **(a) CRDT → server worktree (local commit).** *More freedom.* Free (local git — no API, no rate limit), so be liberal: **debounced auto-commit** (~60s idle, GitDoc-style), **error-gated** (never checkpoint a structurally-broken artefact — GitDoc refuses to commit files with pending errors; our analogue is invalid markdown/Mermaid/HTML). Provides durability + fine-grained recovery points on the branch worktree.
+- **(b) server worktree → remote (push).** *More purposeful.* This is where rate limits, outside-world visibility, and semantic meaning live. Triggered by a **deliberate action** — "save version" / publish / PR. Coarse and authored.
+
+**Why this matters:**
+- **Dissolves the rate-limit concern** (scratch §2.1 / §6): the costly thing was always frequent *remote* commits, but boundary (a) never touches the remote. Coarse pushes at (b) keep GitLab's flat per-user budget (and GitHub's) comfortable.
+- **Durability is decoupled from (b):** in-flight work is already durable via CRDT persistence to object storage (H1) + liberal (a) commits. So (b) is **publish, not backup** — it can be purely purposeful without risking data loss.
+- **Composes with "always on branches, never main" (H3):** (a) accumulates on the branch worktree; (b) publishes the branch; PR→main is the most purposeful, human-gated boundary of all.
+- **Corroboration:** GitDoc (lostintangent) independently validates the (a)-side stance — debounced, error-gated, coarse auto-commit-on-save, never per-keystroke (deep-dive F6).
+
+**Open at (b):** does the push *squash* the noisy (a) history into a clean semantic commit, or *preserve* the fine-grained trail on the remote? Ties directly to retention/GC (decision #4). — **resolved by R3** (squash / preserve / reorganise, configurable).
+
+### R3. Squash / preserve / reorganise at push (b) — configurable, three modes (user)
+
+Resolves R2's open sub-question. Not a binary — a **third, curation mode**:
+
+- **squash** → collapse the (a)-trail into one commit (clean, lossy).
+- **preserve** → push the raw error-gated (a)-trail as-is (complete, noisy).
+- **reorganise** → curate the (a)-trail into **logical slices** before it crosses to the remote. This is Ink & Switch Patchwork's **"formality on demand" / edit-groups** (scratch §3.2): capture liberally, impose meaning retroactively.
+
+**Why reorganise is the interesting default:**
+- **It rescues attribution (closes review F5).** Blind squash destroys the per-diff `Co-authored-by` trail; reorganising re-slices from the underlying accepted-diff record, so each logical slice carries its *own* correct co-author trailers. Attribution survives because you slice from the fine-grained truth rather than flattening it.
+- **The slicer is an agent job under R1.** "Group these 40 autosaves into 4 logical commits with messages" fits the propose-approve flow exactly: agent proposes the slicing, human accepts/adjusts. AI-assisted commit curation.
+- **Hard dependency → retention:** reorganising requires the fine-grained (a)-trail *with per-diff authorship* to exist at publish time. So the raw trail is load-bearing at least up to (b). What survives *after* publish — **resolved by R6/R9/R10**: a changeset-level attributed record always exists locally via the continuous (a) checkpoints; archiving preserves that floor by default, only the per-op layer decays.
+
+### R4. Attribution model — graceful degradation across tiers; git = accountability, not authorship (user)
+
+Attribution is genuinely harder in multiplayer, and git's single-author model is the wrong frame to force it into. Resolution: **let each tier express the attribution it can.**
+
+- **CRDT server rendition** — **real blow-by-blow attribution**. Every op carries its author (human or agent). This is the complete, faithful record — and the *only* place full multiplayer authorship lives.
+- **Local git (a)** — intermediate; session-level.
+- **Remote commits/branches (b)** — **the session owner is accountable.** The git commit records *who is responsible*, not a faithful authorship breakdown.
+
+**The key move: separate accountability from authorship.** A git commit from a multiplayer session names the **accountable session owner** as author/committer, with participants (humans + agents) as `Co-authored-by:` trailers; the faithful who-did-what stays in the CRDT layer, which can actually express it. More honest *and* more useful than a fabricated single author.
+
+**Closes review F4 (autonomous / no-human-approver attribution).** F4 flagged that R1's "human approves → human authors" collapses under accept-all / headless agent runs. R4 answers it: **the session owner is accountable regardless of moment-to-moment approval** — an autonomous agent session rolls up to whoever owns the session. (Convergence check **resolved (R5, user-agreed):** yes — the session owner is always the **responsible human**; an agent can't be accountable, so an agent-looking session rolls up to the human who launched it.)
+
+**Implication for retention (decision #4):** if the CRDT layer is the *system of record for authorship*, GC-ing it loses faithful attribution forever. There may be a reason to retain a serialized attribution log even after the live CRDT state is collected. — *feeds #4*.
+
+### R5. Layered granularity — undo is CRDT, git (a) is checkpoints (user)
+
+Closing clarification on R4's "session owner is always the responsible human" (agreed → F4 fully closed), plus a refinement of R2: **local git (a) commits are *checkpoints*, not the undo substrate.** Undo/redo comes from the CRDT (Yjs `UndoManager`), so the fine-grained "step back" affordance never touches git. This corrects R2's loose "fine-grained recovery points" wording — (a) is coarser than per-edit by design.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:11:56Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:12:09Z)**_
+
+> Surfaced prior context from the knowledge base — it's exactly the co-owned material I already folded into this file's H6 (document-editing's primary/secondary-agent model; versioning-and-git's R1/R4/R8 propose-approve, accountability-not-authorship, two-level agent entry). Carrying it forward.
+
+```
+── Research Session ─────────────────────────────
+```
+
+> Starting the research session. Open-ended exploration —
+> follow threads, surface options, document findings.
+> No decisions needed at this stage.
+
+Here's where this topic sits: unusually well-mapped pre-work. The runtime landscape is laid out (four concrete paths — Agent SDK in our own sandbox, Managed Agents, Claude Code on web, and the local Channels/Remote-Control model), the visibility wire-formats are known (`stream-json`/AG-UI), and the agent *edit/permission/attribution* model is already settled as a byproduct of document-editing and versioning-and-git. So this isn't a cold start — it's mostly about strategic shape and the seams to the other topics.
+
+The one genuinely load-bearing call, and where I want to start, is the thing your original brief flagged: **the local terminal-shared agent (the user's own machine, shared in via Channels) "potentially central to the whole system."** The pre-work landed on "first-class but not sole" — but I don't want to just adopt that verdict; I want to understand the intuition underneath it.
+
+So rather than ask "central or not," let me ask the *why*: **when you pictured the local terminal-shared agent as possibly central, what was it solving that a clean cloud agent doesn't?** I can see a few candidate motivations and they pull the architecture in quite different directions —
+
+- *"the agent should work in my **real** environment"* — the docs correspond to an actual repo on the user's machine, with their toolchain, local MCP servers, and credentials; a cloud sandbox would have to replicate or smuggle all that in;
+- *"I don't want to host untrusted agent code / pay for sandboxes"* — push the compute and the trust boundary to the user's edge;
+- *"the agent is **my** Claude Code, that I already trust and have configured"* — continuity of identity/config rather than a faceless workspace bot;
+- or something else entirely about control, privacy, or where the work "lives."
+
+Which of those (or what mix) was driving the intuition? That answer largely decides whether local is the foundation or the headline-but-optional mode — and it ripples straight into the auth/billing fork (#6) and the doc⇄filesystem seam (#2).
+
+---
+
+_**User (2026-06-07 14:18:35Z)**_
+
+i've got two agents in mind: 1. driving the conversation and the other/s a participant or alternative channel being driven on, say, a developers machine. participating as an alternative remote session but rather receiving commands and showing it's responses in a separate panel eg. say it's working on a prototype on the developers machine, about which the session and current artefact is what we're aligning on. i'm not sure how well this would work or not but seems like a pattern that could be useful. i also saw this as another non-sandbox way to drive the agent that participates in the discussion.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:19:48Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:19:59Z)**_
+
+That's a richer picture than any of my four guesses, and it reframes what "local" is even *for*. Let me play it back to make sure I've got it, because I think you've described something more specific than "the agent works in my real environment":
+
+You've got **two agent roles with two different relationships to the artefact**:
+
+- **Agent 1 — the conversation driver.** Participates in / drives the discussion, operating *on* the shared artefact — the thing we're aligning on, in-session.
+- **Agent 2 (and possibly several) — the dev-machine builder.** Runs on a developer's own machine, building a *derived, separate* thing — a prototype — and reports into its own panel. Crucially, the shared artefact is its **input/spec** (what we're aligning on), *not* its edit target. It receives commands pushed from the session and shows responses back in the panel.
+
+The reframe that matters: this isn't "the agent edits the shared doc in my real environment" (my earlier framing). It's **"the shared session is the alignment hub; a dev-machine agent builds a separate, derived artefact against that alignment and reports back."** That's a **plan→develop handoff where develop runs on the developer's machine** — and it ties directly into the `artefact-types-and-modes` topic's plan-vs-develop modes (shared doc = the plan; prototype = the develop output). You've also, independently, re-derived the **Channels** shape — push commands into a local agent, get structured replies into a panel — and you're right that it's a genuinely *non-sandbox* runtime: the compute and the trust boundary live at the developer's edge, not in our cloud.
+
+I want to honour your "not sure how well this would work," because there are real unknowns worth poking at rather than smoothing over:
+
+- **Liveness coupling** (the limit the pre-work flagged): a prototype agent on Adrian's laptop means the team's view of it depends on Adrian's laptop being awake and connected. That's fine for *"the developer demos their in-progress prototype to the people they're aligning with"* — a deliberately session-scoped, presence-bound thing — but shaky as always-on infrastructure. Which might be totally acceptable if this is explicitly a "while we're in the room together" feature.
+- **What the panel actually shows** — two different surfaces: the agent's *work-stream* (the `stream-json`/AG-UI activity feed — "editing main.py, running build") versus the prototype's *running output* (a live preview of the thing itself). You might want both, but they're different plumbing.
+
+Let me capture this as the session's opening frame, then there's one fork I think decides both how useful and how buildable it is.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:20:07Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

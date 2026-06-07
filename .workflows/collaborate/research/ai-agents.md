@@ -62,6 +62,23 @@ The model flagged as potentially central; **directly supported and documented**.
 
 ---
 
+## Session notes (2026-06-07)
+
+### N1. Two agent roles — conversation-driver + dev-machine builder (user, exploratory — flagged "not sure how well this would work")
+
+The user's working picture for the topic, marked tentative:
+- **Agent 1 — conversation driver.** Participates in / drives the discussion, operating *on* the shared artefact we're aligning on (in-session).
+- **Agent 2 (and possibly several) — dev-machine builder.** Runs on a developer's own machine, building a *derived, separate* artefact (e.g. a prototype) against the shared artefact as its **alignment/spec input — not its edit target**. Receives commands pushed from the session; shows responses in a **separate panel**.
+
+**Reframe vs the earlier "edit the shared doc in my real environment" framing:** this is **build a separate, derived artefact in the developer's environment, coordinated by the shared session** — a **plan→develop handoff where develop runs on the dev's machine**. The user notes it's *another non-sandbox runtime* for an agent that participates in the discussion (compute + trust boundary at the dev's edge), and independently re-derives the **Channels** shape (push commands in, reply into a panel).
+
+**Connections:** `artefact-types-and-modes` (plan-vs-develop modes — shared doc = plan, prototype = develop output); H6 in-doc vs filesystem/terminal split (this builder is a level-(b) filesystem agent, but pointed at a *different* artefact than the shared doc); `chat` (the agent participating in the conversation).
+
+**Honest unknowns (not yet resolved):**
+- **Liveness coupling** — the prototype is bound to one developer's awake+connected machine (the H3 limit). Plausibly fine if this is explicitly a *session-scoped, presence-bound "while we're aligning together"* feature; shaky as always-on infra.
+- **What the panel shows** — the agent's *work-stream* (stream-json/AG-UI feed) vs the prototype's *running output* (live preview) — different plumbing; possibly both.
+- **Prototype↔workspace relationship** — open (the fork being explored next): ephemeral remote viewport vs first-class synced artefact.
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):
