@@ -20269,3 +20269,1112 @@ _**Agent (claude-opus-4-8 2026-06-07 17:09:17Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:09:43Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit N10 critique resolutions
+
+`git add -A && git commit -q -m "research(collaborate): N10 resolutions to N9 critique — C1 attribution (agent as CRDT participant), C2 (CRDT handles concurrency), C3 (orchestrator temporal), C4 (editing-as-alignment); F1 narrowed to external-git diff3; F2/Mode-2 + serialization tax remain" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:10:14Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:10:21Z)**_
+
+Both captured (N9 critique, N10 resolutions). Net effect: **the coherence tensions are genuinely closed** — three resolved by your design clarifications, one (the alignment thesis) corrected where I'd over-stated, and the sharpest feasibility flag (the seam) narrowed once we noted agent editing uses structured Steps, not text-diff3. That leaves a clean, honest residual:
+
+- **Mode-2's research-preview dependency** (F2) — the one real "design around this" item, → discussion.
+- **text-diff3 for external-git reconciliation** — the known accepted "frostysoft" risk (surface for review).
+- **serialization-determinism tax + worktree-per-room scale** — ongoing costs, not blockers.
+
+That's a topic in genuinely good shape — and the critique loop did exactly what it should: it found that the alarming-looking items were either resolvable-by-design or already-known accepted risks, leaving a short, real carry-forward list.
+
+My honest read: **`ai-agents` has converged.** The remaining open items (governance/F4, multi-agent topology, Mode-2 visibility, invocation schema, and now F2) are all genuine *discussion-phase* material — surfaced with tradeoffs, which is research's job, not decisions to force now.
+
+So I'd recommend we **wrap**: let me run the document-review + completion so the topic (N1–N10 and all) is clean to hand to discussion. The one substantive alternative if you'd rather keep going is **governance (F4)** — but even that is arguably better had as a discussion with the constraints already laid out. Want me to wrap, or push F4 first?
+
+---
+
+_**User (2026-06-07 17:11:17Z)**_
+
+wrap
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:11Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:13Z)**_
+
+Wrapping `ai-agents`. Running the completion flow — final review, document reconciliation, compliance check, then the conclude gate.
+
+```
+── Topic Completion ─────────────────────────────
+```
+
+First, review-001 (dispatched early, after N4) is now stale — its findings were largely addressed across N5–N10 (Mode-1 runtime → N7; derived-artefact → N1/N4/C3; mode-convergence → N4; URI-pull-over-RC and governance → captured as open carry-forwards F2/F4). Draining it so a fresh final review can run against the complete picture.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:14Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/ai-agents/review-001.md`
+
+```text
+1	---
+2	type: review
+3	status: acknowledged
+4	created: 2026-06-07
+5	set: 001
+6	announced: true
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:23Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:37Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:39Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:58Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:12:58Z)**_
+
+review-001 drained. Now dispatching a fresh final review against the complete state (N1–N10, the deep-dive, and the critique).
+
+```
+·· Dispatch Final Review ························
+```
+
+> Dispatching a final review to catch any gaps before concluding.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:14:54Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="Agent"><details>
+<summary>Tool use: **Agent**</summary>
+Final review of ai-agents research
+
+```text
+Findings written to `.workflows/.cache/collaborate/research/ai-agents/review-002.md`.
+
+STATUS: gaps_found
+GAPS_COUNT: 6
+ASSUMPTIONS_COUNT: 3
+SUMMARY: The document is largely discussion-ready, but N10's "RESOLVED" labels on C1 and C2 close the contradiction wording while quietly moving the design off the production-proven mechanism N7 cited (op-level agent authorship is now an unbuilt divergence; the orchestrator's stale-base Step hazard is glossed as merely semantic), C3 is deferred rather than reconciled, and the genuinely-untouched agenda items (governance, multi-agent topology) are surfaced as open without exploring their potential to reshape the chosen architecture.
+agentId: a497d3183d958d885 (use SendMessage with to: 'a497d3183d958d885' to continue this agent)
+<usage>subagent_tokens: 38464
+tool_uses: 4
+duration_ms: 107921</usage>
+```
+</details></tool-use>
+
+_**Agent - sidechain (2026-06-07 17:13:04Z)**_
+
+You are the FINAL review agent for the "ai-agents" research topic (epic: collaborate), run just before the topic concludes. Read the research file with a clean slate and find any remaining gaps, contradictions, or unvalidated assumptions that the discussion phase should know about. Be rigorous but fair — this file has already been through one review round (review-001, now incorporated) AND a deliberate self-critique (N9) with resolutions (N10). Focus on what's still weak or newly introduced, not re-litigating settled ground.
+
+## Read
+
+- Primary: `.workflows/collaborate/research/ai-agents.md` (the full live document — Harvest H1–H6, session notes N1–N10, deep dive, open agenda).
+- Context (don't re-review): `.workflows/collaborate/research/document-editing.md`, `.workflows/collaborate/research/versioning-and-git.md`.
+
+## Where the topic is
+
+A harvest + exploration pass that converged on: two agent modes (Participant / Remote Instance, N3) × two roles (co-curate / orchestrate, N6); the Participant edit mechanism grounded in production prior art (N7: model→intent→runtime→Yjs ops = R8 propose-approve); orchestrator = files→diff→Steps→live doc (N7/N10-C2); progressive Mode-2 integration (N4); attribution via agent-as-CRDT-participant folding into accountability (N10-C1). N9 is a self-critique; N10 resolves most of it, leaving Mode-2 research-preview dependency (F2), text-diff3-for-external-git (Q1), and serialization/scale as carry-forwards.
+
+## Scrutinize (focus here)
+
+- Do N10's resolutions actually hold, or are any hand-waved? Especially: C1 (agent as first-class CRDT participant carrying op-level authorship — is that technically sound in Yjs, and does it really preserve R4 without the "apply as user" erasure?); C2 (CRDT handles human+agent concurrency so no git 3-way needed for the orchestrator — does the diff→Steps→ops path actually converge, or is there a stale-base hazard glossed?).
+- Did N9→N10 leave any tension only relabelled rather than resolved?
+- Is the open carry-forward list complete and honestly scoped, or does something marked "resolved/leaning" still hide an unexamined assumption?
+- Genuinely-untouched agenda items (governance/F4 depth, multi-agent topology, invocation/visibility schema #3/#4/#8) — confirm they're surfaced-with-tradeoffs (research's job) vs silently dropped.
+- Anything a discussion phase would be blindsided by.
+
+## Output
+
+Write findings to: `.workflows/.cache/collaborate/research/ai-agents/review-002.md`
+
+Begin with EXACTLY this frontmatter, then a narrative:
+
+```yaml
+---
+type: review
+status: pending
+created: 2026-06-07
+set: 002
+findings: []
+surfaced: []
+announced: false
+---
+```
+
+Populate `findings:` as objects with `id` (F1…), `title`, `detail` (1-3 sentences), `severity` (high/medium/low), `kind` (gap|shallow|assumption|contradiction). Quality over quantity — if the file is genuinely discussion-ready, say so and return few/no findings; do not pad. Leave `status` as written.
+
+Final returned message: STATUS (gaps_found|thorough), GAPS_COUNT, ASSUMPTIONS_COUNT, SUMMARY (1 sentence).
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:06Z)**_
+
+I'll read the research file with a clean slate and assess it rigorously.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:07Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `.workflows/collaborate/research/ai-agents.md`
+
+```text
+1	# Research: AI Agents
+2	
+3	Cloud and local terminal-shared AI agents that edit collaborative documents from discussions and comments, with visible agent work (Claude Code as the reference UX). How agents are *run*, *invoked*, *made visible*, and *governed* — sitting downstream of the document-editing substrate and the versioning-and-git seam, and co-owning the agent edit/permission/attribution model with both.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** Selected from the epic menu right after `versioning-and-git` concluded — deliberately, because `ai-agents` co-owns several threads just resolved there, so the context is fresh. Three topics now have completed research: `document-editing`, `chat`, `versioning-and-git`.
+9	- **Scope (discovery seed):** AI agents that modify documents based on discussions and comments, invoked by `@`-mentioning the agent or via a separate AI chat stream. Two deployment models: a **cloud-hosted** standard coding agent (sandbox/Lambda), and an agent running on the **user's own computer sharing their terminal**, connected to the session (e.g. via Claude Code **Channels**) — the latter flagged as **potentially central** to the whole system. Agent activity should be **visible** (Claude Code as the reference for surfacing agent work).
+10	- **Starting point:** technical feasibility and architecture — the agent runtime(s), invocation, visibility, and governance.
+11	- **Constraints:** carry forward the co-owned resolutions from `versioning-and-git` / `document-editing` rather than re-deriving; agent activity must be visible.
+12	- **Pre-work harvested:** two dedicated background passes — `research-scratch/ai-agents.md` (runtimes, sandboxes, Anthropic agent surfaces, visibility UX) and `research-scratch/ai-agents-channels-equivalents.md` (competitive survey of Channels-like primitives). Folded in below; full sourcing lives in those files.
+13	
+14	---
+15	
+16	## Harvest — established pre-work (carry forward)
+17	
+18	### H1. The runtime landscape — four concrete paths, two models
+19	
+20	"Edit the document from a discussion" decomposes, on every path, into: (1) materialise the doc(s) as files the agent can read/edit, (2) run an agent turn seeded with discussion/comment context, (3) capture the resulting diff, (4) merge it back into the collaborative doc model (the CRDT). **The unit of work for a coding agent is a filesystem + a shell, not a rich-text document** — paths differ mainly in *where step 2 runs* and *how much of the runtime we own*.
+21	
+22	| Path | Where the agent runs | Anthropic feature | Maturity |
+23	|---|---|---|---|
+24	| A. Self-hosted in our sandbox | Our cloud (E2B/Modal/Daytona/Lambda) | **Claude Agent SDK** | GA |
+25	| B. Anthropic-managed agent | Anthropic cloud | **Managed Agents** REST API | Beta |
+26	| C. Anthropic-hosted Claude Code | Anthropic cloud, GitHub-cloned | **Claude Code on the web** (`--remote`) | Research preview |
+27	| D. User's machine, shared into our session | User's laptop/CI | **Channels** + **Remote Control** | Research preview |
+28	
+29	A–C = the brief's "cloud-hosted coding agent." D = the "local terminal-shared agent." Channels is a **real, documented Claude Code feature** — the key finding for assessing the "central to the whole system" claim.
+30	
+31	### H2. Cloud runner — sandbox + harness
+32	
+33	- **Sandbox (runs untrusted agent-generated code → never the app server):** market consolidated on **E2B** (Firecracker microVM, strongest isolation, AI-agent-native, ~150ms cold start, pause preserves FS+memory), **Daytona** (containers, fastest cold start ~27–90ms, persistent workspaces), **Modal** (gVisor + GPU), raw **Lambda/Firecracker** (cheap, isolated, but 15-min cap, stateless). **Cost is per-vCPU-second of wall-clock uptime, not tokens** → idle sandboxes leak money; lifecycle/reaper policy is a real cost lever. Recommend E2B for the untrusted-code boundary.
+34	- **Harness inside the sandbox:** (1) **Claude Agent SDK** (recommended self-hosted — same loop/tools as Claude Code; `query()`/`ClaudeSDKClient`; `allowedTools`, `permissionMode`, `hooks`, `mcpServers`, session resume/fork; `includePartialMessages` streams token+tool events = the raw material for "visible agent work"; API-key billed; may say "Powered by Claude" but **not** brand as "Claude Code"). (2) **Headless `claude -p`** — same engine as subprocess; `--output-format stream-json` is essentially the **wire format for surfacing agent activity**. (3) **Managed Agents** (Anthropic runs loop+sandbox; stateful; steer/interrupt; SSE; but beta header, no ZDR/HIPAA, least control). (4) **Claude Code on the web** (`--remote`) — closest existing product to our UX (web diff/review with inline comments-to-Claude, session sharing, auto-fix-from-CI) but **GitHub/repo-shaped + research preview** → UX north star, not a drop-in backend.
+35	- **Cloud security model:** per-tenant microVM; default-deny egress allowlist; secrets brokered via proxy with short-lived scoped tokens (the GitHub-proxy pattern) — keep credentials *out* of the sandbox; every `Bash`/`Write`/`Edit` gated via `permissionMode`/`allowedTools` + `PreToolUse` hooks. Caveat: even network-"None" sandboxes can exfil via the model channel.
+36	
+37	### H3. Local terminal-shared runner — Channels + Remote Control
+38	
+39	The model flagged as potentially central; **directly supported and documented**.
+40	- **Channels** = an **MCP server spawned by Claude Code as a stdio subprocess** that pushes external events into the user's *already-running* local session and receives structured replies. Inbound: `notifications/claude/channel` with `{content, meta}` → Claude sees `<channel ...>content</channel>` (meta keys → tag attributes for routing: `doc_id`, `comment_id`…); transport = poll a chat platform **or** a local `127.0.0.1` HTTP listener (POST discussion/comment events). Outbound: a **reply tool**. **Permission relay:** Claude Code forwards tool-approval prompts to the channel; a remote collaborator/UI can approve/deny. **Trust:** ungated channel = prompt-injection vector → gate on **sender identity** + pairing-code bootstrap; org-gated (`channelsEnabled` off by default), custom channels need `--dangerously-load-development-channels` until allowlisted; needs claude.ai/Console auth (not Bedrock/Vertex).
+41	- **Remote Control** = local session registers with the Anthropic API and **polls outbound over HTTPS only** (no inbound port); phone/browser drive the *same* local session; nothing moves to cloud; relayed via Anthropic (not P2P); server mode hosts ≤32 sessions and can **`--spawn worktree` per session**. Requires claude.ai **subscription**; **rejects API keys**.
+42	- **Verdict (from pre-work):** strategically central as a **first-class, possibly headline mode — but not the sole runtime.** Limitations argue against sole reliance: **liveness coupling** (only while the laptop's awake/session open; ~10-min drop times out), **auth mismatch** (subscription/Console only, rejects API keys → bad basis for multi-tenant SaaS billing), **research-preview + org gating**, **weak fan-out** (≤32 sessions/box). Must be backed by a cloud runner for always-on/async work and clean billing.
+43	
+44	### H4. Channels' competitive position (channels-equivalents survey)
+45	
+46	- **As a shipped product feature: currently distinctive.** Of major commercial agents (Codex, Copilot, Cursor, Jules, Devin), **none ships "external system pushes events into a *running local* agent, with reply + remote permission relay, execution staying on the user's machine."** Their "remote" story is the opposite vector — **local→cloud delegation returning a PR**.
+47	- **As a pattern: not proprietary.** Channels ≈ "MCP server notifications + a reply tool + a small permission-relay extension over stdio." **Roo Code's `roocode-mcp-server`** is the one third-party analogue hitting all three ingredients (push-in + reply + remote approve/deny) — but community/immature. MCP (today), A2A (closest open protocol — push + reply + webhook + human-in-the-loop states, but models the agent as a network service), and ACP-over-HTTP (roadmap; editor↔agent permission forwarding exists) supply the ingredients.
+48	- **Implication:** picking Channels buys the **most mature first-party** instance of a pattern competitors largely don't offer — but the differentiation is Anthropic's **packaging/trust model, not a capability moat**. Portability hedge: **MCP** is the reusable substrate for a vendor-neutral "push events into a local agent + reply + approve" shim; **AG-UI** is the right normalised **agent→collaborators** event vocabulary regardless of inbound bridge.
+49	
+50	### H5. Invocation & visibility UX
+51	
+52	- **Invocation:** `@agent` mention in a comment/discussion → materialise doc(s) + thread context → dispatch an agent turn (cloud: start/resume sandbox session; local: POST a channel event). A **separate AI chat stream** maps to a long-lived agent **session** (SDK resume / Managed Agents session / channel chat bridge). Steering/interrupt supported on both.
+53	- **Visible agent work (Claude Code as reference):** stream reasoning+actions not just the final answer (the `stream-json`/SDK partial-message stream: init → token deltas → tool calls → tool results → permission requests → result-with-cost) rendered as a **live activity feed**; **inline file diffs** with accept/reject + comment-to-agent (mirrors Claude-on-web); **agent as a presence participant** (cursor/avatar, attributed edits); **replayable transcript** (every event carries `session_id`); **approvals surfaced inline**. Fan-out: normalise the agent stream into events pushed over the **same realtime layer** as presence/doc-sync. Track **AG-UI** (~16 typed agent→UI events) as a candidate normalised internal schema; **Liveblocks** as a candidate realtime backbone for human+agent actors.
+54	
+55	### H6. Co-owned with versioning-and-git / document-editing — carry forward, don't re-derive
+56	
+57	- **Agent edit model = propose-approve as a permission layer over the CRDT** (versioning-and-git R8). Agent edits are CRDT writes; propose-approve governs staged-pending-approval vs applied-directly — the Claude Code permission model (approve-each ↔ auto-approve). "Direct-write" and "propose-approve" are the same mechanism at two settings; this maps directly onto the SDK's `permissionMode`/`PreToolUse` and Channels' permission relay.
+58	- **One primary edit-capable agent per session; secondaries read-only / human-proxy** (document-editing F12) → no agent-vs-agent collisions in-session.
+59	- **Attribution = accountability, not authorship** (versioning-and-git R4): the responsible **human session owner** is accountable (commit author); agents ride as `Co-authored-by:`. Autonomous runs roll up to the owning human.
+60	- **Agents enter at two levels** (document-editing seam): *in-doc* agent edits the `Y.Doc` (level a); *terminal/filesystem* agent edits the worktree on disk (level b) and flows up via the git→CRDT (b)→(a) path. The cloud-runner-in-a-worktree and the local-Remote-Control-`--spawn worktree` are both **level-(b)** entries; an SDK/MCP agent writing the live doc is **level-(a)**.
+61	- **Agent permission tiers** (primary editor / read-only / proxy) = the agent-side slice of `access-control`'s RBAC (parked there).
+62	
+63	---
+64	
+65	## Session notes (2026-06-07)
+66	
+67	### N1. Two agent roles — conversation-driver + dev-machine builder (user, exploratory — flagged "not sure how well this would work")
+68	
+69	The user's working picture for the topic, marked tentative:
+70	- **Agent 1 — conversation driver.** Participates in / drives the discussion, operating *on* the shared artefact we're aligning on (in-session).
+71	- **Agent 2 (and possibly several) — dev-machine builder.** Runs on a developer's own machine, building a *derived, separate* artefact (e.g. a prototype) against the shared artefact as its **alignment/spec input — not its edit target**. Receives commands pushed from the session; shows responses in a **separate panel**.
+72	
+73	**Reframe vs the earlier "edit the shared doc in my real environment" framing:** this is **build a separate, derived artefact in the developer's environment, coordinated by the shared session** — a **plan→develop handoff where develop runs on the dev's machine**. The user notes it's *another non-sandbox runtime* for an agent that participates in the discussion (compute + trust boundary at the dev's edge), and independently re-derives the **Channels** shape (push commands in, reply into a panel).
+74	
+75	**Connections:** `artefact-types-and-modes` (plan-vs-develop modes — shared doc = plan, prototype = develop output); H6 in-doc vs filesystem/terminal split (this builder is a level-(b) filesystem agent, but pointed at a *different* artefact than the shared doc); `chat` (the agent participating in the conversation).
+76	
+77	**Honest unknowns (not yet resolved):**
+78	- **Liveness coupling** — the prototype is bound to one developer's awake+connected machine (the H3 limit). Plausibly fine if this is explicitly a *session-scoped, presence-bound "while we're aligning together"* feature; shaky as always-on infra.
+79	- **What the panel shows** — the agent's *work-stream* (stream-json/AG-UI feed) vs the prototype's *running output* (live preview) — different plumbing; possibly both.
+80	- **Prototype↔workspace relationship** — open (the fork being explored next): ephemeral remote viewport vs first-class synced artefact.
+81	
+82	### N2. The doc-editing agent is just a CRDT client with agent permissions (user) — orthogonal axes
+83	
+84	User: the dev-machine builder's **lightweight viewport** (N1) is "one expression" of that role — confirmed as one expression, not the whole story. And, on the *conversation-participating* agent: **it's given tools that work on the CRDT the same way a web client / human user does, but with the same permission structure as the server-side agent.**
+85	
+86	This separates three axes that had been stuck together:
+87	- **Where it runs** — local machine vs our cloud sandbox (deployment detail).
+88	- **How it touches the artefact** — **CRDT-client tools, identical to a human/web client** (mutates the `Y.Doc` through tools, not files).
+89	- **What it's allowed to do** — the propose-approve / permission-tier structure (R8/H6), identical regardless of runtime.
+90	
+91	These are **orthogonal**. A doc-editing agent is "just another participant" — a CRDT client with agent-grade permissions; runtime location doesn't change the edit path or governance.
+92	
+93	**Payoff:** dissolves the **doc⇄filesystem impedance (open #2) for this agent** — it never touches files for the shared doc, so edits converge automatically (R8) and it's a presence participant for free (H5). Also retires the H6 ambiguity for this case: a *locally-running doc agent is still level-(a)* — running locally ≠ editing via the filesystem.
+94	
+95	**Honest tension (where the two roles connect):** "CRDT tools" fits **prose/markdown/diagram** artefacts well (range-mutation of structured text). It fits **code** *worse* — a coding agent's strength (the reason to use Claude Code / Agent SDK, H1) is native files+shell: edit, run the build, iterate. So the split may be principled, not arbitrary — mapping onto **two artefact natures**:
+96	- **CRDT-client agent** → the documents we align *in* (prose/design) — level-(a), tool-mediated, runtime-agnostic.
+97	- **Filesystem builder agent** → the code/prototype we build *from* that alignment — level-(b), files+shell, the dev-machine-builder role (N1).
+98	
+99	(Ties to `artefact-types-and-modes`: editing-surface-per-type; the agent's *interface to the artefact* may likewise be per-type — CRDT tools vs files+shell. — to confirm with user.)
+100	
+101	### N3. Two agent modes — Participant vs Remote Instance (user, clean reframe)
+102	
+103	The organizing distinction for the topic. **Two distinct modes**, cut by *how the agent is present in the product* (not by artefact type or edit/execute — the user reframed past those):
+104	
+105	- **Mode 1 — Participant.** Participates in the conversation and shared artefacts as a **first-class member** — running **server-side OR via tools/MCP** (the CRDT-client path, N2) — under the agent permission structure (R8/H6). *In* the workspace; its edits converge as any participant's; presence/attribution for free.
+106	- **Mode 2 — Remote Claude instance.** A **full Claude (Code) instance running elsewhere** (e.g. the developer's machine), **interacted with via the UI** — a separate pane, or by **@-mention**. *Attached to* the workspace, surfaced as a distinct entity rather than woven in.
+107	
+108	**Supersedes the framings above as the top-level cut.** N1's dev-machine builder + lightweight viewport and the "edit vs execute" axis collapse into **Mode 2** — they were all "a remote Claude you interact with via the UI"; what it does (build a prototype, etc.) is downstream of that. N2's orthogonal-axes insight stays, but as the *internals of Mode 1* (a Participant's runtime location vs CRDT-client edit path vs governance).
+109	
+110	> Mapping: Mode 1 ≈ N2 (CRDT-client participant); Mode 2 ≈ N1 (remote instance / dev-machine builder, lightweight viewport as one expression). The two-mode cut is the user's authoritative frame.
+111	
+112	**Open for Mode 2:** its relationship to the shared context — does the remote instance *see* the shared artefact/conversation as context, or is it an independent Claude you bridge manually? (exploring next)
+113	
+114	### N4. Mode 2 integration — progressive, independent → context-fed via URI-pull tools (user)
+115	
+116	Roadmap intuition (the user's recurring "start simple, grow" posture), not a fixed decision:
+117	- **Start: independent** — Mode 2 is a **Remote Control** pane; the human bridges context manually. Lightest to build (surface the local session in our UI).
+118	- **Grow: context-fed via a PULL model** — give the remote instance **tools that resolve URI references** to conversation/artefacts/comments. The agent *fetches* what it needs on demand, rather than us *pushing* full context in. Progressive path to deeper integration.
+119	
+120	**Mechanism connections:**
+121	- Maps onto **MCP resources** (URI-addressable resources read on demand). Progressive path = "expose more of the workspace as resolvable URIs + give the remote instance the tool to resolve them."
+122	- **Reuses addressability already committed:** `chat` research (F8) settled comments/messages are addressable via **permalink (Slack-style cross-linking)**; artefacts are addressable too. Those permalinks *are* the URIs the remote agent resolves — substrate partly built already.
+123	- **Additive, not re-architecture:** independent pane → +read-artefact-by-URI tool → +read-conversation → +write-back. Each step is a tool.
+124	
+125	**Parked observation (not resolving now):** at the deep end (pull context + write back), a Remote Instance acquires Participant-like capability — the two modes **converge on workspace integration**. A durable difference may persist: **Mode 2 = a full Claude on a real machine you converse with; Mode 1 = a scoped participant in our runtime.** Whether they stay distinct or collapse is a later question.
+126	
+127	### N5. The crux — how does a Participant agent edit, given CRDT-as-substrate? (user question; = review F1/F2/F3)
+128	
+129	**History (user):** original intention was a **server claude in the git worktree** (files+shell, reconcile via 3-way merge). Wary of 3-way merge conflicts → pivoted to **CRDT** as the live substrate along the way. Question: can a remote claude be a participant, and how does a server/local claude participate — worktree session? isolation via mcp/tools? via VFS? How to resolve the tension. (Independently = the review's F1/F2/F3 knot.)
+130	
+131	**Reframe — two welded decisions to separate:** *"CRDT is our live substrate"* (settled — solves human↔human live multiplayer) is **not** the same as *"agents must edit the CRDT directly."* How an agent *enters* is a separate question, and `versioning-and-git` already built the other bridge: a worktree agent's file edits flow into the live CRDT via the **(b)→(a) seam** (push-webhook → node-diff3 → applied into the `Y.Doc`). So choosing CRDT did **not** kill the worktree agent — the worktree can *feed* the CRDT.
+132	
+133	**Resolution space (the three mechanisms the user named):**
+134	- **(i) Worktree session (files + shell) → reconcile via (b)→(a).** Agent's native env (Read/Edit/Bash; can run/build/test). The 3-way-merge fear is **already defanged by v-and-g**: bounded concurrency (one primary edit-capable agent, document-editing F12), **R11** (single autonomous writer ⇒ no concurrency ⇒ no conflict), and branch→integration made *deliberate + human-gated, never silent*. Cleanest with the agent on its **own worktree/branch** (Remote Control `--spawn worktree`), integrating via reviewed merge. Cost: more *async/branch* than *live in-doc co-edit*; carries the (b)→(a) reconciliation + serialization-determinism (markdown round-trip).
+135	- **(ii) Isolation via MCP/CRDT tools (level a).** Edits the `Y.Doc` through doc-mutation tools; converges live, **no git merge**. Cost: not the native loop, **no shell** (can't run/build), unproven (review F1/F2). Fits a pure doc editor that never executes.
+136	- **(iii) CRDT-backed VFS bridge** (user-named; most interesting). Agent edits **files** (keeps native loop + shell) but files are a **live projection of the CRDT** → writes become CRDT ops, **no git 3-way merge** *and* the agent keeps its environment. Dissolves both horns. Cost: most to build; file↔CRDT mapping inherits serialization-determinism (does `Write`-whole-file → diff → CRDT-ops round-trip cleanly for markdown/Mermaid?) + bulk-rewrite handling; unproven.
+137	
+138	**Key mapping (possible false dilemma):** this lines up with the **two modes** — a **Participant** co-editing the docs we align *in* (no execution) → (ii)/(iii), level (a), no merge; a **worktree builder** that must execute → (i), level (b), via the established seam. So the mechanism may **follow whether the agent needs to execute**, rather than needing one global answer.
+139	
+140	**Open (decides it):** does the Participant ever need to *execute* (run/build/test), or only *edit*? If edit-only, (ii)/(iii) resolve it with no merge tension; the worktree/merge question then applies only to execute-capable (builder/Mode-2) agents. — *exploring*
+141	
+142	### N6. "It depends" — temporal rollout + a participant-vs-orchestration role axis (user)
+143	
+144	**Resolves N5 temporally:** *it depends, and it's a rollout.*
+145	- **Initial build:** the agent just **manages documents** (edit / co-curate) → **edit-only** → mechanism (ii)/(iii), level (a), **no worktree, no merge tension to solve for v1.** The hardest seam is deferred.
+146	- **Later:** for **artefact building**, **dialogue mapping**, and running **user-injected, project-scoped skills**, it needs a **run loop** to do real work — not just participate/co-curate.
+147	
+148	**New distinction (user, tentative — "i guess"): participant agent vs orchestration/central agent** — a *role* axis, distinct from N3's *presence* axis (not a replacement):
+149	- **Presence axis (N3):** in-workspace **Participant** vs attached **Remote Instance** — how it shows up.
+150	- **Role axis (new):** **co-curate** (edit-only, manages documents) vs **orchestrate/execute** (run-loop; builds artefacts, runs skills, dialogue-mapping) — what it does.
+151	- **Relationship (tentative):** the co-curator ≈ Mode-1 edit-only Participant. The orchestrator *needs an execute environment* → routed to either a **cloud worktree (H2 runner)** or the **user's machine (Mode 2)**. So the role axis decides *whether a shell is needed*; the presence axis decides *which environment provides it*. Orthogonal but coupled.
+152	
+153	**Notable new requirements / seams:**
+154	- **User-injected, project-scoped skills** → the orchestrator is a **real agent runtime** (Claude Code / Agent SDK with loadable skills, MCP servers, subagents), not a thin tool-caller. Reinforces "orchestrator wants files+shell," and ties "central agent" to the SDK skill/plugin machinery.
+155	- **Dialogue mapping** → belongs to `conversation-intelligence` (IBIS / dialogue mapping is its defining structure). The orchestrator is a *consumer* of that topic, not this topic's to design.
+156	
+157	**Concrete near-term (tentative):** rollout = co-curating **Participant first** (edit-only, level a, no merge tension), **execute-capable orchestrator later**.
+158	
+159	**Open:** is the orchestration/central agent **one per project** (a coordinating "brain" that participants feed into — hub-and-spoke, ties to multi-agent #8 + chat's secondary-agents) or **any agent escalated to execute-mode** (a flat set, capability is per-agent)? Decides the multi-agent topology. — *exploring*
+160	
+161	### N7. Deep dive — agent↔Yjs tooling: what exists (resolves N5 mechanism feasibility / review F1/F2)
+162	
+163	Findings in `.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md`. Bottom line: mechanism **(ii) is demonstrated-but-early**, mechanism **(iii) pure CRDT-VFS is greenfield**; no drop-in library exists.
+164	
+165	**The proven shape for editing a live CRDT doc: the model NEVER emits raw CRDT ops — it emits *intent*, and a deterministic runtime translates that into Yjs ops** (optionally human-gated). Two flavours, both validating the same principle:
+166	- **Tool-loop (Electric SQL, experimental ~25★).** Agent is a server-side Yjs peer; tools `search_text`→relative-position handle→`insert_text`; a runtime translates tool calls into Yjs ops (model never touches CRDT). Closest to (ii); a demo not a library; on Durable Streams, **not Hocuspocus** (that integration would be ours).
+167	- **Full-doc→diff→accept (Liveblocks AI Copilots, Tiptap AI Toolkit — PRODUCTION).** Model outputs the full edited doc / a patch → diffed client-side into a **read-only suggestion view** → on **Accept**, applied as the user's edit through normal sync. **This *is* our R8 propose-approve.** The industry *deliberately avoids* raw model→CRDT ops ("models generate nonsense that fails to apply").
+168	- **EVC Team Relay MCP (shipping, MIT)** proves "MCP → Yjs-backed store" ships, but at whole-doc `upsert_file` grain, not fine-grained ops.
+169	
+170	**For the execute/orchestrator path: Moment.dev (production)** keeps the agent's native file loop (edit `.md` on disk) → **watch file → diff → ProseMirror Steps → accept/reject suggestions**; explicitly rejects CRDT-ops/`.patch`; handles concurrency via **three-way merge + rebase**; mitigates FS races by halting writes while agents run. **This *is* mechanism (i) / the worktree+(b)→(a) seam — and it ships.** Pure CRDT-VFS (iii) is greenfield (only toys: crdt-over-fs ~7★, tonsky PoC, Elmerfs-over-AntidoteDB).
+171	
+172	**Resolution for our mechanisms (resolves review F1/F2):**
+173	- **Participant (edit-only, v1):** *model emits intent → deterministic runtime applies as Yjs ops, human-gated* = **R8 propose-approve**, proven in production (Liveblocks/Tiptap). The "raw CRDT-op tools" feasibility worry is **moot** — nobody does raw ops; a runtime owns the mutation. This also **dissolves the H1↔N2 contradiction (F2):** the Participant doesn't contradict files+shell because the *model emits intent, not ops* — it's not a filesystem coding agent at all.
+174	- **Orchestrator (execute, later):** native file loop + watch→diff→suggestion (Moment.dev) = the **worktree + (b)→(a) seam**, proven — *not* the greenfield VFS.
+175	- **VFS (iii):** greenfield — **parked** as "elegant if someone builds it," not our v1 path.
+176	
+177	**Honest caveats:** all prior art is small-N (25★ demo, 2★ MCP); no Hocuspocus-specific agent-peer example (ours to write); the cleanest example (Electric) is on a different transport; commercial internals (Tiptap patch path, self-host-Hocuspocus support) need first-hand testing.
+178	
+179	### N8. Auth/billing for the orchestrator — OPEN decision, both paths valid (user) — review F5
+180	
+181	The orchestrator's runtime/auth is **explicitly unresolved** (for discussion, not this pass):
+182	- **tools & Channels path** — orchestrator on the user's machine; needs **claude.ai subscription**, rejects API keys (BYO-Claude power-user feature).
+183	- **API-key path** — orchestrator in our cloud runtime/worktree (we host + bill; universal).
+184	
+185	The user: *"the decision re. tools & channels vs API keys has yet to be resolved for the main orchestrator agent. Attach-your-own-agent-session is still valid."* So **Mode 2 / attach-your-own-session stays a live option** regardless. Not forced; carried to discussion.
+186	
+187	> Contrast with the **Participant baseline**, which is *not* open: it runs as our server-side runtime, bills on API key, works for everyone (N7). The fork is the *orchestrator's* only.
+188	
+189	### N9. Feasibility & internal-coherence critique (cross-session, adversarial — 2026-06-07)
+190	
+191	A deliberate critical pass over the whole architecture (document-editing + chat + versioning-and-git + ai-agents). Several items challenge `versioning-and-git`'s concluded "settled" resolutions — flagged here for the **discussion phase to revisit**, not to reopen the concluded phase. Overall: unusually coherent for research-stage, and ACE (GitHub Next) is existence-proof the whole combination is buildable — but some "settled/proven" labels are over-confident and a few genuine internal tensions are masked.
+192	
+193	**Feasibility soft spots:**
+194	1. **The seam is the riskiest bet, labelled the safest (HIGH).** H2 marked "settled / Graft proves it," but (a) the confidence rests on *one* reference (`tkjaer/graft`) not independently verified at the claimed depth (and historically tangled with the unrelated `orbitinghail/graft`); and (b) we chose **text `node-diff3`** — the exact mechanism the two most relevant production teams **rejected**: Moment.dev (uses ProseMirror Steps; "models generate ops that fail to apply") and rtgh ("text diff3 produces invalid structure"). Our "proven" seam uses the technique the field moved away from. **Revisit the merge substrate: text-diff3 vs structured/Step merge.**
+195	2. **Mode 2 stands on research-preview primitives (HIGH).** Channels + Remote Control are research-preview ("may change"), claude.ai-subscription-only (reject API keys), org-gated, custom-channels-not-allowlisted, liveness-coupled. N4's URI-pull *over* Remote Control (outbound-poll-only, MCP-stays-local) is assumed, not verified (review F6). Needs a fallback that doesn't assume Anthropic productizes these.
+196	3. **Serialization-determinism is a pervasive tax boxed as a one-line risk (MED).** The markdown round-trip poisons no-op suppression, the diff3 base, comment anchors, *and* the agent edit path at once — worst for Mermaid/embedded-HTML. Continuous correctness burden, not a solved problem.
+197	4. **Worktree-per-live-room is hand-waved at scale (MED).** Disk + processes + eviction + cold-start per active room; fine at moderate scale, unmodelled at large concurrency.
+198	
+199	*Genuinely solid:* host-agnostic GitBackend (best-evidenced), the propose-approve *pattern* (production-validated), ACE as whole-system existence proof.
+200	
+201	**Internal-coherence tensions:**
+202	1. **R4 ⟂ N7 — attribution may fall in the gap (HIGH, sharpest break).** N1–N2 say "the agent is a CRDT client"; N7's grounded finding says the opposite — the *model* never touches the CRDT, a deterministic *runtime* owns the ops. Reconcilable (runtime = client, LLM upstream) *except* for attribution: the proven mechanism applies an accepted AI edit **"as that user's edit"** (Liveblocks), which **erases the agent at the op level** — yet R4 insists "every CRDT op carries its author (human or agent)" and calls the CRDT "the only place full multiplayer authorship lives." **R4 and N7 cannot both be true as written.**
+203	2. **R11 ⟂ Orchestrator — opposite concurrency assumptions (MED).** R11 dissolved the merge fear by assuming a *single autonomous writer* ("can't conflict with itself"). The Orchestrator's value is *human+agent concurrent*, where Moment.dev (our proof) says you *need* three-way merge + rebase + pausing writes. Both presented settled; they describe opposite cases.
+204	3. **"Orchestrator" is two things under one name (MED).** N1 settled it as a *lightweight remote viewport building a separate prototype that stays on the dev's machine*; N7's orchestrator mechanism is *files → diff → Steps → into the live shared doc*. Different artefacts, different data-flow — never reconciled.
+205	4. **The headline thesis isn't served by the work (framing).** We adopted "alignment is the bottleneck — the shared doc is where we agree what to build" (from ACE) as *the point*, but essentially every decision is editing mechanics + git plumbing; the actual alignment substance (decision capture, intent, IBIS) is punted to `conversation-intelligence` (un-researched). The "why" and the "what" are a coherent roadmap but a disconnected deliverable.
+206	5. **Settled-on-open dependencies (LOW).** R6 ("keep CRDT durably as system-of-record", settled) depends on R9's substrate choice (open). The "leaning" agent mechanisms assume governance (F4, open) won't constrain them (e.g. no-shell-for-untrusted-triggered-agents would reshape the Orchestrator).
+207	
+208	**Severity triage:**
+209	- **Blockers before building:** the seam merge-substrate (F1) and the R4↔N7 attribution contradiction (C1) — load-bearing and currently wrong-or-unproven.
+210	- **De-risk before committing the mode:** Mode-2 research-preview dependency (F2) — needs a non-Channels fallback.
+211	- **Reconcile, cheap:** Orchestrator double-meaning (C3) + R11-vs-Orchestrator (C2) — wording/scoping, not redesign.
+212	- **Honest framing:** state the alignment thesis is delivered by `conversation-intelligence`, not this work (C4).
+213	
+214	### N10. Resolutions to the N9 critique (user) — coherence tensions largely close
+215	
+216	The user resolved most of N9's coherence tensions; one feasibility flag narrows. Honest note: two of these correct N9's over-statement.
+217	
+218	- **C1 (R4 ⟂ N7 attribution) — RESOLVED.** Agents make changes **attributable to themselves as first-class CRDT participants** (their ops carry the agent's Yjs identity) — *not* Liveblocks' "apply as the user's edit." So R4's "every op carries its author" holds for agents; like every participant, agent ops fold into the **accountability layer at the commit boundary** (session owner accountable, agent `Co-authored-by`). A deliberate divergence from the off-the-shelf pattern (costs the agent a real CRDT identity/presence — consistent with H5 "agent as presence participant"). **R4 and N7 reconcile:** the runtime owns the op mechanics but stamps the agent as author.
+219	- **C2 (R11 ⟂ Orchestrator) — RESOLVED, and a strength.** Human+agent concurrency is handled by the **CRDT via the established Tiptap/Yjs pattern**: the orchestrator's diff→Steps fold into the `Y.Doc` as ops and converge automatically. Moment.dev needed hand-rolled three-way merge *because it has no CRDT*; we get convergence free. R11's single-writer argument isn't even needed. *Residual (minor):* CRDT converges bytes, not the agent's intent if the human moved the base mid-edit — the usual semantic caveat (known accepted risk).
+220	- **C3 (Orchestrator double-meaning) — RESOLVED as temporal.** Right now orchestrator = **files → diff → Steps → live doc**. It **grows into** the build-separate-artefacts / dev-machine role (N1) when the `conversation-intelligence` and `artefact-generation` layers are designed. Same role, maturity stages — not a contradiction.
+221	- **C4 (alignment thesis) — REFINED; N9 over-stated.** Alignment *is* served by this work: **multiplayer plan/PRD co-editing is itself alignment — sync (editing together) and async (the shared doc over time).** `conversation-intelligence` adds the structured/agent-mediated layer on top; it's the *main* delivery but not the only one. The editing-as-alignment half was undersold in N9.
+222	- **F1 (seam merge-substrate) — NARROWED.** C2 means we use **structured Steps for live agent editing** — aligned with Moment.dev/rtgh, *not* against the field. Text `node-diff3` is reserved for the **coarser external-git (b)→(a) reconciliation** (PR merges, branch advances), a narrower and more defensible use. F1 shrinks to "is text-diff3 adequate for *external-git* reconciliation" = the already-known "frostysoft" accepted risk (Q1).
+223	
+224	**Still genuinely open after N10 (external / empirical — not closed by design clarification):**
+225	- **F2 — Mode-2 on research-preview Anthropic primitives** (Channels/Remote Control: preview, subscription-only, liveness-coupled; URI-pull injection unverified). Needs a non-Channels fallback. *Carry to discussion.*
+226	- **Residual F1 / Q1** — text-diff3 adequacy for external-git reconciliation (semantic "frostysoft" risk) — surface auto-merged regions for review; known accepted risk.
+227	- **Serialization-determinism tax & worktree-per-room scale** — real ongoing/operational costs, not blockers.
+228	
+229	## Open — what this pass might own
+230	
+231	The agenda to shape with the user (not exhaustive; let the session lead):
+232	
+233	1. **Runtime strategy** — ratify "two runtimes behind one `AgentRunner` abstraction" (cloud SDK-in-E2B as the always-on default; local Channels/Remote-Control as the headline power mode). Is the cloud runner the foundation and local the differentiator, or is local genuinely central as the brief leans?
+234	2. **The doc⇄filesystem impedance** — agents edit files; the workspace is a CRDT. This is the same seam as versioning-and-git's (b)→(a), now driven by agent diffs. Does an agent work on a worktree/snapshot then reconcile (like Remote Control `--spawn worktree`), or edit the live doc? How does this compose with the propose-approve permission layer (H6)?
+235	3. **Invocation model** — `@mention` vs separate AI chat stream vs both; one-shot vs long-lived session.
+236	4. **Visibility schema** — normalise on a `stream-json`-derived event format vs adopt **AG-UI**; how agent activity becomes a first-class presence participant on the existing realtime layer.
+237	5. **Governance / prompt-injection** — discussions/comments are *untrusted input fed to an agent with edit+shell tools*. Sender gating, default-deny egress, tool allowlists, `PreToolUse` policy, human approval for `Bash`/network, scoped writable paths.
+238	6. **Auth/billing fork** — cloud paths bill on API key; local Channels/Remote-Control need claude.ai subscription/Console auth and reject API keys. Two auth+billing stories; Anthropic forbids reselling claude.ai login.
+239	7. **Managed Agents as accelerator** — accept beta/no-ZDR to skip building sandbox+session infra initially?
+240	8. **Multi-agent** — expose subagents/agent-teams; how is *their* work surfaced (SDK tags subagent messages with `parent_tool_use_id`)? Ties to chat's secondary-agents and conversation-intelligence's agent-as-active-participant.
+241	
+242	---
+243
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:09Z)**_
+
+Now let me read the deep-dive referenced in N7 to verify the technical claims about the resolutions.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:09Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md`
+
+```text
+1	---
+2	type: deep-dive
+3	status: incorporated
+4	created: 2026-06-07
+5	set: 001
+6	thread: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+7	announced: true
+8	surfaced: [F1, F2, F3, F4, F5, F6]
+9	findings:
+10	  - id: F1
+11	    title: Agent-as-server-side-Yjs-peer is a demonstrated, open-source pattern (Electric)
+12	    detail: >-
+13	      Electric SQL's "collaborative-ai-editor" demos an LLM agent that opens its own Yjs
+14	      doc server-side, joins the same sync stream as humans, and edits via typed tools
+15	      (search_text / place_cursor / insert_text / streaming markdown→Yjs nodes) that a
+16	      runtime translates into Yjs ops. The model never emits raw CRDT ops. It is a demo
+17	      (~25 stars, ProseMirror+Yjs over Durable Streams, not Hocuspocus), not a library.
+18	    confidence: high
+19	    maturity: experimental
+20	    sources:
+21	      - https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs
+22	      - https://github.com/electric-sql/collaborative-ai-editor
+23	  - id: F2
+24	    title: A shipping MCP server writes to a Yjs-backed doc (EVC Team Relay), but file-grained
+25	    detail: >-
+26	      evc-team-relay-mcp (MIT, v1.0.0 Feb 2026, Python, ~2 stars) exposes read_file /
+27	      upsert_file / read_document / write_document over MCP; Team Relay holds the Yjs CRDT
+28	      server-side and syncs to Obsidian clients in real time, so human+agent concurrent
+29	      writes merge without locking. It is the closest production "agent edits a live Yjs
+30	      doc via MCP" prior art, but mediates through a REST API at file/document granularity
+31	      (whole-doc upsert), not fine-grained CRDT ops.
+32	    confidence: high
+33	    maturity: early
+34	    sources:
+35	      - https://github.com/entire-vc/evc-team-relay-mcp
+36	      - https://github.com/entire-vc/evc-team-relay
+37	      - https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f
+38	  - id: F3
+39	    title: Commercial editors (Liveblocks, Tiptap) prefer model→full-doc→diff→accept, not raw CRDT ops
+40	    detail: >-
+41	      Liveblocks AI Copilots and Tiptap's AI Toolkit both have the model produce edited
+42	      content (full doc or patch format), diff it client-side into a read-only suggestion
+43	      view, and only on Accept apply it through the normal editor→Yjs sync as the user's
+44	      edit. They deliberately avoid letting the LLM stream raw CRDT operations into the
+45	      shared doc. Tiptap AI Toolkit is a paid add-on; Liveblocks is its own sync engine.
+46	    confidence: high
+47	    maturity: production
+48	    sources:
+49	      - https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor
+50	      - https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools
+51	      - https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview
+52	  - id: F4
+53	    title: The "agent edits files → app diffs into editor Steps" pattern is real and battle-tested (Moment.dev)
+54	    detail: >-
+55	      Moment.dev keep the agent's native file loop (claude/amp/copilot edit .md files on
+56	      disk), then watch the file, compute a diff, convert it to ProseMirror Step objects,
+57	      and render as accept/reject suggestions. They explicitly reject ".patch files or CRDT
+58	      ops" because models generate ops that fail to apply, and handle concurrency via
+59	      three-way merge / rebasing. This is the practical inverse of a true CRDT-VFS: files
+60	      are source-of-truth, not a live projection of the CRDT.
+61	    confidence: high
+62	    maturity: production
+63	    sources:
+64	      - https://www.moment.dev/blog/collab-with-ai-is-hard
+65	  - id: F5
+66	    title: A real bidirectional CRDT-backed virtual filesystem over Yjs is essentially greenfield
+67	    detail: >-
+68	      No mature project mounts a real OS filesystem as a live projection of a Yjs (or
+69	      Automerge) doc such that an agent's file writes become CRDT ops. The nearest hits are
+70	      toys/experiments — crdt-over-fs (~7 stars, "unfinished experiment", in-app FS
+71	      abstraction over Automerge, not local FS), tonsky/crdt-filesync (Automerge PoC for
+72	      file sync), and Elmerfs (FUSE over AntidoteDB CRDTs, not Yjs/Automerge). No y-fs /
+73	      automerge-fs FUSE bridge of production quality was found.
+74	    confidence: high
+75	    maturity: experimental
+76	    sources:
+77	      - https://github.com/3timeslazy/crdt-over-fs
+78	      - https://tonsky.me/blog/crdt-filesync/
+79	      - https://crdt.tech/implementations
+80	  - id: F6
+81	    title: Academic + framework signals exist but don't give a reusable Yjs-agent library
+82	    detail: >-
+83	      CHI'26 paper "Collaborative Document Editing with Multiple Users and AI Agents"
+84	      studies the problem space (text/PDF content unextractable, no confirmed code).
+85	      CopilotKit/AG-UI offers bidirectional "shared state" between agent and UI
+86	      (write_document tool into shared state, rendered live) but it is app-state sync, not
+87	      Yjs-CRDT op-level editing. Liveblocks also ships agent "skills" (markdown guidance for
+88	      coding assistants), not a runtime that mutates Y.Docs.
+89	    confidence: medium
+90	    maturity: early
+91	    sources:
+92	      - https://arxiv.org/pdf/2509.11826
+93	      - https://docs.copilotkit.ai/google-adk/shared-state
+94	      - https://docs.ag-ui.com/concepts/state
+95	      - https://github.com/liveblocks/skills
+96	surfaced: []
+97	announced: false
+98	---
+99	
+100	# Deep Dive: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+101	
+102	## Brief
+103	
+104	We are building real-time collaborative editing on Yjs + Hocuspocus + Tiptap/ProseMirror and want AI agents to participate live (converging with human edits, no git merge). This investigates whether there is reusable prior art for two mechanisms: (ii) an agent given MCP/tools that mutate the `Y.Doc` directly, and (iii) a CRDT-backed virtual filesystem where an agent edits *files* that are a live projection of the CRDT. We searched the Yjs, Automerge, and Loro ecosystems plus commercial frameworks (Liveblocks, Tiptap, CopilotKit). Bottom line up front: the **agent-as-CRDT-peer-via-tools** path is a *demonstrated but early* pattern (a couple of real implementations, all roll-your-own, no drop-in library), commercial products mostly avoid raw CRDT ops in favour of a diff/accept indirection, and the **file↔CRDT virtual filesystem** path is *essentially greenfield*.
+105	
+106	## Key Findings
+107	
+108	### F1: Agent-as-server-side-Yjs-peer is a demonstrated, open-source pattern (Electric)
+109	
+110	The strongest direct prior art for mechanism (ii) is Electric SQL's blog post and companion demo "AI agents as CRDT peers — building collaborative AI with Yjs" (April 2026). The architecture matches exactly what we are considering:
+111	
+112	- The AI agent is a **server-side Yjs peer**, not a client bolt-on. "On the server, the agent opens its own Yjs document and connects to the same Durable Stream as the human editors" — it is just another participant in the room, so its edits converge via normal CRDT sync.
+113	- The model **does not** manipulate Yjs directly. It works through tool calls; "a runtime on the server translates those tool calls into Yjs operations." The tools are a read→locate→edit loop: `get_document_snapshot` (plain-text view for context), `search_text` (returns stable match handles backed by **Yjs relative positions**), `place_cursor`, `insert_text`, and `start_streaming_edit`.
+114	- For rich text, a streaming pipeline "incrementally parses the [markdown] token stream and converts it into native Yjs document nodes" using a `streaming-markdown` parser. Tool inputs are validated with Zod.
+115	
+116	Maturity/caveats: the companion repo `electric-sql/collaborative-ai-editor` is a **demo, not a reusable library** (~25 stars, actively committed). Crucially its stack is **ProseMirror + Yjs over Durable Streams (HTTP), NOT Hocuspocus/WebSocket** — so the sync transport differs from ours, but the editor model (ProseMirror+Yjs) and the tool-translation-to-Yjs-ops idea transfer directly. The tool-translation runtime is not published as a standalone package.
+117	
+118	Sources: https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs , https://github.com/electric-sql/collaborative-ai-editor
+119	
+120	### F2: A shipping MCP server writes to a Yjs-backed doc (EVC Team Relay), but at file/document granularity
+121	
+122	The closest thing to a *shipping MCP server that edits a live Yjs document* is **evc-team-relay-mcp** by Entire VC (Robert Johansson, co-founder). It wraps the "Team Relay" REST API as MCP tools so any MCP client (Claude Code, Codex CLI, OpenCode) can call them. Team Relay is a self-hostable real-time collaboration server that **stores documents as Yjs CRDTs and syncs them to Obsidian clients in real time**, so a human editing in Obsidian and an agent writing via MCP merge "without the locking dance."
+123	
+124	Tools exposed: `authenticate`, `list_shares`, `list_files`, `read_file`, `upsert_file`, `delete_file`, plus lower-level `read_document` / `write_document` by `doc_id`. Typical loop: `list_shares → list_files → read_file / upsert_file`.
+125	
+126	Maturity: MIT, **v1.0.0 released Feb 24 2026**, Python, PyPI + Docker, but only ~2 GitHub stars — versioned/packaged but tiny adoption. The author explicitly invites feedback "on the tool API," signalling active rather than settled design.
+127	
+128	Important caveat for our use case: the MCP server mediates through a **REST API at file/document granularity** — `upsert_file` is effectively a whole-document write, not a stream of fine-grained CRDT insert/delete ops. The docs do not confirm whether the relay server diffs the new content into granular Yjs ops or replaces the text; the CRDT merge benefit is real for *coarse* concurrent writes but this is not character-level co-editing the way F1's `insert_text`-at-relative-position approach is. So it proves "MCP → Yjs-backed store" is doable and shipped, but at a coarser grain than mechanism (ii) envisions.
+129	
+130	Sources: https://github.com/entire-vc/evc-team-relay-mcp , https://github.com/entire-vc/evc-team-relay , https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f
+131	
+132	A separate but related commercial offering exists from Tiptap/Trainual: the **Tiptap Collaboration MCP Server** (open-sourced by Trainual), which exposes Tiptap Collaboration backend functions (document CRUD, markdown↔Tiptap-JSON conversion, health/stats, encryption, semantic search) as MCP tools and reportedly works against self-hosted Hocuspocus if it exposes the needed endpoints. Its exact write path (CRDT ops vs REST patch) was not documented in the material found. Source: https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640
+133	
+134	### F3: Commercial editors (Liveblocks, Tiptap) prefer model→full-doc→diff→accept, NOT raw CRDT ops
+135	
+136	This is the most important *negative-shaped* finding for mechanism (ii). The two leading commercial "AI edits the collaborative doc" products both deliberately **avoid letting the LLM emit operations straight into the shared CRDT**:
+137	
+138	- **Liveblocks AI Copilots** (built on Liveblocks Yjs): the model outputs a *complete* edited document in restricted JSX-style markup matching the schema; the system diffs it client-side ("extended-text diffing") into a **read-only suggestion view** (insert/delete/update highlights); only when the user clicks **Accept** are changes "applied to the editor and published as that user's edits" through normal sync. During preview, "the changes don't go through Yjs directly" — this "keeps the session private without pausing collaboration or forking state." Implementation is client-side ("no special server mode").
+139	- **Tiptap AI Toolkit** (paid add-on, ProseMirror/Yjs/Hocuspocus underneath): provides tool definitions for agents to "read, insert, and patch editor content," using a "patch format for small, precise edits" and chunked reads to cut token cost. The toolkit applies through the editor's transaction model rather than the model hand-writing CRDT ops; whether the patch is applied as a user-visible suggestion or directly is configurable but not fully documented in the material found.
+140	
+141	Takeaway: the *industry pattern* is "LLM produces text/patch → app translates into editor transactions (which then become CRDT ops) → optional human accept gate." Nobody surfaced lets the raw model stream Yjs ops. This validates the F1 approach (a deterministic runtime owns the CRDT mutation; the model only emits intent), and warns against any design where the model is trusted to emit CRDT/patch operations directly (cf. F4).
+142	
+143	Sources: https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor , https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools , https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview , https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview
+144	
+145	### F4: The "agent edits files → app diffs into editor Steps" pattern is real and battle-tested (Moment.dev)
+146	
+147	Moment.dev's devlog "Collaborative editing with AI is really, really hard" is the most directly relevant write-up to mechanism (iii) — and notably they chose the *opposite* of a CRDT-VFS. Their stack is **ProseMirror** (they explicitly prefer it over Tiptap for state robustness) with documents serialized to **Markdown** (not JSON/patch), reasoning "LLMs are string-in, string-out machines... trained extensively on Markdown."
+148	
+149	Their AI-edit pipeline:
+150	1. AI agents (`claude`, `amp`, `copilot`) edit `.md` files **directly on disk** (native agent loop, embedded terminal).
+151	2. The app **watches the file**, detects changes, computes a diff.
+152	3. Diffs are converted to ProseMirror **`Step` objects** that transform the user's `EditorState` into the AI's version.
+153	4. Rendered as red/green **suggestions** for accept/reject.
+154	
+155	Hard-won lessons that bear directly on our two mechanisms:
+156	- They **warn against `.patch` files or CRDT ops** because "models... regularly generate nonsense that fails to apply" — same conclusion as F3, reached independently.
+157	- Concurrency: a naïve version paused the editor while the AI worked; the real solution needs **three-way merge**, storing the user's changes separately and **rebasing** the AI's changes through them.
+158	- **Filesystem races**: a classic time-of-check-to-time-of-use hazard between the app and the embedded AI terminal writing the same file; their mitigation was to **halt file writes while agents run**. This is precisely the coordination cost a naïve file↔CRDT bridge inherits.
+159	
+160	This is essentially mechanism (iii) implemented *without* a CRDT projection: files are source-of-truth and the app reconciles them into the editor, rather than the files being a live CRDT projection. It demonstrates the file-loop-plus-diff approach works in a shipping product, and it enumerates the exact race/merge problems a true CRDT-VFS would have to solve.
+161	
+162	Source: https://www.moment.dev/blog/collab-with-ai-is-hard
+163	
+164	### F5: A real bidirectional CRDT-backed virtual filesystem over Yjs is essentially greenfield
+165	
+166	For mechanism (iii) in its pure form — a real OS filesystem mounted such that file writes *are* live Yjs/Automerge CRDT ops — there is **no mature project**. Everything found is a toy, an experiment, or a different shape:
+167	
+168	- **crdt-over-fs** (`3timeslazy/crdt-over-fs`, ~7 stars): explicitly "an unfinished experiment and not even close to a production-ready solution," "no tests and lots of bugs." It is an **in-app filesystem abstraction** (S3/Dropbox/GDrive/local backends), CRDT-agnostic with Automerge in demos — **not** a real local FS an agent's shell would write to. Not usable as an agent file↔CRDT bridge.
+169	- **tonsky/crdt-filesync**: a proof-of-concept using Automerge to merge text edits for file sync; a PoC, not a mountable FS for agents.
+170	- **Elmerfs**: a real FUSE distributed filesystem using CRDTs — but built over **AntidoteDB**, not Yjs/Automerge/Loro, and aimed at distributed-systems storage, not agent doc-editing.
+171	- No project named **y-fs** or **automerge-fs** of production quality surfaced. Searches for "FUSE over Yjs/Automerge for agents" and for **Tonk / Pluto** local-first CRDT-filesystem products returned nothing concrete matching the brief.
+172	
+173	So: building a Yjs-backed VFS where agent file writes converge with live human edits is **greenfield work**. The pragmatic alternative that *does* exist is F4's "watch files → diff → editor Steps" — but that keeps files as source-of-truth and pays the FS-race/merge cost itself rather than getting CRDT convergence for free.
+174	
+175	Sources: https://github.com/3timeslazy/crdt-over-fs , https://tonsky.me/blog/crdt-filesync/ , https://crdt.tech/implementations
+176	
+177	### F6: Academic + framework signals exist but don't yield a reusable Yjs-agent library
+178	
+179	Supporting context, none of which is a drop-in solution:
+180	
+181	- **CHI'26 paper** "Collaborative Document Editing with Multiple Users and AI Agents" (arxiv 2509.11826, DOI 10.1145/3772318.3790648) studies the human+agent collaborative-editing problem space (text/AI-agent/CSCW). The PDF body was not machine-extractable in this investigation and no code release is confirmed; treat as a signal that this is an active research topic rather than a source of implementation detail.
+182	- **CopilotKit / AG-UI** provide **bidirectional "shared state"** between an agent and the UI: an agent calls e.g. `write_document` with the full content into shared state, which the UI renders live, and user edits in the UI flow back to the agent's execution. This is **application-state synchronization, not Yjs-CRDT op-level co-editing** — closer in spirit to F3's "model produces full doc" than to F1's op-level peer. Useful as a UI/agent-state pattern, not as a CRDT substrate.
+183	- **Liveblocks "skills"** (`liveblocks/skills`) are markdown guidance folders to help *coding assistants* build Liveblocks/Yjs apps correctly — i.e. tooling for the developer's agent, not a runtime that lets an agent mutate end-user Y.Docs.
+184	
+185	On **Loro** and **Automerge** specifically: both advertise richer history/branching and have active ecosystems (Loro: Fugue + Peritext rich-text CRDT, Rust/JS/Swift; `automerge-repo` 2.x is a "batteries-included" toolkit with a built-in websocket sync server and `DocHandle.on("change")` peer model that would make an "agent as automerge-repo peer" structurally easy). However, **no dedicated agent/LLM-editing tool or MCP server** for either was found, beyond toy examples (e.g. a Rust `todo-mcp` using Automerge for local state). The agent-as-peer mechanism is clearly *feasible* on automerge-repo, but it is unbuilt for agent editing.
+186	
+187	Sources: https://arxiv.org/pdf/2509.11826 , https://docs.copilotkit.ai/google-adk/shared-state , https://docs.ag-ui.com/concepts/state , https://github.com/liveblocks/skills , https://automerge.org/blog/automerge-repo-2/ , https://github.com/loro-dev/loro
+188	
+189	## Limitations and Caveats
+190	
+191	- **No direct source-code verification.** Findings rest on blog posts, docs, and repo summaries; I did not clone/run the Electric demo or the Team Relay server, so the precise op-translation grain (e.g. whether `evc upsert_file` diffs into granular Yjs ops or replaces text) is inferred from documentation, not confirmed in code.
+192	- **The CHI'26 paper body was unextractable** (PDF content stream not parseable by the fetch tool). Its technical mechanism is therefore unverified — it may or may not describe a reusable pattern.
+193	- **Star counts and dates are point-in-time** (June 2026) and small-N: a ~25-star demo and a ~2-star MCP server are signals of "someone built this once," not of an established, supported pattern. Maturity labels reflect this.
+194	- **Transport mismatch:** the cleanest agent-as-CRDT-peer example (Electric) uses Durable Streams/HTTP, not Hocuspocus/WebSocket. The conceptual pattern ports, but no example was found of this exact pattern *on Hocuspocus specifically* — that integration would be ours to write.
+195	- **Commercial internals are partly opaque:** Tiptap AI Toolkit and the Trainual MCP server are documented at a marketing level; exact CRDT-vs-REST write paths and self-hosted-Hocuspocus compatibility need first-hand testing to confirm.
+196	
+197	## Open Questions
+198	
+199	1. Does the Hocuspocus extension model expose a clean server-side hook to run an agent as an in-process Yjs peer on the same document (the way Electric does over Durable Streams), and does anyone do agent-as-peer *on Hocuspocus* specifically?
+200	2. For the F1/Electric pattern, how robust is the `search_text → relative-position handle → insert_text` loop under heavy concurrent human editing — does the runtime rebase agent edits like Moment.dev's three-way merge, or can the agent's located position drift?
+201	3. Would `automerge-repo`'s `DocHandle` peer/event model make a cleaner agent-as-peer substrate than Yjs/Hocuspocus for the agent side specifically (even if humans stay on Yjs)? I.e. is there a bridging cost worth quantifying — out of scope here (stack is decided) but flagged.
+202	4. Is the Tiptap AI Toolkit's "patch format" applied as a suggestion (human-gated) or directly into the shared doc, and can it target a self-hosted Hocuspocus document without Tiptap Cloud?
+203	5. For a future CRDT-VFS: is there any FUSE/virtual-FS layer that emits change events granular enough to map to Yjs text ops (vs whole-file rewrites), or is the only viable path the Moment.dev "watch file → diff → Steps" reconciliation (which forgoes free CRDT convergence)?
+204	
+205	## Sources
+206	
+207	- https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs — Electric: agent as server-side Yjs peer via tool calls translated to Yjs ops
+208	- https://github.com/electric-sql/collaborative-ai-editor — companion demo repo (ProseMirror+Yjs+Durable Streams)
+209	- https://github.com/entire-vc/evc-team-relay-mcp — MCP server (read_file/upsert_file) over a Yjs-backed Obsidian relay; v1.0.0, MIT
+210	- https://github.com/entire-vc/evc-team-relay — the Yjs CRDT self-hosted relay server behind it
+211	- https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f — author write-up; human+agent concurrent Yjs writes without locking
+212	- https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor — model→full-doc→diff→accept, not raw Yjs ops
+213	- https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools — Liveblocks AI tool model (client-side)
+214	- https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview — Tiptap AI Toolkit (read/insert/patch, paid add-on)
+215	- https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640 — Tiptap/Trainual Collaboration MCP Server overview
+216	- https://www.moment.dev/blog/collab-with-ai-is-hard — agent edits .md files → app diffs into ProseMirror Steps; rejects CRDT ops; three-way merge; FS races
+217	- https://github.com/3timeslazy/crdt-over-fs — experimental in-app CRDT-over-filesystem (Automerge), not production
+218	- https://tonsky.me/blog/crdt-filesync/ — Automerge file-sync proof-of-concept
+219	- https://crdt.tech/implementations — CRDT implementations index (Elmerfs FUSE-over-AntidoteDB noted)
+220	- https://arxiv.org/pdf/2509.11826 — CHI'26 "Collaborative Document Editing with Multiple Users and AI Agents" (body unextractable)
+221	- https://docs.copilotkit.ai/google-adk/shared-state , https://docs.ag-ui.com/concepts/state — AG-UI/CopilotKit bidirectional shared-state (app state, not Yjs ops)
+222	- https://github.com/liveblocks/skills — Liveblocks agent "skills" (dev-assistant guidance, not Y.Doc mutation)
+223	- https://automerge.org/blog/automerge-repo-2/ — automerge-repo peer/DocHandle model (feasible agent-peer substrate, no agent tooling found)
+224	- https://github.com/loro-dev/loro — Loro CRDT (Fugue/Peritext; no agent/MCP tooling found)
+225
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:24Z)**_
+
+Now I have a thorough understanding. Let me scrutinize N10's resolutions against the deep-dive evidence and the rest of the document, focusing on what's still weak.
+
+Key observations from my clean-slate analysis:
+
+1. **N10-C1 (R4↔N7 attribution resolution)**: The resolution asserts agents make changes "attributable to themselves as first-class CRDT participants (their ops carry the agent's Yjs identity)" — a "deliberate divergence from the off-the-shelf pattern." But N7's grounded mechanism (Liveblocks/Tiptap production) is *precisely* "apply as the user's edit" via a client-side suggestion view. The deep-dive F3 explicitly says Liveblocks applies "as that user's edits." So N10 resolves the contradiction by asserting a divergence from the only proven mechanism — meaning the proven-ness claimed in N7 no longer transfers to the actual chosen design. This is a real gap: the agent-identity-carrying CRDT op path is now *not* the production-validated one.
+
+2. **N10-C2 (R11↔Orchestrator)**: Claims human+agent concurrency is "free" via CRDT because the orchestrator's diff→Steps "fold into the Y.Doc as ops and converge automatically." But the deep-dive F4 (Moment.dev, the cited proof) needs three-way merge + rebase *and halts writes while agents run* — precisely because the file-watch→diff→Steps path computes Steps against a base that may be stale. The "residual minor" caveat acknowledges the semantic risk but frames it as accepted; the *mechanical* stale-base hazard (diff computed against base B, but Y.Doc now at base B') is glossed — Steps generated against a stale base can fail to apply or apply at wrong positions, which is exactly why Moment.dev rebases.
+
+3. **C3/C4 relabelled-not-resolved**: C3 "resolved as temporal" — but N9 said the two orchestrators have *different artefacts and different data-flow*. Saying "same role, maturity stages" is a relabel; the data-flow difference (into-the-live-shared-doc vs separate-prototype-on-dev-machine) isn't reconciled, just deferred.
+
+Let me check the other research files briefly for context on what's settled.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:24Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `.workflows/collaborate/research/versioning-and-git.md`
+
+```text
+1	# Research: Versioning And Git
+2	
+3	Git-backed storage and version control for collaborative artefacts via GitHub/GitLab: diffs, branching, merging, and the hard seam of reconciling real-time collaborative edits with discrete git commits. The most pre-explored of the unstarted `collaborate` topics — its core machinery emerged as a byproduct of the `document-editing` and `chat` research passes. This pass **harvests what's already established and resolves the open policy decisions** rather than starting cold.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** Most pre-explored of the unstarted `collaborate` topics. The CRDT⇄git machinery was worked out as a byproduct of `document-editing` and `chat`. This pass harvests and ratifies rather than re-deriving.
+9	- **Starting point:** resolve open policy decisions (see below), validate the carried-forward machinery, and fill the two genuine gaps (GitLab adapter / host-agnostic interface; the unexamined `rtgh` reference).
+10	- **Constraints:** carry forward already-explored machinery — don't re-derive it.
+11	- **Reference input:** Graft (`tkjaer/graft`) — working recipe for the git-seam reconciliation.
+12	
+13	### Already explored — carry forward, don't re-derive
+14	
+15	- **The CRDT⇄git seam, both directions.** Debounced commit at a boundary (~60s idle, flush on disconnect, no-op suppression, server as commit point). External git changes reconciled back into the live doc via push-webhook + `node-diff3` 3-way merge with last-committed text as the merge base (working recipe from `tkjaer/graft`).
+16	- **Unit model:** `room = project/branch worktree`; server-managed worktrees; branches-never-main; idiomatic PRs/merges.
+17	- **Host integration shape:** GitHub adapter proven; host-agnostic "GitHub adapter + GitLab twin" as a thin swappable layer.
+18	- **Serialized-clean-text-as-artefact** (not opaque CRDT state) as the committed form.
+19	- **From chat:** lazy worktree creation; conversation archived at the merge boundary (optional); abandoned-session disposition (user-directed archive/discard).
+20	
+21	### Open — what this pass owns
+22	
+23	1. **Commit-boundary ratification** — debounced vs explicit-save vs on-PR-action vs a mix.
+24	2. **`node-diff3`-on-markdown adequacy** in agent-heavy, no-human-present flows — manual MergeView fallback vs auto-resolution policy.
+25	3. **Multi-author commit attribution** — `Co-authored-by:` trailers vs commit-per-author-flush. Co-owned with `ai-agents`.
+26	4. **Snapshot retention & GC** — fine-grained live history vs git handover.
+27	5. **The GitLab adapter and the concrete host-agnostic interface.**
+28	6. **Branch/PR/merge workflow UX** surfaced in-product.
+29	7. **GitHub Next's "Realtime GitHub" / `rtgh`** (lostintangent) — flagged but never investigated.
+30	
+31	---
+32	
+33	## Harvest — what's already established (carried forward)
+34	
+35	This topic's core machinery was worked out as a byproduct of `document-editing` and `chat`, plus two dedicated background passes (`research-scratch/versioning-and-git.md`, `research-scratch/versioning-and-git-gitlab-parity.md`). Folded in here as primary input so this file is self-contained; the open decisions follow.
+36	
+37	### H1. The two-layer model — CRDT working copy + git archive
+38	
+39	The foundational shape (from `document-editing`, confirmed by user): **the CRDT is the live working state; git commits are an explicit, coarse-grained checkpoint event — never a per-keystroke or per-op mapping.** Git is the durable, reviewable, interoperable *archive*; the CRDT is the *working copy*. The committed form is **serialized clean text** (markdown/HTML/Mermaid), not opaque CRDT state. CRDT binary updates persist to object storage / a DB for live durability — **not** to git.
+40	
+41	Prior art that proves the pattern: Ink & Switch's **Upwelling/Patchwork** ("named draft / edit-group = the commit-equivalent", "formality on demand", "keystroke granularity is wrong"); GitBook (change-request merge → one commit); Decap (draft → branch → PR → merge).
+42	
+43	### H2. The git seam operates in BOTH directions
+44	
+45	Versioning is not one-directional. Changes originate at either level and both must stay convergent (user framing, confirmed):
+46	
+47	- **(a) CRDT-server level** — live editors + in-doc agents mutate the `Y.Doc`; CRDT auto-merges. The **(a)→(b)** path debounce-serializes to clean text and commits to git.
+48	- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, filesystem/terminal agents. The **(b)→(a)** path must detect these and reconcile them back into the live CRDT.
+49	
+50	**Graft (`tkjaer/graft`) proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent` = last-committed text, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+51	
+52	> NB on naming: the *reference* tool is `tkjaer/graft` (the git-app + VSCode-client editor). It is **not** `orbitinghail/graft` (a SQLite-on-object-storage edge-replication engine) — that one is only loosely relevant, a possible persistence substrate, not the versioning mechanism.
+53	
+54	### H3. Unit model — room = project/branch worktree
+55	
+56	(From `document-editing`, supersedes Graft's per-file-room shape for our design.)
+57	
+58	- **Room = a project at a branch** you join or leave — the sync boundary, not a single file.
+59	- **Projects partition files** (no overlap) → no cross-project contention; aligns with per-project RBAC.
+60	- **Server manages real local worktrees and runs real git** — genuine git client doing `merge`/branch/PR against the remote, not REST file-writes.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:13:32Z)**_
+
+I have enough context now. I've confirmed R4's "every CRDT op carries its author" and the seam mechanics. Let me write the review.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:14:46Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: review
+status: pending
+created: 2026-06-07
+set: 002
+findings:
+  - id: F1
+    title: C1 resolution diverges from the only proven mechanism — agent-identity CRDT ops are now unvalidated
+    detail: >-
+      N10-C1 reconciles R4↔N7 by asserting agent ops carry the agent's own Yjs identity
+      ("first-class CRDT participant"), explicitly a "deliberate divergence from the
+      off-the-shelf pattern." But N7's claimed production-validation rests on Liveblocks/Tiptap,
+      which apply accepted AI edits AS THE USER (deep-dive F3). So the chosen design is no longer
+      the proven one — the op-level-agent-authorship path is unbuilt, yet the file still presents
+      the Participant edit mechanism as production-grounded.
+    severity: high
+    kind: assumption
+  - id: F2
+    title: C2 "convergence is free" glosses the stale-base hazard that forced Moment.dev's rebase
+    detail: >-
+      N10-C2 claims the orchestrator's diff→Steps "fold into the Y.Doc and converge automatically,"
+      treating the only residual as a semantic one. But the cited proof (Moment.dev, deep-dive F4)
+      needs three-way merge + rebase AND halts writes while agents run — because Steps computed
+      against base B can fail to apply or misposition once the Y.Doc has advanced to B'. CRDT
+      convergence applies to ops already formed; it does not rescue Step *generation* against a
+      moved base. The mechanical (not merely semantic) hazard is unaddressed.
+    severity: high
+    kind: assumption
+  - id: F3
+    title: C3 "resolved as temporal" relabels rather than reconciles two different data-flows
+    detail: >-
+      N9-C3 flagged that "orchestrator" names two things with DIFFERENT artefacts and DIFFERENT
+      data-flow (files→Steps→the live shared doc, vs a separate prototype that stays on the dev's
+      machine). N10 calls them "same role, maturity stages." That defers the divergence, it does
+      not reconcile it — the v1 orchestrator writes back into the shared doc; the N1 builder
+      explicitly does not (its target is a derived, separate artefact). A discussion treating them
+      as one growth path may inherit incompatible write-back assumptions.
+    severity: medium
+    kind: contradiction
+  - id: F4
+    title: Governance/prompt-injection (agenda #5, N9-C5) never investigated despite untrusted-input premise
+    detail: >-
+      The topic's own framing is "discussions/comments are untrusted input fed to an agent with
+      edit+shell tools," yet governance appears only as agenda item #5 and H2's generic allowlist
+      notes. N9-C5 itself warned a governance constraint (e.g. no-shell-for-untrusted-triggered
+      agents) "would reshape the Orchestrator" — i.e. it could invalidate the leaning mechanism,
+      not just add policy. This is surfaced as an open item but its potential to constrain the
+      chosen architecture is not explored.
+    severity: medium
+    kind: gap
+  - id: F5
+    title: Multi-agent topology (N6 open + agenda #8) left as a bare either/or
+    detail: >-
+      N6 closes with one-orchestrator-per-project (hub-and-spoke) vs any-agent-escalated (flat)
+      as "exploring," and agenda #8 restates it. Neither branch is investigated — collision
+      handling beyond document-editing F12's single-primary rule, how secondary/subagent work is
+      attributed and surfaced, and whether the accountability roll-up (R4) survives multiple
+      concurrent agents are untouched. The two-mode/two-role lattice is built for a single agent.
+    severity: medium
+    kind: shallow
+  - id: F6
+    title: Mode-2 URI-pull-over-Remote-Control assumed feasible, never verified
+    detail: >-
+      N4's growth path (give the remote instance tools that resolve workspace URIs) is the
+      load-bearing integration step, and N9-F2/N10-F2 flag it as "assumed, not verified." The
+      open carry-forward honestly lists it, but the assumption is specific and checkable:
+      Remote Control is outbound-poll-only with MCP staying local — whether a remote instance can
+      be handed workspace-resolving tools through that channel is a concrete unknown that a
+      fallback design depends on.
+    severity: medium
+    kind: assumption
+surfaced: []
+announced: false
+---
+
+# Research Review — Set 002 (ai-agents, final)
+
+## Summary
+
+This is a strong, unusually self-aware document: it carries forward co-owned resolutions cleanly, grounds its central edit mechanism in named production prior art (N7), and N9→N10 is a genuine, honest critique-and-resolution loop rather than a rubber stamp. The two-mode (Participant/Remote Instance) × two-role (co-curate/orchestrate) lattice is a coherent organizing frame, and the deferral of dialogue-mapping/alignment substance to `conversation-intelligence` is honestly scoped. The document is largely discussion-ready. However, two of N10's "RESOLVED" coherence tensions (C1, C2) close the *labelling* of the contradiction while quietly moving the design OFF the proven mechanism that N7 used to justify it — so what reads as "proven" is, after N10, partly unvalidated again. A third (C3) is deferred rather than reconciled. Beyond N9's own list, the genuinely-untouched agenda items (governance depth, multi-agent topology) are surfaced as open but their *architecture-reshaping* potential is not explored — a discussion could be blindsided by treating them as additive policy. Findings below focus on what N9→N10 left thin or newly introduced, not settled ground.
+
+## Findings detail
+
+### F1 (assumption, high): The C1 resolution moves off the only proven mechanism
+
+N7's whole force is "the Participant edit path is *production-validated* (Liveblocks/Tiptap) = R8 propose-approve." Deep-dive F3 is explicit about what those products do: on Accept, changes are "applied to the editor and published as **that user's edits**" — the agent is erased at the op level. N9-C1 correctly identified this as a hard break with R4 ("every op carries its author").
+
+N10-C1 resolves it by choosing a different design: agents carry their *own* Yjs identity at the op level, called out as "a deliberate divergence from the off-the-shelf pattern." That reconciles R4 with N7's *principle* (runtime owns ops, model emits intent) — but it severs the design from N7's *evidence*. The production systems do not stamp an agent identity on the CRDT op; they collapse it into the human. So after N10, the Participant mechanism is: proven up to "model→intent→runtime→ops," then unproven for "ops carry agent authorship + agent presence identity." The document still reads as though the whole Participant path is production-grounded. A discussion should know the authorship-carrying layer is a deliberate, unbuilt extension — feasible-looking (Electric's agent-as-peer in deep-dive F1 has a distinct peer identity), but not the validated Liveblocks shape.
+
+### F2 (assumption, high): C2's "automatic convergence" glosses the stale-base hazard
+
+N10-C2 is the cleaner-looking resolution: "Moment.dev needed hand-rolled three-way merge *because it has no CRDT*; we get convergence free." This conflates two distinct problems. CRDT convergence guarantees that *ops, once formed*, merge deterministically. It says nothing about *forming valid Steps in the first place*. Moment.dev's pipeline (deep-dive F4) is: watch file → compute diff against a base → convert diff to ProseMirror Steps. Those Steps are positional transforms against a specific `EditorState`. If the human (or another op) has advanced the doc between the agent's base-read and the Step application, the Steps are computed against a stale base and can fail to apply or land at the wrong offsets — which is exactly why Moment.dev rebases through the user's separately-stored changes and halts writes while agents run.
+
+Having a CRDT does not remove that step: the orchestrator still reads files, diffs, and produces Steps against *some* base snapshot. The CRDT folds the *result* in, but the result has to be correct first. N10 books this as a "minor residual — bytes converge, not intent." That is the *semantic* version of the risk; the *mechanical* version (Steps generated against a moved base mis-apply) is the one Moment.dev actually engineered around, and it is glossed. This is worth surfacing because C2 is presented as "RESOLVED, and a strength."
+
+### F3 (contradiction, medium): C3 deferred, not reconciled
+
+N9-C3 was specific: the N7 orchestrator (files→diff→Steps→**into the live shared doc**) and the N1 orchestrator (a remote viewport building a **separate prototype that stays on the dev's machine**) have *different artefacts and different data-flow*. N10-C3 answers "same role, maturity stages — the v1 grows into the N1 role later." But growth-over-time does not reconcile a write-target inversion: v1 writes back into the shared doc; the N1 builder pointedly does *not* (the shared doc is its spec input, not its edit target — N1, N2). Calling them one role with stages papers over the question of whether the later "build separate artefacts" mode writes back at all, and if not, where the shared-doc-writing v1 orchestrator goes. The relabel is cheap and may be fine — but it is a relabel, and a discussion that plans a single "orchestrator" growth path could inherit the unreconciled data-flow split.
+
+### F4 (gap, medium): Governance is premised but unexamined, and may be architecture-reshaping
+
+The topic opens by naming "untrusted input → agent with edit+shell tools" as core. Yet governance is only ever a forward-pointer: agenda #5, H2's generic egress/allowlist mention, and the parked `access-control` RBAC slice (H6). N9-C5 itself contains the sharp point: a governance decision such as "no shell for untrusted-triggered agents" "would reshape the Orchestrator" — i.e. it could *remove the execute capability* that the entire role axis (N6) is built around, not merely add a policy wrapper. The document surfaces governance as open (correct), but does not explore that its resolution could constrain or invalidate the leaning orchestrator mechanism. That dependency direction (governance → architecture, not architecture → governance-as-afterthought) is not made visible for the discussion.
+
+### F5 (shallow, medium): Multi-agent topology is a bare either/or
+
+The whole lattice (N3 presence × N6 role) is reasoned for a single agent. Multi-agent appears as N6's closing open ("one orchestrator per project vs any-agent-escalated") and agenda #8. document-editing F12 ("one primary edit-capable agent per session; secondaries read-only/proxy") is carried forward as the collision-avoidance answer, but its interaction with the *two new axes* is untouched: can two Participants co-edit (both level-(a), both carrying identity per F1)? Does R4's accountability roll-up survive several concurrent agents under one session owner? How is subagent work (SDK `parent_tool_use_id`, H5/#8) attributed when the parent is itself an agent, not the human owner? These are listed but not investigated — the topology choice is named, neither branch costed.
+
+### F6 (assumption, medium): URI-pull over Remote Control is the load-bearing unverified step
+
+N4's progressive integration hinges on handing the remote instance "tools that resolve URI references" to workspace artefacts/conversation — reusing chat-F8 permalinks as the URIs. N9-F2 and N10-F2 both honestly flag this as "assumed, not verified," and it is correctly carried to discussion. The reason it is worth a standalone finding (rather than folding into the generic Mode-2 research-preview risk): it is a *specific, checkable* mechanism claim. Remote Control is documented as outbound-poll-only with MCP staying local (H3); whether that channel can carry workspace-resolving tools *into* the remote instance is a concrete feasibility question, and the entire "additive, not re-architecture" growth story (N4) plus the non-Channels fallback (F2) depend on the answer. It is surfaced, but as an assumption riding inside a roadmap, not as the pivotal verification it is.
+
+## Observations
+
+- **The honest pattern in N10 is "resolve by re-choosing."** C1 and F1(seam) both resolve a tension by *selecting a different mechanism than N9 assumed*, then inheriting N7's "proven" label for the part that didn't change. That is legitimate, but it leaves a thin seam where the proven and the chosen designs have quietly parted (this review's F1, F2). The document's own "Honest note: two of these correct N9's over-statement" gestures at this; it could go one step further and mark which *sub-parts* of the chosen mechanisms remain unbuilt.
+- **F1 and F5 connect.** The C1 decision to give agents first-class CRDT identity is what *enables* clean multi-agent attribution — so the unvalidated authorship layer (F1) and the unexplored multi-agent topology (F5) are the same load-bearing assumption seen from two angles. If op-level agent identity proves awkward in Hocuspocus (deep-dive open Q1 — no agent-as-peer-on-Hocuspocus example exists), both the single-agent attribution story and the multi-agent story move together.
+- **F2 and F4 connect.** The stale-base Step hazard (F2) and the "halt writes while agents run" mitigation Moment.dev used are themselves a governance/coordination cost (F4) — the orchestrator's concurrency safety and its trust/permission model are not as separable as the agenda's split (#2 vs #5) implies.
+- **Genuinely solid and not re-litigated:** the runtime landscape (H1–H4), the propose-approve *pattern*, the (b)→(a) seam reuse for the execute path, the F1-seam narrowing to external-git-only text-diff3 (a defensible scoping), and the C4 alignment-thesis refinement. These read as discussion-ready.
+
+```
+
+```text
+File created successfully at: .workflows/.cache/collaborate/research/ai-agents/review-002.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 17:14:52Z)**_
+
+Findings written to `.workflows/.cache/collaborate/research/ai-agents/review-002.md`.
+
+STATUS: gaps_found
+GAPS_COUNT: 6
+ASSUMPTIONS_COUNT: 3
+SUMMARY: The document is largely discussion-ready, but N10's "RESOLVED" labels on C1 and C2 close the contradiction wording while quietly moving the design off the production-proven mechanism N7 cited (op-level agent authorship is now an unbuilt divergence; the orchestrator's stale-base Step hazard is glossed as merely semantic), C3 is deferred rather than reconciled, and the genuinely-untouched agenda items (governance, multi-agent topology) are surfaced as open without exploring their potential to reshape the chosen architecture.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:15:09Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:15:11Z)**_
+
+The final review came back sharp — and it actually catches *me* over-labelling: it says N10's "RESOLVED/proven" tags on C1 and C2 quietly moved us off the production-proven mechanism (op-level agent authorship is now a bespoke, unbuilt divergence; the orchestrator's stale-base hazard is glossed). That's a fair hit, and exactly the "don't let labels outrun reality" thing. Let me read it and put the choice to you.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:15:12Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/ai-agents/review-002.md`
+
+```text
+1	---
+2	type: review
+3	status: pending
+4	created: 2026-06-07
+5	set: 002
+6	findings:
+7	  - id: F1
+8	    title: C1 resolution diverges from the only proven mechanism — agent-identity CRDT ops are now unvalidated
+9	    detail: >-
+10	      N10-C1 reconciles R4↔N7 by asserting agent ops carry the agent's own Yjs identity
+11	      ("first-class CRDT participant"), explicitly a "deliberate divergence from the
+12	      off-the-shelf pattern." But N7's claimed production-validation rests on Liveblocks/Tiptap,
+13	      which apply accepted AI edits AS THE USER (deep-dive F3). So the chosen design is no longer
+14	      the proven one — the op-level-agent-authorship path is unbuilt, yet the file still presents
+15	      the Participant edit mechanism as production-grounded.
+16	    severity: high
+17	    kind: assumption
+18	  - id: F2
+19	    title: C2 "convergence is free" glosses the stale-base hazard that forced Moment.dev's rebase
+20	    detail: >-
+21	      N10-C2 claims the orchestrator's diff→Steps "fold into the Y.Doc and converge automatically,"
+22	      treating the only residual as a semantic one. But the cited proof (Moment.dev, deep-dive F4)
+23	      needs three-way merge + rebase AND halts writes while agents run — because Steps computed
+24	      against base B can fail to apply or misposition once the Y.Doc has advanced to B'. CRDT
+25	      convergence applies to ops already formed; it does not rescue Step *generation* against a
+26	      moved base. The mechanical (not merely semantic) hazard is unaddressed.
+27	    severity: high
+28	    kind: assumption
+29	  - id: F3
+30	    title: C3 "resolved as temporal" relabels rather than reconciles two different data-flows
+31	    detail: >-
+32	      N9-C3 flagged that "orchestrator" names two things with DIFFERENT artefacts and DIFFERENT
+33	      data-flow (files→Steps→the live shared doc, vs a separate prototype that stays on the dev's
+34	      machine). N10 calls them "same role, maturity stages." That defers the divergence, it does
+35	      not reconcile it — the v1 orchestrator writes back into the shared doc; the N1 builder
+36	      explicitly does not (its target is a derived, separate artefact). A discussion treating them
+37	      as one growth path may inherit incompatible write-back assumptions.
+38	    severity: medium
+39	    kind: contradiction
+40	  - id: F4
+41	    title: Governance/prompt-injection (agenda #5, N9-C5) never investigated despite untrusted-input premise
+42	    detail: >-
+43	      The topic's own framing is "discussions/comments are untrusted input fed to an agent with
+44	      edit+shell tools," yet governance appears only as agenda item #5 and H2's generic allowlist
+45	      notes. N9-C5 itself warned a governance constraint (e.g. no-shell-for-untrusted-triggered
+46	      agents) "would reshape the Orchestrator" — i.e. it could invalidate the leaning mechanism,
+47	      not just add policy. This is surfaced as an open item but its potential to constrain the
+48	      chosen architecture is not explored.
+49	    severity: medium
+50	    kind: gap
+51	  - id: F5
+52	    title: Multi-agent topology (N6 open + agenda #8) left as a bare either/or
+53	    detail: >-
+54	      N6 closes with one-orchestrator-per-project (hub-and-spoke) vs any-agent-escalated (flat)
+55	      as "exploring," and agenda #8 restates it. Neither branch is investigated — collision
+56	      handling beyond document-editing F12's single-primary rule, how secondary/subagent work is
+57	      attributed and surfaced, and whether the accountability roll-up (R4) survives multiple
+58	      concurrent agents are untouched. The two-mode/two-role lattice is built for a single agent.
+59	    severity: medium
+60	    kind: shallow
+61	  - id: F6
+62	    title: Mode-2 URI-pull-over-Remote-Control assumed feasible, never verified
+63	    detail: >-
+64	      N4's growth path (give the remote instance tools that resolve workspace URIs) is the
+65	      load-bearing integration step, and N9-F2/N10-F2 flag it as "assumed, not verified." The
+66	      open carry-forward honestly lists it, but the assumption is specific and checkable:
+67	      Remote Control is outbound-poll-only with MCP staying local — whether a remote instance can
+68	      be handed workspace-resolving tools through that channel is a concrete unknown that a
+69	      fallback design depends on.
+70	    severity: medium
+71	    kind: assumption
+72	surfaced: []
+73	announced: false
+74	---
+75	
+76	# Research Review — Set 002 (ai-agents, final)
+77	
+78	## Summary
+79	
+80	This is a strong, unusually self-aware document: it carries forward co-owned resolutions cleanly, grounds its central edit mechanism in named production prior art (N7), and N9→N10 is a genuine, honest critique-and-resolution loop rather than a rubber stamp. The two-mode (Participant/Remote Instance) × two-role (co-curate/orchestrate) lattice is a coherent organizing frame, and the deferral of dialogue-mapping/alignment substance to `conversation-intelligence` is honestly scoped. The document is largely discussion-ready. However, two of N10's "RESOLVED" coherence tensions (C1, C2) close the *labelling* of the contradiction while quietly moving the design OFF the proven mechanism that N7 used to justify it — so what reads as "proven" is, after N10, partly unvalidated again. A third (C3) is deferred rather than reconciled. Beyond N9's own list, the genuinely-untouched agenda items (governance depth, multi-agent topology) are surfaced as open but their *architecture-reshaping* potential is not explored — a discussion could be blindsided by treating them as additive policy. Findings below focus on what N9→N10 left thin or newly introduced, not settled ground.
+81	
+82	## Findings detail
+83	
+84	### F1 (assumption, high): The C1 resolution moves off the only proven mechanism
+85	
+86	N7's whole force is "the Participant edit path is *production-validated* (Liveblocks/Tiptap) = R8 propose-approve." Deep-dive F3 is explicit about what those products do: on Accept, changes are "applied to the editor and published as **that user's edits**" — the agent is erased at the op level. N9-C1 correctly identified this as a hard break with R4 ("every op carries its author").
+87	
+88	N10-C1 resolves it by choosing a different design: agents carry their *own* Yjs identity at the op level, called out as "a deliberate divergence from the off-the-shelf pattern." That reconciles R4 with N7's *principle* (runtime owns ops, model emits intent) — but it severs the design from N7's *evidence*. The production systems do not stamp an agent identity on the CRDT op; they collapse it into the human. So after N10, the Participant mechanism is: proven up to "model→intent→runtime→ops," then unproven for "ops carry agent authorship + agent presence identity." The document still reads as though the whole Participant path is production-grounded. A discussion should know the authorship-carrying layer is a deliberate, unbuilt extension — feasible-looking (Electric's agent-as-peer in deep-dive F1 has a distinct peer identity), but not the validated Liveblocks shape.
+89	
+90	### F2 (assumption, high): C2's "automatic convergence" glosses the stale-base hazard
+91	
+92	N10-C2 is the cleaner-looking resolution: "Moment.dev needed hand-rolled three-way merge *because it has no CRDT*; we get convergence free." This conflates two distinct problems. CRDT convergence guarantees that *ops, once formed*, merge deterministically. It says nothing about *forming valid Steps in the first place*. Moment.dev's pipeline (deep-dive F4) is: watch file → compute diff against a base → convert diff to ProseMirror Steps. Those Steps are positional transforms against a specific `EditorState`. If the human (or another op) has advanced the doc between the agent's base-read and the Step application, the Steps are computed against a stale base and can fail to apply or land at the wrong offsets — which is exactly why Moment.dev rebases through the user's separately-stored changes and halts writes while agents run.
+93	
+94	Having a CRDT does not remove that step: the orchestrator still reads files, diffs, and produces Steps against *some* base snapshot. The CRDT folds the *result* in, but the result has to be correct first. N10 books this as a "minor residual — bytes converge, not intent." That is the *semantic* version of the risk; the *mechanical* version (Steps generated against a moved base mis-apply) is the one Moment.dev actually engineered around, and it is glossed. This is worth surfacing because C2 is presented as "RESOLVED, and a strength."
+95	
+96	### F3 (contradiction, medium): C3 deferred, not reconciled
+97	
+98	N9-C3 was specific: the N7 orchestrator (files→diff→Steps→**into the live shared doc**) and the N1 orchestrator (a remote viewport building a **separate prototype that stays on the dev's machine**) have *different artefacts and different data-flow*. N10-C3 answers "same role, maturity stages — the v1 grows into the N1 role later." But growth-over-time does not reconcile a write-target inversion: v1 writes back into the shared doc; the N1 builder pointedly does *not* (the shared doc is its spec input, not its edit target — N1, N2). Calling them one role with stages papers over the question of whether the later "build separate artefacts" mode writes back at all, and if not, where the shared-doc-writing v1 orchestrator goes. The relabel is cheap and may be fine — but it is a relabel, and a discussion that plans a single "orchestrator" growth path could inherit the unreconciled data-flow split.
+99	
+100	### F4 (gap, medium): Governance is premised but unexamined, and may be architecture-reshaping
+101	
+102	The topic opens by naming "untrusted input → agent with edit+shell tools" as core. Yet governance is only ever a forward-pointer: agenda #5, H2's generic egress/allowlist mention, and the parked `access-control` RBAC slice (H6). N9-C5 itself contains the sharp point: a governance decision such as "no shell for untrusted-triggered agents" "would reshape the Orchestrator" — i.e. it could *remove the execute capability* that the entire role axis (N6) is built around, not merely add a policy wrapper. The document surfaces governance as open (correct), but does not explore that its resolution could constrain or invalidate the leaning orchestrator mechanism. That dependency direction (governance → architecture, not architecture → governance-as-afterthought) is not made visible for the discussion.
+103	
+104	### F5 (shallow, medium): Multi-agent topology is a bare either/or
+105	
+106	The whole lattice (N3 presence × N6 role) is reasoned for a single agent. Multi-agent appears as N6's closing open ("one orchestrator per project vs any-agent-escalated") and agenda #8. document-editing F12 ("one primary edit-capable agent per session; secondaries read-only/proxy") is carried forward as the collision-avoidance answer, but its interaction with the *two new axes* is untouched: can two Participants co-edit (both level-(a), both carrying identity per F1)? Does R4's accountability roll-up survive several concurrent agents under one session owner? How is subagent work (SDK `parent_tool_use_id`, H5/#8) attributed when the parent is itself an agent, not the human owner? These are listed but not investigated — the topology choice is named, neither branch costed.
+107	
+108	### F6 (assumption, medium): URI-pull over Remote Control is the load-bearing unverified step
+109	
+110	N4's progressive integration hinges on handing the remote instance "tools that resolve URI references" to workspace artefacts/conversation — reusing chat-F8 permalinks as the URIs. N9-F2 and N10-F2 both honestly flag this as "assumed, not verified," and it is correctly carried to discussion. The reason it is worth a standalone finding (rather than folding into the generic Mode-2 research-preview risk): it is a *specific, checkable* mechanism claim. Remote Control is documented as outbound-poll-only with MCP staying local (H3); whether that channel can carry workspace-resolving tools *into* the remote instance is a concrete feasibility question, and the entire "additive, not re-architecture" growth story (N4) plus the non-Channels fallback (F2) depend on the answer. It is surfaced, but as an assumption riding inside a roadmap, not as the pivotal verification it is.
+111	
+112	## Observations
+113	
+114	- **The honest pattern in N10 is "resolve by re-choosing."** C1 and F1(seam) both resolve a tension by *selecting a different mechanism than N9 assumed*, then inheriting N7's "proven" label for the part that didn't change. That is legitimate, but it leaves a thin seam where the proven and the chosen designs have quietly parted (this review's F1, F2). The document's own "Honest note: two of these correct N9's over-statement" gestures at this; it could go one step further and mark which *sub-parts* of the chosen mechanisms remain unbuilt.
+115	- **F1 and F5 connect.** The C1 decision to give agents first-class CRDT identity is what *enables* clean multi-agent attribution — so the unvalidated authorship layer (F1) and the unexplored multi-agent topology (F5) are the same load-bearing assumption seen from two angles. If op-level agent identity proves awkward in Hocuspocus (deep-dive open Q1 — no agent-as-peer-on-Hocuspocus example exists), both the single-agent attribution story and the multi-agent story move together.
+116	- **F2 and F4 connect.** The stale-base Step hazard (F2) and the "halt writes while agents run" mitigation Moment.dev used are themselves a governance/coordination cost (F4) — the orchestrator's concurrency safety and its trust/permission model are not as separable as the agenda's split (#2 vs #5) implies.
+117	- **Genuinely solid and not re-litigated:** the runtime landscape (H1–H4), the propose-approve *pattern*, the (b)→(a) seam reuse for the execute path, the F1-seam narrowing to external-git-only text-diff3 (a defensible scoping), and the C4 alignment-thesis refinement. These read as discussion-ready.
+118
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:15:55Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:16:01Z)**_
+
+This is a genuinely excellent final review — it sharpens exactly where I let N10's "RESOLVED" labels run ahead of reality. The two high-severity ones are real and worth correcting before hand-off:
+
+- **F1:** C1's "agent carries its own CRDT identity" is a *deliberate, unbuilt divergence* from the proven Liveblocks "apply-as-user" shape — so the Participant mechanism is proven up to model→intent→ops, but the *authorship-carrying* layer is our own extension (feasible-looking — Electric's agent-as-peer has a distinct identity — but not the validated shape). The doc shouldn't imply that part is production-grounded.
+- **F2:** C2's "convergence is free" conflates two things — the CRDT merges *formed* ops, but Steps generated against a *moved base* can still mis-apply (the *mechanical* hazard Moment.dev actually rebased around + halted writes for), not just the semantic one I booked it as.
+- Plus F3 (C3 is a relabel, not a reconcile — the write-target inversion stands), F4 (governance could *reshape* the architecture, not just add policy), F5 (multi-agent topology untouched — and it's the *same* assumption as F1's agent-identity), F6 (URI-pull-over-Remote-Control is the pivotal checkable unknown).
+
+These aren't new blockers — they're **honesty corrections to the carry-forward**, which is exactly what you want walking into discussion. Recording the review's state and putting the choice to you.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:16:04Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:16:11Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:16:13Z)**_
+
+· · · · · · · · · · · ·
+Final review flagged 6 honesty-corrections (none new blockers). Since you're wrapping, how do you want them handled?
+
+- **`f`/`fold`** — Fold all six into one concise "honest refinements" note (N11) and conclude — corrects the over-confident labels, nothing stranded *(recommended)*
+- **`r`/`review`** — Walk them one at a time, discuss each
+- **`s`/`skip`** — Acknowledge and conclude; they stay in the review cache file for the record
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 17:19:40Z)**_
+
+f
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 17:20:15Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:20:15Z)**_
+
+Folding them into one honest-refinements note.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:20:24Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:20:44Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:21:03Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:21:03Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:21:05Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit N11 and drain review-002
+
+`git add -A && git commit -q -m "research(collaborate): N11 honest refinements from final review — agent-authorship layer unbuilt, stale-base hazard mechanical, orchestrator write-target inversion, governance reshapes architecture, multi-agent untouched, URI-pull pivotal; drain review-002" && echo committed`
+</details></tool-use>
