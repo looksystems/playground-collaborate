@@ -93,7 +93,8 @@
           "summary": "Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents",
           "description": "The chat research repeatedly and explicitly split out the conversation-intelligence layer (Layer B) as its own topic, distinct from the chat substrate. Premise: when code/implementation is cheap, the scarce high-value signal is intent, discussion, and the path to alignment — so the whole conversation corpus is a first-class artefact to be archived and made computable. Two consumers: humans (the how/why behind the what, pulling on rejected/unexplored threads, and an intent-to-artefact fidelity check) and agents (a structured, non-linear, non-lossy queryable memory surface that beats a compacted linear transcript — Appleton principle 6). Scope: query (pgvector + BM25/FTS via RRF), map (Apache AGE in-Postgres or Graphiti temporal-KG; schema = dialogue-mapping/IBIS deliberation structure, not generic entities), mine (decisions, rationale, action items, unresolved threads), analyse (alignment gaps, recurring tensions); RAG-over-conversation prior art Mem0/Letta/Graphiti. This is the structured-later Phase 2 of chat's flat-now roadmap — built over the persist-rich corpus chat captures. Ties to chat (source), ai-agents, knowledge-bases.",
           "routing": "research",
-          "source": "research-analysis:chat"
+          "source": "research-analysis:chat",
+          "order": 8
         }
       },
       "gap_analysis_cache": {
