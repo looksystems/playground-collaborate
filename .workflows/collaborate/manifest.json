@@ -75,7 +75,21 @@
           "summary": "Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration",
           "description": "The workspace edits more than markdown: also code and live/interactive HTML artefacts (Claude-artifact-style self-contained HTML+CSS+JS apps, per Thariq's 'unreasonable effectiveness of HTML'). Covers the artefact taxonomy, the plan/develop 'modes' concept, the editing-surface-per-type mapping (rich-text for markdown vs CodeMirror for code/HTML), and live-artefact preview orchestration (sandboxed-iframe execution). Key framing: the collaboration/versioning substrate (CRDT-over-text + worktree + git) is artefact-agnostic, so only the editing surface and preview vary by type; live-HTML execution leans on content-security's sandboxed-iframe model. Split from document-editing (2026-06-07).",
           "source": "research-split:document-editing"
+        },
+        "access-control": {
+          "status": "in-progress",
+          "summary": "Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions",
+          "description": "Access control surfaced repeatedly during document-editing research as a cross-cutting concern deferred each time, spanning multiple topics. Covers authentication (sync/WebSocket connection auth, token issuance/expiry/revocation, the app's integration identity to the git host) and authorization (the per-project app-owned RBAC role model, project membership, overridable folder access, and reconciliation with the git host's native collaborators/teams/branch-protections). Also owns the agent-side slice: primary edit-capable agent vs read-only/proxy secondary-agent permission tiers and how agents are authorised; plus comment-store permissions. Decided so far (start-simple): app/project owns its RBAC, authoritative at the app layer, git accessed through the app, host permissions not mirrored initially. Unexplored: the concrete role/permission matrix, membership/invitation model, token lifecycle, agent authorization, and product-vs-host reconciliation. Cross-cutting across document-editing, versioning-and-git, ai-agents, content-security, client-surfaces.",
+          "routing": "research",
+          "source": "research-analysis:document-editing"
         }
+      },
+      "gap_analysis_cache": {
+        "checksum": "20420af6bbdc7d1fb1fe5fb007ceda01",
+        "generated": "2026-06-07T00:00:00Z",
+        "input_files": [
+          "document-editing.md"
+        ]
       }
     },
     "research": {
@@ -89,6 +103,13 @@
         "artefact-types-and-modes": {
           "status": "in-progress"
         }
+      },
+      "analysis_cache": {
+        "checksum": "20420af6bbdc7d1fb1fe5fb007ceda01",
+        "generated": "2026-06-07T00:00:00Z",
+        "files": [
+          "document-editing.md"
+        ]
       }
     }
   }
