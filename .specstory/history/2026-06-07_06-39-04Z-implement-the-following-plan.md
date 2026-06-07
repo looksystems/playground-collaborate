@@ -4854,3 +4854,69 @@ _**Agent (claude-opus-4-8 2026-06-07 07:16:05Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:16:11Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit maturity roadmap finding
+
+`git add -A && git commit -q -m "research(collaborate/chat): maturity roadmap flat-now/structured-later; persist-rich don't-foreclose constraint" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:16:33Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:16:34Z)**_
+
+Now let me bring the deep-dive to bear, because it answered your *original* question — "what chat tech fits" — and the answer is unusually clean.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:16:35Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:16:50Z)**_
+
+On the **realtime substrate** specifically, the deep-dive found the three "buy a chat backend" options converge on the same two problems, and it's not the licensing alone:
+
+- **Matrix/Synapse, Rocket.Chat, Mattermost all carry AGPL** (Synapse relicensed to AGPLv3 in Dec 2023; the other two are open-core AGPL with non-FOSS premium tiers) — real exposure for a self-hosted/distributed product.
+- More importantly, **each brings its own identity + permission model** (Matrix "power levels," etc.) that **fights your app-owned RBAC**. You'd run a second auth system in parallel and keep it in sync — Matrix can only be made RBAC-authoritative by puppeting it through bridge infrastructure built for a different purpose. And federation/E2EE — the things you'd be paying for in weight — are largely irrelevant to a single-tenant workspace.
+
+Against that, **build-thin on the Hocuspocus layer you already run** gets you realtime fan-out, presence, and typing *for free*, with **no second server, no foreign identity model, and your RBAC stays authoritative**. The catch is you build threads, search, notifications, and read-state yourself — *but* the deep-dive's sharpest point is that **search and mining you have to build anyway for Layer B**, and no chat backend gives you those. So the work doesn't disappear by buying; it just moves and brings a parallel auth system with it.
+
+That's a strikingly lopsided ledger. So, staying on the research side of the line — surfacing the tradeoff, not calling it:
+
+**Is there anything that still pulls you toward a real chat backend despite that — out-of-the-box mature clients (mobile apps, polished threading UX), the not-invented-here risk reduction of a battle-tested message store — or does the RBAC-fit + reuse-what-we-run case make the buy options' costs clearly not worth it for what you're building?**
+
+---
+
+_**User (2026-06-07 07:19:07Z)**_
+
+so perhaps we're looking at the wrong level? what chat components (rather than systems) could we reuse if any? what gives us a rich ux even if the backend is hocuspocus, etc
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:19:32Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:19:34Z)**_
+
+That reframe is the right instinct — "buy the system" was the wrong altitude. The question becomes: with the backend being build-thin on Hocuspocus, **what UI/UX components give you a rich Slack-grade experience without coupling you to anyone's backend?** Let me capture the reframe, then I think this earns its own focused investigation.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:19:47Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

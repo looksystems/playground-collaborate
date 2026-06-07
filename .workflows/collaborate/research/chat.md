@@ -118,6 +118,22 @@ User's intended evolution (flagging this as a **sequencing decision** emerging �
 
 > Mirrors the `document-editing` research's "start-simple but design the surface in" posture. Convergence noted — the *sequencing* is decision territory for later phases; research's job here is to confirm the flat foundation doesn't block the structured future (it doesn't, given persist-rich).
 
+### Reframe: components, not systems — rich UX over a build-thin backend (user, this session)
+
+User's pivot off the backend build-vs-buy: *"perhaps we're looking at the wrong level? What chat **components** (rather than systems) could we reuse — what gives us a rich UX even if the backend is Hocuspocus?"*
+
+This decouples the two axes that the full chat backends bundle: **backend (transport+store)** vs **frontend UX (message list, composer, threads, reactions, presence indicators, notifications/inbox, read-state)**. If build-thin wins on the backend (deep-dive F1/F2/F3: AGPL + parallel-identity make the buy options a poor fit), the open question is whether you must *also* hand-build all the chat UX, or whether **backend-agnostic / headless chat UI components** supply the rich surface while wiring to your own Yjs/Hocuspocus + Postgres backend.
+
+**Immediate reuse insight (strong):** the **rich message composer + the @-mention entry point** can almost certainly **reuse the editor already in the stack** — Tiptap/ProseMirror (from `document-editing`), whose `@tiptap/extension-mention` is literally the @-mention autocomplete this topic centres on. So the topic's defining feature (@-mention agents) may be an extension of an editor we already run, not net-new.
+
+**Component categories to survey (→ new deep-dive thread):**
+- **Headless / presentational chat UI kits** (BYO backend) vs **vendor-coupled SDK UIs** (Stream/Sendbird/CometChat — tied to their backend, the trap to avoid). Candidates to assess for licence + backend-agnosticism: `@chatscope/chat-ui-kit-react`, `react-chat-elements`, shadcn chat blocks, assistant-ui, etc.
+- **Composer** — reuse Tiptap (mentions, slash commands, formatting); how it composes with a message-send model.
+- **Notifications / inbox / read-state** — the deep-dive's biggest "must-build" item (F3). Is there a reusable component? (e.g. Novu — open-source, self-hostable notification infra with an inbox component; Knock = managed.)
+- **Virtualised message list** (react-virtuoso, TanStack Virtual), **reactions** (emoji-mart), **presence indicators** (reuse Yjs Awareness).
+
+**Net:** the research question sharpens from "which chat system" to "**which reusable UX components + which already-in-stack pieces (Tiptap composer, Yjs awareness) compose into a rich chat surface over a build-thin backend.**"
+
 ### Confirmed: hot/cold split (user, this session)
 
 - **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.
