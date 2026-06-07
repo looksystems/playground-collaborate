@@ -124,6 +124,21 @@ Roadmap intuition (the user's recurring "start simple, grow" posture), not a fix
 
 **Parked observation (not resolving now):** at the deep end (pull context + write back), a Remote Instance acquires Participant-like capability — the two modes **converge on workspace integration**. A durable difference may persist: **Mode 2 = a full Claude on a real machine you converse with; Mode 1 = a scoped participant in our runtime.** Whether they stay distinct or collapse is a later question.
 
+### N5. The crux — how does a Participant agent edit, given CRDT-as-substrate? (user question; = review F1/F2/F3)
+
+**History (user):** original intention was a **server claude in the git worktree** (files+shell, reconcile via 3-way merge). Wary of 3-way merge conflicts → pivoted to **CRDT** as the live substrate along the way. Question: can a remote claude be a participant, and how does a server/local claude participate — worktree session? isolation via mcp/tools? via VFS? How to resolve the tension. (Independently = the review's F1/F2/F3 knot.)
+
+**Reframe — two welded decisions to separate:** *"CRDT is our live substrate"* (settled — solves human↔human live multiplayer) is **not** the same as *"agents must edit the CRDT directly."* How an agent *enters* is a separate question, and `versioning-and-git` already built the other bridge: a worktree agent's file edits flow into the live CRDT via the **(b)→(a) seam** (push-webhook → node-diff3 → applied into the `Y.Doc`). So choosing CRDT did **not** kill the worktree agent — the worktree can *feed* the CRDT.
+
+**Resolution space (the three mechanisms the user named):**
+- **(i) Worktree session (files + shell) → reconcile via (b)→(a).** Agent's native env (Read/Edit/Bash; can run/build/test). The 3-way-merge fear is **already defanged by v-and-g**: bounded concurrency (one primary edit-capable agent, document-editing F12), **R11** (single autonomous writer ⇒ no concurrency ⇒ no conflict), and branch→integration made *deliberate + human-gated, never silent*. Cleanest with the agent on its **own worktree/branch** (Remote Control `--spawn worktree`), integrating via reviewed merge. Cost: more *async/branch* than *live in-doc co-edit*; carries the (b)→(a) reconciliation + serialization-determinism (markdown round-trip).
+- **(ii) Isolation via MCP/CRDT tools (level a).** Edits the `Y.Doc` through doc-mutation tools; converges live, **no git merge**. Cost: not the native loop, **no shell** (can't run/build), unproven (review F1/F2). Fits a pure doc editor that never executes.
+- **(iii) CRDT-backed VFS bridge** (user-named; most interesting). Agent edits **files** (keeps native loop + shell) but files are a **live projection of the CRDT** → writes become CRDT ops, **no git 3-way merge** *and* the agent keeps its environment. Dissolves both horns. Cost: most to build; file↔CRDT mapping inherits serialization-determinism (does `Write`-whole-file → diff → CRDT-ops round-trip cleanly for markdown/Mermaid?) + bulk-rewrite handling; unproven.
+
+**Key mapping (possible false dilemma):** this lines up with the **two modes** — a **Participant** co-editing the docs we align *in* (no execution) → (ii)/(iii), level (a), no merge; a **worktree builder** that must execute → (i), level (b), via the established seam. So the mechanism may **follow whether the agent needs to execute**, rather than needing one global answer.
+
+**Open (decides it):** does the Participant ever need to *execute* (run/build/test), or only *edit*? If edit-only, (ii)/(iii) resolve it with no merge tension; the worktree/merge question then applies only to execute-capable (builder/Mode-2) agents. — *exploring*
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):
