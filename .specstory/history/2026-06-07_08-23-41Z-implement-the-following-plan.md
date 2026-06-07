@@ -13282,3 +13282,71 @@ _**Agent (claude-opus-4-8 2026-06-07 14:20:07Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:20:21Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit session note N1
+
+`git add -A && git commit -q -m "research(collaborate): N1 two agent roles — conversation-driver + dev-machine builder (exploratory)" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:20:33Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:20:42Z)**_
+
+Here's the fork I think decides both how useful this is and how much we'd have to build — and tell me if I'm even carving it at the right joint:
+
+**Does the prototype stay on the developer's machine, or does it become a thing the workspace holds?**
+
+- **Remote viewport (light).** The panel is essentially a *window onto the dev's machine* — we stream the agent's activity feed and maybe a live preview, but the prototype itself never enters the workspace. It lives and dies on that laptop. Cheap to build (it's mostly Channels + a stream renderer), inherently presence-bound (when the laptop's gone, so is the view), and the alignment is strictly one-way: doc → dispatch → watch.
+- **First-class artefact (heavy).** The prototype *syncs back* and becomes a workspace artefact in its own right — versioned, viewable by others when the dev is offline, and able to **feed back** into the shared doc ("building this revealed the design doesn't hold — let's revise the plan"). Much more to build (now it's a second synced artefact, with the doc⇄filesystem seam from versioning-and-git in play), but it closes the loop between aligning and building.
+
+My instinct is the *lightweight* version is what your sketch actually described — "shows its responses in a separate panel," presence-bound, the shared doc as the alignment surface — and that the heavyweight version is really just the normal artefact-editing path pointed at a second file, which we've largely already worked out. But I'm wary of putting that in your mouth.
+
+So: when you pictured the prototype panel, were you imagining **a window onto the dev's machine that's there while you're aligning together**, or **a prototype that becomes part of the workspace** — or is the interesting bit somewhere I haven't drawn?
+
+---
+
+_**User (2026-06-07 14:22:49Z)**_
+
+light weight option is what i had in mind as one expression of this. in terms of the local agent that participates in the conversation, it's given tools that work on the crdt in same way as the a web client / human user but with the same permission structure as server side agent.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:23:58Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:24:10Z)**_
+
+Two things land there, and the second one is a genuinely clarifying simplification — let me make sure I don't over-claim it.
+
+First, the lightweight viewport as "one expression" of the dev-machine-builder — noted as that, not the whole story.
+
+Second, and more structural: **the local conversation agent edits the shared doc as a CRDT client — the same interface a web client or human uses — just with the agent permission structure wrapped around it.** That separates three things I'd been letting stick together:
+
+- **Where it runs** (local machine vs our cloud sandbox) — a deployment choice;
+- **How it touches the artefact** (CRDT-client tools, identical to a human/web client);
+- **What it's allowed to do** (the propose-approve / permission-tier structure, identical to the server-side agent).
+
+Those are *orthogonal*. A doc-editing agent is "just another participant" — a CRDT client with agent-grade permissions — and the runtime location is a detail that doesn't change the edit path or the governance. That's clean, and it has a real payoff: it **dissolves the doc⇄filesystem impedance (open #2) for this agent entirely** — it never touches files for the shared doc, it mutates the Y.Doc through tools exactly as a web client does, so its edits converge automatically (R8) and it's a presence participant for free (H5). It also retires the H6 ambiguity for this case: a *locally-running* doc agent is still a **level-(a)** participant, not a filesystem agent — running locally ≠ editing via the filesystem.
+
+But here's the honest tension I don't want to paper over, because it's where the two agent roles connect. "Given tools that work on the CRDT" is a perfect fit when the artefact is **prose/markdown/diagram** — editing structured text through range-mutation tools is natural. It's a *worse* fit when the artefact is **code**: a coding agent's whole strength (the reason to use Claude Code / the Agent SDK at all, per H1) is native files + shell — it wants to edit files, run the build, see it fail, iterate. Editing code through CRDT-range tools, with no shell to run it, throws that away.
+
+And that's exactly the seam where your **dev-machine builder** earns its place: code/prototypes want a real filesystem-and-shell agent on a real machine; prose/design artefacts want the CRDT-client agent. So the two roles may not be arbitrary — they might map cleanly onto **two artefact natures**: the CRDT-client agent for the documents we align *in*, the filesystem builder for the code we build *from* that alignment.
+
+Let me capture that, then check whether that's the division you intend.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:24:21Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

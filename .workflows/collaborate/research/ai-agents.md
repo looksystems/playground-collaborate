@@ -79,6 +79,25 @@ The user's working picture for the topic, marked tentative:
 - **What the panel shows** — the agent's *work-stream* (stream-json/AG-UI feed) vs the prototype's *running output* (live preview) — different plumbing; possibly both.
 - **Prototype↔workspace relationship** — open (the fork being explored next): ephemeral remote viewport vs first-class synced artefact.
 
+### N2. The doc-editing agent is just a CRDT client with agent permissions (user) — orthogonal axes
+
+User: the dev-machine builder's **lightweight viewport** (N1) is "one expression" of that role — confirmed as one expression, not the whole story. And, on the *conversation-participating* agent: **it's given tools that work on the CRDT the same way a web client / human user does, but with the same permission structure as the server-side agent.**
+
+This separates three axes that had been stuck together:
+- **Where it runs** — local machine vs our cloud sandbox (deployment detail).
+- **How it touches the artefact** — **CRDT-client tools, identical to a human/web client** (mutates the `Y.Doc` through tools, not files).
+- **What it's allowed to do** — the propose-approve / permission-tier structure (R8/H6), identical regardless of runtime.
+
+These are **orthogonal**. A doc-editing agent is "just another participant" — a CRDT client with agent-grade permissions; runtime location doesn't change the edit path or governance.
+
+**Payoff:** dissolves the **doc⇄filesystem impedance (open #2) for this agent** — it never touches files for the shared doc, so edits converge automatically (R8) and it's a presence participant for free (H5). Also retires the H6 ambiguity for this case: a *locally-running doc agent is still level-(a)* — running locally ≠ editing via the filesystem.
+
+**Honest tension (where the two roles connect):** "CRDT tools" fits **prose/markdown/diagram** artefacts well (range-mutation of structured text). It fits **code** *worse* — a coding agent's strength (the reason to use Claude Code / Agent SDK, H1) is native files+shell: edit, run the build, iterate. So the split may be principled, not arbitrary — mapping onto **two artefact natures**:
+- **CRDT-client agent** → the documents we align *in* (prose/design) — level-(a), tool-mediated, runtime-agnostic.
+- **Filesystem builder agent** → the code/prototype we build *from* that alignment — level-(b), files+shell, the dev-machine-builder role (N1).
+
+(Ties to `artefact-types-and-modes`: editing-surface-per-type; the agent's *interface to the artefact* may likewise be per-type — CRDT tools vs files+shell. — to confirm with user.)
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):
