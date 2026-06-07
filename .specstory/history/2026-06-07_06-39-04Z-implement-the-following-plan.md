@@ -6456,3 +6456,61 @@ _**Agent (claude-opus-4-8 2026-06-07 07:33:01Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:33:06Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit archive-at-merge optional finding
+
+`git add -A && git commit -q -m "research(collaborate/chat): conversation archived at merge boundary; git archival is optional not required (server store authoritative)" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:33:21Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:33:35Z)**_
+
+Noted — and that's an important guardrail: **the server store is the authoritative home; git archival is opt-in.** Which de-risks the boldest part twice over — a project that doesn't want a permanent repo-co-located record just doesn't enable it, and even when on, it only happens at the merge boundary with a mutable pre-merge window to scrub. The "wholesale permanent archive" anxiety basically evaporates once it's optional and boundaried.
+
+Let me step back, because I think we've converged on something coherent — and naming that is part of my job (research surfaces and shapes; it doesn't ratify — that's the discussion phase).
+
+Here's the shape we've built this session:
+
+- **One object:** `project → sessions`, where a **session = room = chat conversation = git branch/worktree**, public or private, access derived from project membership. Chat isn't a surface beside the workspace — it's a facet of the same room editing already happens in.
+- **Participants:** humans + agents, symmetric, binary access. **@-mention = how an agent joins the session.**
+- **Backend:** build-thin on the Hocuspocus/Yjs/Postgres you already run — the buy options (Matrix/Rocket.Chat/Mattermost) lose on AGPL + a parallel identity model that fights app-owned RBAC.
+- **UX:** assembled from MIT, backend-agnostic parts (chatscope, Tiptap mention = the composer, Yjs Awareness = presence, emoji-mart, react-virtuoso, Novu inbox) — ~80% reuse, with threads/reactions/read-cursors as small composed builds.
+- **Storage:** server hot store = authoritative + live + queryable; **optional** git cold archive at the **merge** boundary.
+- **The distinctive bet:** the conversation corpus is a first-class artefact — *map / mine / query* it (flat search now → dialogue-mapping/IBIS + temporal-KG later), serving both humans (the why, intent↔artefact fidelity) and agents (non-lossy queryable memory). Persist-rich now so the structured future isn't foreclosed.
+
+That's a remarkably complete landscape for one session, and the tradeoffs are now clear rather than open — which is exactly the convergence signal that says "ready for discussion."
+
+So I'll put the choice to you: do you want to **keep pulling on any remaining thread** — the most open ones are (a) the *intelligence-layer technology* for the structured future (pgvector vs Qdrant, Apache AGE vs Graphiti — the deep-dive has detail), (b) the **one-primitive-or-two** question of whether chat and comments share a substrate, or (c) the agent-vs-human message **volume asymmetry** — **or** does this feel well-covered, and we wrap the research here and let the decisions land in the discussion phase?
+
+---
+
+_**User (2026-06-07 07:38:11Z)**_
+
+(a) is a separate topic. (b) comments scoped to document vs chat scoped to room/session/branch, (c) would be handled same way as existing ai chat from ux perspective, with exception being the two deferred topics html artefacts (to make output more easy to assimilate) and dialog mapping where agent may actively manage the conversation.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:26Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:27Z)**_
+
+That closes the loop on all three cleanly — and two of them resolve, while (a) is rightly its own topic. Let me get the resolutions down.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:38:38Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
