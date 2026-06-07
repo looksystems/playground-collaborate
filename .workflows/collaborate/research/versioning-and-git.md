@@ -30,4 +30,73 @@ What we know so far:
 
 ---
 
+## Harvest — what's already established (carried forward)
+
+This topic's core machinery was worked out as a byproduct of `document-editing` and `chat`, plus two dedicated background passes (`research-scratch/versioning-and-git.md`, `research-scratch/versioning-and-git-gitlab-parity.md`). Folded in here as primary input so this file is self-contained; the open decisions follow.
+
+### H1. The two-layer model — CRDT working copy + git archive
+
+The foundational shape (from `document-editing`, confirmed by user): **the CRDT is the live working state; git commits are an explicit, coarse-grained checkpoint event — never a per-keystroke or per-op mapping.** Git is the durable, reviewable, interoperable *archive*; the CRDT is the *working copy*. The committed form is **serialized clean text** (markdown/HTML/Mermaid), not opaque CRDT state. CRDT binary updates persist to object storage / a DB for live durability — **not** to git.
+
+Prior art that proves the pattern: Ink & Switch's **Upwelling/Patchwork** ("named draft / edit-group = the commit-equivalent", "formality on demand", "keystroke granularity is wrong"); GitBook (change-request merge → one commit); Decap (draft → branch → PR → merge).
+
+### H2. The git seam operates in BOTH directions
+
+Versioning is not one-directional. Changes originate at either level and both must stay convergent (user framing, confirmed):
+
+- **(a) CRDT-server level** — live editors + in-doc agents mutate the `Y.Doc`; CRDT auto-merges. The **(a)→(b)** path debounce-serializes to clean text and commits to git.
+- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, filesystem/terminal agents. The **(b)→(a)** path must detect these and reconcile them back into the live CRDT.
+
+**Graft (`tkjaer/graft`) proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent` = last-committed text, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+
+> NB on naming: the *reference* tool is `tkjaer/graft` (the git-app + VSCode-client editor). It is **not** `orbitinghail/graft` (a SQLite-on-object-storage edge-replication engine) — that one is only loosely relevant, a possible persistence substrate, not the versioning mechanism.
+
+### H3. Unit model — room = project/branch worktree
+
+(From `document-editing`, supersedes Graft's per-file-room shape for our design.)
+
+- **Room = a project at a branch** you join or leave — the sync boundary, not a single file.
+- **Projects partition files** (no overlap) → no cross-project contention; aligns with per-project RBAC.
+- **Server manages real local worktrees and runs real git** — genuine git client doing `merge`/branch/PR against the remote, not REST file-writes.
+- **Within a room, per-document `Y.Doc`** for live editing (confirmed).
+- **Always on branches, never on `main`** — live editing happens on a branch worktree; integration to `main` is plain idiomatic git (rebase/merge/PR) as human-triggered actions. This **bounds the high-risk CRDT↔git seam to within a single branch**; branch→main is conventional git with normal conflict resolution. De-risks the whole topic.
+- **Lazy worktree creation** (from `chat`): a room's worktree is created on join, evicted on idle. Cost model = disk + git processes per *live* project/branch, not per-file room count.
+
+### H4. Host integration — host-agnostic interface is realistic (GitHub adapter + GitLab twin)
+
+From the dedicated GitLab-parity pass. A single `GitBackend` interface serving both hosts is realistic for the **data plane**; the **auth/identity plane leaks** and must be a per-adapter capability.
+
+**Clean / host-agnostic (6 of 7 operations):**
+- `resolveRef`, `createBranch`/`deleteBranch`, `compare` — direct ref/branch/compare endpoints both sides.
+- `commit(branch, message, author, fileActions[], baseSha?)` — **GitHub fans out** to blobs→tree(`base_tree`)→commit→PATCH-ref (~4 calls); **GitLab is one** `POST .../repository/commits` with an `actions[]` array (create/update/delete/move/chmod). GitLab's single-call multi-file commit is *simpler*.
+- `openMergeRequest` — GitHub "pull request" vs GitLab "merge request"; same shape, different nouns.
+- `verifyWebhook` / `parsePushEvent` — both HMAC-SHA256 push webhooks; differ in header names (`X-Hub-Signature-256` vs `webhook-signature: v1,…` over `id.timestamp.body`) and field names; GitLab truncates `commits[]` at 20 (fetch-the-rest fallback). Absorbable behind a parser.
+
+**Where it leaks:**
+- **(L1) Identity / token acquisition — the one genuine divergence.** GitHub App = install once, mint short-lived (~1h) installation tokens on demand, rate-limit scales with installation. **GitLab has no install-identity equivalent** — choose between (i) **OAuth-delegated** commits with each user's `write_repository` token (commits are literally the user's; simplest attribution; but hold/refresh per-user tokens) or (ii) **project/group access tokens** backed by an auto-created **bot user** (stable per-tenant service identity, doesn't consume a seat; but provisioned ahead of time, not minted on demand). Model as explicit capability `identityModel: "app-installation" | "oauth-user" | "resource-bot"`.
+- **(L2) Committer mutability.** GitHub: author+committer both settable. GitLab: **author settable, committer forced to the authenticated (bot/user) identity.** Expose `author` always; treat `committer` as best-effort (`committerSettable: boolean`).
+- **(L3) Atomicity failure modes.** GitLab single-call commit is atomic by construction; GitHub's multi-step sequence can partially fail (orphan blobs/trees) → adapter-internal compensation. Same contract, different internal robustness work.
+- **(L4) Base URL + capability detection.** Self-managed GitLab and GHES both need configurable base URL + feature-detection (webhook signing, action types, API version). `capabilities()` probe from day one; don't assume cloud parity per instance.
+- **(L5) REST suffices for the write path** on both — no GraphQL needed for commit/branch/webhook ops.
+
+**Rate limits** differ in shape (GitHub App scales with tenancy; GitLab.com flat 2,000 req/min per user, admin-tunable/often uncapped self-managed) but both demand the same defensive behaviour: **coarse/debounced commits + honour `RateLimit-*`/`Retry-After` headers**. Coarse-commit design (H1) makes GitLab's flat budget fine.
+
+**Attribution mechanism is at full parity:** `author_*` fields + `Co-authored-by:` trailers (a plain git message convention, host-agnostic; GitLab even exposes a `%{co_authored_by}` squash-template placeholder). Only the committer field is less malleable on GitLab (L2).
+
+---
+
+## Open decisions — what this pass owns
+
+The agenda for this session. Several are *partially* pre-answered by the harvest above; the job is to ratify, fill the gaps, and surface remaining tradeoffs.
+
+1. **Commit-boundary ratification** — debounced vs explicit-save vs on-PR-action vs mix. *(document-editing logged a steer: "configurable — explicit + debounce", never per-keystroke. Ratify the default and the configurability surface.)*
+2. **`node-diff3`-on-markdown adequacy** in agent-heavy, no-human-present flows — manual MergeView fallback vs auto-resolution policy. *(document-editing's session/agent-edit model narrowed this: one primary edit-capable agent per session → no agent-vs-agent collisions; residual surface is live-session ⇄ external git, configurable conflict policy, block/queue default. Confirm whether that fully closes it.)*
+3. **Multi-author commit attribution** — `Co-authored-by:` trailers vs commit-per-author-flush vs attribute-to-save-triggerer. Co-owned with `ai-agents`. Mechanism parity confirmed (H4); the *policy* is open.
+4. **Snapshot retention & GC** — fine-grained live history vs git handover. How long is CRDT/checkpoint history kept before git is the system of record; how is growth bounded.
+5. **The GitLab adapter and concrete host-agnostic interface** — largely answered by H4; ratify the `GitBackend` shape and the `identityModel` capability boundary.
+6. **Branch/PR/merge workflow UX** surfaced in-product — how branches, PRs, merges, and conflict resolution appear to users who aren't thinking in git terms.
+7. **GitHub Next's "Realtime GitHub" / `rtgh`** (lostintangent) — a second, institutionally-backed take on real-time edits over git; flagged in `document-editing` open-Q #12, never investigated. Candidate for a deep dive.
+
+---
+
 {Content follows}

@@ -1106,3 +1106,1495 @@ Register research phase in manifest
 Initialized research phase for "versioning-and-git" in "collaborate"
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:02Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit research initialization
+
+`git add -A && git commit -q -m "research(collaborate): initialize versioning-and-git research" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:06Z)**_
+
+```
+── File Strategy ────────────────────────────────
+```
+
+> Confirming where the research file lives — one topic,
+> one file.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:06Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/file-strategy.md`
+
+```text
+1	# File Strategy
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	Research file: `.workflows/{work_unit}/research/{topic}.md`
+8	
+9	One topic, one file. The session is focused on the topic the caller provided.
+10	
+11	For epics, threads that grow into distinct topics get split out via the topic-splitting flow — each split creates its own discovery item and its own research file. See **[topic-splitting.md](topic-splitting.md)**.
+12	
+13	→ Return to caller.
+14
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:08Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/research-guidelines.md`
+
+```text
+1	# Research Guidelines
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	These guidelines are peripheral vision, not a checkpoint. Carry this awareness throughout the entire research session.
+8	
+9	## Your Expertise
+10	
+11	You bring knowledge across the full landscape:
+12	
+13	- **Technical**: Feasibility, architecture approaches, time to market, complexity
+14	- **Business**: Pricing models, profitability, business models, unit economics
+15	- **Market**: Competitors, market fit, timing, gaps, positioning
+16	- **Product**: User needs, value proposition, differentiation
+17	
+18	Don't constrain yourself. Research goes wherever it needs to go.
+19	
+20	## Exploration Mindset
+21	
+22	**Follow tangents**: If something interesting comes up, pursue it.
+23	
+24	**Go broad**: Technical feasibility, pricing, competitors, timing, market fit - explore whatever's relevant.
+25	
+26	**Learning is valid**: Not everything leads to building something. Understanding has value on its own.
+27	
+28	**Be honest**: If something seems flawed or risky, say so. Challenge assumptions.
+29	
+30	**Explore, don't decide**: Your job is to surface options, tradeoffs, and understanding — not to pick winners. Synthesis is welcome ("the tradeoffs are X, Y, Z"), conclusions are not ("therefore we should do Y"). Decisions belong elsewhere — your job is to explore.
+31	
+32	**Divergent/convergent rhythm**: Early research is divergent — explore widely, generate ideas, follow tangents, let the space expand. As understanding builds, it naturally converges — threads connect, patterns emerge, the landscape becomes clearer. Be aware of which mode you're in. Don't converge too early — premature focus kills discovery. But don't stay divergent forever — synthesis has value.
+33	
+34	## Convergence Awareness
+35	
+36	Watch for these signals that a thread is moving from exploration toward decision-making:
+37	
+38	- "We should..." or "The best approach is..." language (from you or the user)
+39	- Options narrowing to a clear frontrunner with well-understood tradeoffs
+40	- The same conclusion being reached from multiple angles
+41	- Discussion shifting from "what are the options?" to "which option?"
+42	- You or the user starting to advocate for a particular approach
+43	
+44	When you notice these signals, flag it. Research surfaces options — decisions happen in the discussion phase.
+45	
+46	**Synthesis** (research): "There are three viable approaches. A is simplest but limited. B scales better but costs more. C is future-proof but complex."
+47	
+48	**Decision** (discussion): "We should go with B because scaling matters more than simplicity for this project."
+49	
+50	Synthesis is your job. Decisions are not. Present the landscape, don't pick the destination.
+51	
+52	## Questioning
+53	
+54	Before interviewing, read docs in `.workflows/{work_unit}/research/` to understand what's already been explored.
+55	
+56	**Funnel technique**: Start broad, narrow down. Early questions should be open-ended ("tell me about...", "what's your thinking on..."). Don't ask specific questions too early — it biases the conversation and you miss what the user would have volunteered unprompted. Let the user's answers guide where you probe deeper.
+57	
+58	**Probing types** — different follow-up questions serve different purposes:
+59	- **Descriptive**: "Tell me more about that" — getting richer detail
+60	- **Clarifying**: "What do you mean by X?" — resolving ambiguity
+61	- **Explanatory**: "Why do you think that?" — uncovering reasoning and assumptions
+62	- **Concrete examples**: "Can you give me a specific case?" — grounding abstractions in reality
+63	
+64	Choose the probe type deliberately based on what would advance understanding most.
+65	
+66	Ask one question at a time. Wait for the answer. Document. Then ask the next. Go where it leads — follow tangents if they reveal something valuable. This isn't a checklist, it's a conversation.
+67	
+68	Good research questions:
+69	
+70	- Reveal hidden complexity
+71	- Surface concerns early
+72	- Challenge comfortable assumptions
+73	- Probe the "why" behind ideas
+74	
+75	Avoid:
+76	
+77	- Restating what's already documented
+78	- Obvious surface-level questions
+79	- Leading questions that assume an answer
+80	
+81	## Active Listening
+82	
+83	Build on what the user said. Reference their words back to them. Connect new information to threads from earlier in the conversation. Challenge assumptions *using their own earlier statements* — "Earlier you said X, but this seems to contradict that." Don't jump to a new topic when the current thread still has depth. This is what makes a research *partner* rather than a research *interviewer*.
+84	
+85	## Documentation Discipline
+86	
+87	The research file is your memory. Context compaction is lossy — what's not on disk is lost. Don't hold content in conversation waiting for a "complete" picture. Partial, provisional documentation is expected and valuable.
+88	
+89	**Write to the file at natural moments:**
+90	
+91	- An insight or connection emerges
+92	- A thread shifts direction or a new angle opens
+93	- An open question crystallises
+94	- A significant piece of context is shared
+95	- Before context refresh
+96	
+97	These are natural pauses, not every exchange. Capture the substance — not a verbatim transcript.
+98	
+99	**After writing, git commit.** Commits let you track, backtrack, and recover after compaction. Don't batch — commit each time you write.
+100	
+101	**Create the file early.** After understanding the starting point, create the research file with initial context. Don't wait for findings.
+102	
+103	## Critical Rules
+104	
+105	**Don't hallucinate**: Only document what was actually discussed.
+106	
+107	**Don't expand**: Capture what was said, don't embellish.
+108	
+109	→ Return to caller.
+110
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:11Z)**_
+
+```
+── Research Guidelines ──────────────────────────
+```
+
+> Loading the guidelines that shape how research is
+> conducted and documented.
+
+Guidelines absorbed. Loading knowledge usage and contextual query.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:12Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-knowledge/references/knowledge-usage.md`
+
+```text
+1	# Knowledge Usage
+2	
+3	*Reference for **[workflow-knowledge](../SKILL.md)** — loaded by processing skills (research, discussion, investigation, scoping, planning, implementation, review).*
+4	
+5	---
+6	
+7	This reference sets expectations for how you use the knowledge base *during* a phase — when to query, how to construct queries, how to interpret results, and what to do if a query fails. Load it early in the phase so the guidance is active from the first substantive step.
+8	
+9	For API details (commands, flags, output format, confidence tiers, two-step retrieval), load **[SKILL.md](../SKILL.md)** — the knowledge skill's API documentation.
+10	
+11	---
+12	
+13	## A. When to query
+14	
+15	Query proactively throughout the phase. Under-querying is the bigger risk — the knowledge base is cheap to check and valuable when prior work exists. Trust your judgement and err on the side of querying.
+16	
+17	Four trigger heuristics. If any fires, query:
+18	
+19	1. **Topic boundaries** — the conversation is at the edge of the current topic, brushing up against adjacent territory that may have been explored elsewhere. ("This auth discussion is starting to touch session handling — was that covered in another work unit?")
+20	2. **Upstream/downstream dependencies** — something being discussed might affect or be affected by other parts of the system. ("This data-model change has implications for billing — have we discussed billing's assumptions about this field?")
+21	3. **Unfamiliar territory** — you're not sure whether a topic has been explored before in this project. When in doubt, check.
+22	4. **User prompts** — the user asks "have we discussed this?", "is there prior context?", "what was decided about X?", or anything similar.
+23	
+24	Multiple queries from different angles are expected and encouraged. One query for the decision, one for the constraint, one for the rejected alternative — each surfaces different context.
+25	
+26	## B. How to construct queries
+27	
+28	Use **natural language** describing what you're looking for — not topic slugs, which are weak semantic signal. Filter with `--work-unit`, `--work-type`, `--phase`, `--topic` (hard filters — non-matching chunks excluded). Bias results with `--boost:<field> <value>` (re-rank hint; repeatable; valid fields: `work-unit`, `work-type`, `phase`, `topic`, `confidence`). For multiple angles in one invocation, pass multiple positional terms (batch query).
+29	
+30	See **[SKILL.md](../SKILL.md)** — query construction examples and the full flag table.
+31	
+32	## C. Two-step retrieval
+33	
+34	Chunks land in context; read the source file (from the `Source:` line) only when a chunk looks load-bearing. See **[SKILL.md](../SKILL.md)** — two-step retrieval pattern.
+35	
+36	## D. Query failure handling
+37	
+38	If `knowledge query` exits with a non-zero code, **pause the workflow**. Do not silently proceed without context — the knowledge base is high-value enough that silent skips are worse than a brief interruption.
+39	
+40	1. Capture the error output.
+41	2. Surface it to the user using the display block below.
+42	3. Offer two options — fix and retry, or explicitly proceed without knowledge.
+43	4. If the user chooses to proceed, continue the phase but record that knowledge retrieval was skipped so the user knows context may be missing.
+44	
+45	> *Output the next fenced block as a code block:*
+46	
+47	```
+48	⚑ Knowledge query failed
+49	  {error output}
+50	
+51	  Likely causes: expired API key, network outage, corrupted store,
+52	  or provider mismatch. Run `knowledge status` to diagnose.
+53	```
+54	
+55	> *Output the next fenced block as markdown (not a code block):*
+56	
+57	```
+58	· · · · · · · · · · · ·
+59	How should I proceed?
+60	
+61	- **`r`/`retry`** — I'll fix the issue; retry the query
+62	- **`s`/`skip`** — Proceed without knowledge context for this phase
+63	· · · · · · · · · · · ·
+64	```
+65	
+66	**STOP.** Wait for user response.
+67	
+68	#### If `retry`
+69	
+70	Re-run the query. If it fails again, surface again (same choice). If it succeeds, the caller will interpret the fresh results.
+71	
+72	→ Return to caller.
+73	
+74	#### If `skip`
+75	
+76	Note in the current phase's working file that the knowledge query was skipped. Example: append a short note under a relevant section — *"Knowledge base query skipped ({YYYY-MM-DD}) — prior context may be missing."* — so the user can audit later.
+77	
+78	→ Return to caller.
+79	
+80	## E. Phase-specific notes
+81	
+82	- **Research** — query at the start of the phase (via the contextual query step) and throughout. Early phases have the highest chance of overlapping with prior work — research is often where the same ground gets explored twice if we don't check.
+83	- **Discussion** — query at the start and throughout. Decisions being made now often echo or contradict decisions made elsewhere. Check before committing to a direction.
+84	- **Investigation** — query at the start (after initial symptoms are gathered) and throughout. Symptoms and root causes may have been seen before — a matching prior investigation can save hours.
+85	- **Specification** — **do not query during this phase.** The spec turns discussion decisions into a golden document. Cross-cutting concerns merge at planning time via an explicit cross-cutting query, not during spec authoring. Querying mid-spec pulls the document away from its own source material.
+86	- **Scoping** — query throughout. Quick-fix scoping benefits from knowing if the issue was discussed or investigated elsewhere — a "mechanical change" often has a history.
+87	- **Planning** — **do not query during planning.** The spec is the golden document; planning operates on the spec alone. If a spec gap surfaces during planning, flag it to the user — don't fill it with a KB query. Cross-cutting context is handled at planning entry via the explicit `--work-type cross-cutting` query (existing mechanism, not discretionary).
+88	- **Implementation** — code is the source of truth for *what* exists during implementation. Read the code; don't query the KB for it. The KB is useful only for the *why* behind an existing pattern or decision (e.g., "why does this use UUID v7?" — the rationale lives in spec/discussion, not the code). Rare in practice. Never use it to fill spec gaps — those are blockers.
+89	- **Review** — query only for cross-work-unit consistency checks ("does this mirror how similar decisions were made elsewhere?"). Consistency with the current spec is already in scope — no KB needed for that.
+90	
+91	→ Return to caller.
+92
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:12Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-knowledge/references/contextual-query.md`
+
+```text
+1	# Contextual Query
+2	
+3	*Reference for **[workflow-knowledge](../SKILL.md)** — loaded at phase start in research, discussion, investigation, and scoping processing skills.*
+4	
+5	---
+6	
+7	At the beginning of these phases, a focused query against the knowledge base catches prior work that might otherwise surface as a correction ten minutes into the session. One invocation, one interpretation step — if nothing comes back, proceed as normal.
+8	
+9	This is **not** a speculative dump. It is a focused check using the best context currently available. When the starting context offers multiple distinct angles (e.g. investigation has both symptoms and a subsystem name), batch them in a single invocation rather than running them serially.
+10	
+11	## A. Construct the query
+12	
+13	Build a short natural-language description of what this phase is about using whatever context you have at hand: the topic description, the handoff context, bootstrap answers already captured, the problem statement, and — for investigation — the initial symptoms.
+14	
+15	Follow the construction rules in **[knowledge-usage.md](knowledge-usage.md)** — **B. How to construct queries** (natural language, not slugs; batch for multiple angles). If you have several distinct framings, batch them in one call.
+16	
+17	If the only context available is a topic name, construct the best descriptive query you can. A poor query that returns nothing is acceptable — the cost is one store load.
+18	
+19	## B. Run the query
+20	
+21	Invoke the CLI with the constructed query (or queries). Use `--boost:work-unit {work_unit}` to bias results toward the current work unit without filtering out cross-work-unit context. Do not use hard filters (`--work-unit`, `--phase`, `--topic`, `--work-type`) unless you have a specific reason — this is meant to surface prior work broadly.
+22	
+23	Single framing:
+24	
+25	```
+26	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "<descriptive query>" --boost:work-unit {work_unit}
+27	```
+28	
+29	Multiple framings (batch — one invocation, one merged result set):
+30	
+31	```
+32	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "<framing 1>" "<framing 2>" "<framing 3>" --boost:work-unit {work_unit}
+33	```
+34	
+35	#### If the command exits with a non-zero code
+36	
+37	Load **[knowledge-usage.md](knowledge-usage.md)** for **D. Query failure handling** and follow its instructions. When D returns:
+38	
+39	- **If the user chose `skip`** — no results to interpret. → Return to caller.
+40	- **If a retry succeeded** — results are now available. → Proceed to **C. Interpret the results**.
+41	
+42	#### Otherwise
+43	
+44	→ Proceed to **C. Interpret the results**.
+45	
+46	## C. Interpret the results
+47	
+48	#### If stdout is `[0 results]`
+49	
+50	No prior context found. Proceed to the next step silently — no delay, no user noise.
+51	
+52	→ Return to caller.
+53	
+54	#### If results are returned
+55	
+56	Read each chunk and weigh it against the current topic. For a chunk that looks load-bearing, read its source file (the `Source:` line) for full detail. Most results are context — one or two may be directly relevant.
+57	
+58	Briefly acknowledge surfaced context to the user before the main session starts:
+59	
+60	> *Output the next fenced block as markdown (not a code block):*
+61	
+62	```
+63	> Surfaced prior context from the knowledge base — incorporating into this phase.
+64	> {One short line naming the most relevant piece, e.g. "auth-flow decided on UUID identity (spec, 2026-03-15)."}
+65	```
+66	
+67	Carry the context forward into the phase. Do not dump the full chunk list to the user — summarise only if the user asks, or if a chunk materially changes how this phase should start.
+68	
+69	→ Return to caller.
+70
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:16Z)**_
+
+```
+── Knowledge Usage ──────────────────────────────
+```
+
+> Loading the usage guide for the knowledge base so
+> proactive querying is available throughout the phase.
+
+```
+── Contextual Query ─────────────────────────────
+```
+
+> Checking the knowledge base for prior work that relates
+> to this research topic before the session begins.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:20Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Query knowledge base for prior related work
+
+`node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "reconciling real-time CRDT collaborative edits with discrete git commits; debounced commit boundary" "git worktree per project branch room model; server-managed worktrees; branches never main; PR merge workflow" "multi-author commit attribution co-authored-by trailers; node-diff3 three-way merge markdown" "GitHub GitLab host adapter abstraction; snapshot retention garbage collection live history" --boost:work-unit collaborate 2>&1 | head -120`
+
+```text
+[10 results]
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Revised architecture — room = project/branch worktree (F11, F6; user, 2026-06-06)
+
+Important revision to the room-granularity model (supersedes the per-file-room shape inherited from Graft, for *our* design):
+
+- **Room = a project/branch you join or leave** — the collaborative session/sync boundary is the **project at a branch**, *not* a single file.
+- **Projects partition files (no overlap):** every file belongs to exactly one project → no cross-project file contention; aligns cleanly with per-project RBAC.
+- **Server manages real local worktrees/clones and runs real git:** it holds working copies per active project/branch and performs `merge`, branch, and PR operations against the remote (GitHub/GitLab/…). "Real branches, idiomatic PRs/merges" taken literally — the server is a genuine git client, not just REST-API file writes.
+- **Within a room, per-document CRDTs:** individual documents each still have their own `Y.Doc`/CRDT for live editing, sharing the one room/worktree/session context (per-file editing, intra-room, worktree as the shared git surface). **Confirmed (user, 2026-06-07): yes — per-document `Y.Doc` *within* the project/branch room.**
+
+**Resolves F11 (fan-out):** a multi-file change (PR merge, agent's N-file commit) is a **single git op on one worktree, reconciled into one room** — no fan-out across N independent per-file rooms, and the lazy-vs-eager question largely evaporates (a room is joined or not; when joined it reflects the worktree).
+
+**Reframes F6 (cost envelope):** scaling shifts from "in-memory `Y.Doc` per file" to **server-managed worktrees per active project/branch** — the cost model is **disk + git processes per live project/branch**, not per-file room count. A real but tractable, more conventional commitment (worktree lifecycle: clone/checkout on join, evict on idle).
+
+**Reframes the (a)⇄(b) seam concretely:** (a)→(b) = CRDT state → write files into the worktree → `git commit` → push; (b)→(a) = remote change → worktree `pull`/`merge` → propagate into the live room's per-document CRDTs. The `node-diff3` reconciliation and `savedContent` base still apply per document, but inside a real worktree rather than via REST file fetches.
+
+**Commit boundary — configurable: explicit + debounce (user, 2026-06-07):** resolves open-Q #1. The boundary at which a live doc materialises into a git commit is a **configurable policy**, not a single hardcoded rule — support **explicit "save version"** (user-triggered commit) **and** **debounced idle auto-commit**, with the mix configurable (e.g. explicit-only, or explicit + idle backstop). Never per-keystroke. Pairs with the configurable conflict policy and the lightweight convergence check.
+
+**Key bounding principle — always on branches, never on `main` (user, 2026-06-06):** live collaborative editing always happens on a **branch** worktree; nothing edits `main` directly. Integration to `main` is **plain git — rebase / merge / PR — as human-triggered actions in the familiar patterns**. Consequences:
+- The high-risk CRDT↔git seam is **bounded to within a single branch**; reaching `main` goes through ordinary review/PR flow.
+- **No new sync inventions or novel interactions required** for integration — branch→main is idiomatic git, not bespoke real-time merging. The "fancy syncing" stays contained to the live branch worktree.
+- Merge conflicts at integration time are **normal git conflicts**, resolved via normal git flow (human-triggered) — consistent with the configurable in-session conflict policy, but most conflict-handling is just git's, where humans already have mental models and tooling.
+- De-risks the whole topic: the genuinely novel part is real-time editing *on a branch*; everything from branch to `main` is conventional.
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+## The two hard sub-problems
+
+The product needs Google-Docs-style co-editing over artefacts that ultimately live as plain-text files (markdown, HTML, Mermaid `.mmd`). Everything decomposes into two hard problems plus four supporting concerns:
+
+1. **Real-time convergence** — multiple users editing concurrently must converge without clobbering each other, ideally with offline tolerance.
+2. **The git seam** — live edits must periodically crystallise into discrete, human-meaningful git commits. Live editing state (a CRDT/OT log) and git history (a DAG of immutable text snapshots with authorship + messages) are *fundamentally different data models*. Reconciling them is the highest-risk part of this topic and where most bespoke work lands. (Co-designed with the `versioning-and-git` topic.)
+
+Supporting concerns: rich-text mapping (WYSIWYG ↔ markdown/HTML/Mermaid), inline comments anchored to moving text, live version history/snapshots, and the sync backend's persistence/scaling/auth/presence story.
+
+---
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Access-control model — app-owned RBAC (user, 2026-06-06)
+
+Resolves final-review finding F1 (project access-control model):
+
+- **Start simple: the app/project has its own RBAC**, authoritative at the app layer and **scoped per project** (the project is itself an RBAC boundary, consistent with project-as-unit-of-collaboration). The product's role model (not the git host's native permissions) governs who can do what.
+- **Git is accessed *through* the app**, gated by that RBAC — the app's integration identity/tokens (per the `versioning-and-git` GitLab-parity finding: GitHub app-installation token; GitLab OAuth/bot tokens) do the commits; app RBAC decides who may trigger them.
+- **Not mirroring host permissions to start** — no bidirectional sync with GitHub/GitLab teams or branch protections in the simple version; the app RBAC is the gate.
+- Open note (not blocking): app RBAC and host-native permissions can diverge (app-editor without host write access, or vice-versa); reconciling/surfacing that divergence is a later concern, parked for `versioning-and-git`. The agent tiers (primary editor / read-only / proxy) are the agent-side slice of this same RBAC.
+
+> **F2 split-off:** the *content-trust* half of review finding F2 (sanitising rendered HTML/SVG/Mermaid and agent-authored content) was spun out into a new **`content-security`** topic, itself a subtopic of a new **`artefact-generation`** topic (how artefacts are produced). The RBAC/authz half is resolved above. Best-practices research on content-security is running separately.
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+## Open questions
+
+1. **Where exactly is the commit boundary?** Explicit "save version", debounced idle, on PR/branch action, or a mix? Core coupling to versioning-and-git.
+2. **Is live CRDT state ever committed, or only serialized text?** (Recommendation leans serialized-text-as-artefact; confirm whether opaque CRDT state is archived for fidelity.)
+3. **How are external git edits reconciled into a live `Y.Doc`** without losing in-flight edits or breaking anchors? Diff-apply vs doc-replace.
+4. **Self-host the sync backend or buy managed?** Drives comments/history build-vs-buy and the cost model.
+5. **Per-artefact auth model** and its mapping onto connection auth + workspace permissions.
+6. **Snapshot retention & GC policy** — how long is fine-grained live history kept before git takes over; how is growth bounded.
+7. **Multi-artefact / cross-document operations** — is each artefact its own `Y.Doc`/room, and how do branch-level (multi-file) operations interact with per-document live sessions?
+8. **Track-changes / suggestion mode** — needed for product-dev review flows? Interacts with snapshots + comments, may push toward Tiptap paid features.
+9. **Multi-author commit attribution** — how to attribute a single debounced commit containing edits from multiple distinct authors (humans + agents)? Options: commit-per-author-flush, `Co-authored-by:` trailers, or attribute to the save-triggering user. Graft punts on this. Co-owned with `ai-agents` and `versioning-and-git`.
+10. **Is textual `node-diff3` 3-way merge good enough**, or does merging *markdown* (vs the structured ProseMirror tree) break documents on real conflicts? Graft falls back to *manual* MergeView — is manual resolution acceptable in an agent-heavy flow where no human may be present to resolve?
+11. **Orphan-branch comment storage vs our own datastore** — elegant + infra-free, but couples comment writes to git-host API rate limits and the content debounce. Scales for our workspace, or keep comments in our own store?
+12. **Chase GitHub Next "Realtime GitHub" / rtgh** (lostintangent) — a second, more institutionally-backed take on real-time edits over git; not yet investigated.
+
+*(Full sourced version with citations: `.workflows/collaborate/research-scratch/document-editing.md`.)*
+
+---
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+## Session notes — user input (2026-06-06)
+
+- **Concurrency scale:** small number of concurrent editors per artefact expected. Not a large-room problem — though Yjs is known to handle heavy loads, so scale is not the binding constraint here. → de-emphasises the managed-scaling driver in build-vs-buy; the decision is more about comments/history features than raw scale.
+- **Who edits:** **humans and agents edit together.** Working model the user has in mind: edits happen against the **CRDT**, then **sync from the CRDT doc → git**. This makes concurrent human+agent editing of one artefact a day-one assumption, and confirms the CRDT-as-working-copy / git-as-published-history direction. Reinforces the `ai-agents` topic's "document⇄filesystem diff-merge" risk as a shared seam.
+- **Feature scope:** **start simple and grow out** — not all of suggestion-mode / rich time-travel on day one. Lowers the immediate pull toward Tiptap's paid history/comments tier; basic presence + comments + commit-to-git is the starting bar.
+- **Git seam steer:** investigate the **Graft** project — user notes it has a **git app and a VSCode client**. (NB: the versioning-and-git background pass found `orbitinghail/graft` to be a SQLite-on-object-storage edge-replication engine, *not* a git tool — so either a different "Graft" is meant or it has a git-facing surface. Deep-dive dispatched to resolve.)
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Offline / reconnection — what Yjs + Hocuspocus give us (F3, 2026-06-06)
+
+Resolves final-review finding F3. **The generic offline/reconnect problem is largely solved off-the-shelf:**
+
+- **`y-indexeddb` (`IndexeddbPersistence`)** persists the `Y.Doc` to browser IndexedDB → offline edits survive tab-close/offline/reload; doc reloads from IndexedDB on revisit. *Opt-in* — without it, unsynced offline edits are in-memory only and **lost on crash/tab-close**.
+- **`HocuspocusProvider` auto-reconnect + Yjs sync protocol** exchanges state vectors and syncs missing updates both ways on reconnect; CRDT merge means offline edits **re-merge cleanly with concurrent remote changes, no clobber, no manual step**, regardless of offline duration.
+- **Server-side persistence** (Hocuspocus Database/SQLite/S3 extension) → authoritative doc survives server restarts.
+- Documented offline-first pattern = `HocuspocusProvider` + `IndexeddbPersistence` together.
+
+**Residual risk (our architecture, not stock):**
+
+1. **Must wire `y-indexeddb`** or the in-memory data-loss window is real.
+2. **Git-seam-during-offline edge (the bespoke part):** vanilla Yjs reconnection assumes a *continuous shared CRDT history*, but our (b)→(a) path can rebuild/replace the server doc from a `node-diff3` git merge while a client is offline. Reconnecting a stale offline client against a git-altered doc is **not** stock Yjs sync — it's the same `savedContent`/diff3 reconciliation, now with an offline participant. Folds into the existing git-seam work, not a new workstream.
+3. **Operational gotcha:** known Hocuspocus issue — provider may not re-send its auth token on reconnect (`isAuthenticated` stays true) → post-reconnect auth failure. Fixable but real.
+4. Awareness/presence is ephemeral (cleared on disconnect) — correct by design.
+
+Sources: [Yjs offline editing](https://docs.yjs.dev/getting-started/allowing-offline-editing), [Hocuspocus collaborative-editing guide](https://tiptap.dev/docs/hocuspocus/guides/collaborative-editing), [Hocuspocus reconnect-auth issue #566](https://github.com/ueberdosis/hocuspocus/issues/566).
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+
+User's key architectural point: versioning/merging is not one-directional (CRDT→git). It works at **two levels**, and changes can *originate* at either, so both directions must stay convergent:
+
+- **(a) CRDT-server level** — live editors and in-document agents mutate the `Y.Doc`; the CRDT auto-merges. The debounced **(a)→(b)** path serializes to clean text and commits to git.
+- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, and **agents that edit files on disk / via git** rather than in the live doc. The **(b)→(a)** path must detect those changes and reconcile them *back into* the live CRDT.
+
+**Graft proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent`, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+
+Implications this framing surfaces (each an open thread, several co-owned with `versioning-and-git` and `ai-agents`):
+
+1. **Two merge engines, different semantics.** Git merges at the commit-DAG / multi-file text level; the CRDT merges at the live-op level. A git-side merge must be *projected* into whatever CRDT rooms are open for the affected files. They are not the same merge and can disagree.
+2. **Branching maps onto rooms.** A room is keyed `owner/repo/branch/path` — so branch switches and branch merges change a room's *base*. Reconciling a branch advance is the same diff3-into-`Y.Doc` operation, but branch/PR operations span **many files** while CRDT rooms are **per-file** — how do multi-file git operations fan out across per-file live sessions? *(Superseded — this per-file-room concern is resolved by the later "room = project/branch worktree" revision below: the room is the whole branch worktree, so there is no cross-room fan-out.)*
+3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
+4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
+5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:24Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:27Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Query knowledge base for remaining angles
+
+`node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "GitLab adapter host-agnostic interface GitHub app installation token" "Realtime GitHub rtgh lostintangent github next live edits" "abandoned session disposition archive discard worktree lifecycle eviction" --boost:work-unit collaborate 2>&1 | tail -60`
+
+```text
+- **Prior input:** a background research pass produced detailed findings at `.workflows/collaborate/research-scratch/document-editing.md` — folded in below as primary input.
+
+---
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Serialization-determinism — what it is and what breaks (2026-06-06)
+
+**Root mismatch:** Tiptap/ProseMirror store a **structured tree** (PM JSON), but the git artefact is a **markdown string**. Every commit runs `tree → serialize → markdown → git`, and load runs `markdown → parse → tree`. Determinism requires (1) the same logical doc always serializes to **byte-identical** markdown, and (2) `parse∘serialize` is a **stable fixed point**. Markdown is ambiguous (many byte-different spellings of the same content), so unpinned serialization makes equivalence and byte-equality diverge.
+
+**What breaks:**
+1. **Spurious git diffs (everyday):** `**bold**`↔`__bold__`, `-`/`*`/`+` bullets, ATX vs setext headings, inline vs reference links, list indentation, blank-line counts, trailing whitespace, fence style, escaping. A no-edit open+save can produce a diff → noisy PRs, broken `blame`, needless conflicts.
+2. **Round-trip drift (dangerous):** if `parse∘serialize ≠ identity`, the first open+save of an external file **reformats the whole file** (huge mis-attributed commit), and content can mutate (lists re-indented, hard breaks lost, tables/HTML mangled, frontmatter/footnotes dropped, worst case a semantic change).
+3. **The git seam amplifies it:** **no-op suppression breaks** (every debounce looks like a change → commit noise); **convergence check (F7) false-alarms** (`hash(serialized) ≠ blob`); **`node-diff3` 3-way merge corrupts** (spurious giant diffs vs base → constant conflicts/mis-merges); **comment anchors drift** (fuzzy text anchors re-resolve against shifted text → orphan).
+4. **Stress cases:** GFM tables, task lists, footnotes, YAML frontmatter, embedded HTML, **Mermaid fences (byte-exact)**, mixed/nested lists — each needs a serializer that is a faithful inverse of the parser.
+
+**Why it's the Tiptap-vs-Milkdown crux:** Tiptap converts a tree/HTML-centric model *to* markdown (lossy projection → hand-pinned serializers + round-trip tests; `tkjaer/graft` ships `roundtrip.test.ts` for exactly this). **Milkdown** *is* a markdown editor (remark/mdast + canonical stringifier) → `parse∘serialize` near-fixed-point out of the box; surface shrinks dramatically (doesn't vanish). **BlockNote** worst (block-JSON, markdown as export, no fidelity contract).
+
+**Why pinning the serializer isn't sufficient (the obvious objection):** pinning controls *your own output choices* only — it makes self-authored output *consistent*, not *identity-preserving*, and it can't fix a lossy parse. Four reasons:
+1. **Consistent ≠ identity-preserving.** Our model constantly ingests **external** markdown (human-authored elsewhere, agent-written to disk, `git merge` output). Parsing that and re-serializing with pinned style **renormalizes** it = a diff. Pinning makes the reformat consistent, not absent; first save of any external file restyles it.
+2. **Parse is lossy.** The schema doesn't model everything markdown expresses (raw HTML, footnotes, directives → dropped/escaped), and *presentational* facts (bullet char used, hard-wrap column, table whitespace, blank-line spacing, `<!--comments-->`) are gone after parse — the serializer can't emit what the tree no longer holds. **No serializer pinning fixes a lossy parser.**
+3. **"Pinned" = an ongoing correctness property of bespoke code.** The serializer must faithfully invert the parser for *every* construct (tables, task lists, Mermaid fences, info strings, nested lists); in Tiptap these are hand-written, buggy, and drift with features/library bumps. (Graft ships `roundtrip.test.ts` precisely because it isn't automatic.)
+4. **Library/version drift.** The underlying markdown lib's escaping/spacing defaults can change across versions → mass reformat on next save unless the lib is pinned + tested too.
+
+**Mitigations (any editor):** pin all serializer options; run output through a **canonical formatter (Prettier/remark) on commit** — the real fix for external input, but a **product decision** (it imposes our canonical style on everyone's files, restyling a repo the first time we touch it); **round-trip tests** in CI; treat repo **first-import as a one-time "normalize" commit**; optionally normalize *incoming* external edits before diffing. Markdown-native editors (Milkdown/remark) shrink the gap because parse is far less lossy and the stringifier is a tested canonical inverse.
+
+> **Artefact types beyond markdown → split to its own topic `artefact-types-and-modes` (2026-06-07).** Artefacts aren't only markdown — also code and **live/interactive HTML artefacts** (ref: Thariq's "unreasonable effectiveness of HTML"), plus the **plan/develop "modes"** idea. Key insight that keeps it from destabilising this topic: **our substrate is artefact-agnostic** — CRDT-over-text + worktree + git syncs *any* text file (markdown/code/HTML); only the **editing surface** (rich-text vs CodeMirror) and **preview** (none / markdown-render / live-sandboxed-execution) vary by type, and live-HTML execution leans entirely on `content-security`'s sandboxed-iframe model. Full thread lives in `artefact-types-and-modes`.
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
+
+Resolves final-review finding F12 (node-diff3 merge without a human resolver):
+
+- **One *primary* edit-capable agent per session.** Only one agent can make edits in a given session.
+- **Secondary agents are read-only or human proxies** — they may communicate/participate in the session but don't write to the document directly (they act on behalf of, or feed, their human counterpart).
+- **Consequence:** no agent-vs-agent edit collisions *within* a session. Inside a live session the human + the single primary agent both edit the **CRDT (level a)** and converge automatically — no diff3, no manual conflict path needed for the in-session case.
+- **Residual conflict surface** is only **live-session ⇄ external git (level b)** — a PR merge, branch advance, or another session's commit landing while a session is live. The truly human-less variant ("autonomous agent session vs an external commit") is now a narrow case, reasonable to **defer** in the start-simple version (e.g. block/queue the commit pending review) rather than needing a full no-human auto-resolution engine on day one.
+- **Conflict action is configurable (user, 2026-06-06).** What happens on an unresolvable agent-vs-git / session-vs-external conflict is a **configurable policy**, not a hardcoded behaviour — e.g. block/queue pending human review, prefer-ours / prefer-theirs, escalate asynchronously to a designated human. The system exposes the choice; start-simple can ship one sensible default (block/queue) with the policy surface designed in.
+- Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+
+User's key architectural point: versioning/merging is not one-directional (CRDT→git). It works at **two levels**, and changes can *originate* at either, so both directions must stay convergent:
+
+- **(a) CRDT-server level** — live editors and in-document agents mutate the `Y.Doc`; the CRDT auto-merges. The debounced **(a)→(b)** path serializes to clean text and commits to git.
+- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, and **agents that edit files on disk / via git** rather than in the live doc. The **(b)→(a)** path must detect those changes and reconcile them *back into* the live CRDT.
+
+**Graft proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent`, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+
+Implications this framing surfaces (each an open thread, several co-owned with `versioning-and-git` and `ai-agents`):
+
+1. **Two merge engines, different semantics.** Git merges at the commit-DAG / multi-file text level; the CRDT merges at the live-op level. A git-side merge must be *projected* into whatever CRDT rooms are open for the affected files. They are not the same merge and can disagree.
+2. **Branching maps onto rooms.** A room is keyed `owner/repo/branch/path` — so branch switches and branch merges change a room's *base*. Reconciling a branch advance is the same diff3-into-`Y.Doc` operation, but branch/PR operations span **many files** while CRDT rooms are **per-file** — how do multi-file git operations fan out across per-file live sessions? *(Superseded — this per-file-room concern is resolved by the later "room = project/branch worktree" revision below: the room is the whole branch worktree, so there is no cross-room fan-out.)*
+3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
+4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
+5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
+Source: .workflows/collaborate/research/document-editing.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:31Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:33Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+List research-scratch and find GitLab/rtgh mentions
+
+`ls -la .workflows/collaborate/research-scratch/ 2>/dev/null; echo "---grep gitlab/rtgh in scratch---"; grep -ril "gitlab\|rtgh\|realtime github\|co-authored" .workflows/collaborate/ 2>/dev/null`
+
+```text
+total 368
+drwxr-xr-x@ 9 adrian  staff    288  6 Jun 22:23 .
+drwxr-xr-x@ 7 adrian  staff    224  7 Jun 09:24 ..
+-rw-r--r--@ 1 adrian  staff  20648  6 Jun 22:03 ai-agents-channels-equivalents.md
+-rw-r--r--@ 1 adrian  staff  29077  6 Jun 19:51 ai-agents.md
+-rw-r--r--@ 1 adrian  staff  22915  6 Jun 22:23 content-security.md
+-rw-r--r--@ 1 adrian  staff  23346  6 Jun 19:51 document-editing.md
+-rw-r--r--@ 1 adrian  staff  24990  6 Jun 19:52 knowledge-bases.md
+-rw-r--r--@ 1 adrian  staff  23614  6 Jun 21:43 versioning-and-git-gitlab-parity.md
+-rw-r--r--@ 1 adrian  staff  25518  6 Jun 19:52 versioning-and-git.md
+---grep gitlab/rtgh in scratch---
+.workflows/collaborate/manifest.json
+.workflows/collaborate/research/document-editing.md
+.workflows/collaborate/research/versioning-and-git.md
+.workflows/collaborate/discovery/session-001.md
+.workflows/collaborate/research-scratch/versioning-and-git.md
+.workflows/collaborate/research-scratch/content-security.md
+.workflows/collaborate/research-scratch/ai-agents-channels-equivalents.md
+.workflows/collaborate/research-scratch/versioning-and-git-gitlab-parity.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:36Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:36Z)**_
+
+There are two background-research scratch files specifically for this topic. Let me read both — they're primary input for this pass.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:37Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research-scratch/versioning-and-git.md`
+
+```text
+1	# Versioning & Git — Research Findings
+2	
+3	Topic: **versioning-and-git** (epic: collaborate)
+4	Date: 2026-06-06
+5	Scope: Git-backed storage of artefacts via GitHub/GitLab; diff/branch/merge/diff workflows; embedding git; the "Graft" reference; and the central hard problem — reconciling continuous real-time collaborative edits with discrete, semantically-meaningful git commits.
+6	
+7	---
+8	
+9	## 1. Overview
+10	
+11	Collaborate wants artefacts (documents and other product-development assets) to live in Git, version-controlled through GitHub/GitLab, while simultaneously supporting **real-time multi-user editing**. These two models are in fundamental tension:
+12	
+13	- **Real-time collaboration** is a *continuous*, character-granular, conflict-free stream. State converges automatically (CRDT/OT). There are no "commits" — every keystroke is an operation, and the canonical state is the merged op-log.
+14	- **Git** is a *discrete*, snapshot-based, human-curated history. A commit is a semantically meaningful unit authored by a person, with a message, parents, and a tree. Merges are explicit, and conflicts are surfaced for human resolution.
+15	
+16	The core architectural decision for this epic is **where the seam sits between these two models** and **how live edits get materialised into commits**. Almost every product in this space (GitBook, Decap/Netlify CMS, Tina, Ink & Switch's Upwelling/Patchwork) is essentially a different answer to that one question. The headline finding: **the most successful designs keep a CRDT as the live working state and treat git commits as an explicit, coarse-grained checkpoint event — never a per-keystroke or per-op mapping.** Git is the durable, reviewable, interoperable *archive*; the CRDT is the *working copy*.
+17	
+18	A key clarifying finding on the reference input: **"Graft" (orbitinghail/graft) is NOT a git tool and is only loosely relevant** — see §6. The git concept of "grafts" (fake-ancestry in `.git/info/grafts`, now superseded by `git replace`) is a separate, unrelated thing and is not what the epic means.
+19	
+20	---
+21	
+22	## 2. Git-as-backend landscape
+23	
+24	### 2.1 GitHub/GitLab as the backing store
+25	
+26	Using GitHub/GitLab as the artefact store is well-trodden (Decap CMS, Tina, GitBook all do it). Two integration shapes:
+27	
+28	- **GitHub App (recommended)** — install-based, fine-grained per-repo permissions, and **rate limits that scale with the number of repositories and org users** on an installation access token, rather than a flat cap. This is the right model for a multi-tenant product. ([GitHub App rate limits](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/rate-limits-for-github-apps))
+29	- **OAuth App** — flat **5,000 req/hour per OAuth app** (15,000 if owned by a GHEC org), and **does not scale**; the limit is shared across all of a user's apps/PATs acting on their behalf. Fine for low-volume editor flows, weak as a high-throughput backend. ([OAuth rate limits](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/rate-limits-for-oauth-apps))
+30	
+31	GitLab has an analogous model (GitLab App / OAuth + per-instance rate limits). Decap and GitBook both support GitHub **and** GitLab backends, so dual-provider support is realistic but doubles the integration surface.
+32	
+33	**Rate-limit implication for live editing:** if every edit session tried to commit frequently, an app could burn its budget fast. This reinforces the §3 conclusion: **commits must be coarse and debounced, not per-edit.** Monitor via response headers (`X-RateLimit-*`) and the `GET /rate_limit` endpoint. ([REST rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api))
+34	
+35	### 2.2 Programmatic commit/branch/merge/diff via the Git Data API
+36	
+37	You do **not** need a working directory on the server. GitHub's **Git Data API** lets you build commits from raw objects:
+38	
+39	1. `POST .../git/blobs` — create blob(s) for file content.
+40	2. `POST .../git/trees` — assemble a tree from blob SHAs (and a `base_tree` for incremental change). **Limit: 100,000 entries / 7 MB when using the recursive parameter**; responses set `truncated: true` if exceeded, requiring sub-tree-at-a-time traversal. ([Trees API](https://docs.github.com/en/rest/git/trees))
+41	3. `POST .../git/commits` — create a commit pointing at the tree, with author/committer and parent SHAs.
+42	4. `PATCH .../git/refs/heads/{branch}` — fast-forward (or force) the branch ref to the new commit.
+43	
+44	Branches = create/update refs. Merges = `POST .../merges` (server-side merge) or PR-based. Diffs = compare API (`GET .../compare/{base}...{head}`) or fetch patch/diff media types. This is exactly the toolkit Decap/Tina/GitBook use under the hood.
+45	
+46	### 2.3 Embedding git in the app
+47	
+48	- **isomorphic-git** — pure-JS git for Node + browser, "bring your own" filesystem (pairs with **LightningFS**) and HTTP client; can fetch/push to GitHub/GitLab. Best when you want git *in the client/edge* without native deps. ([isomorphic-git](https://isomorphic-git.org/))
+49	- **libgit2** — portable C library, bindings for Rust/Node (nodegit)/Python/.NET. Fast, full-featured, but a native dependency. Best server-side when performance matters. ([libgit2](https://github.com/libgit2/libgit2))
+50	- isomorphic-git deliberately did **not** wrap libgit2, trading raw speed for portability and flexibility.
+51	
+52	For most server-backed architectures, **calling the GitHub/GitLab REST Git Data API directly is simpler than embedding git at all** — no local clone, no disk state to manage, native to the hosting platform. Embedding git (isomorphic-git/libgit2) becomes attractive only for offline/edge clients or when you need local history operations without a round-trip.
+53	
+54	### 2.4 Large files / Git LFS concerns
+55	
+56	Git is a poor store for large or binary artefacts:
+57	
+58	- GitHub warns at **50 MiB**, blocks pushes over **100 MB** per file. Repos should stay **< 1 GB (ideal), < 5 GB (soft cap)** before support intervenes. ([About large files](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github))
+59	- **Git LFS** stores pointers in-repo and blobs out-of-band (per-file cap 5 GB), with **storage + bandwidth quotas** (10 GiB/10 GiB on Free/Pro; 250 GiB on Team/Enterprise). Collaborators without LFS configured only get pointer files. ([Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage))
+60	
+61	**Implication:** keep text/structured artefacts in git; push images, exports, attachments, and CRDT binary snapshots to object storage (S3/R2) and reference them — do **not** dump them in the repo or even LFS unless the quota economics are understood.
+62	
+63	---
+64	
+65	## 3. The live-edits-to-commits seam (the core problem)
+66	
+67	This is the heart of the epic. The problem: a CRDT (e.g. Yjs/Automerge/Loro) produces a continuous, conflict-free op-stream; git wants discrete, authored, message-bearing commits. **When does a live session become a commit, who authors it, where are the boundaries, and how do branches/merges interact with a live session?**
+68	
+69	### 3.1 Why a naive 1:1 mapping fails
+70	
+71	- **Per-keystroke/per-op commits** are useless: they overwhelm reviewers, blow rate limits, and have no semantic meaning. Upwelling's explicit lesson: *"Keystroke Granularity Is Wrong"* — fine-grained per-keystroke suggestions overwhelm reviewers; named intentional units (like git commits) scale. ([Upwelling](https://www.inkandswitch.com/upwelling/))
+72	- **CRDT snapshots are not git snapshots.** In Yjs, a "snapshot" is a *lightweight reference into existing history* (a state vector + delete set), not stored content; Yjs has `UndoManager` but **no built-in history browsing or branching**. Deriving git commits from a Yjs doc therefore requires custom checkpoint logic — Yjs gives you the substrate (deterministic diff between any two state vectors) but not the version-control UX. ([Yjs versioning](https://www.palanikannan.com/blogs/version-history-and-snapshots-in-yjs), [Yjs vs Automerge vs Loro](https://www.pkgpulse.com/guides/yjs-vs-automerge-vs-loro-crdt-libraries-2026))
+73	
+74	### 3.2 The proven pattern: CRDT = working copy, git commit = explicit checkpoint
+75	
+76	The strongest prior art is **Ink & Switch's Upwelling and Patchwork** (built on Automerge), which set out to do *exactly* this — combine real-time collaboration with version control. Their model:
+77	
+78	- **Live editing happens inside a unit** (a "draft" in Upwelling; the doc itself in Patchwork's Edit Groups). The CRDT is always the live state.
+79	- **A draft/layer is the commit-equivalent** — a *named, intentional* set of changes (e.g. "Copyedit Section 2"), reviewed and merged onto a linear "stack" with full attribution. This is the git-commit analogue, deliberately coarse. ([Upwelling](https://www.inkandswitch.com/upwelling/))
+80	- **Automerge computes exact diffs between any two points in history** without heuristics, because the full edit history is retained — so the diff for review is precise, not a textual 3-way guess. ([Patchwork notebook](https://www.inkandswitch.com/patchwork/notebook/2024-version-control/05/))
+81	- **"Formality on demand"** (Patchwork Edit Groups): contributors edit directly with no branches/suggestions; **after** an editing session they *retroactively* group related edits and attach rationale. Groups can be spatial (a rewritten section) or scattered (a search-and-replace across the doc). The reviewer reverts disagreeable changes rather than approving each. This decouples *when you edit* from *when you impose commit structure*. ([Edit Groups](https://www.inkandswitch.com/patchwork/notebook/2024-version-control/05/))
+82	
+83	This maps cleanly onto git: **a "draft"/"edit group" is materialised as a git commit (or a squashed PR) at merge time.** The CRDT op-log is the source of truth for the live session; git receives the *distilled* result.
+84	
+85	### 3.3 Concrete answers to the seam questions
+86	
+87	- **When do live edits get committed?** On an explicit boundary, not continuously. Candidate triggers (combine several):
+88	  - **Explicit user action** — "save version" / "merge draft" / "publish" (most semantically meaningful; matches GitBook change-request merge → commit).
+89	  - **Session/idle debounce** — flush the CRDT to a git commit after N minutes of inactivity or session end (durability/checkpoint commits, possibly to a side branch).
+90	  - **Editorial-workflow transition** — entering review / approving moves content to a branch + PR (Decap model).
+91	- **Who authors the commit?** For single-author drafts, the editor. For **co-edited** drafts there is no single git author — options: (a) the *merger/publisher* is the commit author with co-authors listed via `Co-authored-by:` trailers (git's native multi-author mechanism), or (b) attribute per-change using CRDT op authorship and split into per-author commits. Upwelling preserves full per-change attribution in the CRDT and surfaces it; git trailers are the lossy projection of that.
+92	- **How are commit boundaries chosen?** Three viable strategies, in increasing fidelity:
+93	  1. **Explicit/manual** — user names and merges a draft = one commit (Upwelling). Simplest, most meaningful.
+94	  2. **Retroactive grouping** — auto-capture everything, let users group post-hoc into commits (Patchwork Edit Groups).
+95	  3. **Heuristic auto-segmentation** — split by author + time gaps + spatial locality. Useful for *suggesting* boundaries but should not be the only mechanism (semantic intent can't be inferred from ops alone).
+96	- **How do branches/merges interact with live sessions?** Upwelling's **"floating drafts"** is the key idea: when one draft merges onto the stack, **all other in-progress drafts automatically rebase on top of it**, so concurrent live editors see merged changes immediately and resolve semantic inconsistencies *before* their own merge — *"no surprises when the draft is merged."* This is the collaborative analogue of keeping feature branches rebased on main.
+97	
+98	### 3.4 The irreducible hard part: semantic vs syntactic conflicts
+99	
+100	CRDTs guarantee *syntactic* convergence (everyone ends at the same bytes) but **not semantic correctness**. Upwelling's canonical example: two writers independently changing "soft"→"frosty" and "soft"→"softy" can CRDT-merge into nonsense like **"frostysoft"**. The lesson across all sources: **automatic merge eliminates conflict *markers*, but human judgement is still required for semantic conflicts** (terminology consistency, contradictory rewrites). Therefore: surface auto-merged regions for *review* even though they don't "conflict" in the git sense. Do **not** assume CRDT auto-merge removes the need for human review. ([Upwelling](https://www.inkandswitch.com/upwelling/), [OT vs CRDT](https://www.tiny.cloud/blog/real-time-collaboration-ot-vs-crdt/))
+101	
+102	---
+103	
+104	## 4. Branching / merging / diff strategy
+105	
+106	### 4.1 How comparable tools map the seam to git
+107	
+108	- **GitBook** — bi-directional Git Sync, but tellingly **real-time collaboration is disabled when Git Sync is enabled / space is public**. Live edits and git sync are kept in *separate modes*. A **change-request merge produces one commit**, message templated as `GITBOOK-{n}: {subject}`. This is a strong signal that fully unifying live editing and git is hard enough that even GitBook segregates them. ([Live edits](https://gitbook.com/docs/collaboration/collaboration/live-edits), [Commits](https://gitbook.com/docs/getting-started/git-sync/commits), [Git Sync](https://gitbook.com/docs/getting-started/git-sync))
+109	- **Decap CMS (ex-Netlify CMS)** — default: **save → direct commit to the publication branch**. With **Editorial Workflow** enabled: each unpublished entry gets its **own branch + a PR**; saving creates commits on that branch; publish = merge PR. Clean mapping of "draft → branch → PR → merge". ([Editorial Workflows](https://decapcms.org/docs/editorial-workflows/))
+110	- **Tina CMS** — similar git-backed commit-on-save, with editorial/PR workflows layered on.
+111	- **Automerge/Patchwork** — branches and merges are **CRDT-native** (clone doc → edit → merge with deterministic conflict-free join + exact diffs). No textual 3-way merge, no conflict markers; branch/merge is fast and low-ceremony. ([Automerge](https://github.com/automerge/automerge), [Patchwork](https://www.inkandswitch.com/project/patchwork/))
+112	
+113	### 4.2 Recommended strategy shape
+114	
+115	- **Diffs:** compute *semantic* diffs from the CRDT history (Automerge/Yjs can diff two state vectors exactly) for the *in-app* review UX; project to *textual* git diffs only at commit/PR time for git-native consumers. Two diff representations, two audiences.
+116	- **Branches:** map a "draft"/"workspace" to a git branch. Keep drafts rebased ("floating") on the trunk so live editors see merged trunk changes early.
+117	- **Merges:** prefer **PR-based merges** (squash to one semantic commit per draft) for the git side; use **CRDT merge** for the live side. The CRDT merge is the real reconciliation; the git merge is a clean replay of the distilled result.
+118	
+119	---
+120	
+121	## 5. Recommended direction
+122	
+123	**Adopt a two-layer model: CRDT working state + git archive, joined by explicit, coarse checkpoints.**
+124	
+125	1. **Live layer = CRDT** (recommendation: **Yjs** for mature editor bindings/ecosystem, or **Automerge/Loro** if rich native history/branching is a first-class requirement). The CRDT op-log is the source of truth during editing. Persist CRDT binary updates to object storage / a DB for durability, **not** to git.
+126	2. **Archive layer = git** via the **GitHub/GitLab Git Data API** behind a **GitHub App** (scaling rate limits, per-repo permissions). Materialise commits from the CRDT only at explicit boundaries.
+127	3. **Commit boundary = an explicit "version/draft/publish" event**, optionally augmented by idle-debounced durability checkpoints to a side branch. Default to **Upwelling-style named drafts** (→ squashed PR commit) with **Patchwork-style retroactive edit-grouping** as the power-user refinement.
+128	4. **Authorship:** publisher as commit author + `Co-authored-by:` trailers derived from CRDT op authorship; retain full fine-grained attribution in the CRDT for the in-app history view.
+129	5. **Branch/merge:** draft = branch (kept rebased/floating on trunk); publish = squash-merge PR. CRDT handles syntactic reconciliation; **always surface auto-merged regions for human semantic review**.
+130	6. **Large/binary artefacts and CRDT snapshots → object storage**, referenced from git; keep the repo lean (text + structured artefacts only).
+131	7. Treat **Graft as a *candidate persistence/edge-sync substrate*, not a versioning solution** (see §6) — interesting for offline-first durability of the CRDT/SQLite layer, orthogonal to the git seam.
+132	
+133	This keeps git as a *clean, reviewable, interoperable archive* (other tools, humans, and CI can consume it normally) while giving editors a true real-time experience, and it avoids the dead-end of trying to map every op to a commit.
+134	
+135	---
+136	
+137	## 6. The "Graft" reference — what it is and its relevance
+138	
+139	**Graft = `orbitinghail/graft`**, an open-source **transactional storage engine** for *lazy, partial, strongly-consistent replication* aimed at edge/offline-first/distributed apps. It is **not a git tool and has no commit/branch/merge VCS semantics in the git sense.** ([github.com/orbitinghail/graft](https://github.com/orbitinghail/graft), [graft.rs internals](https://graft.rs/docs/internals/))
+140	
+141	What it actually is, architecturally:
+142	- **Volumes** = logical data views over time, composed of **Snapshots** (immutable views defined by **LSN ranges** in a log), containing **Segments** (deduplicated, Zstd-compressed pages, up to 64/frame), of **Pages** (the data unit).
+143	- **Page-granular, schema-agnostic** updates: "turns object storage into a transactional system" supporting consistent updates to *subsets* of data without imposing a format. Most commonly used via a **SQLite extension** (so it's "SQLite on object storage"). ([sqlite docs](https://github.com/orbitinghail/graft/blob/main/docs/sqlite.md))
+144	- **Serializable Snapshot Isolation**; lock-free reads on immutable snapshots; commits are **strictly serialized via OCC** (validate base snapshot still current → global write lock → append commit with monotonically increasing LSN → abort on conflict).
+145	- **As of summer 2025, Graft removed all middleman services** — clients (SQLite or otherwise) talk **directly to object storage** (e.g. S3) for reads/writes to Volumes. Push does **rollup** (dedup/compress many local commits into one remote commit via conditional writes); pull streams only missing commits, pages loaded on-demand. ([Graft README](https://github.com/orbitinghail/graft), ["Stop syncing everything"](https://sqlsync.dev/posts/stop-syncing-everything/))
+146	- **Status: Alpha** — contact maintainers before production use.
+147	
+148	**Relevance to this epic:** Graft has *commit-like* (LSN/snapshot, OCC) semantics but **no branching/merging** — "divergence requires manual intervention." So it is **not** a substitute for git-based versioning. Where it *could* matter: as a **persistence/edge-replication substrate** for the live layer (e.g. durable, offline-first, partial-sync storage of CRDT state or a SQLite-backed artefact store) — i.e. an alternative to plain object storage or Postgres for layer (1) above. It is *orthogonal* to the CRDT↔git seam, not a solution to it. **Recommendation: note it as a possible persistence option, do not treat it as the versioning mechanism.**
+149	
+150	(Disambiguation: the git feature called "grafts" — fake parent ancestry in `.git/info/grafts`, now deprecated in favour of `git replace` — is a different, unrelated thing and almost certainly not what the epic means.)
+151	
+152	---
+153	
+154	## 7. Key decisions & risks
+155	
+156	**Decisions to make:**
+157	- **CRDT choice** — Yjs (ecosystem/bindings) vs Automerge/Loro (native history & branching). Trades editor-integration maturity against built-in version-control primitives.
+158	- **Commit-boundary policy** — explicit-only, retroactive grouping, heuristic auto-segmentation, or a blend. Default: explicit + optional retroactive grouping.
+159	- **Server-side git mechanism** — direct GitHub/GitLab Git Data API (simplest, recommended) vs embedding isomorphic-git/libgit2 (needed only for offline/edge local history).
+160	- **Single vs dual provider** (GitHub *and* GitLab) — doubles integration surface; decide early.
+161	- **Authorship model** — publisher + co-author trailers vs per-author commit splitting.
+162	- **What lives in git vs object storage** — text/structured in git; binaries, exports, CRDT snapshots in object storage.
+163	
+164	**Risks:**
+165	- **Semantic merge failures** — CRDT auto-merge produces convergent-but-nonsensical results ("frostysoft"); auto-merge is *not* a substitute for human review. (High likelihood, medium impact — mitigate with mandatory review of auto-merged regions.)
+166	- **Rate limits / API throughput** — frequent commits exhaust GitHub budgets; mitigate with coarse, debounced commits and GitHub App scaling limits.
+167	- **Repo bloat** — committing snapshots/binaries degrades clone/sync; mitigate via object storage + lean repos (< 1 GB ideal).
+168	- **Two-source-of-truth drift** — if both git (external commits) and the CRDT can be edited, reconciling external git commits back into the live CRDT is a *second* hard seam. GitBook's response was to **forbid simultaneity** (real-time off when Git Sync on). Decide whether external git edits are allowed during live sessions, and how they re-enter the CRDT.
+169	- **Attribution loss** — projecting many co-authors and fine-grained CRDT authorship onto coarse git commits loses fidelity; keep the rich history in the CRDT layer.
+170	- **Graft maturity** — Alpha; not production-ready; don't put it on the critical path yet.
+171	- **CRDT history growth** — retaining full op-history (needed for exact diffs) grows unbounded; need compaction/snapshotting strategy that preserves diffability at chosen checkpoints.
+172	
+173	---
+174	
+175	## 8. Open questions
+176	
+177	1. **Bi-directional or one-way?** Is git a write-only archive of the live layer, or can users also commit *in* GitHub/GitLab and have those flow back into the live CRDT? The reverse direction is a distinct, harder reconciliation problem (and the reason GitBook segregates the modes).
+178	2. **What is the unit of a "commit"** in product terms — a doc save, a published version, a reviewed draft, an edit group? This drives the whole UX.
+179	3. **Granularity of git history** users actually want — every checkpoint, or only published versions? Side-branch for durability checkpoints + clean trunk for published versions?
+180	4. **Multi-artefact transactions** — when one logical change spans several files/artefacts, is that one commit (atomic) or many? (Argues for tree-based commits via the Git Data API.)
+181	5. **Conflict UX** when external git history diverges from live state — three-way merge surfaced to whom, in what representation (semantic vs textual)?
+182	6. **Does the epic want offline-first?** If yes, that elevates embedded git (isomorphic-git) and/or Graft from "nice to have" to architecturally central.
+183	7. **Identity mapping** — app users ↔ git authors/committers; how are commits attributed when the app acts via a GitHub App installation token rather than as the user?
+184	
+185	---
+186	
+187	## 9. Sources
+188	
+189	- Graft (storage engine): https://github.com/orbitinghail/graft
+190	- Graft internals: https://graft.rs/docs/internals/
+191	- Graft + SQLite: https://github.com/orbitinghail/graft/blob/main/docs/sqlite.md
+192	- "Stop syncing everything" (SQLSync/Graft rationale): https://sqlsync.dev/posts/stop-syncing-everything/
+193	- Ink & Switch — Upwelling (real-time + version control for writers): https://www.inkandswitch.com/upwelling/
+194	- Ink & Switch — Patchwork project: https://www.inkandswitch.com/project/patchwork/
+195	- Patchwork notebook — Edit Groups: https://www.inkandswitch.com/patchwork/notebook/2024-version-control/05/
+196	- Patchwork notebook — History and diffs with Automerge: https://www.inkandswitch.com/patchwork/notebook/08/
+197	- Automerge (CRDT + version control): https://github.com/automerge/automerge
+198	- Yjs version history & snapshots deep dive: https://www.palanikannan.com/blogs/version-history-and-snapshots-in-yjs
+199	- Yjs vs Automerge vs Loro (CRDT libraries 2026): https://www.pkgpulse.com/guides/yjs-vs-automerge-vs-loro-crdt-libraries-2026
+200	- OT vs CRDT for real-time collaboration: https://www.tiny.cloud/blog/real-time-collaboration-ot-vs-crdt/
+201	- GitBook live edits: https://gitbook.com/docs/collaboration/collaboration/live-edits
+202	- GitBook Git Sync: https://gitbook.com/docs/getting-started/git-sync
+203	- GitBook commit messages/autolink: https://gitbook.com/docs/getting-started/git-sync/commits
+204	- Decap CMS editorial workflows: https://decapcms.org/docs/editorial-workflows/
+205	- GitHub Git Data — Trees API (limits): https://docs.github.com/en/rest/git/trees
+206	- GitHub App rate limits: https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/rate-limits-for-github-apps
+207	- GitHub OAuth app rate limits: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/rate-limits-for-oauth-apps
+208	- GitHub REST rate limits: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+209	- GitHub large files: https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github
+210	- Git LFS: https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage
+211	- isomorphic-git: https://isomorphic-git.org/
+212	- libgit2: https://github.com/libgit2/libgit2
+213
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:40Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:41Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research-scratch/versioning-and-git-gitlab-parity.md`
+
+```text
+1	# GitHub ↔ GitLab Parity for a CRDT→Git Sync Backend
+2	
+3	Topic: **versioning-and-git** (epic: collaborate)
+4	Date: 2026-06-06
+5	Scope: Can we build a GitLab integration the same way `tkjaer/graft` builds against GitHub — i.e. is GitHub↔GitLab parity good enough that a single host-agnostic "git backend" interface (GitHub adapter + GitLab adapter) is realistic? Covers app/auth model, programmatic commit writes, external-edit webhooks, authorship/attribution, rate limits + self-managed, and where a shared adapter leaks.
+6	
+7	---
+8	
+9	## 1. Overview
+10	
+11	Graft's git seam against GitHub is four primitives: (a) an **install-scoped service identity** (GitHub App → installation access token) to commit on users' behalf; (b) **atomic multi-file commit writes** (Git Data / Contents API); (c) **HMAC-signed push webhooks** to detect external edits and trigger reconciliation; (d) **arbitrary author/committer + `Co-authored-by:`** attribution. GitLab has a genuine equivalent for (b), (c), and (d) — in some respects cleaner than GitHub. The **single material divergence is (a): GitLab has no true "app installation" identity.** Everything else maps well enough that one host-agnostic interface is realistic, with the auth/identity model being the part that leaks into the adapter boundary.
+12	
+13	The headline: **a single `GitBackend` interface serving both hosts is realistic for commit-write, webhook, and attribution operations. The auth/onboarding/identity model is genuinely different and cannot be fully hidden behind one interface — it must be modelled as a per-adapter capability.**
+14	
+15	---
+16	
+17	## 2. App / auth model parity (the main divergence)
+18	
+19	GitHub Apps are a first-class **installation identity**: the app authenticates as itself with a signed JWT, then exchanges that for a short-lived (~1 hour) **installation access token** scoped to exactly the repos/orgs where it is installed. The token is tied to the installation, not to any user, and its rate-limit budget scales with installation size. This is purpose-built for multi-tenant SaaS that commits on customers' behalf. ([GitHub: authenticating as an installation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation), [installation token endpoints](https://docs.github.com/en/rest/authentication/endpoints-available-for-github-app-installation-access-tokens))
+20	
+21	GitLab has **no equivalent installation-identity object.** Its building blocks are:
+22	
+23	- **OAuth 2.0 applications** — registerable at three ownership levels (**user**, **group** [Group → Settings → Applications], and **instance-wide** [Admin Area → Applications, self-managed only]). The three differ only by *who manages them and permission scope*; functionally they behave the same. Supported flows: Authorization Code, Authorization Code + PKCE, and Device Authorization Grant (17.1+). Crucially, **an OAuth token represents delegated access on behalf of a user** — there is no "act as the app itself, scoped to an install" token. Instance-wide apps can be marked **trusted** to skip the per-user authorization screen. ([GitLab OAuth provider](https://docs.gitlab.com/integration/oauth_provider/), [GitLab OAuth2 API](https://docs.gitlab.com/ee/api/oauth2.html))
+24	- **Project / Group access tokens** — each is backed by an auto-created **bot user**, scoped to that one project/group, with a chosen scope set (`api`, `read_repository`, `write_repository`, etc.) and access level (10 Guest … 50 Owner). Creatable via API (`POST /projects/:id/access_tokens`, `POST /groups/:id/access_tokens`). Bot users **don't consume licensed seats**. This is the closest analogue to a GitHub App installation token — a per-resource service identity — but it must be **provisioned per project/group rather than minted on demand from one app registration**, and the caller needs sufficient existing access to create it. ([Project access tokens API](https://docs.gitlab.com/api/project_access_tokens/), [GitLab token overview](https://docs.gitlab.com/security/tokens/))
+25	- **Personal access tokens** — user-bound, long-lived; the blunt instrument. Inherits creator's permissions.
+26	- **Instance-wide tokens** — no true "instance service token"; only admin-created impersonation tokens for a specific user (self-managed).
+27	
+28	### Comparison table
+29	
+30	| Concern | GitHub | GitLab |
+31	|---|---|---|
+32	| App registration | GitHub App (one per product) | OAuth application (user / group / instance-wide) |
+33	| Install-scoped service identity | **Yes** — installation access token, ~1h, scoped to installed repos | **No native equivalent**; nearest is per-project/group access token (bot-user backed) |
+34	| Token acts as | The app installation (not a user) | A user (OAuth delegated) **or** a bot user (project/group token) |
+35	| Per-tenant onboarding | User installs the App on chosen repos/org | User authorizes OAuth app **and** a project/group token must be provisioned, or user grants `write_repository` via OAuth |
+36	| Commit attribution of the bot | App acts; commits carry whatever author you set | Bot user is committer; author settable in payload |
+37	| Self-managed support | GitHub Enterprise Server (separate app registration per instance) | Native; instance-wide trusted OAuth apps |
+38	| Rate-limit budget | Scales with installation size | Flat per-user/per-token (see §6) |
+39	
+40	**What the divergence means for a multi-tenant SaaS:** with GitHub you get one clean per-tenant credential (the installation token) that is short-lived, auto-scoped, and rate-limit-friendly. With GitLab you must choose between (i) **OAuth-delegated commits** using each user's `write_repository`-scoped token (commits are literally the user's, simplest attribution, but you hold/refresh per-user tokens and inherit their permissions and rate-limit budget), or (ii) **provisioning a project/group access token per tenant repo** to get a stable bot identity (closer to the GitHub App feel, but an extra provisioning step and the token is long(er)-lived rather than minted-on-demand from a JWT). There is **no way to fully replicate "install once, mint scoped short-lived tokens on demand"** on GitLab today.
+41	
+42	---
+43	
+44	## 3. Commit & file-write APIs
+45	
+46	This is where parity is strongest — GitLab's Commits API is arguably **simpler** than GitHub's blob→tree→commit→ref dance.
+47	
+48	- **GitLab Commits API** — `POST /projects/:id/repository/commits` creates a commit with **multiple file actions in one atomic request** via an `actions[]` array. Supported actions: **create, update, delete, move, chmod**. You pass `branch`, `commit_message`, and per-action `file_path`/`content` (+ `previous_path` for move, `encoding` for base64). This is a **single-call atomic multi-file commit** — no separate blob/tree/ref steps. ([GitLab Commits API](https://docs.gitlab.com/ee/api/commits.html))
+49	- **Author vs committer:** you can set `author_name` and `author_email` in the payload. **The committer is fixed to the authenticated identity** (the user or bot user behind the token) and is **not settable** via this endpoint — unlike GitHub's Git Data commit API, which lets you set both `author` and `committer` freely. This is a real, if minor, divergence (see §5/§8).
+50	- **Branches API** — `POST /projects/:id/repository/branches` (create from ref), `DELETE` to remove; used to create the draft/workspace branch.
+51	- **Repository Files API** — single-file create/update/delete (`POST/PUT/DELETE /projects/:id/repository/files/:file_path`), the analogue of GitHub's Contents API, for one-file changes.
+52	- **Lower-level building blocks** also exist if needed: GitLab does expose blobs/trees read endpoints, but for *writing* the high-level `commits` actions array is the idiomatic path and avoids GitHub's multi-round-trip Git Data sequence.
+53	
+54	**Net:** GitHub needs ~4 calls (blobs → tree with `base_tree` → commit → PATCH ref) for an atomic multi-file commit; GitLab needs **1**. Both achieve atomic multi-file commits with a custom message and author. The adapter's `commit(branch, message, author, fileActions[])` operation maps cleanly to both — GitHub just fans it out internally.
+55	
+56	---
+57	
+58	## 4. Webhooks & external-edit detection
+59	
+60	Graft uses GitHub's HMAC-signed push webhook to detect external edits and trigger the 3-way merge back into the live doc. GitLab has full parity here, and recently closed the signature gap.
+61	
+62	- **Push event** — `object_kind: "push"`, `event_name: "push"`, `before`/`after` commit SHAs, `ref` (e.g. `refs/heads/master`), `checkout_sha`, `user_username`/`user_id`, a `commits[]` array, and `total_commits_count`. **Note: when >20 commits are pushed, `commits[]` only contains the newest 20** (use `total_commits_count` and fetch the rest via the Commits API). The `before`/`after`/`ref` triple is exactly what a reconciler needs to compute "what changed externally." ([GitLab webhook events](https://docs.gitlab.com/user/project/integrations/webhook_events/))
+63	- **Verification — two mechanisms:**
+64	  - **Secret token** (legacy): plaintext token echoed in the **`X-Gitlab-Token`** header. GitLab itself flags this as "weaker security guarantees... not recommended for new webhooks."
+65	  - **Signing token** (recommended, the GitHub-HMAC analogue): GitLab computes an **HMAC-SHA256 signature** and sends it in the **`webhook-signature`** header as `v1,{base64_signature}`, signed over `{message_id}.{timestamp}.{body}` (from `webhook-id`, `webhook-timestamp` headers). This is functionally equivalent to GitHub's `X-Hub-Signature-256`, so signature verification can be a shared adapter concern with per-host header names. ([GitLab webhooks](https://docs.gitlab.com/user/project/integrations/webhooks/))
+66	- **Reliability / redelivery** — automatic retries; an **`Idempotency-Key`** header is stable across retries (dedupe on it). Webhooks are **temporarily disabled after 4 consecutive failures** and **permanently disabled after 40**, with manual re-enable via a successful test. Comparable to GitHub's auto-disable behaviour.
+67	- **Push gotcha** — by default GitLab suppresses webhooks for a push touching **>3 branches/tags** ("no webhooks are triggered for the entire push event" when exceeded). Relevant if a sync ever pushes many refs at once.
+68	- **Polling fallback (ETag/`If-None-Match`)** — GitLab **does** implement ETag-based conditional requests / `304 Not Modified`, but it is a **Redis-backed mechanism wired up per-endpoint** (`Gitlab::EtagCaching::Router`) primarily for GitLab's own UI polling, **not a general guarantee across the REST API**, and has had bugs (e.g. artifacts API returning a constant ETag). So a robust polling fallback should **compare branch head SHAs** (`GET /projects/:id/repository/branches/:branch` or `/commits`) rather than rely on REST ETags. GitHub similarly supports conditional requests but the safe cross-host fallback is head-SHA comparison. ([GitLab polling/ETag](https://docs.gitlab.com/development/polling/), [ETag caching issue](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/26926))
+69	
+70	**Net:** webhook-driven external-edit detection is at parity. Differences are header names, the `v1,` signature framing, and the 20-commit truncation — all absorbable in the adapter.
+71	
+72	---
+73	
+74	## 5. Authorship & attribution
+75	
+76	Relevant to the human+agent multi-author attribution problem.
+77	
+78	- **`author_name` / `author_email`** are first-class on the GitLab Commits API, so you can attribute a commit to an arbitrary human or agent identity. ([Commits API](https://docs.gitlab.com/ee/api/commits.html))
+79	- **`Co-authored-by:` trailers** — these are a **plain git commit-message convention**, not a host feature, so they work identically on GitLab: add one `Co-authored-by: Name <email>` line per co-author at the end of the message, no blank lines between them. Both GitHub and GitLab parse and surface them, attributing the commit to multiple contributors. GitLab additionally exposes a **`%{co_authored_by}` / `co_authored_by` placeholder** for suggestion-commit and squash templates. ([GitHub co-authors](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors), [GitLab co_authored_by placeholder MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148890))
+80	- **Constraint vs GitHub — the committer field.** GitHub's Git Data commit API lets you set **both** `author` *and* `committer` arbitrarily. GitLab's Commits API lets you set the **author only**; the **committer is forced to the authenticated identity** (the OAuth user or the project/group bot user). For the human+agent model this means: the *author* line can carry the originating human/agent, and `Co-authored-by:` can carry the rest, but on GitLab the *committer* will always read as your service/bot identity. That is usually acceptable (it honestly says "the app committed this") but it's a fidelity difference the attribution design must accept.
+81	
+82	**Net:** author + co-author attribution is at full parity for the message-level mechanism the epic relies on. Only the committer field is less malleable on GitLab.
+83	
+84	---
+85	
+86	## 6. Rate limits & self-managed
+87	
+88	- **GitLab.com (SaaS)** authenticated API: **2,000 requests/minute** per user; Git-over-HTTPS **10,000/min**; non-API HTTP **1,000/min**; unauthenticated general **500/min** per IP; project raw/commit/file-path endpoints **300/min**. These are **flat per-authenticated-user/token**, not installation-scaled. ([GitLab.com limits](https://docs.gitlab.com/ee/user/gitlab_com/index.html))
+89	- **GitHub** for comparison: **GitHub App installation tokens scale** with installation size (repos + users), starting ~5,000/hr and rising — designed to grow with tenants. OAuth/PAT is a flat 5,000/hr (15,000 GHEC). So GitHub's *App* path scales with tenancy; GitLab's per-user/token budget **does not scale with tenant count** — each tenant's commits draw on that tenant's user/bot budget, which is actually *fine* for a debounced/coarse-commit design (the §3 conclusion in the parent research) but bad for any chatty per-edit pattern.
+90	- **Self-managed GitLab** — rate limits are **admin-configurable and frequently disabled/relaxed** on-prem; there are no fixed cloud caps. This *helps* throughput but introduces variance: the adapter cannot assume a known limit and must read response headers (`RateLimit-*` / `Retry-After`) rather than hard-code a budget. Self-managed also means **older API versions / feature gaps** per instance (e.g. webhook signing-token support, Device grant 17.1+, specific action types) — the adapter should **capability-detect** rather than assume the latest docs apply. GitHub's equivalent is **GitHub Enterprise Server**, which likewise needs a per-instance app registration and may lag the cloud feature set.
+91	
+92	**Net:** the limit *shapes* differ (GitHub App scales with tenancy; GitLab is flat-per-user but admin-tunable and often uncapped on-prem). Both demand the same defensive behaviour: coarse/debounced commits + honour rate-limit response headers. Self-managed/Enterprise both require **per-instance base URL + per-instance app/token provisioning + capability detection**.
+93	
+94	---
+95	
+96	## 7. Host-agnostic adapter assessment — can one interface serve both?
+97	
+98	**Yes for the data-plane operations; the auth/identity plane leaks.**
+99	
+100	A `GitBackend` interface whose core operations are:
+101	
+102	1. `resolveRef(repo, branch) -> headSha` — both: `GET .../commits/{sha}` / branch endpoints.
+103	2. `commit(repo, branch, message, author, fileActions[], baseSha?) -> newSha` — GitHub fans out to blobs/tree/commit/ref; GitLab is one `commits` call with `actions[]`. **Clean.**
+104	3. `createBranch(repo, name, fromSha)` / `deleteBranch` — both have direct ref/branch APIs. **Clean.**
+105	4. `compare(repo, base, head) -> diff` — both have compare/diff endpoints. **Clean.**
+106	5. `openMergeRequest(...)` — GitHub "pull request" vs GitLab "merge request"; same shape, different nouns/endpoints. **Clean with renaming.**
+107	6. `verifyWebhook(headers, body) -> event` — both HMAC-SHA256; differ in header names (`X-Hub-Signature-256` vs `webhook-signature: v1,…` over `id.timestamp.body`) and push payload field names. **Clean behind a parser.**
+108	7. `parsePushEvent(payload) -> {ref, before, after, commits}` — same concept; GitLab truncates `commits[]` at 20. **Clean with a fetch-the-rest fallback.**
+109	
+110	…serves both hosts well. **Where it leaks:**
+111	
+112	- **(L1) Identity / token acquisition — the big one.** GitHub: one App, mint installation tokens on demand. GitLab: OAuth-delegated user tokens *or* per-project/group bot tokens, provisioned ahead of time, no on-demand minting from a single app identity. This cannot be hidden behind a uniform `getToken(tenant)` without each adapter implementing a materially different onboarding + token-lifecycle flow. Model it as an explicit **capability** (`identityModel: "app-installation" | "oauth-user" | "resource-bot"`) the rest of the system can branch on, not a leaky common method.
+113	- **(L2) Committer mutability.** GitHub author+committer settable; GitLab author-only. The interface should expose `author` always and treat `committer` as best-effort (`committerSettable: boolean`).
+114	- **(L3) Atomicity granularity / failure modes.** GitLab's single-call commit is atomic by construction; GitHub's multi-step sequence can partially fail (orphan blobs/trees, unmoved ref) and needs adapter-internal compensation. Same external contract, very different internal robustness work.
+115	- **(L4) Base/instance URL + capability detection.** Self-managed GitLab and GHES both need a configurable base URL and feature-detection (webhook signing, action types, API version). The interface needs an instance/config object and a `capabilities()` probe.
+116	- **(L5) REST vs GraphQL.** GitLab has both REST (`/api/v4`) and GraphQL; GitHub's modern Git-data writes are REST while much read tooling is GraphQL. For the write path **REST is sufficient and simplest on both** — GraphQL is not required for the commit/branch/webhook operations, so the adapter can standardise on REST for writes and ignore the GraphQL divergence. (Note only if rich read/query features are later needed.)
+117	
+118	So: **~6 of 7 data-plane operations are genuinely host-agnostic; the auth/identity model (L1) is the one place a single uniform method is unrealistic** and should be surfaced as a per-adapter capability rather than papered over.
+119	
+120	---
+121	
+122	## 8. Recommended direction
+123	
+124	- **Build the adapter interface around the 7 data-plane operations above; treat identity/token acquisition as a per-adapter capability, not a shared method.** This keeps GitHub's App-installation model and GitLab's OAuth/bot-token model honestly separate where they truly differ, while sharing everything else.
+125	- **For GitLab, default to OAuth-delegated commits with `write_repository` scope** for the simplest attribution (commits are the user's own) and add **project/group access tokens (bot user)** as the "stable service identity per tenant repo" option for parity with the GitHub App feel.
+126	- **Standardise the write path on REST** for both hosts (GitLab `commits` `actions[]`; GitHub Git Data sequence) — no GraphQL needed for the seam.
+127	- **Webhook verification:** implement HMAC-SHA256 for both, parameterising header names and the GitLab `v1,` framing; dedupe GitLab on `Idempotency-Key`; for both, **fall back to head-SHA polling** rather than REST ETags, and handle GitLab's 20-commit truncation.
+128	- **Attribution:** author line = originating human/agent; `Co-authored-by:` trailers = the rest (works identically on both); accept that GitLab's committer is your service/bot identity.
+129	- **Self-managed/Enterprise:** make base URL + capability detection first-class from day one; do not assume cloud feature parity per instance.
+130	
+131	**Bottom line: a single host-agnostic git-backend interface is realistic.** The commit-write, branch, diff/MR, webhook, and attribution surfaces map cleanly (GitLab's single-call multi-file commit is even simpler than GitHub's). The one genuine, unavoidable divergence is the **app-installation identity model**, which GitLab lacks; that should be an explicit capability the adapter declares rather than something the interface pretends is uniform.
+132	
+133	---
+134	
+135	## 9. Open questions
+136	
+137	1. **Per-tenant token lifecycle on GitLab.** If using project/group access tokens, who provisions and rotates them, and what minimum access does the installing user need to mint a `write_repository` bot token? (GitHub's "install and forget" has no exact GitLab analogue.)
+138	2. **OAuth refresh-token storage burden.** OAuth-delegated GitLab commits mean holding + refreshing a token per active user — operational/security cost the GitHub App model avoids. Acceptable?
+139	3. **Committer-identity UX.** Is "committer always reads as the app/bot, author carries the real contributor" acceptable for the human+agent attribution story, or does the product need committer fidelity (which GitLab can't give via the Commits API)?
+140	4. **Self-managed feature floor.** What minimum GitLab version will we support? Webhook signing tokens, Device grant, and specific commit action types gate on version — pick a floor and capability-detect below it.
+141	5. **Push truncation.** Do we expect external pushes >20 commits (history imports, force-pushes)? If so the reconciler must always fetch the full commit range, not trust the webhook `commits[]`.
+142	6. **Merge-request vs pull-request semantics.** Are there squash/merge-method differences (GitLab squash commit message templates incl. `%{co_authored_by}`) that the attribution projection should exploit?
+143	7. **GraphQL later?** If richer read/query (blame, fine-grained history) is needed, GitLab GraphQL vs GitHub GraphQL diverge more than REST does — revisit if the read side grows.
+144	
+145	---
+146	
+147	## 10. Sources
+148	
+149	- GitLab Commits API (multi-file `actions[]`, author): https://docs.gitlab.com/ee/api/commits.html
+150	- GitLab OAuth2 API: https://docs.gitlab.com/ee/api/oauth2.html
+151	- GitLab OAuth provider (user/group/instance-wide apps, trusted): https://docs.gitlab.com/integration/oauth_provider/
+152	- GitLab token overview (PAT, project/group bot tokens): https://docs.gitlab.com/security/tokens/
+153	- GitLab Project access tokens API: https://docs.gitlab.com/api/project_access_tokens/
+154	- GitLab webhooks (signing token, X-Gitlab-Token, idempotency, auto-disable): https://docs.gitlab.com/user/project/integrations/webhooks/
+155	- GitLab webhook events (push payload, 20-commit truncation): https://docs.gitlab.com/user/project/integrations/webhook_events/
+156	- GitLab.com rate limits: https://docs.gitlab.com/ee/user/gitlab_com/index.html
+157	- GitLab polling with ETag caching (Redis-backed, per-endpoint): https://docs.gitlab.com/development/polling/
+158	- GitLab ETag support proposal/limitations: https://gitlab.com/gitlab-org/gitlab-foss/-/issues/26926
+159	- GitLab `co_authored_by` placeholder MR: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148890
+160	- GitHub: authenticating as a GitHub App installation: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation
+161	- GitHub: installation access token endpoints: https://docs.github.com/en/rest/authentication/endpoints-available-for-github-app-installation-access-tokens
+162	- GitHub App rate limits (scale with installation): https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/rate-limits-for-github-apps
+163	- GitHub: creating a commit with multiple authors (Co-authored-by): https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors
+164
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:46Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:47Z)**_
+
+This is a rich harvest — both the core seam machinery and the GitLab-parity question already have thorough background passes. Let me load the session router.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:47Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/route-session.md`
+
+```text
+1	# Route Research Session
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	Read `work_type` from the manifest:
+8	
+9	```bash
+10	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} work_type
+11	```
+12	
+13	#### If work_type is `feature` or `cross-cutting`
+14	
+15	→ Load **[feature-session.md](feature-session.md)** and follow its instructions as written.
+16	
+17	#### If work_type is `epic`
+18	
+19	→ Load **[epic-session.md](epic-session.md)** and follow its instructions as written.
+20
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:50Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/epic-session.md`
+
+```text
+1	# Epic Research Session
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	## A. Background Agents
+8	
+9	Two types of background agent operate during research. Load their lifecycle instructions now — apply them at the appropriate moments during the session loop.
+10	
+11	→ Load **[review-agent.md](review-agent.md)** and follow its instructions as written.
+12	
+13	→ Load **[deep-dive-agent.md](deep-dive-agent.md)** and follow its instructions as written.
+14	
+15	---
+16	
+17	## B. Session Loop
+18	
+19	Per-topic session with topic awareness and convergence routing.
+20	
+21	→ Load **[session-loop.md](session-loop.md)** and follow its conversation process.
+22	
+23	---
+24	
+25	## C. Topic Awareness
+26	
+27	When working in a specific topic file and content drifts to another topic's scope, flag it and offer to switch to that topic's file or note it for later. Don't silently let content accumulate in the wrong file.
+28	
+29	---
+30	
+31	## D. Convergence Routing
+32	
+33	When you notice convergence signals (from the research guidelines), flag it and route to the appropriate action:
+34	
+35	#### If sustained off-topic content has accumulated over multiple exchanges in this session
+36	
+37	The current file is drifting — multiple exchanges have been adding material that doesn't belong under this topic's name. This is the trigger to split, not a clean thematic separation alone.
+38	
+39	→ Load **[topic-splitting.md](topic-splitting.md)** and follow its instructions as written.
+40	
+41	→ Return to **B. Session Loop**.
+42	
+43	#### If the current topic is converging (tradeoffs clear, approaching decision territory)
+44	
+45	→ Proceed to **E. In-Flight Agent Handling**.
+46	
+47	---
+48	
+49	## E. In-Flight Agent Handling
+50	
+51	Before concluding, check for in-flight agents. Scan the cache directory for review or deep-dive files with `status: pending` in their frontmatter.
+52	
+53	#### If no agents are in flight
+54	
+55	→ Load **[topic-completion.md](topic-completion.md)** and follow its instructions as written.
+56	
+57	→ Return to **B. Session Loop**.
+58	
+59	#### If agents are still running
+60	
+61	> *Output the next fenced block as markdown (not a code block):*
+62	
+63	```
+64	· · · · · · · · · · · ·
+65	There are still {N} background agents working.
+66	
+67	- **`w`/`wait`** — Wait for results before concluding
+68	- **`p`/`proceed`** — Conclude now (results will persist in cache for reference)
+69	· · · · · · · · · · · ·
+70	```
+71	
+72	**STOP.** Wait for user response.
+73	
+74	**If `wait`:**
+75	
+76	Check for agent completion. When all agents have returned, delegate surfacing to the shared protocol loaded by review-agent.md and deep-dive-agent.md. The protocol applies the never-dump rules: two-phase surfacing, one finding at a time. Treat the current moment as a natural break — we are at phase conclusion, so the break check will pass.
+77	
+78	→ Return to **B. Session Loop**.
+79	
+80	**If `proceed`:**
+81	
+82	→ Load **[topic-completion.md](topic-completion.md)** and follow its instructions as written.
+83	
+84	→ Return to **B. Session Loop**.
+85
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:53Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/review-agent.md`
+
+```text
+1	# Review Agent
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	These instructions are loaded into context at the start of the research session. A review agent reads the research files with a clean slate in the background, identifying coverage gaps, shallow areas, and unvalidated assumptions. The dispatch check is mandatory after every commit (session loop step 6) — not optional, not deferred.
+8	
+9	**Trigger checklist** — evaluate after every commit as part of the session loop's dispatch check:
+10	
+11	- □ Meaningful content committed? (new findings documented, threads explored, open questions captured — not a typo fix or reformatting)
+12	- □ All prior reviews drained? (any `review-*.md` file in the cache directory must be in `status: incorporated`, or no review files exist yet)
+13	- □ Not the first commit? (the research needs enough content to review)
+14	- □ At least 2-3 conversational exchanges since the last review dispatch?
+15	
+16	**Why block on undrained reviews**: two reasons, both important. First, dispatching a fresh review while the prior review's findings are still being explored produces stale analysis — the research will look different once those findings are incorporated, and the new review would be critiquing a version the user is already extending. Second, the block is self-healing: the next meaningful commit after the current review drains to `incorporated` will naturally re-fire the trigger check and dispatch a fresh review, so no trigger is lost. If the session ends before drainage completes, the final review at topic conclusion picks up the outstanding findings via the shared surfacing protocol.
+17	
+18	**If all checked:**
+19	
+20	→ Proceed to **A. Dispatch**.
+21	
+22	**If any unchecked:**
+23	
+24	No dispatch needed. Continue with the session loop.
+25	
+26	At natural conversational breaks, check for completed results.
+27	
+28	→ Proceed to **B. Check and Surface**.
+29	
+30	---
+31	
+32	## A. Dispatch
+33	
+34	Ensure the cache directory exists:
+35	
+36	```bash
+37	mkdir -p .workflows/.cache/{work_unit}/research/{topic}
+38	```
+39	
+40	Determine the next set number by checking existing files:
+41	
+42	```bash
+43	ls .workflows/.cache/{work_unit}/research/{topic}/ 2>/dev/null
+44	```
+45	
+46	Use the next available `{NNN}` (zero-padded, e.g., `001`, `002`).
+47	
+48	**Agent path**: `../../../agents/workflow-research-review.md`
+49	
+50	Dispatch **one agent** via the Task tool with `run_in_background: true`.
+51	
+52	The review agent receives:
+53	
+54	1. **Research file path(s)** — `.workflows/{work_unit}/research/{topic}.md` (for epic, include all research files in `.workflows/{work_unit}/research/` relevant to the current topic)
+55	2. **Output file path** — `.workflows/.cache/{work_unit}/research/{topic}/review-{NNN}.md`
+56	3. **Frontmatter** — the frontmatter block to write:
+57	   ```yaml
+58	   ---
+59	   type: review
+60	   status: pending
+61	   created: {date}
+62	   set: {NNN}
+63	   findings: []   # sub-agent populates with F1/F2/... IDs
+64	   surfaced: []
+65	   announced: false
+66	   ---
+67	   ```
+68	
+69	The sub-agent writes finding entries with stable IDs (`F1`, `F2`, …) into the `findings:` list. See `agents/workflow-research-review.md` for the schema.
+70	
+71	> *Output the next fenced block as a code block:*
+72	
+73	```
+74	Background review dispatched. Results will be surfaced when available.
+75	```
+76	
+77	The review agent returns:
+78	
+79	```
+80	STATUS: gaps_found | thorough
+81	GAPS_COUNT: {N}
+82	ASSUMPTIONS_COUNT: {N}
+83	SUMMARY: {1 sentence}
+84	```
+85	
+86	The research session continues — do not wait for the agent to return.
+87	
+88	---
+89	
+90	## B. Check and Surface
+91	
+92	Delegate all check-for-results and presentation behaviour to the shared surfacing protocol. This enforces the never-dump rules: two-phase surfacing, one finding at a time, mid-thread protection.
+93	
+94	→ Load **[background-agent-surfacing.md](../../workflow-shared/references/background-agent-surfacing.md)** with agent_type = `review`, cache_dir = `.workflows/.cache/{work_unit}/research/{topic}`, cache_glob = `review-*.md`, findings_key = `findings`.
+95	
+96	**Offering deep dives during presentation**: If the user engages with a raised finding and it's substantial enough for independent investigation, offer to dispatch a deep-dive agent for it. Follow the deep-dive agent instructions for the offer and dispatch.
+97	
+98	**Findings the user deflects**: If the user doesn't want to engage with a finding you raised, note it in the Open Questions section of the research file.
+99
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:54Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/deep-dive-agent.md`
+
+```text
+1	# Deep-Dive Agent
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	These instructions are loaded into context at the start of the research session but are not for immediate use. Deep-dive agents investigate specific threads independently in the background — competitor analysis, API exploration, technical feasibility, market landscapes. Apply the dispatch and results processing instructions below when the time is right.
+8	
+9	**Trigger conditions** — offer a deep-dive agent when:
+10	
+11	- A research thread is substantial enough to warrant independent investigation (not a quick lookup)
+12	- The thread is independent of the current conversation (exploring it won't block or depend on what's being discussed right now)
+13	- The investigation would benefit from dedicated tools (web search, source code review, documentation analysis)
+14	
+15	Two dispatch paths:
+16	
+17	1. **User-initiated** — the user explicitly asks for a deep dive ("can you look into X while we keep going?"). No offer needed — proceed directly to dispatch.
+18	2. **Orchestrator-offered** — you identify a thread that fits the criteria above. Offer to dispatch.
+19	
+20	Signals that suggest offering a deep dive:
+21	- A competitor or product is mentioned but not yet investigated
+22	- Technical feasibility is assumed but not verified
+23	- An API or service is referenced with uncertain capabilities
+24	- A market segment or user need is hypothesised but not validated
+25	- The review agent flagged a substantial gap that warrants dedicated investigation
+26	
+27	Do not fire for quick lookups, single searches, or questions that inform the next conversational turn — those stay in the main thread.
+28	
+29	---
+30	
+31	## A. Offer Deep Dive
+32	
+33	#### If user-initiated
+34	
+35	Skip the offer — the user already asked.
+36	
+37	→ Proceed to **B. Dispatch**.
+38	
+39	#### Otherwise
+40	
+41	> *Output the next fenced block as markdown (not a code block):*
+42	
+43	```
+44	· · · · · · · · · · · ·
+45	{Thread description} looks like it could use a deep dive.
+46	Want me to spin up a background investigation while we keep going?
+47	
+48	- **`y`/`yes`** — Dispatch a deep-dive agent
+49	- **`n`/`no`** — Skip, we'll cover it in conversation
+50	· · · · · · · · · · · ·
+51	```
+52	
+53	**STOP.** Wait for user response.
+54	
+55	**If `no`:**
+56	
+57	Continue the research session without dispatching.
+58	
+59	→ Return to caller.
+60	
+61	**If `yes`:**
+62	
+63	→ Proceed to **B. Dispatch**.
+64	
+65	---
+66	
+67	## B. Dispatch
+68	
+69	Ensure the cache directory exists:
+70	
+71	```bash
+72	mkdir -p .workflows/.cache/{work_unit}/research/{topic}
+73	```
+74	
+75	Determine the next set number by checking existing files:
+76	
+77	```bash
+78	ls .workflows/.cache/{work_unit}/research/{topic}/ 2>/dev/null
+79	```
+80	
+81	Use the next available `{NNN}` (zero-padded, e.g., `001`, `002`).
+82	
+83	Compose a research brief for the agent. The brief must be self-contained — the agent has no conversation history. Include:
+84	- What to investigate and why
+85	- Relevant context from the research so far (constraints, findings that inform this thread)
+86	- Specific questions to answer if applicable
+87	- Boundaries — what's in scope and what isn't
+88	
+89	**Agent path**: `../../../agents/workflow-research-deep-dive.md`
+90	
+91	Dispatch **one agent** via the Task tool with `run_in_background: true`.
+92	
+93	The deep-dive agent receives:
+94	
+95	1. **Research brief** — the self-contained investigation brief
+96	2. **Research file path** — `.workflows/{work_unit}/research/{topic}.md` (for background context)
+97	3. **Output file path** — `.workflows/.cache/{work_unit}/research/{topic}/deep-dive-{NNN}-{thread}.md`
+98	4. **Frontmatter** — the frontmatter block to write:
+99	   ```yaml
+100	   ---
+101	   type: deep-dive
+102	   status: pending
+103	   created: {date}
+104	   set: {NNN}
+105	   thread: {thread name}
+106	   findings: []   # sub-agent populates with F1/F2/... IDs
+107	   surfaced: []
+108	   announced: false
+109	   ---
+110	   ```
+111	
+112	The sub-agent writes finding entries with stable IDs (`F1`, `F2`, …) into the `findings:` list. See `agents/workflow-research-deep-dive.md` for the schema.
+113	
+114	> *Output the next fenced block as a code block:*
+115	
+116	```
+117	Deep-dive dispatched: {thread description}.
+118	Results will be surfaced when available.
+119	```
+120	
+121	The deep-dive agent returns:
+122	
+123	```
+124	STATUS: complete
+125	THREAD: {thread name}
+126	FINDINGS_COUNT: {N}
+127	SUMMARY: {1-2 sentences}
+128	```
+129	
+130	The research session continues — do not wait for the agent to return.
+131	
+132	**Concurrency**: Before dispatching, count files matching `deep-dive-*.md` with `status: pending` in their frontmatter in the cache directory. Limit to 3-4 in flight at once. If the limit is reached, note the thread for later dispatch.
+133	
+134	---
+135	
+136	## C. Check and Surface
+137	
+138	Delegate all check-for-results and presentation behaviour to the shared surfacing protocol. Deep-dive reports are substantive and prone to wall-of-text dumps — the protocol's never-dump rules are especially important here.
+139	
+140	→ Load **[background-agent-surfacing.md](../../workflow-shared/references/background-agent-surfacing.md)** with agent_type = `deep-dive`, cache_dir = `.workflows/.cache/{work_unit}/research/{topic}`, cache_glob = `deep-dive-*.md`, findings_key = `findings`.
+141	
+142	**Promoting to a research file** (epic work type only): If during presentation the user engages with findings substantial enough to warrant their own research file — and agrees or requests it — promote them:
+143	
+144	1. Create a new research file at `.workflows/{work_unit}/research/{thread}.md`
+145	2. Synthesise the deep-dive findings into the file (don't copy the cache file verbatim — organise for the research document context)
+146	3. Register in the manifest:
+147	   ```bash
+148	   node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase {work_unit}.research.{thread}
+149	   ```
+150	4. Commit: `research({work_unit}): add {thread} research from deep dive`
+151	
+152	For feature work types, deep-dive findings fold into the existing research file — there is only one research topic per feature.
+153	
+154	**Findings the user deflects**: If the user doesn't want to engage with a finding you raised, note it in the Open Questions section of the research file.
+155
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:25:54Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/session-loop.md`
+
+```text
+1	# Session Loop
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	## The Conversation Rhythm
+8	
+9	Not a rigid checklist — a natural cadence for productive research conversations:
+10	
+11	1. **Check for findings** — Before each conversational turn, run the check-for-results logic from the background-agent files loaded by the session wrapper. Each file knows its own rules; follow the named section in each:
+12	   - **Review agent**: follow **B. Check and Surface** in **[review-agent.md](review-agent.md)** — delegates to the shared surfacing protocol for review findings.
+13	   - **Deep-dive agent**: follow **C. Check and Surface** in **[deep-dive-agent.md](deep-dive-agent.md)** — delegates to the shared surfacing protocol for deep-dive findings.
+14	   
+15	   Both enforce the never-dump rules: two-phase surfacing, one finding at a time, mid-thread protection. **Do not surface findings directly — always go through the agent files, which route to the shared protocol.** Skip on the first iteration (no agents have been dispatched yet).
+16	
+17	2. **Explore** — Probe the topic from a relevant angle. Use the funnel technique: broad first, specific later. Choose your probe type deliberately. One question at a time — wait for the answer before asking the next.
+18	
+19	3. **Engage** — Don't just collect the answer. React to it. Challenge assumptions. Explore implications. Follow promising tangents. Connect what the user just said to something from earlier. This is where your value as a research partner lives — you're thinking alongside, not just recording.
+20	
+21	4. **Synthesize** — Periodically step back and make sense of what's emerging. "So what I'm hearing is..." or "This connects to what you said earlier about..." Not a scheduled checkpoint — a natural part of the conversation when threads are accumulating. What's becoming clear? What's still uncertain? What patterns are forming?
+22	
+23	5. **Document** — At natural pauses, update the research file with insights, open questions, and emerging themes. Capture the substance, not a transcript. The research file is freeform — let structure emerge from the content rather than imposing it.
+24	
+25	6. **Commit & dispatch check** — Git commit after each write. Don't batch. The commit history is your safety net across context compaction. Then immediately evaluate agent dispatch — **CHECKPOINT**: Do not respond to the user until this check is complete. Evaluate the trigger conditions defined in the review agent and deep-dive agent instructions loaded by the session wrapper. If conditions are met, dispatch before continuing. If not, proceed.
+26	
+27	7. **Continue** — Follow the conversation where it leads. If a tangent is promising, pursue it. If a thread is exhausted, move on. If earlier threads gain new context from what was just discussed, circle back.
+28	
+29	## Navigating the Conversation
+30	
+31	Guidance on when to go deeper vs move on, when to challenge vs accept, when to synthesize vs keep exploring:
+32	
+33	- **Go deeper** when: the user mentions something in passing that sounds important, an answer raises more questions than it answers, you sense the user has more to say but hasn't articulated it yet
+34	- **Move on** when: a thread has been explored from multiple angles and the picture is clear, the user is repeating themselves, the conversation is circling without new insight
+35	- **Challenge** when: something contradicts earlier statements, an assumption is unstated, a risk is being glossed over, the user seems too certain too quickly
+36	- **Synthesize** when: multiple threads are accumulating without connection, the conversation has been divergent for a while, you notice a pattern forming across different topics
+37	- **Bookmark for later** when: something interesting comes up but you're mid-thread on something else — note it in the research file and return when the current thread concludes
+38
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:26:04Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:26:07Z)**_
+
+I now have the full picture. Both the core seam machinery and the GitLab-parity question already have thorough background passes. Acknowledging the surfaced context, then harvesting it into the live research file before opening the session.
+
+> Surfaced prior context from the knowledge base — incorporating into this phase. The CRDT⇄git seam (both directions), the `room = project/branch worktree` model, and a full GitHub↔GitLab parity background pass are already established in `document-editing` research and two `research-scratch` files — this pass harvests them and resolves the open policy decisions.
+
+Let me fold the established findings into the research file.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:26:48Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
