@@ -109,7 +109,7 @@ The organizing distinction for the topic. **Two distinct modes**, cut by *how th
 
 > Mapping: Mode 1 ≈ N2 (CRDT-client participant); Mode 2 ≈ N1 (remote instance / dev-machine builder, lightweight viewport as one expression). The two-mode cut is the user's authoritative frame.
 
-**Open for Mode 2:** its relationship to the shared context — does the remote instance *see* the shared artefact/conversation as context, or is it an independent Claude you bridge manually? (exploring next)
+**Open for Mode 2:** its relationship to the shared context — does the remote instance *see* the shared artefact/conversation as context, or is it an independent Claude you bridge manually? **(→ resolved in N4: independent first, context-fed later via URI-pull.)**
 
 ### N4. Mode 2 integration — progressive, independent → context-fed via URI-pull tools (user)
 
@@ -137,7 +137,7 @@ Roadmap intuition (the user's recurring "start simple, grow" posture), not a fix
 
 **Key mapping (possible false dilemma):** this lines up with the **two modes** — a **Participant** co-editing the docs we align *in* (no execution) → (ii)/(iii), level (a), no merge; a **worktree builder** that must execute → (i), level (b), via the established seam. So the mechanism may **follow whether the agent needs to execute**, rather than needing one global answer.
 
-**Open (decides it):** does the Participant ever need to *execute* (run/build/test), or only *edit*? If edit-only, (ii)/(iii) resolve it with no merge tension; the worktree/merge question then applies only to execute-capable (builder/Mode-2) agents. — *exploring*
+**Open (decides it):** does the Participant ever need to *execute* (run/build/test), or only *edit*? If edit-only, (ii)/(iii) resolve it with no merge tension; the worktree/merge question then applies only to execute-capable (builder/Mode-2) agents. **(→ resolved in N6: edit-only for v1, execute later — temporal rollout.)**
 
 ### N6. "It depends" — temporal rollout + a participant-vs-orchestration role axis (user)
 
