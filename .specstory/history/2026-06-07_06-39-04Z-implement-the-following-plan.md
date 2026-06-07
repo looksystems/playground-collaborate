@@ -2113,3 +2113,58 @@ _**Agent (claude-opus-4-8 2026-06-07 06:57:36Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:57:41Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit durability/storage findings
+
+`git add -A && git commit -q -m "research(collaborate/chat): durability + storage — chat/comments siblings, transport-vs-persistence split" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:58:18Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:58:27Z)**_
+
+Good — "durable, both agents and humans, server-first with optional git" gives me a lot. Let me synthesise the git part, because I think it's more interesting than it first looks.
+
+Chat has a cadence problem with git. Conversation is fast, chatty, and *feels* ephemeral in the moment; git is deliberate, durable, and commit-boundaried. Committing every message to git would be commit-spam and absurd. So "persist in git" almost certainly can't mean *wholesale mirror every message* — it more likely means **selective crystallisation**: promoting the *aligned outcome* out of the chatter and into the durable repo record.
+
+And that maps almost perfectly onto the Appleton thesis. The chat is *where alignment happens*; persisting-to-git is *how you capture the alignment result* so that when someone clones the repo, the decision trail that shaped the code travels with it. The chatter lives on the server (fast, cheap, searchable); the **decisions** earn their way into git. That's the same shape `document-editing` reached for content — debounced/boundaried commits, not per-keystroke — applied to conversation.
+
+It also rhymes with the comments open question you inherited: comments leaned toward *out-of-document store as the foundation, with an optional git path* — same server-primary, git-optional split.
+
+So my question, narrowing one notch:
+
+**When you say "option to persist in git" — is the mental model wholesale (the full conversation log gets mirrored into the repo, e.g. an orphan branch / sidecar, so the entire archive is portable) — or selective (only *promoted* things — a resolved decision, an accepted plan, a "this thread became a PR" — get written to git, while the raw chatter stays server-only)?**
+
+The reason it matters: wholesale-mirror pushes you toward chat being its *own* heavyweight datastore with a git-export pipeline, whereas selective-promotion makes chat a lightweight server surface whose *durable-and-portable* unit is the decision artefact — which leans hard on the "build thin, don't buy a chat backend" side of the ledger.
+
+---
+
+_**User (2026-06-07 07:00:44Z)**_
+
+i actually disagree: crystallisation is done via the docs/artefacts. persist in git does mean wholesale conversation. we need to capture intent and discussions and alignment. these are the valuable elements now. aim would be (a) archive them, (b) doe useful things with them eg. map, mine, analyse, query, etc
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:01:34Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:01:35Z)**_
+
+That's a real correction, and it changes the centre of gravity of this topic. Let me get it down accurately.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:02:00Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

@@ -58,3 +58,39 @@ Key takeaways:
 - **One primitive or two?** Is there a single messaging/annotation substrate under both chat and comments, or are they distinct systems that merely share a storage policy?
 
 ---
+
+## Reframe: the conversation corpus *is* the valuable artefact (archive wholesale, then mine)
+
+**User correction (this session) — supersedes my "selective crystallisation" hypothesis above:**
+- **Crystallisation happens via the docs/artefacts**, not via chat persistence. The plan doc / artefact / PR is where a decision becomes durable-and-named. That is a *separate* mechanism from chat persistence — don't conflate them.
+- **"Persist in git" means the WHOLESALE conversation** — the full log, not a promoted subset.
+- **Why:** *intent, discussions, and alignment are the valuable elements now.* In a world where code/implementation is cheap, the scarce, high-value signal is the **reasoning and the path to alignment** — not just the final decision. So the whole conversation earns archival, not just its conclusions.
+- **Aim is two-fold:** (a) **archive** the conversations wholesale; (b) **do useful things with them** — *map, mine, analyse, query,* etc.
+
+**This flips the earlier hypothesis.** Chat is not lightweight chatter discarded once a decision crystallises. The conversation is a **first-class corpus** — the project's intent/reasoning record — to be retained in full and then made *computable*. ("The conversation is the new source code.") This is Appleton's principle pushed all the way: intent and discussion are the assets.
+
+**What this implies architecturally:**
+
+1. **Wholesale durable archive** of all messages (humans + agents), server-primary, with **git as the wholesale persistence target** so the conversation record travels with the repo (portable, audit, co-located with the code it shaped). High potential volume → the *git shape* question gets sharper (periodic structured log? orphan-branch ref namespace? per-thread files as repo artefacts, consistent with the "everything is files in a worktree" stack direction?).
+
+2. **A conversation-intelligence layer** is now in scope — *map / mine / analyse / query*. This is not just storage; it's a structured, semantically-rich corpus needing more than a message table:
+   - **Query** — full-text + semantic/vector search over all discussion ("what did we decide about X / why?").
+   - **Map** — relationship/knowledge graph: who discussed what, which threads spawned which artefacts/PRs, decision lineage, agent vs human contribution.
+   - **Mine** — extract decisions, rationale, action items, unresolved threads, open intent.
+   - **Analyse** — alignment gaps, recurring tensions, where consensus did/didn't form.
+
+3. **Likely a hot/cold split** (to validate): **git = durable, portable source-of-truth** (cold archive, co-located with code) while a **server-side store + indexes** (vector/FTS/graph) is the *working* layer that powers realtime delivery and the map/mine/query capabilities (hot). The two sync. Git is a poor query engine for high-volume conversation, so "query git directly" is unlikely to be the real intent — needs confirming.
+
+4. **Feedback loop to agents (closes Appleton's principle 6).** A queryable conversation corpus is exactly what lets agents *"synthesise conversation history to proactively surface context/decisions."* The mining/index layer isn't only for humans (institutional memory, onboarding, decision archaeology) — it's **RAG context for the agents themselves**, so they act with full project intent. Conversation → archive → index/mine → agents query it → agents participate better. Direct tie to `ai-agents` and to any `knowledge-base` capability.
+
+**The technology question has therefore split in two:**
+- **(A) the realtime chat substrate** — transport + durable message store (the "is it Matrix/Rocket.Chat/Mattermost or build-thin?" question).
+- **(B) the conversation-intelligence layer** — archive→index→map/mine/query/analyse over the corpus, feeding both humans and agents. Arguably where the distinctive product value concentrates, and *not* something off-the-shelf chat backends provide.
+
+**Open questions (updated):**
+- **Git shape for a wholesale conversation log** — periodic structured commits, orphan-branch namespace, or per-thread files-as-artefacts? How is volume/commit-cadence bounded (echoes `document-editing`'s commit-boundary debate)?
+- **Hot/cold split** — is git the cold source-of-truth with a server index as the hot query/delivery layer? Or a different division?
+- **Primary consumer of the mining layer** — agents (RAG/context), humans (search/memory/archaeology), or co-equal? Shapes what map/mine/analyse optimises for.
+- **One primitive or two?** (carried) — is there a single messaging substrate under chat + comments?
+
+---
