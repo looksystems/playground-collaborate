@@ -321,11 +321,22 @@ Decomposing mode 3 into independent pieces, then offering viable cores. **The ir
 
 ---
 
-## Part C — Artefact generation (NOT yet researched — to cover)
+## Part C — Artefact generation (IN RESEARCH from 2026-06-07)
 
-Carried from the (fresh) `artefact-generation` topic; scope only, no findings yet.
+Carried from the (fresh) `artefact-generation` topic. Production of artefacts: **AI-driven generation/authoring from discussions, comments, and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact.** Distinct from `document-editing` (the editing/CRDT/git substrate that operates on artefacts once they exist) and `ai-agents` (the agent *runtime*). This is the production *act* — how a discussion thread or a prompt becomes a first-class artefact (markdown doc, diagram, or live HTML) that then enters the edit/version substrate.
 
-Production of artefacts: **AI-driven generation/authoring from discussions, comments, and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact.** Distinct from `document-editing` (the editing/CRDT/git substrate that operates on artefacts once they exist) and `ai-agents` (the agent *runtime*). This is the production *act* — how a discussion thread or a prompt becomes a first-class artefact (markdown doc, diagram, or live HTML) that then enters the edit/version substrate. **Open: templates/scaffolding model, generation triggers (@mention, command, inferred), and the generated-output → editable-artefact handoff.**
+### Opening seeds (user, 2026-06-07)
+
+**C1 — The generator is a dedicated/specialist artefact agent.** Not the general doc-participant or a generic orchestrator — a **specialist** whose job is producing & iterating artefacts. Maps onto `ai-agents` **N6 role axis** (participant/co-curate vs orchestrate/execute) and **N6's open** (one central orchestrator vs per-agent specialisation) — this is a concrete vote for **a specialised, per-capability agent**. Boundary with `ai-agents`: its **runtime/governance** is ai-agents' concern; **what it produces, from what, and how it's invoked** is Part C's. Pairs with the **per-artefact iteration line** already resolved in Part A (one writer per artefact = this specialist working that artefact).
+
+**C2 — Invocation: @mentions + on-artefact @comments.** Two surfaces, already half-built in Part A:
+- **`@mention`** in chat/discussion — textual invocation ("@artefact build me X / turn this thread into a doc").
+- **On-artefact @comments** — the **Tier B agent-direction pins** (click a rendered element → instruction). Part A already framed these as *"an alternative to @-mentioning the agent in the chat transcript"* — so the spatial pin **is** an invocation channel for this specialist. (Plus the latent third: **inferred** triggers — the system proposes generating from a discussion.)
+- So invocation spans **textual (@mention) + spatial (on-artefact pin) + possibly inferred** — all routing to the C1 specialist.
+
+**C3 — Templates / scaffolding are likely important** (ref [Thariq, "unreasonable effectiveness of HTML"](https://thariqs.github.io/html-effectiveness/)). The article lists **nine artefact categories** — exploration/planning, code-review, design, prototyping, illustrations/diagrams, decks, research/learning, reports, **custom-editing-interfaces** — and frames scaffolding as core (*"a handful of `<section>` tags and twenty lines of JS is a slide deck"*; *"the agent can build the scaffolding that makes a new topic navigable"*). So **templates = per-category scaffolds** that (a) raise output quality/consistency, (b) give the agent a known structure to fill, and (c) plausibly map to the type/mode detection (a "deck" template → live-HTML artefact; a "report" → markdown). Open: are templates **agent-internal** (prompt scaffolds the agent picks) or **first-class user-facing objects** (a gallery you instantiate), and are they **project-customisable**?
+
+**Open threads for Part C:** the C1 specialist's relationship to the other agent roles; the generated-output → **editable-committable-artefact handoff** (where does a fresh generation land — a new branch/worktree? straight into the room? as a proposed/pending artefact?); template model (internal vs first-class vs project-defined); and the **from-what** question (generate from a prompt / a discussion thread / a comment / an existing artefact).
 
 ---
 
