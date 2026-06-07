@@ -216,6 +216,32 @@ User: *"i'd expect artefacts would be sanitised."* Captured — confirms sanitis
 - **(b) arbitrary JS allowed, contained by isolation** — DOMPurify/CSP harden but do **not** strip the artefact's own JS; the sandbox + separate-origin + CSP carry the real weight (the Claude model). Full capability; leans entirely on the isolation stack being right.
 This choice **defines how capable a live artefact can be**, so it's foundational, not a detail.
 
+### RESOLVED: option (b) — arbitrary JS, contained by isolation; what "harden" actually means (user, 2026-06-07)
+
+User picked **(b)**: live HTML artefacts run **arbitrary JS**, contained by isolation. *"For now"* — revisitable, but it's the capable path consistent with "agent builds a working prototype."
+
+**Honest correction (my phrasing oversold DOMPurify).** "DOMPurify/CSP harden the structure" conflated two roles. Grounding in the content-security scratch's defence-in-depth, the precise split is:
+
+- **DOMPurify owns the *inert* artefacts** — markdown render, prose-embedded HTML, **standalone SVG** (via `<img>` or sanitised, `<foreignObject>` stripped), **Mermaid** (`securityLevel:'strict'` + re-sanitise its SVG *output*). For these, executing nothing is fine, so strip `<script>`/`on*`/`javascript:`/`data:` to a safe subset. **This is most of "artefacts are sanitised."**
+- **DOMPurify does NOT (and cannot) sanitise the live executing artefact** — you've chosen to run its JS; stripping it would kill it. So for the **mode-3 live artefact, DOMPurify is not the defence.** What hardens it is **constraining the blast radius of code you deliberately run**:
+  - **Sandbox flags** — `allow-scripts` *without* `allow-same-origin` (opaque origin, can't reach parent DOM/cookies); **omit** `allow-top-navigation` (can't redirect the parent), `allow-forms`/`allow-popups`/`allow-modals` unless wanted.
+  - **CSP on the frame — the load-bearing control here:** `connect-src` tight/`'none'` (**egress control — stops phone-home/exfil**, the crux of the F6 Claude breach); `img-src`/`style-src`/`font-src`/`default-src` to govern external resources (→ Q5); `object-src 'none'`, `base-uri 'none'`. Note: a self-contained artefact's *own* inline `<script>` must be allowed (nonce at render-prep, or `'unsafe-inline'` **acceptable *because* the frame is isolated/throwaway**) — CSP's job for a live artefact is **egress + resource + capability control, not script-stripping** (you already decided to run the script).
+  - **`Permissions-Policy`** — deny camera/mic/geolocation/**WebRTC** (the F6 CSP-bypassing exfil channel).
+  - **Separate origin** (grown into, per the mount driver) — throwaway origin with nothing to steal; the true boundary.
+
+**So:** "sanitised" (your expectation) = **DOMPurify on inert artefacts + the untrusted-HTML-into-trusted-shell paths** (comment text, agent chat output rendered in the app); **isolation** (sandbox + CSP-egress + Permissions-Policy + separate-origin) = the live executing artefact. Defence-in-depth, different layer carrying weight per artefact-nature — exactly Claude's model (DOMPurify *and* sandbox *and* CSP).
+
+### Folded from scratch (resolves review F7): the staged floor → grow-out layering
+
+The scratch proposed a concrete v1-vs-later split that wasn't in Part B. Carried up as the staged recommendation (still direction, not decision):
+
+- **Start simple (floor):** (1) markdown via no-raw-HTML pipeline (`markdown-it html:false` / `rehype-sanitize` run *last* / `react-markdown`) + URL-protocol allowlist; (2) DOMPurify (latest, allowlist, `RETURN_DOM_FRAGMENT`, **no post-processing**, avoid serialise→re-parse — mXSS root cause) on any HTML path; (3) Mermaid `strict` + re-sanitise output, standalone SVG via `<img>`; (4) strict CSP (nonce, **exclude `'self'`**, `object-src 'none'`, `nosniff`) on web + nonce-CSP in the VSCode webview; (5) **store raw, sanitise centrally at render**, one shared render-sanitiser module.
+- **Grow out (as untrusted-author/agent-proxy risk rises):** (6) move full-HTML artefacts into **sandboxed iframe on a separate origin** + postMessage bridge (= the mount-driver's grow target); (7) add **Trusted Types** + DOMPurify default policy (Chromium/Edge only); (8) Mermaid `sandbox` mode; (9) **pin + auto-update DOMPurify/Mermaid + CVE monitoring in CI** (review F8 — the CVE treadmill: DOMPurify CVE-2024-47875 CVSS 10; Mermaid baselines ≥10.9.6 / ≥11.15.0).
+
+**mXSS residual / why layers:** even correct DOMPurify has had bypasses (mXSS, namespace confusion) — CSP/sandbox/origin exist precisely to *contain sanitiser failure*. No single layer is trusted.
+
+> **Still open (carry):** what "harden the structure" means *operationally* for the live-artefact CSP — the **concrete v1 CSP directive set + sandbox-flag set** (esp. `connect-src` policy and whether inline scripts use nonce vs `'unsafe-inline'`-in-isolation) — the user flagged wanting to explore this. Candidate for a focused deep-dive when ready. Also still open: **render-surface enumeration** (review F6 — every surface must sanitise: web, VSCode webview, exports, API consumers reading git), and **author-trust-tier render policy** (review F5 / Q9).
+
 ---
 
 ## Part C — Artefact generation (NOT yet researched — to cover)
@@ -246,9 +272,14 @@ Production of artefacts: **AI-driven generation/authoring from discussions, comm
 6. Can **rich-text and code surfaces coexist** for one artefact (markdown with embedded live-HTML blocks)?
 
 **Content security:**
-7. Sanitise-on-render vs on-store — confirm the boundary relative to CRDT and git commit.
-8. The concrete stack — DOMPurify + CSP + sandboxed-srcdoc-iframe + Trusted Types + Mermaid `securityLevel` — and which layers are v1.
-9. How does the trust tier of the author (human / agent / proxy) change the rendering/sanitisation policy?
+7. ~~Sanitise-on-render vs on-store~~ **Resolved:** sanitise **on render** (store raw — git fidelity, sanitiser evolution, multi-surface). Plus resolved: **isolation vs sanitisation split by artefact-nature** — DOMPurify owns inert artefacts; live JS artefacts contained by sandbox+CSP-egress+separate-origin (option (b)).
+8. ~~The concrete stack — which layers are v1~~ **Resolved as staged floor→grow-out** (folded from scratch, review F7): floor = markdown-no-raw-HTML + DOMPurify + Mermaid-strict + strict-CSP + store-raw/render-sanitise; grow = separate-origin-iframe + Trusted Types + Mermaid-sandbox + CVE-pinning. **Residual:** the *concrete CSP directive + sandbox-flag set* for the live-artefact frame (user wants to explore; deep-dive candidate).
+9. How does the trust tier of the author (human / agent / proxy) change the rendering/sanitisation policy? **(still open — review F5; inputs now exist in `document-editing` RBAC + `ai-agents` H6 agent tiers; uniform-strict vs differentiated render path undecided.)**
+
+**Newly surfaced (from review / deep-dive, 2026-06-07):**
+10. **Render-surface enumeration** (review F6) — sanitise-on-render only holds if *every* surface enforces it: web DOM, VSCode webview, exports/PDF, email, API consumers reading git. A missed surface is a hole; centralise the render-sanitiser.
+11. **VSCode webview as a second render surface** (review F4) — its own CSP/nonce/`asWebviewUri`/`localResourceRoots`; does mode-3 (iframe-in-webview) + the postMessage bridge even survive that nesting? Shared sanitiser package across browser + extension?
+12. **Concrete live-artefact CSP/sandbox spec** (deep-dive-002 open) — `connect-src` egress policy, nonce vs `'unsafe-inline'`-in-isolation, Permissions-Policy (WebRTC), token-stamping render-prep ownership.
 
 **Generation (un-researched):**
 10. Generation triggers and the templates/scaffolding model.
