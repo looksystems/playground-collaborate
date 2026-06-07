@@ -54,7 +54,39 @@ The user chose the *richer* path, not the cheap one: comments **pin to a DOM ele
 
 **Divergence from prose comments (flag for discussion):** `document-editing` comments **live-follow** the text (fuzzy anchors re-resolve against the shifting CRDT). Mode-3 comments are **version-pinned** (snapshot semantics) instead. Two different comment models in one product — intended (artefacts are versioned renders; prose is live text), but worth stating explicitly so the comment subsystem isn't assumed uniform.
 
-**Open:** what counts as a "version" for pinning — a **committed/saved version** (reproducible, the natural unit; pairs with `versioning-and-git`'s configurable explicit-save + debounced-idle commit boundary) vs a transient render snapshot (you can't pin to every continuous re-render). Strong lean: **pin to saved/committed versions**, the only reproducible unit. *(→ probing next.)*
+**Open:** what counts as a "version" for pinning — a **committed/saved version** (reproducible, the natural unit; pairs with `versioning-and-git`'s configurable explicit-save + debounced-idle commit boundary) vs a transient render snapshot (you can't pin to every continuous re-render). Strong lean: **pin to saved/committed versions**, the only reproducible unit.
+
+### Mode-3 commenting splits into TWO mechanisms by purpose (user, 2026-06-07)
+
+The user reframed: mode-3 "commenting" is **not one feature** — it's two, distinguished by *who consumes the comment*. This dissolves the re-render fragility concern by scoping it to the use case where ephemerality is *correct*.
+
+**Mechanism 1 — DOM-pinned agent direction (ephemeral, per-version).**
+- Pin a **rendered DOM element** → becomes an **instruction/context for the agent** that generates the artefact. HTML artefacts are agent-generated, so a pin is "agent: *this* element, do X."
+- Explicitly an **alternative to @-mentioning the agent in the chat transcript** — a *spatial* invocation surface for the agent instead of a textual one. (Ties to `ai-agents` H5 invocation model: `@mention` vs chat stream → now also "spatial pin on the rendered element.")
+- **"New version requires fresh comments"** — the agent acts on the pin → regenerates the artefact → new version → the old DOM pins are stale and are **not** forward-ported. This is *correct*, not a limitation: these comments are single-use direction the agent consumes. **The (DOM element, version) anchor's fragility is a non-issue here** — they're *meant* to live for exactly one version.
+
+**Mechanism 2 — chat-based collaborative pins (saved, flow to others).**
+- Users place pins **similar to Tiptap comments**, which **flow to other users** and are **saved/persisted**.
+- This is the human↔human collaboration layer — durable discussion attached to the artefact. *"Similar to Tiptap comments"* refers to the **flow/persistence/collaborative behaviour** (shared, saved, threads, flow to others), **not** to the artefact being an editable rich-text doc (see crucial clarification below).
+
+### Crucial: HTML artefacts are NOT hand-edited — change = agent iteration (user, 2026-06-07)
+
+**Correction to any implication above that mode-3 reuses an "editable Tiptap doc."** An HTML artefact is **not "editable" in the Tiptap sense** — you do not hand-edit it as a rich document. Its **only change mechanism is the agent iterating to a new version**; the comments (both mechanisms) are the **input that drives that iteration**.
+
+- The artefact's lifecycle *is* the generation loop: **generate → comment (pin / chat) → agent regenerates → new version.** "Editing an HTML artefact" = directing a regeneration, not typing into it.
+- Direct hand-editing of the underlying HTML/CSS/JS source is what **mode 2 (CodeMirror)** is for — the human-as-coder escape hatch. **Mode 3** is the comment-driven, agent-mediated surface. So modes 2 and 3 are *two relationships to the same artefact*: hand-edit the source (2) vs direct the agent against the render (3). *(Relationship to confirm: is mode 2 always available as the manual escape hatch for an HTML artefact?)*
+- This makes mode-3 **fundamentally a Part-C (generation) surface**, not a Part-A editing surface. The "edit" of an HTML artefact is a regeneration; the comment mechanisms are the agent's invocation/feedback channel. The whole of mode 3 leans on the artefact-generation loop being real.
+
+**Consequence for the comment model:** the divergence from prose comments is even sharper than first stated. Prose/markdown (modes 1) = **live human co-editing**, comments live-follow text. HTML artefact (mode 3) = **no human co-editing at all**, comments are agent-iteration feedback against versioned renders. The two comment systems aren't just "two anchoring strategies" — they serve **two entirely different authoring models** (human-typed text vs agent-generated artefact).
+
+**Why this is the clean resolution:**
+- The earlier "two different comment models in one product" worry is **by design**, split on purpose: **ephemeral agent-direction** (DOM/version-pinned, single-version) vs **durable human-collaboration** (Tiptap-style, saved, flowing). Not an inconsistency — two jobs.
+- The hard DOM-anchoring/reproducible-render problem is confined to Mechanism 1, where "doesn't survive a re-render" is the *intended* behaviour. The robust live-following machinery (Mechanism 2) reuses solved prose-comment tech.
+- **Bridges A → C:** Mechanism 1 is an *invocation surface for the generating agent* — so mode-3 commenting is partly a Part-C (generation) concern. The pin→agent→regenerate→new-version loop is the artefact-generation edit cycle.
+
+**Residual to confirm (probing next):**
+- Does "fresh comments on new version" apply **only** to Mechanism 1 (agent pins), with Mechanism 2 (chat pins) persisting across versions as saved/flowing? (Strong lean: yes — "the latter would be saved.")
+- What does a **Mechanism-2 pin anchor to** — a source/text range (true Tiptap model, live-follows edits) or a spatial region on the rendered view (needs its own anchoring story)? "Similar to Tiptap comments" leans source/text-range.
 
 ### Supporting a live HTML artefact
 
