@@ -125,7 +125,7 @@ The commit boundary isn't a single policy — there are **two distinct boundarie
 - **Composes with "always on branches, never main" (H3):** (a) accumulates on the branch worktree; (b) publishes the branch; PR→main is the most purposeful, human-gated boundary of all.
 - **Corroboration:** GitDoc (lostintangent) independently validates the (a)-side stance — debounced, error-gated, coarse auto-commit-on-save, never per-keystroke (deep-dive F6).
 
-**Open at (b):** does the push *squash* the noisy (a) history into a clean semantic commit, or *preserve* the fine-grained trail on the remote? Ties directly to retention/GC (decision #4). — *in flight*
+**Open at (b):** does the push *squash* the noisy (a) history into a clean semantic commit, or *preserve* the fine-grained trail on the remote? Ties directly to retention/GC (decision #4). — **resolved by R3** (squash / preserve / reorganise, configurable).
 
 ### R3. Squash / preserve / reorganise at push (b) — configurable, three modes (user)
 
@@ -138,7 +138,7 @@ Resolves R2's open sub-question. Not a binary — a **third, curation mode**:
 **Why reorganise is the interesting default:**
 - **It rescues attribution (closes review F5).** Blind squash destroys the per-diff `Co-authored-by` trail; reorganising re-slices from the underlying accepted-diff record, so each logical slice carries its *own* correct co-author trailers. Attribution survives because you slice from the fine-grained truth rather than flattening it.
 - **The slicer is an agent job under R1.** "Group these 40 autosaves into 4 logical commits with messages" fits the propose-approve flow exactly: agent proposes the slicing, human accepts/adjusts. AI-assisted commit curation.
-- **Hard dependency → retention:** reorganising requires the fine-grained (a)-trail *with per-diff authorship* to exist at publish time. So the raw trail is load-bearing at least up to (b). What survives *after* publish is the open retention/GC question (decision #4). — *in flight*
+- **Hard dependency → retention:** reorganising requires the fine-grained (a)-trail *with per-diff authorship* to exist at publish time. So the raw trail is load-bearing at least up to (b). What survives *after* publish — **resolved by R6/R9/R10**: a changeset-level attributed record always exists locally via the continuous (a) checkpoints; archiving preserves that floor by default, only the per-op layer decays.
 
 ### R4. Attribution model — graceful degradation across tiers; git = accountability, not authorship (user)
 
@@ -150,7 +150,7 @@ Attribution is genuinely harder in multiplayer, and git's single-author model is
 
 **The key move: separate accountability from authorship.** A git commit from a multiplayer session names the **accountable session owner** as author/committer, with participants (humans + agents) as `Co-authored-by:` trailers; the faithful who-did-what stays in the CRDT layer, which can actually express it. More honest *and* more useful than a fabricated single author.
 
-**Closes review F4 (autonomous / no-human-approver attribution).** F4 flagged that R1's "human approves → human authors" collapses under accept-all / headless agent runs. R4 answers it: **the session owner is accountable regardless of moment-to-moment approval** — an autonomous agent session rolls up to whoever owns the session. (Open convergence check: is the session owner always a human, i.e. does accountability always roll up to a person? — *in flight*.)
+**Closes review F4 (autonomous / no-human-approver attribution).** F4 flagged that R1's "human approves → human authors" collapses under accept-all / headless agent runs. R4 answers it: **the session owner is accountable regardless of moment-to-moment approval** — an autonomous agent session rolls up to whoever owns the session. (Convergence check **resolved (R5, user-agreed):** yes — the session owner is always the **responsible human**; an agent can't be accountable, so an agent-looking session rolls up to the human who launched it.)
 
 **Implication for retention (decision #4):** if the CRDT layer is the *system of record for authorship*, GC-ing it loses faithful attribution forever. There may be a reason to retain a serialized attribution log even after the live CRDT state is collected. — *feeds #4*.
 
@@ -288,6 +288,3 @@ The seven agenda decisions are resolved or correctly parked (H1–H4, R1–R8, d
 - **Q4 (review F1) — error-gating validity oracle.** R2(a)'s error-gated checkpoints need a concrete "structurally broken" definition per artefact type. Markdown is permissive (rarely "invalid"), so the oracle mostly bites for **Mermaid / HTML / code** (parseable → checkpoint; unparseable → skip). Define per type in spec. **Durability-window concern resolved (review-002 F5, user-agreed):** error-gating **defers git-readability, never durability** — CRDT persistence operates at the op/update level independent of artefact validity, so the live state is saved op-by-op even while unparseable; error-gating only blocks writing a *broken checkpoint to git*, with CRDT persistence carrying durability across the gap. The two layers cover each other; nothing is at risk. (Only the *oracle definition per type* remains a spec detail.)
 - **Q5 (R6 thresholds) — retention tier triggers.** What age / archival event flips hot→warm→cold, and automatic-policy vs user-choice at archival (likely both: system default + user override, mirroring `chat`'s disposition fork).
 
----
-
-{Content follows}
