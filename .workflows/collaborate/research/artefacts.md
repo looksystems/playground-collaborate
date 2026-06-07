@@ -253,6 +253,28 @@ The user reaffirmed **v1 uses the less-strict `srcdoc` mount** (grow into separa
 
 So a focused CSP/sandbox deep-dive, if run, should target the **srcdoc recipe specifically** — meta-CSP injection + `sandbox` flags + iframe `allow` — not just the cleaner separate-origin header model.
 
+### v1 scope resolutions — interactivity, custom-editing, embedding, external resources (user, 2026-06-07)
+
+Four open questions closed together; they bound what a v1 live artefact *is*.
+
+- **Q3 — interactivity: a single HTML artefact, static OR interactive (both allowed).** v1 live artefact = **one self-contained HTML file** (single-file, not a multi-file project); it may be purely static *or* run JS — interactivity is **in v1** (consistent with content-security option (b)). The "single self-contained file" shape is the **Claude-artifact model** and pairs exactly with Q5 (self-contained) and the `(version, DOM)` snapshot anchoring.
+
+- **Q4 — custom editing interfaces (artefact writes back to workspace data): LOVED, but DEFERRED (document as future enhancement).** Thariq's spiciest category — a rendered artefact that *is itself an editor*, writing back into workspace data → **artefact ↔ workspace-data binding**. User is keen but explicitly defers it. When picked up it needs: a **data-binding model** (how the artefact reads/writes workspace state across the sandbox boundary — extends the postMessage bridge from "comment tokens" to "data ops"), and a **permission model** (an untrusted artefact mutating real workspace data is a much bigger trust grant than rendering). Out of v1 scope; recorded so it isn't lost.
+
+- **Q6 — markdown embedding a live-HTML block (mode-1 + mode-3 in one artefact): DEFERRED, and when done, embeds are STATIC HTML only.** User: would be good to embed, future enhancement. Key simplification: **embedded HTML in a markdown doc would be static-only — no executing JS inside a prose document.** This deliberately **avoids putting an executing sandbox *inside* a rich-text doc** (the hard mode-1+mode-3 fusion); a static embed is just sanitised HTML (DOMPurify path), not a live sandboxed frame. Document + defer.
+
+- **Q5 — external resources: simple start + a vetted allowed-list (allowlist is in the FLOOR, not just grow-out).** User chose self-contained **plus** a curated allowlist from v1 (refines my self-contained-only lean). So the v1 live artefact is **self-contained by default but may load from a vetted CDN/origin allowlist** (libraries, fonts) via CSP `script-src`/`style-src`/`font-src`/`connect-src` allowlists — roughly the **Claude model** (restricted CDN + restricted fetch). **Anchoring still holds** despite changeable allowlisted content because highlighting renders against the **stored snapshot** (not a re-execution).
+
+  **Future-enhancement options for external resources (document + defer; user-requested capture):**
+  1. **Expand / configurable allowlist** — grow the vetted origin set over time; optionally **per-project allowlist** the project declares (with review/approval) rather than one global list.
+  2. **Subresource Integrity (SRI)** on allowlisted CDN scripts — pin content hashes so a *compromised* allowlisted CDN can't silently swap code (mitigates both the supply-chain hole and the non-reproducibility of changeable CDN content).
+  3. **Snapshot/proxy external deps into the version at commit time** — fetch-and-store allowlisted resources so the stored artefact is **self-contained-at-rest**; restores full render reproducibility *and* removes runtime egress (ties to `versioning-and-git`; elegant but storage cost).
+  4. **Open egress, trust-tier-gated** (Q9) — broader `connect-src`/data-fetch for **first-party/human-authored** artefacts vs tighter for **proxy-agent-authored** ones; the deliberate "real app that calls APIs" capability, gated by author trust.
+  5. **Controlled fetch to the product's own workspace API** — a scoped `connect-src` to first-party endpoints (the on-ramp to Q4 custom-editing-interfaces, where the artefact reads/writes workspace data).
+  Each trades capability for egress/supply-chain risk and reproducibility; all are post-v1, surfaced for the spec/discussion phase.
+
+**Net v1 artefact definition:** a **single self-contained HTML file, static or interactive, may pull from a vetted external allowlist, rendered in a sandboxed srcdoc frame** (→ separate-origin later), commented via `(version, DOM)` snapshot anchoring. Custom-editing-interfaces and markdown-embedded-live-HTML are **deferred future enhancements**; embedded HTML (when added) is static-only.
+
 ---
 
 ## Part C — Artefact generation (NOT yet researched — to cover)
@@ -277,10 +299,10 @@ Production of artefacts: **AI-driven generation/authoring from discussions, comm
 **Types & modes:**
 1. ~~How are **modes** modelled — explicit toggle, inferred from type, or per-project default? Can a project mix modes?~~ **Resolved (2026-06-07):** three modes (markdown/Tiptap, code/CodeMirror, html-artefact/custom-with-commenting); **inferred from type, user-overridable**; `type → {default, allowed modes}`, no heavyweight mode object. Residual sub-questions: ~~(a) mode-3 comment anchoring — source vs rendered-DOM~~ **resolved → `(DOM element, version)` pair mapped to source** (creates reproducible-render + cross-sandbox-bridge requirements; see Part A); (b) override freeform vs per-type allowed set; (c) what counts as a pinnable "version" — lean: committed/saved versions.
 2. ~~**Type detection** — extension, content sniffing, or explicit declaration?~~ **Resolved (2026-06-07):** declared-on-generation (agent knows what it made), extension-on-import (`.ext`, no content-sniffing in v1), Q1 override as backstop for the ambiguous `.html` case.
-3. How far does **live-artefact interactivity** go in v1 — view-only render, or fully interactive?
-4. **"Custom editing interfaces"** (artefact writes back to workspace data) — in scope? data-binding/permission model?
-5. **External resources** in artefacts — allowed, under what sandbox/CSP policy?
-6. Can **rich-text and code surfaces coexist** for one artefact (markdown with embedded live-HTML blocks)?
+3. ~~How far does **live-artefact interactivity** go in v1~~ **Resolved:** single self-contained HTML file, **static OR interactive** (JS) both in v1.
+4. ~~**"Custom editing interfaces"** (artefact writes back to workspace data)~~ **Deferred (future enhancement)** — loved; needs data-binding + permission model when picked up. Documented in Part A.
+5. ~~**External resources** in artefacts~~ **Resolved:** self-contained + **vetted allowlist in the v1 floor** (Claude model); future options (configurable/per-project allowlist, SRI, snapshot-deps-into-version, trust-tier-gated open egress, workspace-API fetch) documented + deferred.
+6. ~~Can **rich-text and code surfaces coexist** (markdown with embedded live-HTML)?~~ **Deferred (future enhancement)** — embeds would be **static HTML only** (no executing sandbox inside a prose doc). Documented in Part A.
 
 **Content security:**
 7. ~~Sanitise-on-render vs on-store~~ **Resolved:** sanitise **on render** (store raw — git fidelity, sanitiser evolution, multi-surface). Plus resolved: **isolation vs sanitisation split by artefact-nature** — DOMPurify owns inert artefacts; live JS artefacts contained by sandbox+CSP-egress+separate-origin (option (b)).
