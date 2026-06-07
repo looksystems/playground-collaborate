@@ -118,6 +118,26 @@ User's intended evolution (flagging this as a **sequencing decision** emerging �
 
 > Mirrors the `document-editing` research's "start-simple but design the surface in" posture. Convergence noted — the *sequencing* is decision territory for later phases; research's job here is to confirm the flat foundation doesn't block the structured future (it doesn't, given persist-rich).
 
+### The unifying object: channel = room = session = branch/worktree (user, this session) — *major convergence*
+
+User resolved the conversation-structure question by **collapsing the options rather than choosing between them** — "these aren't mutually exclusive." The model:
+
+- **Open a channel/room/session — which *is* a branch/worktree.** One primitive, four names for the same thing.
+- **Invite participants, or they join** (humans + agents).
+- Inside it, you **work with the agent and/or yourself on the artefacts** — docs, code, etc. for the project.
+- **The chat channel/room/session is persisted.**
+
+**This is the ACE "session" object realized on this stack's worktrees instead of ACE's microVMs** (deep-dive-002 F9: ACE session = chat channel ⊗ microVM ⊗ git branch; here = chat channel ⊗ **worktree** ⊗ git branch). And it **unifies with the `document-editing` research's own revision** — that research already concluded *"room = project/branch worktree"* (the per-file-room concern was superseded by the whole-branch-worktree room). So:
+
+> **One room = { a git branch/worktree } + { the Yjs doc(s) for its artefacts } + { the chat conversation } + { the participants: humans + agents } + { presence/awareness }.**
+
+The chat conversation is **not a separate surface bolted beside the editor** — it's *another facet of the same room* the editing collaboration already happens in. The Yjs/Hocuspocus room that document-editing keys to `project/branch` is the **same** room the chat lives in. This is a strong simplifier: chat reuses the exact realtime/room/presence/RBAC scaffolding already specced for editing — no parallel structure.
+
+**Implications & threads this opens:**
+- **@-mention = bring an agent into the session/room.** The mention is how a participant (agent) joins the room — directly ties the @-mention entry point to the "invite participants / they join" mechanic. Routing the mention = adding the agent as a room participant. → ties to `ai-agents`, `access-control`.
+- **Access = room membership.** "Invite or join" is the RBAC surface (who can be in the room) — chat access *is* worktree/branch access. → `access-control`.
+- **Lifecycle: what happens to the conversation when the branch merges/closes?** The room is branch-scoped; the persisted conversation should travel with the branch (archive). Candidate (consistent with "everything is files in a worktree"): the conversation persists **as files in the worktree**, so when the PR merges, the conversation history merges with it — the alignment trail lands in the repo alongside the code it shaped. → `versioning-and-git`. Open: is there *also* a project-level ambient channel not tied to any branch (Slack-style watercooler), or is every conversation work/branch-scoped?
+
 ### Reframe: components, not systems — rich UX over a build-thin backend (user, this session)
 
 User's pivot off the backend build-vs-buy: *"perhaps we're looking at the wrong level? What chat **components** (rather than systems) could we reuse — what gives us a rich UX even if the backend is Hocuspocus?"*

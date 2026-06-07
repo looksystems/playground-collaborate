@@ -4920,3 +4920,1353 @@ _**Agent (claude-opus-4-8 2026-06-07 07:19:47Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:19:52Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit component-level reframe
+
+`git add -A && git commit -q -m "research(collaborate/chat): reframe to component-level reuse — headless chat UI kits, Tiptap composer/mention reuse, Novu inbox" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:19:59Z)**_
+
+The reframe is captured, and it's well-defined enough to investigate properly rather than me guessing at library names from memory.
+
+· · · · · · · · · · · ·
+The **chat UX component landscape** — backend-agnostic/headless chat UI kits (and which are secretly backend-coupled), message-composer reuse via Tiptap + its mention extension, a reusable notifications/inbox/read-state component (Novu and alternatives), virtualised message lists, reactions, and presence wired to Yjs Awareness — each judged on licence and "works with a build-thin Hocuspocus backend" fit. Want me to spin up a background deep-dive on it while we keep going?
+
+- **`y`/`yes`** — Dispatch the component-landscape deep-dive
+- **`n`/`no`** — Skip, we'll cover it in conversation
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 07:20:07Z)**_
+
+y
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:20:10Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:20:40Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="Agent"><details>
+<summary>Tool use: **Agent**</summary>
+Deep dive chat UX components
+
+```text
+Async agent launched successfully.
+agentId: ae34cfbf4695faf26 (internal ID - do not mention to user. Use SendMessage with to: 'ae34cfbf4695faf26' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using. Work on non-overlapping tasks, or briefly tell the user what you launched and end your response.
+output_file: /private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/ae34cfbf4695faf26.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+```
+</details></tool-use>
+
+_**Agent - sidechain (2026-06-07 07:20:40Z)**_
+
+You are a background deep-dive research agent for the "collaborate" epic, topic "chat". You have NO conversation history — this brief is self-contained. Investigate using web search + source/docs review, then write findings to the output file.
+
+## Output file
+`.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md`
+
+Begin the file with EXACTLY this frontmatter (note: include `surfaced:` and `announced:` keys — do not omit them), then findings below it:
+
+---
+type: deep-dive
+status: pending
+created: 2026-06-07
+set: 003
+thread: ux-components
+findings: []
+surfaced: []
+announced: false
+---
+
+Populate `findings:` with stable IDs (F1, F2, ...) — each as a `- id:` / `label:` pair — and write each finding in detail in the body. For every claim about a library/product, cite a source URL and state its licence. Flag anything unverified.
+
+## Context — the stack and the settled decisions
+Self-hosted, build-not-buy collaborative product; humans AND AI agents co-work. Established stack: **Yjs CRDT over self-hosted Hocuspocus** (MIT) for realtime + presence (Yjs Awareness); **Postgres**; **app-owned per-project RBAC**; **server-managed git worktrees**; and the document-editing surface already uses **Tiptap / ProseMirror** (rich text) + **CodeMirror** (code). A prior deep-dive concluded the chat **backend** should be **build-thin on the existing Hocuspocus + Postgres layer** (the full chat backends — Matrix/Synapse, Rocket.Chat, Mattermost — carry AGPL + a parallel identity model that fights app-owned RBAC). Chat is the alignment layer + the @-mention entry point for agents; conversations are durable (server hot store + git cold archive).
+
+## The question this deep-dive answers
+Given a build-thin backend, **what reusable UI/UX components give a rich, Slack-grade chat experience WITHOUT coupling to a vendor backend** — and what can be reused from pieces already in the stack (Tiptap, Yjs Awareness)? "Components, not systems."
+
+## What to investigate
+
+### 1. Headless / backend-agnostic chat UI kits (the core question)
+Survey React (primary; the stack is React/Tiptap) chat UI component libraries and classify each as **backend-agnostic (BYO backend — GOOD)** vs **secretly backend-coupled (tied to a vendor's chat cloud — TRAP)**. For each: licence, maintenance/health, what it provides (message list, threads, reactions, typing, read receipts), and how hard to wire to a custom WebSocket/Yjs backend. Candidates to investigate (not exhaustive — find others):
+- `@chatscope/chat-ui-kit-react` (MIT, presentational) 
+- `react-chat-elements` (MIT)
+- shadcn/ui chat blocks / shadcn-chat community components
+- `assistant-ui` (React) — note: AI-chat-oriented; assess whether it suits multi-human+multi-agent chat or only single-assistant
+- Vercel AI SDK UI (`useChat`) — assess same single-assistant limitation
+- Stream Chat React SDK, Sendbird UIKit, CometChat UIKit — confirm these are **backend-coupled** (the trap) and say so explicitly
+- Liveblocks Comments/Thread UI primitives — note managed-backend coupling + per-room pricing
+Give a crisp GOOD-vs-TRAP table and a short list of the genuinely backend-agnostic, healthily-maintained, permissively-licensed options.
+
+### 2. Message composer reuse via Tiptap (the @-mention entry point)
+The stack already runs Tiptap/ProseMirror. Investigate using it AS the chat composer:
+- `@tiptap/extension-mention` for @-mentions (the topic's defining feature) — how suggestion/autocomplete works, custom render, distinguishing @human vs @agent mentions ([tiptap.dev docs](https://tiptap.dev/docs/editor/extensions/nodes/mention)).
+- Slash-command menus, rich formatting, paste handling for a *message composer* (vs a document). Any prior art for "Tiptap as a chat input" (e.g. how Slack-like editors are built on ProseMirror).
+- Tradeoffs of reusing the heavy doc editor for a lightweight message box.
+
+### 3. Notifications / inbox / read-state (the biggest "must-build")
+This was flagged as the hardest build-thin gap. Investigate reusable components:
+- **Novu** — open-source notification infra, self-hostable, React **Inbox** component; licence, self-host story, whether the Inbox UI works against self-hosted Novu ([novu.co](https://novu.co/)).
+- **Knock** — managed (note as buy/coupled).
+- Read-state / unread-counts patterns: where they live (Yjs awareness vs Postgres vs a channel server). Any open-source component.
+
+### 4. Supporting pieces (brief)
+- **Virtualised message list**: react-virtuoso vs TanStack Virtual for long/reverse-scroll chat logs; which handles chat (bottom-anchored, prepend-on-scroll-up) well.
+- **Reactions**: emoji-mart (licence) or similar.
+- **Presence/typing**: confirm these reuse Yjs **Awareness** (already in stack) rather than needing a new mechanism.
+
+### 5. Bonus (brief)
+Any open-source "Slack-like UI over a custom realtime backend" reference projects worth studying. Don't go deep.
+
+## Boundaries
+- IN: UI/UX components, licences, backend-agnosticism, fit-with-stack (React/Tiptap/Yjs/Hocuspocus), reuse of existing pieces, build-vs-reuse tradeoffs, citations.
+- OUT: making decisions (surface tradeoffs, don't pick); the backend choice (settled = build-thin); the conversation-intelligence/mining layer (covered by deep-dive-002); RBAC mechanics; @-mention *routing/dispatch* mechanics (only the mention-INPUT component is in scope, not how the mention reaches an agent).
+
+## Background file
+`.workflows/collaborate/research/chat.md`
+
+Return a brief final message: STATUS / THREAD / FINDINGS_COUNT / SUMMARY (1-2 sentences).
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:20:42Z)**_
+
+I'll start by reading the background file, then investigate the chat UI component landscape.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:20:43Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/chat.md`
+
+```text
+1	# Research: Chat
+2	
+3	Research into the multi-user, Slack-style chat layer over the collaborate workspace — the conversation surface tying discussion to artefacts, comments, and agent activity, and the entry point for @-mentioning AI agents. Focus: what chat options/technologies fit the established stack direction.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** After concluding `document-editing` research, the user wants to research the chat layer — the multi-user, Slack-style conversation layer over the workspace and the entry point for @-mentioning AI agents. The driving question: what chat options/technologies are out there that would work well with the established stack direction?
+9	- **Already established (from `document-editing` research):** a strong architectural direction — a self-hosted, CRDT/Yjs-based (or possibly prosemirror-collab) editing substrate over **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges), per-project app-owned RBAC, humans + agents co-editing, and a **build-not-buy** posture.
+10	- **Starting point:** Technical feasibility and general direction — explore self-hostable/open-source chat backends and realtime infrastructure, build-vs-buy options, how chat ties to artefacts + comments + agents (the @-mention entry point), and how a chat layer composes with the existing realtime/presence layer (Yjs/Hocuspocus or equivalent), per-project RBAC, and the git-backed worktree model.
+11	- **Constraints:** Should fit the established stack — self-hosted, open-source-leaning, build-not-buy posture, composes with Yjs/Hocuspocus realtime + presence, per-project RBAC, git-backed worktrees.
+12	
+13	---
+14	
+15	## Framing: chat is the *collaborative alignment layer*, not standalone team chat
+16	
+17	The user's anchor (opening exchange): chat here is **"a collaborative layer between all participants"** — explicitly inspired by **Maggie Appleton's "Zero Alignment"** essay and **GitHub Next's ACE** project. This is a material reframe away from "add a Slack clone."
+18	
+19	**Maggie Appleton — "One Developer, Two Dozen Agents, Zero Alignment"** ([maggieappleton.com/zero-alignment](https://maggieappleton.com/zero-alignment)):
+20	- Thesis: the "one dev commanding two dozen agents in parallel" vision is *misaligned scaling* — "nine women make a baby in one month" logic. Individual throughput doesn't solve inherently **collaborative** problems.
+21	- The bottleneck has shifted: code generation is now fast/cheap; the hard question is no longer *how to build it* but **"should we build it"** — i.e. team consensus on direction *before* implementation.
+22	- "Zero alignment" = the absence of team agreement on *what* to build. When implementation gets cheap, teams skip planning and lose the early alignment checkpoints; PRs/issues become **dumping grounds for alignment failures** rather than collaboration artefacts.
+23	- Existing tools (GitHub, Slack, Jira) weren't built for agentic workflows — they funnel massive agent output into outdated primitives.
+24	
+25	**Design principles ACE embodies (per the essay):**
+26	1. **Shared context** — multiplayer workspace, real-time visibility into prompts, previews, and team discussion.
+27	2. **Just-in-time planning** — collaborative *plan documents* edited simultaneously *before* agents execute.
+28	3. **Continuous alignment** — planning and building are cyclical, not sequential.
+29	4. **Accessible interfaces** — Slack-like chat lets designers, PMs, devs participate *equally*.
+30	5. **Persistent environment** — cloud-backed microVMs preserve state across team members.
+31	6. **Rich intelligence** — agents synthesise conversation history to proactively surface context/decisions.
+32	
+33	**GitHub Next ACE** ([ace.githubnext.com](https://ace.githubnext.com/), [githubnext.com talk](https://githubnext.com/talks/one-developer-two-dozen-agents-zero-alignment/)): a realtime, multiplayer **coding-agent workspace** — "like Slack, GitHub, and Claude/Copilot had a baby." You work with agents *and* coworkers in the same space: shared chats, shared context, shared cloud computers. Features: Slack-like chat + **shared terminal** for all session participants + **live preview** for the whole team + real-time multiplayer code editing (when manual intervention needed) + direct PR creation with **bidirectional links** between ACE sessions and GitHub. Frames existing coding agents as *single-player* tools that cause "coordination debt" and misaligned output. (~technical-preview stage; native macOS app.)
+34	
+35	**Implication for our `chat` topic:** chat is not a side conversation surface — it's the **coordination / alignment substrate** of the whole workspace, the medium where humans + agents converge on *what to build* and steer *while building*. It sits adjacent to (and overlaps) the planning, document-editing, and ai-agents topics rather than being a self-contained feature. The @-mention isn't a bolt-on; the conversation *is* the control plane.
+36	
+37	> **Open tension to explore:** how much of this is "chat" vs "the workspace itself"? ACE fuses chat + terminal + preview + editor + PR into one session object. Our research needs to find the seam: what part is genuinely the *chat/conversation* layer (the thing this topic owns) vs what belongs to ai-agents / document-editing / planning.
+38	
+39	---
+40	
+41	## Durability & storage — chat and comments are siblings
+42	
+43	**User (this session):** conversations should be **durable**, with **both agents and humans** as first-class participants. *Where* they're stored is an open question — **likely server-side, with an option to persist in git**. **"Ditto comments"** — comments follow the same storage model.
+44	
+45	Key takeaways:
+46	- **Chat ≠ ephemeral.** The durable archive matters (this is the alignment-trail / decision-record framing — the conversation is part of the project's memory, not throwaway).
+47	- **Agents and humans are symmetric producers** of durable messages. Agent messages need the same first-class treatment as human ones: attribution, threading, and being the target/source of @-mentions.
+48	- **Chat and comments share a storage model** — both server-first, both with an *optional* git-persistence path. This strongly suggests they may be **the same underlying primitive** (a durable, attributed, anchored message store) with two presentations: *comments* anchored to a span in an artefact, *chat* anchored to a channel/thread/session. Worth testing whether to build one messaging substrate underneath both.
+49	- This directly echoes `document-editing`'s comments work: that research landed on **"fuzzy-anchor + out-of-document store as the foundation"** and left open-Q #11 — *"orphan-branch comment storage vs our own datastore."* Chat inherits the same open question. → ties to `document-editing`, `access-control`, `versioning-and-git`.
+50	
+51	**Architectural distinction surfacing — transport vs persistence (two separate layers):**
+52	- **Realtime transport** — how a message *appears live* to other participants (presence, typing, instant delivery). Could ride the existing Yjs/Hocuspocus WebSocket, or a dedicated pub/sub.
+53	- **Durable persistence** — the authoritative stored record (server DB primary; git optional). Independent of how it's delivered live.
+54	- Conflating these is where a "buy a chat backend" decision gets murky: Matrix/Rocket.Chat/Mattermost bundle *both* transport and persistence in one opinionated stack, which may collide with the realtime layer we already run.
+55	
+56	**Open questions opened here:**
+57	- What does **"persist in git"** actually buy — decision-trail-as-part-of-repo (audit/portability), or a sync/export feature? What's the git shape (commit log, orphan branch à la comments idea, sidecar files)?
+58	- **One primitive or two?** Is there a single messaging/annotation substrate under both chat and comments, or are they distinct systems that merely share a storage policy?
+59	
+60	---
+61	
+62	## Reframe: the conversation corpus *is* the valuable artefact (archive wholesale, then mine)
+63	
+64	**User correction (this session) — supersedes my "selective crystallisation" hypothesis above:**
+65	- **Crystallisation happens via the docs/artefacts**, not via chat persistence. The plan doc / artefact / PR is where a decision becomes durable-and-named. That is a *separate* mechanism from chat persistence — don't conflate them.
+66	- **"Persist in git" means the WHOLESALE conversation** — the full log, not a promoted subset.
+67	- **Why:** *intent, discussions, and alignment are the valuable elements now.* In a world where code/implementation is cheap, the scarce, high-value signal is the **reasoning and the path to alignment** — not just the final decision. So the whole conversation earns archival, not just its conclusions.
+68	- **Aim is two-fold:** (a) **archive** the conversations wholesale; (b) **do useful things with them** — *map, mine, analyse, query,* etc.
+69	
+70	**This flips the earlier hypothesis.** Chat is not lightweight chatter discarded once a decision crystallises. The conversation is a **first-class corpus** — the project's intent/reasoning record — to be retained in full and then made *computable*. ("The conversation is the new source code.") This is Appleton's principle pushed all the way: intent and discussion are the assets.
+71	
+72	**What this implies architecturally:**
+73	
+74	1. **Wholesale durable archive** of all messages (humans + agents), server-primary, with **git as the wholesale persistence target** so the conversation record travels with the repo (portable, audit, co-located with the code it shaped). High potential volume → the *git shape* question gets sharper (periodic structured log? orphan-branch ref namespace? per-thread files as repo artefacts, consistent with the "everything is files in a worktree" stack direction?).
+75	
+76	2. **A conversation-intelligence layer** is now in scope — *map / mine / analyse / query*. This is not just storage; it's a structured, semantically-rich corpus needing more than a message table:
+77	   - **Query** — full-text + semantic/vector search over all discussion ("what did we decide about X / why?").
+78	   - **Map** — relationship/knowledge graph: who discussed what, which threads spawned which artefacts/PRs, decision lineage, agent vs human contribution.
+79	   - **Mine** — extract decisions, rationale, action items, unresolved threads, open intent.
+80	   - **Analyse** — alignment gaps, recurring tensions, where consensus did/didn't form.
+81	
+82	3. **Likely a hot/cold split** (to validate): **git = durable, portable source-of-truth** (cold archive, co-located with code) while a **server-side store + indexes** (vector/FTS/graph) is the *working* layer that powers realtime delivery and the map/mine/query capabilities (hot). The two sync. Git is a poor query engine for high-volume conversation, so "query git directly" is unlikely to be the real intent — needs confirming.
+83	
+84	4. **Feedback loop to agents (closes Appleton's principle 6).** A queryable conversation corpus is exactly what lets agents *"synthesise conversation history to proactively surface context/decisions."* The mining/index layer isn't only for humans (institutional memory, onboarding, decision archaeology) — it's **RAG context for the agents themselves**, so they act with full project intent. Conversation → archive → index/mine → agents query it → agents participate better. Direct tie to `ai-agents` and to any `knowledge-base` capability.
+85	
+86	**The technology question has therefore split in two:**
+87	- **(A) the realtime chat substrate** — transport + durable message store (the "is it Matrix/Rocket.Chat/Mattermost or build-thin?" question).
+88	- **(B) the conversation-intelligence layer** — archive→index→map/mine/query/analyse over the corpus, feeding both humans and agents. Arguably where the distinctive product value concentrates, and *not* something off-the-shelf chat backends provide.
+89	
+90	**Open questions (updated):**
+91	- **Git shape for a wholesale conversation log** — periodic structured commits, orphan-branch namespace, or per-thread files-as-artefacts? How is volume/commit-cadence bounded (echoes `document-editing`'s commit-boundary debate)?
+92	- **Hot/cold split** — is git the cold source-of-truth with a server index as the hot query/delivery layer? Or a different division?
+93	- **Primary consumer of the mining layer** — agents (RAG/context), humans (search/memory/archaeology), or co-equal? Shapes what map/mine/analyse optimises for.
+94	- **One primitive or two?** (carried) — is there a single messaging substrate under chat + comments?
+95	
+96	### Why the corpus is valuable — answers the "is it worth mining?" challenge (user, this session)
+97	
+98	Pressure-tested the internal tension (review F13): *if crystallisation happens in the artefacts, what justifies mining the raw conversation?* User's answer is two-part, and it's sharper than "the why behind the what":
+99	
+100	**Part 1 — human-facing: the how/why + a fidelity check.**
+101	- Anyone can go back to the **how/why**, not just the *what was produced*. Pull on **unexplored threads** (paths that were raised but not taken).
+102	- **Intent↔artefact fidelity check** — verify whether the generated artefact *genuinely captures the intent* expressed in the conversation. This is a novel capability: traceability from intent (conversation) to output (artefact), so a human *or agent* can audit "does this doc/PR actually reflect what we meant?" The corpus is the ground truth the artefact is checked against.
+103	
+104	**Part 2 — agent-facing: a richer queryable surface than linear/compacted history.**
+105	- Giving the collaborating agent the conversation as **another queryable surface** beats feeding it a **linear conversation history that may be compacted** (lossy). The corpus is a *structured, non-linear, non-lossy* memory substrate — the agent queries it for insight rather than re-reading a truncated transcript.
+106	- **"We can do more — cf. dialogue mapping, et al."** → the **map** capability is not just generic entity/knowledge-graph extraction; it points at **argumentation / deliberation mapping** (IBIS — Issue-Based Information System: issues → positions → arguments/pros-cons; Jeff Conklin's *Dialogue Mapping: Building Shared Understanding of Wicked Problems*). This is a precise, researched technique for structuring exactly the *alignment deliberation* the Appleton framing is about. The "map" = the argument structure of how the team reached (or failed to reach) consensus, made explicit and queryable.
+107	
+108	**Why this matters for the topic:** it resolves F13 (the corpus *does* hold value the artefacts strip) AND it sharpens Layer B's "map" from "knowledge graph" to "**argumentation map (IBIS-style) + temporal knowledge graph**." Connects directly to the deep-dive's graph options (Apache AGE / Graphiti) — but the *schema* being extracted is deliberation structure, not just entities. New thread worth exploring: **dialogue mapping / IBIS as the conversation-intelligence model.**
+109	
+110	### Maturity roadmap: flat-now → structured-later (user, this session) — *convergence/sequencing signal*
+111	
+112	User's intended evolution (flagging this as a **sequencing decision** emerging — belongs to discussion/planning to ratify, but the shape is clear):
+113	
+114	- **Future state:** the agent is an **active participant** in the discussion, with the **dialogue map as a first-class structure** — the agent doesn't just *query* the deliberation, it *contributes to and reasons over* the IBIS/argument structure directly (emits positions/arguments as first-class moves). Deep integration; ties hard to `ai-agents`.
+115	- **Start state (now):** **persistence + flatter structure.** Capture the durable corpus and a flat retrieval surface (search), *not* the full dialogue-map. "Allows us to grow into the latter."
+116	
+117	**The load-bearing constraint this creates:** the start-simple layer must **capture enough fidelity now that the structured (dialogue-map) layer can be extracted retroactively over the historical corpus later.** Don't discard data now that the future structured layer would need — full messages, attribution (human vs which agent), threading, timestamps, and links to artefacts must all be retained from day one, even though only flat search uses them initially. Persist-rich, structure-later. This is the "don't foreclose the growth path" rule, and it maps cleanly onto the deep-dive's layering: **flat layer = wholesale archive + hybrid search (pgvector + FTS, deep-dive F5); structured layer = IBIS/temporal-KG map (Apache AGE / Graphiti, deep-dive F6/F7), added later as extraction over the already-captured corpus.**
+118	
+119	> Mirrors the `document-editing` research's "start-simple but design the surface in" posture. Convergence noted — the *sequencing* is decision territory for later phases; research's job here is to confirm the flat foundation doesn't block the structured future (it doesn't, given persist-rich).
+120	
+121	### Reframe: components, not systems — rich UX over a build-thin backend (user, this session)
+122	
+123	User's pivot off the backend build-vs-buy: *"perhaps we're looking at the wrong level? What chat **components** (rather than systems) could we reuse — what gives us a rich UX even if the backend is Hocuspocus?"*
+124	
+125	This decouples the two axes that the full chat backends bundle: **backend (transport+store)** vs **frontend UX (message list, composer, threads, reactions, presence indicators, notifications/inbox, read-state)**. If build-thin wins on the backend (deep-dive F1/F2/F3: AGPL + parallel-identity make the buy options a poor fit), the open question is whether you must *also* hand-build all the chat UX, or whether **backend-agnostic / headless chat UI components** supply the rich surface while wiring to your own Yjs/Hocuspocus + Postgres backend.
+126	
+127	**Immediate reuse insight (strong):** the **rich message composer + the @-mention entry point** can almost certainly **reuse the editor already in the stack** — Tiptap/ProseMirror (from `document-editing`), whose `@tiptap/extension-mention` is literally the @-mention autocomplete this topic centres on. So the topic's defining feature (@-mention agents) may be an extension of an editor we already run, not net-new.
+128	
+129	**Component categories to survey (→ new deep-dive thread):**
+130	- **Headless / presentational chat UI kits** (BYO backend) vs **vendor-coupled SDK UIs** (Stream/Sendbird/CometChat — tied to their backend, the trap to avoid). Candidates to assess for licence + backend-agnosticism: `@chatscope/chat-ui-kit-react`, `react-chat-elements`, shadcn chat blocks, assistant-ui, etc.
+131	- **Composer** — reuse Tiptap (mentions, slash commands, formatting); how it composes with a message-send model.
+132	- **Notifications / inbox / read-state** — the deep-dive's biggest "must-build" item (F3). Is there a reusable component? (e.g. Novu — open-source, self-hostable notification infra with an inbox component; Knock = managed.)
+133	- **Virtualised message list** (react-virtuoso, TanStack Virtual), **reactions** (emoji-mart), **presence indicators** (reuse Yjs Awareness).
+134	
+135	**Net:** the research question sharpens from "which chat system" to "**which reusable UX components + which already-in-stack pieces (Tiptap composer, Yjs awareness) compose into a rich chat surface over a build-thin backend.**"
+136	
+137	### Confirmed: hot/cold split (user, this session)
+138	
+139	- **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.
+140	- **The live/queryable store lives in the server.** Hot. Powers realtime delivery *and* the map/mine/query/analyse capabilities.
+141	- **Consequence:** git never has to be fast at querying — it's the system of record, not the query engine. The "chat technology" decision therefore resolves into **two independent choices**:
+142	  1. **Realtime substrate + server query/intelligence store** (hot) — delivery, durable working copy, search/mine/map index.
+143	  2. **Git archive pipeline** (cold) — serialise the corpus into the repo as the permanent record.
+144	  These are decoupled; failures/choices in one don't constrain the other.
+145	
+146	---
+147
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:20:53Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `@chatscope/chat-ui-kit-react backend agnostic headless chat UI components`
+
+```text
+Web search results for query: "@chatscope/chat-ui-kit-react backend agnostic headless chat UI components"
+
+Links: [{"title":"GitHub - chatscope/chat-ui-kit-react: Build your own chat UI with React components in few minutes. Chat UI Kit from chatscope is an open source UI toolkit for developing web chat applications. · GitHub","url":"https://github.com/chatscope/chat-ui-kit-react"},{"title":"Home | chatscope","url":"https://chatscope.io/"},{"title":"@chatscope/chat-ui-kit-react - npm","url":"https://www.npmjs.com/package/@chatscope/chat-ui-kit-react"},{"title":"Chat UI Kit React download | SourceForge.net","url":"https://sourceforge.net/projects/chat-ui-kit-react.mirror/"},{"title":"GitHub - chatscope/use-chat: React hook for state management in chat applications. · GitHub","url":"https://github.com/chatscope/use-chat"},{"title":"Chat UI components for React AI apps – prompt-kit","url":"https://www.prompt-kit.com/chat-ui"},{"title":"@chatscope/use-chat - npm","url":"https://www.npmjs.com/package/@chatscope/use-chat"},{"title":"Features | chatscope","url":"https://chatscope.io/features/"},{"title":"Master Chatscope React UI Kit: Seamless Chat Development","url":"https://www.myscale.com/blog/mastering-chatscope-react-ui-kit-seamless-chat-app-development/"},{"title":"20 Open-source Free Chat and Messaging UI Components Libraries for React and React Native","url":"https://medevel.com/react-chat-ui/"}]
+
+Based on the search results, here's what I found about @chatscope/chat-ui-kit-react:
+
+Chat UI Kit from chatscope is an open source UI toolkit for developing web chat applications. It provides advanced React components for building web chat interfaces.
+
+**Headless Chat Components:**
+
+The toolkit includes a headless chat library with a React hook for state management in chat applications. It provides a headless chat library - a React hook for state management in chat applications.
+
+**Backend Agnostic:**
+
+The component library is designed to work with various backend solutions. It is CSS framework independent and can be used to build full chat applications, live chat widgets, chatbot interfaces, chat in games, intranet systems, call center applications, helpdesk chat, e-learning, and more.
+
+**Features and Usage:**
+
+The library is written in Javascript, but Typescript typings are available in the package since version 1.9.3. @chatscope/use-chat is a React hook for state management in chat applications that can be used both with @chatscope/chat-ui-kit-react as well as with other chat components.
+
+The toolkit allows developers to quickly build chat interfaces by combining pre-built React components with flexible state management options.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:20:54Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `assistant-ui react multi-agent vs single assistant chat library`
+
+```text
+Web search results for query: "assistant-ui react multi-agent vs single assistant chat library"
+
+Links: [{"title":"assistant-ui/assistant-ui: Typescript/React Library for AI Chat","url":"https://github.com/assistant-ui/assistant-ui"},{"title":"assistant-ui — React Chat UI for AI Apps","url":"https://www.assistant-ui.com/"},{"title":"Documentation — assistant-ui (React Chat UI for AI)","url":"https://www.assistant-ui.com/docs"},{"title":"assistant-ui: Open Source React.js Library for AI Chat | Y Combinator","url":"https://www.ycombinator.com/companies/assistant-ui"},{"title":"assistant-ui/react","url":"https://www.npmjs.com/package/@assistant-ui/react"},{"title":"Multi-Agent | assistant-ui","url":"https://www.assistant-ui.com/docs/guides/multi-agent"},{"title":"Build AI chat UIs quickly with React","url":"https://jimmysong.io/ai/assistant-ui/"},{"title":"AI App of the Week: Assistant UI – The React Library That’s Eating the AI Chat Interface Market | SaaStrAI","url":"https://www.saastr.com/ai-app-of-the-week-assistant-ui-the-react-library-thats-eating-the-ai-chat-interface-market/"},{"title":"Agent Skills — assistant-ui (React Chat UI for AI)","url":"https://www.assistant-ui.com/docs/llm"},{"title":"The Complete Guide to Generative UI Frameworks in 2026 | by Akshay Chame | Medium","url":"https://medium.com/@akshaychame2/the-complete-guide-to-generative-ui-frameworks-in-2026-fde71c4fa8cc"}]
+
+Based on the search results, here's what I found about assistant-ui regarding multi-agent vs single assistant chat capabilities:
+
+## Overview
+
+assistant-ui supports building both simple ChatGPT clones and customer support chatbots as well as complex multi-agent applications.
+
+## Multi-Agent Support
+
+In a multi-agent (orchestrator) architecture, a main agent invokes sub-agents via tool calls. Each sub-agent may produce its own conversation (user/assistant messages, tool calls, etc.). assistant-ui supports rendering these nested conversations using the MessagePartPrimitive.Messages primitive.
+
+When a tool call includes a messages field, it represents a sub-agent's conversation history. MessagePartPrimitive.Messages reads this field from the current tool call part and renders it as a nested thread.
+
+Parent tool UI registrations are available in sub-agent messages. A makeAssistantToolUI registered at the top level works inside sub-agent conversations too. Sub-agent messages can contain tool calls that themselves have nested messages.
+
+## Single Assistant Chat
+
+For simpler single-assistant setups, instead of a single monolithic chat component, you compose primitives and bring your own styles, and you can build any chat UX from Thread, Message, Composer, ThreadList, ActionBar, and friends.
+
+## Framework Integration
+
+You can swap the default runtime for useLangGraphRuntime, useDataStreamRuntime, or any custom runtime to integrate with your own backend.
+
+The library is designed to be flexible enough for both architectures without requiring different libraries—it's one unified solution supporting both single and multi-agent patterns.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:20:56Z)**_
+
+I have good context. Let me investigate the remaining candidates in parallel.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:02Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `react-chat-elements license github maintenance MIT`
+
+```text
+Web search results for query: "react-chat-elements license github maintenance MIT"
+
+Links: [{"title":"React Chat Elements | React Chat Elements","url":"https://detaysoft.github.io/docs-react-chat-elements/"},{"title":"GitHub - SAMA-Communications/awesome-chat-react: A collection of permissive license open source things that help build Chat apps with React. · GitHub","url":"https://github.com/SAMA-Communications/awesome-chat-react"},{"title":"MIT License - MinChatHQ/react-chat-ui","url":"https://github.com/MinChatHQ/react-chat-ui/blob/master/LICENSE"},{"title":"GitHub - Detaysoft/react-chat-elements: Reactjs chat elements chat UI, react chat components · GitHub","url":"https://github.com/Detaysoft/react-chat-elements"},{"title":"react-chat/LICENSE at master · thinkty/react-chat","url":"https://github.com/thinkty/react-chat/blob/master/LICENSE"},{"title":"react-chat-elements examples - CodeSandbox","url":"https://codesandbox.io/examples/package/react-chat-elements"},{"title":"GitHub - cometchat-pro-tutorials/react-chat-elements-app: React chat app utilizing react-chat-elements and CometChat API.","url":"https://github.com/cometchat-pro-tutorials/react-chat-elements-app"},{"title":"GitHub - run-llama/chat-ui: Chat UI components for LLM apps · GitHub","url":"https://github.com/run-llama/chat-ui"},{"title":"UNPKG","url":"https://app.unpkg.com/react-chat-elements@0.5.0"},{"title":"20 Open-source Free Chat and Messaging UI Components Libraries for React and React Native","url":"https://medevel.com/react-chat-ui/"}]
+
+Based on the search results, here's what I found about react-chat-elements:
+
+**License:** react-chat-elements is licensed under MIT.
+
+**GitHub Repository:** The project is maintained at Detaysoft/react-chat-elements on GitHub.
+
+**Maintenance Status:** This package is used by many developers and companies and has many contributors, with development continuing daily.
+
+The project appears to be an actively maintained open-source library for React chat UI components with a permissive MIT license that allows for broad usage and modification.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:09Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `shadcn-chat community chat components react shadcn/ui blocks`
+
+```text
+Web search results for query: "shadcn-chat community chat components react shadcn/ui blocks"
+
+Links: [{"title":"Inspirational 7 Shadcn Chat UI Example for Your Project.","url":"https://shadcnstudio.com/blog/shadcn-chat-ui-example"},{"title":"GitHub - miskibin/chat-components: A customizable, accessible chatGPT like UI components built for React applications using the shadcn/ui design system. · GitHub","url":"https://github.com/miskibin/chat-components"},{"title":"Shadcn Chat Component","url":"https://shadcn-chat.vercel.app/"},{"title":"The AI-Native shadcn/ui Component Library for React","url":"https://www.shadcn.io/"},{"title":"Shadcn Chat: Customizable Chat Components | All Shadcn","url":"https://allshadcn.com/tools/shadcn-chat/"},{"title":"Shadcn Chat Input Blocks - Shadcnblocks.com","url":"https://www.shadcnblocks.com/blocks/chat-input"},{"title":"React AI Chatbot","url":"https://www.shadcn.io/ai/chatbot"},{"title":"Chatinput Blocks for Shadcn UI - Shadcnblocks","url":"https://www.shadcnblocks.com/blocks/chatinput"},{"title":"50+ React AI Chat Components — shadcn.io","url":"https://www.shadcn.io/ai"}]
+
+Based on the search results, here's what I found about shadcn-chat community chat components for React shadcn/ui blocks:
+
+## Overview
+
+Shadcn Chat is a free, open-source CLI tool and component library designed to extend shadcn-ui with customizable chat components for building modern chat interfaces. It's ideal for developers creating AI-powered chatbots, support systems, or messaging features in Next.js or React projects, enabling rapid setup of chat UIs in under five minutes.
+
+## Key Features
+
+Built with React, TypeScript, Tailwind CSS, shadcn-ui, Emoji Mart, Framer Motion, and Lucide Icons, it offers components like ChatBubble, ChatInput, and an expandable Chat window, with features like emoji support, animations, and auto-scroll.
+
+## Installation & Usage
+
+It integrates via shadcn CLI (npx shadcn-chat-cli add) or NPM (shadcn-chat), aligning with shadcn-ui's accessible, polished design.
+
+## Community Resources
+
+There's a growing, community-driven collection of copy-and-paste shadcn/ui components, Shadcn blocks, and templates. Additionally, there's a collection of customizable, accessible chat UI components built for React applications using the shadcn/ui design system.
+
+The project has community traction with 1.3k stars, 91 forks, and active engagement on Reddit/X (June 2025).
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:06Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Stream Chat Sendbird CometChat React UIKit backend coupled requires their cloud`
+
+```text
+Web search results for query: "Stream Chat Sendbird CometChat React UIKit backend coupled requires their cloud"
+
+Links: [{"title":"10 Best React Native Chat APIs & SDK for Any App in 2025","url":"https://www.contus.com/blog/best-react-native-chat-apis-sdk/"},{"title":"How to build a React chat app with Sendbird UIKit | Sendbird","url":"https://sendbird.com/developer/tutorials/react-javascript-chat-uikit"},{"title":"Overview | UIKit for React | Chat React SDK | Sendbird Docs","url":"https://sendbird.com/docs/chat/uikit/v3/react/overview"},{"title":"Documentation for SDK and API | Sendbird Docs","url":"https://sendbird.com/docs/chat"},{"title":"GitHub - sendbird/sendbird-uikit-react: Build chat in minutes with Sendbird UIKit open source code. · GitHub","url":"https://github.com/sendbird/sendbird-uikit-react"},{"title":"How to Implement In-App Chat Using a Chat SDK: Complete Guide + CometChat Examples - DEV Community","url":"https://dev.to/cometchat_official_account/how-to-implement-in-app-chat-using-a-chat-sdk-complete-guide-cometchat-examples-5f7f"},{"title":"5 top Senbird alternatives: How do competitors compare? | Rocket.Chat","url":"https://www.rocket.chat/blog/senbird-alternatives"},{"title":"Top 10 CometChat Alternatives - Features and Pricing Comparison","url":"https://getstream.io/blog/cometchat-alternatives/"},{"title":"Sendbird's React UIKit: Essential components & modules | Streamlined chat UI with pre-built UI components | Sendbird","url":"https://sendbird.com/developer/tutorials/uikit-for-react-essential-components-and-modules"}]
+
+Based on the search results, here's what I found about Stream Chat, Sendbird, and CometChat React UIKits in relation to backend coupling and cloud requirements:
+
+## Backend Coupling and Cloud Dependency
+
+CometChat provides both self-hosted and cloud-hosted solutions, whereas Sendbird concentrates on cloud deployment. This is a key difference in their architectural approaches.
+
+## React UIKit Components
+
+For **Sendbird's React UIKit**: The core components get data from the Chat SDK instance, connect to the Sendbird server, talk to the modules for events occurring in the view, and configure features and localization.
+
+For **CometChat**: CometChat offers SDKs for 12 platforms including React, and provides pre-built UI components and a no-code widget to help teams launch messaging features faster.
+
+## Key Distinction
+
+The main difference is that Sendbird concentrates on cloud deployment, while CometChat provides both self-hosted and cloud-hosted solutions. This means CometChat's UIKit can work with either their cloud infrastructure or your own backend, while Sendbird's UIKit is more tightly coupled to their cloud service.
+
+The search results don't provide specific information about Stream Chat's React UIKit backend coupling in this context, though Stream is mentioned as a comparable platform among these options.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:20Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Liveblocks Comments Thread UI primitives self-host pricing per room managed backend`
+
+```text
+Web search results for query: "Liveblocks Comments Thread UI primitives self-host pricing per room managed backend"
+
+Links: [{"title":"Liveblocks Comments | Contextual commenting","url":"https://liveblocks.io/comments"},{"title":"Liveblocks | Realtime infrastructure for multiplayer apps and agents","url":"https://liveblocks.io/"},{"title":"Liveblocks Review (2026) - MakerStack","url":"https://makerstack.co/reviews/liveblocks-review/"},{"title":"Primitives | Comments | Liveblocks","url":"https://liveblocks.io/docs/collaboration-features/comments/primitives"},{"title":"Liveblocks SDK Review and Alternatives for 2025 | Velt","url":"https://velt.dev/blog/liveblocks-sdk-review-alternatives-2025"},{"title":"Liveblocks Comments is available for everyone | Liveblocks blog","url":"https://liveblocks.io/blog/liveblocks-comments-is-available-for-everyone"},{"title":"Concepts | Liveblocks","url":"https://liveblocks.io/docs/concepts"},{"title":"@liveblocks/react-ui | API Reference | Liveblocks","url":"https://liveblocks.io/docs/api-reference/liveblocks-react-ui"},{"title":"GitHub - liveblocks/liveblocks: Realtime infrastructure for multiplayer apps and agents · GitHub","url":"https://github.com/liveblocks/liveblocks"},{"title":"Liveblocks Review 2026: Features, Pricing, Pros & Cons - AIFBA","url":"https://aiforbusinessautomation.com/tools/liveblocks-review/"}]
+
+Based on the search results, here's what I found about Liveblocks Comments Thread UI primitives, self-hosting, pricing, and backend management:
+
+## Comments Thread UI & Primitives
+
+Primitives are unstyled, headless components which allow you to create fully custom commenting experiences. If you use React, you can rely on versatile ready-made components, or pick-and-choose primitives to compose a completely custom interface using components and styles from your design system.
+
+The primitive components included in Comments are a great way to build complex, completely custom components. These are headless and unstyled, and can be used to construct a fully styled comment body and rich-text comment composer.
+
+## Self-Hosting
+
+Liveblocks is a managed service only. If self-hosting is a hard requirement, look at Yjs with your own backend, or use Liveblocks in combination with a self-hosted Yjs server for the data layer.
+
+## Pricing
+
+Get started with 1,000 comments per month for free. Add unlimited comments to the the Pro plan for $199/month.
+
+## Managed Backend
+
+Data is stored and synced across sessions. No backend to manage. The Liveblocks Platform powers collaboration at runtime through a realtime back end, using WebSocket infrastructure to handle presence, connection management, low-latency messaging, and room orchestration.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:20:59Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:21:06Z)**_
+
+```
+Deep-dive dispatched: chat UX component landscape.
+Results will be surfaced when available.
+```
+
+While that runs, let me pull on a thread we've circled but not opened — and the first deep-dive handed us a concrete reference point for it.
+
+The closest prior-art product to what you're building, GitHub Next's ACE, makes one very deliberate structural choice: its core unit is a **"session"** = a chat channel *bound to* a sandboxed compute environment running on its *own git branch*. The conversation isn't free-floating; it's anchored to a unit of work, and switching sessions is instant because each lives on a branch. (Your stack does the git-branch part with **worktrees** rather than ACE's microVMs — but the "conversation is anchored to a branch/unit-of-work" idea ports directly.)
+
+That throws the **conversation-structure question** into relief, and it's upstream of almost everything else — RBAC scope, the git-archive shape, and how an @-mention even knows what context it's in all depend on it:
+
+**What is a conversation actually anchored to in your model?** Is it ACE-style — a conversation per *session / branch / unit-of-work* (ephemeral-ish, work-scoped) — or more like persistent Slack **channels** scoped to a *project*, with work-sessions threaded inside them — or is the conversation anchored to an **artefact** (a doc/PR has its own thread)? Or several of these at once: project-level channels for ambient talk, plus session/branch-scoped threads where the actual human+agent work happens?
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:22Z)**_
+
+Now let me investigate Tiptap mentions/chat composer, Vercel AI SDK, Novu, and the supporting pieces.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:31Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://tiptap.dev/docs/editor/extensions/nodes/mention`
+
+```text
+# Tiptap Mention Extension Overview
+
+## How It Works
+
+The mention extension enables `@mentions` functionality through a suggestion popup system. When users type a trigger character (like `@`), the extension displays a filterable list of items to select from.
+
+## Suggestion/Autocomplete Mechanism
+
+The extension uses the `@tiptap/suggestion` utility as a peer dependency. You configure it with a trigger character and an `items` function that filters available mentions: `"items: ({ query }) => { return ['Alice', 'Bob', 'Carol'].filter((name) => name.toLowerCase().includes(query.toLowerCase())) }"`
+
+## Custom Rendering
+
+The rendering is highly customizable. You can define how mention text appears via `renderText()` and how the HTML element renders through `renderHTML()`. The documentation notes that you can substitute different elements—for instance, rendering as an `<a>` tag instead of a `<span>`.
+
+## Mention Attributes
+
+Mentions store two key attributes: `id` and `label`. The text renders as: `"${options.suggestion.char}${node.attrs.label ?? node.attrs.id}"`
+
+## Distinguishing Categories
+
+Yes—the extension supports multiple mention types through the `suggestions` array option, allowing you to "define a mention for people with the `@` trigger and one for movies with the `#` trigger."
+
+## License
+
+The documentation provided does not specify the license for the Tiptap mention extension.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:33Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Tiptap ProseMirror as chat message composer Slack editor slash commands prior art`
+
+```text
+Web search results for query: "Tiptap ProseMirror as chat message composer Slack editor slash commands prior art"
+
+Links: [{"title":"Get started | Tiptap Editor Docs","url":"https://tiptap.dev/docs/editor/getting-started/overview"},{"title":"ProseMirror | Tiptap Editor Docs","url":"https://tiptap.dev/docs/editor/core-concepts/prosemirror"},{"title":"Commands | Tiptap Editor Docs","url":"https://tiptap.dev/docs/editor/api/commands"},{"title":"Slash Commands Extension | Tiptap Editor Docs","url":"https://tiptap.dev/docs/examples/experiments/slash-commands"},{"title":"Building Magic: Advanced Input Rules & Slash Commands That Make Users Go “Wow!” | by Faisal Mujtaba | Medium","url":"https://medium.com/@faisalmujtaba/building-magic-advanced-input-rules-slash-commands-that-make-users-go-wow-46f819b0ba2b"},{"title":"Tiptap Docs","url":"https://tiptap.dev/docs"},{"title":"GitHub - ueberdosis/tiptap: The headless rich text editor framework for web artisans. · GitHub","url":"https://github.com/ueberdosis/tiptap"},{"title":"Tiptap Review (2026) - MakerStack","url":"https://makerstack.co/reviews/tiptap-review/"},{"title":"Chat editor plus menu (like slack) · ueberdosis/tiptap · Discussion #4475","url":"https://github.com/ueberdosis/tiptap/discussions/4475"}]
+
+Based on the search results, I found relevant information about Tiptap, ProseMirror, and slash commands for chat-like message composing:
+
+## Key Findings
+
+**Tiptap & ProseMirror Foundation:**
+Tiptap is a headless rich-text editor framework built on top of ProseMirror, a battle-tested library for building rich-text editors on the web.
+
+**Slash Commands Support:**
+Tiptap is modular by default and allows you to add extensions including slash-menus. More specifically, the Slash Commands extension in Tiptap adds a toolbar via / that pops up at the slash position.
+
+**Chat Message Composer Use Case:**
+There's existing community interest in this use case. There's a GitHub discussion asking about creating a chat editor with a menu like Slack. Additionally, a Medium article demonstrates how to create Slack-style commands using Tiptap's Suggestion extension with slash command syntax.
+
+**Prior Art - Slack-Style Implementation:**
+Developers have implemented slash commands using Tiptap's extension system with the Suggestion API, creating a command menu that allows filtering by title and keywords.
+
+This indicates that using Tiptap/ProseMirror for chat message composers with Slack-like slash commands is an established pattern with documented examples and community discussion.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:34Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Novu open source self-host React Inbox component notification infrastructure license`
+
+```text
+Web search results for query: "Novu open source self-host React Inbox component notification infrastructure license"
+
+Links: [{"title":"Deploy Novu | Open-Source Notifications Infrastructure, Knock & OneSignal Alternative","url":"https://railway.com/deploy/novu-notification"},{"title":"GitHub - novuhq/novu: The open-source communication infrastructure for agents and products · GitHub","url":"https://github.com/novuhq/novu"},{"title":"🚀 Novu | Open-Source Notification Infrastructure - DEV Community","url":"https://dev.to/reactjsguru/novu-open-source-notification-infrastructure-478a"},{"title":"Novu - Open-source notifications infrastructure for devs and product teams","url":"https://novu.co/"},{"title":"Novu: Open Source Notification Infrastructure for Email, SMS","url":"https://openapps.pro/apps/novu"},{"title":"GitHub - code/app-novu: 🔥 The open-source notification infrastructure with fully functional embedded notification center 🚀🚀🚀","url":"https://github.com/code/app-novu"},{"title":"Libre Self-hosted | Novu project","url":"https://libreselfhosted.com/project/novu/"},{"title":"Novu - Open-source Notification Inbox Infrastructure - Made with React.js","url":"https://madewithreactjs.com/novu"},{"title":"Novu: The open-source notification infrastructure for developers | Product Hunt","url":"https://www.producthunt.com/products/novu"}]
+
+Based on the search results, here's what I found about Novu's open-source self-hosted notification infrastructure, React Inbox component, and licensing:
+
+## Overview
+Novu is an open-source notification infrastructure platform (MIT license) that provides a unified API and visual dashboard for managing multi-channel notifications.
+
+## React Inbox Component
+Novu offers an embeddable React/Angular/Vue inbox component, and the embeddable inbox component is a real-time, customizable notification center that can be added to web apps with 6 lines of code using @novu/nextjs or @novu/react.
+
+## Self-Hosting Support
+Self-hosted Novu does support the in-app inbox component. The WebSocket server (Novu-WS) handles real-time delivery to the embeddable inbox component. You can install @novu/react (or Angular/Vue equivalent) in your frontend app and connect it to your self-hosted WS endpoint.
+
+## Licensing Model
+Novu uses an open-core model with an MIT-licensed core and enterprise features available separately. More specifically, the core technology is fully open source, licensed under MIT license, and enterprise code is covered under a commercial license ("/enterprise" Enterprise Edition).
+
+## Key Features
+Novu provides a unified API and visual dashboard for managing multi-channel notifications across In-App, Email, SMS, Push, and Chat channels, solving the complexity of managing disparate notification providers by offering a unified API, real-time inbox component, and workflow engine.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:34Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Vercel AI SDK useChat single assistant limitation multi-participant chat`
+
+```text
+Web search results for query: "Vercel AI SDK useChat single assistant limitation multi-participant chat"
+
+Links: [{"title":"Vercel AI SDK Complete Guide: Building Production-Ready AI Chat Apps with Next.js - DEV Community","url":"https://dev.to/pockit_tools/vercel-ai-sdk-complete-guide-building-production-ready-ai-chat-apps-with-nextjs-4cp6"},{"title":"AI SDK UI: useChat","url":"https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat"},{"title":"The Complete Guide to Chat SDK | Vercel Knowledge Base","url":"https://vercel.com/kb/guide/the-complete-guide-to-chat-sdk"},{"title":"Chat SDK brings agents to your users - Vercel","url":"https://vercel.com/blog/chat-sdk-brings-agents-to-your-users"},{"title":"Vercel AI SDK Complete Guide: Building Production-Ready AI Chat Apps with Next.js - Pockit Blog","url":"https://pockit.tools/blog/vercel-ai-sdk-nextjs-guide/"},{"title":"AI SDK by Vercel","url":"https://ai-sdk.dev/docs/introduction"},{"title":"GitHub - vercel/ai: The AI Toolkit for TypeScript. From the creators of Next.js, the AI SDK is a free open-source library for building AI-powered applications and agents · GitHub","url":"https://github.com/vercel/ai"},{"title":"Having multiple components that interact with the same chat · vercel/ai · Discussion #3339","url":"https://github.com/vercel/ai/discussions/3339"},{"title":"Basic Chatbot | Vercel Academy","url":"https://vercel.com/academy/ai-sdk/basic-chatbot"},{"title":"Multi-Modal Chatbot - Vercel","url":"https://vercel.com/templates/next.js/multi-modal-chatbot"}]
+
+Based on the search results, I found relevant information about Vercel AI SDK's `useChat` hook, though the results don't directly address a specific "single assistant limitation" for multi-participant chat. Here's what I found:
+
+## useChat Hook Overview
+
+The `useChat` hook allows you to easily create a conversational user interface for your chatbot application, enabling the streaming of chat messages from your AI provider, managing chat state, and updating the UI automatically as new messages are received.
+
+## Multi-Component Interactions
+
+An interesting finding relates to using `useChat` with multiple components: The use-case exists for when you have multiple components that interact with the same chat. useChat is designed so that data is shared when id and api match, but "setup" like generateId() and handlers like onFinish or onError are not.
+
+## Architecture Notes
+
+The flow is: User → React UI (useChat) → API Route (/api/chat with streamText) → LLM → Stream chunks back → Server-Sent Events (SSE) → UI → User.
+
+However, the search results don't contain specific documentation about a single assistant limitation for multi-participant chat scenarios. If you're looking for more detailed information about this specific limitation or workarounds, you might want to check the official Vercel AI SDK documentation or GitHub discussions directly.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:40Z)**_
+
+Let me verify chatscope license/health, Stream Chat pricing/coupling, virtualised lists, and emoji-mart license.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:59Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://github.com/chatscope/chat-ui-kit-react`
+
+```text
+# Chat UI Kit React Overview
+
+**License:** MIT
+
+**Maintenance Health:** The latest release (v2.1.1) was published May 15, 2025, indicating active maintenance. The repository shows 110 commits on the master branch.
+
+**Components Provided:** The kit includes core messaging components like `MessageList`, `Message`, `MessageInput`, `ChatContainer`, and `MainContainer`. The documentation mentions it addresses "sticky scrollbars, contentedible, responsiveness" but the page doesn't detail advanced features like threads, reactions, typing indicators, or read receipts.
+
+**Architecture:** The library is backend-agnostic and presentational. A sister project, `@chatscope/use-chat`, is recommended separately for state management logic, indicating the components focus purely on UI rendering.
+
+**Community Support:** The project has **1.7k stars** on GitHub, with 152 forks and 14 watchers. The maintainers actively engage through Discord, Twitter (@chatscope), and a blog at chatscope.io.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:56Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `getstream.io Stream Chat React pricing MAU free tier requires Stream backend cloud`
+
+```text
+Web search results for query: "getstream.io Stream Chat React pricing MAU free tier requires Stream backend cloud"
+
+Links: [{"title":"Chat API Pricing: Startup - Enterprise","url":"https://getstream.io/chat/pricing/"},{"title":"Scalable Feeds, Chat, & Video - Powerful APIs and Components by Stream","url":"https://getstream.io/"},{"title":"Stream Pricing: Chat, Feeds, and Video API Costs (2026) · apispine","url":"https://apispine.com/stream/pricing"},{"title":"Sendbird Pricing - Is It Competitive? Chat API Cost Breakdown","url":"https://getstream.io/blog/what-i-learned-researching-chat-api-pricing/"},{"title":"Audio & Video Chat API Pricing: Startup - Enterprise","url":"https://getstream.io/video/pricing/"},{"title":"We Compared GetStream and CometChat Pricing: Here’s What We Found","url":"https://www.cometchat.com/blog/stream-pricing-plans-review"},{"title":"The Stream Maker Account - Free APIs for Chat, Feeds, Video & Moderation","url":"https://getstream.io/blog/maker-account/"},{"title":"Pricing Guide - Platform Video and Audio Docs","url":"https://getstream.io/video/docs/api/pricing-guide/"},{"title":"Pricing Guide - React Video and Audio Docs","url":"https://getstream.io/video/docs/react/pricing-guide/"}]
+
+Based on the search results, here's what I found about getstream.io Stream Chat React pricing, MAU free tier, and Stream backend cloud requirements:
+
+## Stream Chat Pricing & Free Tier
+
+Stream Chat API offers a free tier supporting up to 500 Monthly Active Users (MAU) with up to 1 million messages per month and 30-day message retention, suitable for proof-of-concept applications or small community chats.
+
+However, Stream also offers a more generous option through their Maker Account. The Maker Account provides qualifying teams free access to Stream's APIs including Chat with 2,000 MAU/month, along with Activity Feeds, Video, and AI Moderation credits. If your project/company has less than 5 team members and less than $10k in monthly revenue, Stream is free.
+
+## MAU Metric
+
+Monthly Active Users (MAUs) are defined as any user that connected to chat within the last calendar month. If you provide chat to all users of your app, your Stream Chat MAU will equal your total user base. If Chat is an optional feature, your Stream Chat MAU will likely be a subset of your total user base.
+
+## Stream Backend Cloud
+
+Stream provides a scalable chat API, custom UI kits, and extensive tutorials and documentation for its React, React Native, iOS, Android, Flutter, Compose, Unity, and Unreal SDKs. The search results indicate that Stream requires use of their cloud backend infrastructure—the SDKs connect to Stream's managed cloud service, which is why pricing is based on MAU usage rather than self-hosting.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:57Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `react-virtuoso vs TanStack Virtual chat reverse scroll bottom anchored prepend messages`
+
+```text
+Web search results for query: "react-virtuoso vs TanStack Virtual chat reverse scroll bottom anchored prepend messages"
+
+Links: [{"title":"Any guidance on a reversed virtual list with dynamic elements? · TanStack/virtual · Discussion #195","url":"https://github.com/TanStack/virtual/discussions/195"},{"title":"TanStack Virtual","url":"https://tanstack.com/virtual/latest"},{"title":"Reverse Infinite Scroll in react using TanStack Virtual | by Rahul Moghariya | Medium","url":"https://medium.com/@rmoghariya7/reverse-infinite-scroll-in-react-using-tanstack-virtual-11a1fea24042"},{"title":"Virtualizer | TanStack Virtual Docs","url":"https://tanstack.com/virtual/latest/docs/api/virtualizer"},{"title":"Best of JS • Virtua","url":"https://bestofjs.org/projects/virtua"},{"title":"Best way to preserve scroll position when new items added to beginning of the list · TanStack/virtual · Discussion #1018","url":"https://github.com/TanStack/virtual/discussions/1018"}]
+
+Based on the search results, here's what I found about react-virtuoso vs TanStack Virtual for chat-like reverse scroll with bottom-anchored prepend messages:
+
+## Key Differences
+
+**TanStack Virtual:**
+You can set `anchorTo: 'end'` for chat, logs, and reverse/inverted feeds. In end-anchored mode, the virtualizer keeps the current visible item stable when older items are prepended, and keeps an end-pinned viewport pinned when the last item grows during streaming output. Additionally, for prepend stability, use a stable getItemKey based on each item's persistent id.
+
+Chat, agents, copilots, logs, and support inboxes need end anchoring, stable prepends, append-follow, and a reliable way to jump back to the latest turn. Virtual now models those behaviors as scroll primitives instead of app-specific bookkeeping.
+
+**Challenges with TanStack Virtual:**
+However, the engineering effort to implement a ChatRoom-like feature with TanStack virtual seems massive. A bidirectional, infinite loader just doesn't seem possible without side effects that create a pretty poor UX when it comes to loading in paginated messages in the scroll window.
+
+**react-virtuoso:**
+It would be amazing to work together to create something easy to use like message list provided by virtuoso, albeit not for free. This suggests react-virtuoso has built-in support for chat-like scenarios that TanStack Virtual requires more manual implementation for.
+
+In summary, while TanStack Virtual now has the `anchorTo: 'end'` feature for this use case, react-virtuoso appears to have more out-of-the-box support for chat-like message lists with reverse scrolling and prepended messages.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:21:55Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `emoji-mart license react emoji picker reactions`
+
+```text
+Web search results for query: "emoji-mart license react emoji picker reactions"
+
+Links: [{"title":"Emoji Mart — An Open-Source Emoji Picker Component for React | by Riccardo Giorato | Better Programming","url":"https://medium.com/better-programming/emoji-mart-an-open-source-emoji-picker-component-for-react-985a5ca681f3"},{"title":"emoji-mart/react","url":"https://www.npmjs.com/package/@emoji-mart/react"},{"title":"How to Use Emoji Reaction in React? | by Hemanath Swaminathan (Raja) | Tech @ Upshotly | Medium","url":"https://medium.com/upshotly/how-to-use-emoji-reaction-in-react-bd68e03ad7b8"},{"title":"GitHub - missive/emoji-mart: 🏪 One component to pick them all","url":"https://github.com/missive/emoji-mart"},{"title":"emoji-mart examples - CodeSandbox","url":"https://codesandbox.io/examples/package/emoji-mart"},{"title":"Emoji Mart • One component to pick them all","url":"https://learn.missiveapp.com/open/emoji-mart"},{"title":"emoji-mart vs emoji-picker-react vs react-emoji-render | Emoji Picker and Rendering Libraries","url":"https://npm-compare.com/emoji-mart,emoji-picker-react,react-emoji-render"},{"title":"React Emoji Picker Guide: Add Emojis in October 2025 | Velt","url":"https://velt.dev/blog/react-emoji-picker-guide"},{"title":"Emoji Picker - React Chat Messaging Docs","url":"https://getstream.io/chat/docs/sdk/react/guides/customization/emoji_picker/"}]
+
+Based on the search results, here's what I found about emoji-mart:
+
+## Overview
+Emoji Mart is a Slack-like customizable emoji picker component for React. It serves as a React wrapper for the emoji picker for the web.
+
+## License
+Emoji-mart is released under the MIT License.
+
+## Key Features
+The component is simple with a few easy props, designed to help users access emoji without having to remember strange keyboard shortcuts. Emoji-mart provides extensive customization options, including the ability to customize the emoji picker's appearance, categories, and even add your own emojis.
+
+## React Integration
+To use it in your project, you can run `npm i @emoji-mart/react`. It's a Slack-like customisable emoji picker component for React that can be conveniently used anywhere in the app.
+
+## Emoji Reactions Implementation
+The Picker component comes with the onSelect property which takes a function, and each time an emoji is selected the function gets called with the selected emoji object. This makes it straightforward to implement emoji reactions in React applications.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:22:02Z)**_
+
+I have enough to write a thorough report. Let me do two final checks: react-chat-elements health/maintenance status, and Yjs Awareness for presence/typing confirmation.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:22:13Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Yjs awareness presence typing indicator cursor implementation Hocuspocus`
+
+```text
+Web search results for query: "Yjs awareness presence typing indicator cursor implementation Hocuspocus"
+
+Links: [{"title":"Awareness | Hocuspocus Docs","url":"https://tiptap.dev/docs/hocuspocus/guides/awareness"},{"title":"Awareness & Presence | Yjs Docs","url":"https://docs.yjs.dev/getting-started/adding-awareness"},{"title":"Awareness | Tiptap Collaboration Docs","url":"https://tiptap.dev/docs/collaboration/core-concepts/awareness"},{"title":"Collaboration | Tiptap Collaboration Docs","url":"https://tiptap.dev/docs/collaboration/getting-started/overview"},{"title":"So I'm just at the tail end of a project where I'm attempting to build a collabo... | Hacker News","url":"https://news.ycombinator.com/item?id=32510771"},{"title":"One thing that... might be useful depending on what exactly you're building here... | Hacker News","url":"https://news.ycombinator.com/item?id=32511296"},{"title":"Awareness | Yjs Docs","url":"https://docs.yjs.dev/api/about-awareness"},{"title":"Awareness | Yjs Docs","url":"https://beta.yjs.dev/docs/api/about-awareness/"},{"title":"Collaborative Text Editing from Scratch in Lexical | Samuel Mortenson","url":"https://mortenson.coffee/blog/collaborative-text-editing-scratch-lexical/"}]
+
+Based on the search results, here's what I found about Yjs awareness, presence, typing indicators, and cursor implementation with Hocuspocus:
+
+## Awareness Overview
+
+Awareness allows you to sync names, cursor positions, or even coordinates in a complex 3D world. Under the hood it has its own CRDT, but does not have a history of updates.
+
+## Core Functionality
+
+The awareness protocol implements a simple network agnostic CRDT that manages user status (who is online?) and propagate awareness information like cursor location, username, or email address. Awareness information isn't stored in the Yjs document, as it doesn't need to be persisted across sessions. Instead, a tiny state-based Awareness CRDT propagates JSON objects to all users.
+
+## Implementation with Hocuspocus
+
+Hocuspocus has built-in support for 'Awareness' (info on current users), as well as any other Y.js datatype. You pass a key and a value to set awareness information for the current users, you are free to pass whatever data you would like to share with other users.
+
+## Cursor and Presence Fields
+
+The editor bindings commonly use the "cursor" field to communicate cursor locations. The "user" field can be updated to propagate relevant user information like name and color. You can set any JSON-encodable value.
+
+## Events
+
+Awareness updates trigger awarenessUpdate (signals that a user is active as a 'heartbeat') and awarenessChange (alerts you to additions, updates, or deletions in the awareness state).
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:22:09Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `react-chat-elements last release 2024 2025 maintained stars features reactions threads`
+
+```text
+Web search results for query: "react-chat-elements last release 2024 2025 maintained stars features reactions threads"
+
+Links: [{"title":"react-chat-elements - npm","url":"https://www.npmjs.com/package/react-chat-elements"},{"title":"React Chat Elements | React Chat Elements","url":"https://detaysoft.github.io/docs-react-chat-elements/"},{"title":"React chat components and UI elements library","url":"https://www.cometchat.com/react-chat-components"},{"title":"react-chat-elements download | SourceForge.net","url":"https://sourceforge.net/projects/react-chat-elements.mirror/"},{"title":"React Chat UI - Real-Time Message & Template Support | Syncfusion","url":"https://www.syncfusion.com/react-components/react-chat-ui"},{"title":"Overview - React Chat Messaging Docs","url":"https://getstream.io/chat/docs/sdk/react/"},{"title":"React Chat SDK - Messaging UI Components","url":"https://getstream.io/chat/sdk/react/"},{"title":"GitHub - pubnub/react-chat-components: Chat UI Components to build chat applications with PubNub on React with TypeScript support · GitHub","url":"https://github.com/pubnub/react-chat-components"},{"title":"React Chat UI Kit - Pre-built react chat components and UI library","url":"https://www.cometchat.com/react-chat-ui-kit"}]
+
+Based on the search results, here's what I found about react-chat-elements:
+
+## Latest Release and Maintenance Status
+
+The latest version is 12.0.18, last published a year ago. This indicates the package is not actively maintained as of the current date (June 2026), with no releases in 2024 or 2025.
+
+## Repository Information
+
+Unfortunately, the search results don't provide specific information about the GitHub stars count or detailed feature lists for reactions and threads specific to react-chat-elements. The npm page shows there are 18 other projects in the npm registry using react-chat-elements, indicating some adoption but limited usage.
+
+## General Package Description
+
+React-chat-elements is a ReactJS chat components package.
+
+If you need more detailed information about the specific features (reactions, threads), GitHub repository statistics (stars), or maintainer information, I'd recommend visiting the official npm package page directly or checking the GitHub repository for react-chat-elements to see the full feature set and repository metrics.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:22:20Z)**_
+
+I have comprehensive findings. Let me write the output file.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:24:36Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: deep-dive
+status: pending
+created: 2026-06-07
+set: 003
+thread: ux-components
+findings:
+  - id: F1
+    label: chatscope is the strongest backend-agnostic MIT chat UI kit, presentational + separate state hook
+  - id: F2
+    label: GOOD-vs-TRAP map — vendor SDK UIKits (Stream/Sendbird/CometChat/Liveblocks) couple to their backend
+  - id: F3
+    label: AI-chat kits (assistant-ui, Vercel useChat) are request/response-shaped, not multi-human peer chat
+  - id: F4
+    label: Tiptap mention extension is the @-mention input; multiple triggers distinguish human vs agent
+  - id: F5
+    label: Tiptap-as-chat-composer is established prior art but heavier than a plain message box
+  - id: F6
+    label: Novu is MIT, self-hostable, and its React Inbox works against self-hosted Novu-WS
+  - id: F7
+    label: Virtualised list — react-virtuoso has chat behaviour built-in; TanStack Virtual now ships anchorTo end
+  - id: F8
+    label: Presence/typing reuse Yjs Awareness already in the stack; no new mechanism needed
+  - id: F9
+    label: Reactions and emoji picking — emoji-mart (MIT) is the de-facto component
+surfaced: []
+announced: false
+---
+
+# Deep Dive: Chat UX Components over a Build-Thin Backend
+
+## Brief
+
+Given the settled decision to build a thin chat backend on the existing Hocuspocus + Postgres + Yjs stack (rather than adopting Matrix/Rocket.Chat/Mattermost), this deep-dive surveys reusable **UI/UX components** that deliver a Slack-grade chat surface **without coupling to a vendor's chat cloud**, and identifies what can be reused from pieces already in the stack (Tiptap/ProseMirror, Yjs Awareness). The framing is "components, not systems": classify React chat UI libraries as backend-agnostic (GOOD, bring-your-own-backend) vs secretly backend-coupled (TRAP, tied to a vendor's hosted backend), assess the composer, notifications/inbox/read-state (the hardest must-build), and supporting pieces (virtualised list, reactions, presence/typing). It does not pick options — it surfaces tradeoffs, licences, and fit-with-stack.
+
+## Key Findings
+
+### F1: chatscope is the strongest backend-agnostic MIT chat UI kit, presentational + separate state hook
+
+`@chatscope/chat-ui-kit-react` is an MIT-licensed, explicitly **presentational and backend-agnostic** React chat UI kit. It ships the core chat primitives — `MainContainer`, `ChatContainer`, `MessageList`, `Message`, `MessageInput`, plus conversation list, sidebar, typing/`TypingIndicator`, avatars, and status indicators — and deliberately handles the fiddly UI problems (sticky scroll, contenteditable input, responsiveness). It is CSS-framework-independent. Crucially, it carries **no transport/backend of its own**: state management is a *separate, optional* package, `@chatscope/use-chat` (a React hook for chat state), which the docs note "can be used both with `@chatscope/chat-ui-kit-react` as well as with other chat components." This is the clean separation we want — wire the components and/or the hook to a custom WebSocket/Yjs/Hocuspocus backend.
+
+Health: latest release v2.1.1 on 2025-05-15, ~1.7k GitHub stars, 152 forks, ~110 commits on master. Actively (if modestly) maintained as of mid-2025.
+
+What it does NOT obviously provide out of the box: rich **threads**, **reactions**, and **read receipts** are not documented as first-class components (message list, message, input, typing indicator, and conversation list are). Those would likely be custom additions layered on the presentational primitives. Unverified: exact thread/reaction support — the GitHub page did not enumerate them; needs a hands-on check of the component API.
+
+Sources:
+- https://github.com/chatscope/chat-ui-kit-react (repo, MIT, components, stars/release)
+- https://www.npmjs.com/package/@chatscope/chat-ui-kit-react
+- https://github.com/chatscope/use-chat (separate state hook, backend-agnostic)
+- https://chatscope.io/features/ (feature list)
+
+A secondary MIT presentational option, `react-chat-elements` (Detaysoft), exists and is MIT-licensed, but its latest npm release (v12.x) was "last published a year ago" (i.e. ~2024/early-2025), so it reads as **less actively maintained** than chatscope. It is a component grab-bag (message bubbles, message list, input, avatar, dropdown) rather than a cohesive headless kit, and is also backend-agnostic. Treat as a fallback, not a primary. (Sources: https://github.com/Detaysoft/react-chat-elements , https://www.npmjs.com/package/react-chat-elements — release recency unverified beyond npm's "a year ago" label.)
+
+Also worth noting for the curated-options shortlist: a community-maintained registry, `awesome-chat-react` (https://github.com/SAMA-Communications/awesome-chat-react), explicitly catalogues *permissively-licensed* React chat building blocks and is a good place to track new entrants.
+
+### F2: GOOD-vs-TRAP map — vendor SDK UIKits (Stream/Sendbird/CometChat/Liveblocks) couple to their backend
+
+The defining trap is that several polished "chat UIKits" are not UI libraries at all — they are the front-end half of a **managed backend product**, and their components only function when connected to that vendor's cloud (billed per Monthly Active User or per room). Confirmed couplings:
+
+- **Stream Chat React** (getstream.io): components connect to Stream's managed cloud; billing is **per MAU** (free up to 500 MAU / "Maker" tier up to 2,000 MAU for tiny teams; paid above). This is the canonical TRAP — you cannot point the SDK at your own backend. (https://getstream.io/chat/pricing/ , https://getstream.io/chat/sdk/react/)
+- **Sendbird UIKit for React**: "core components get data from the Chat SDK instance, connect to the Sendbird server." Sendbird is **cloud-deployment only** — explicitly the most tightly backend-coupled of the set. (https://sendbird.com/docs/chat/uikit/v3/react/overview)
+- **CometChat UIKit**: also a vendor SDK, but CometChat offers **both cloud and self-hosted** backend options — so it is *less* of an absolute trap than Stream/Sendbird, though its UIKit is still designed around CometChat's own SDK/data model, not a generic BYO-backend interface. (https://www.cometchat.com/react-chat-ui-kit , https://dev.to/cometchat_official_account/...)
+- **Liveblocks Comments / `@liveblocks/react-ui`**: offers genuinely nice **headless, unstyled primitives** (custom comment body + rich-text composer), which is attractive — BUT Liveblocks is a **managed service only**: "No backend to manage… powered by the Liveblocks Platform." Pricing: free for 1,000 comments/month, then Pro at $199/month. Their own docs concede that if self-hosting is a hard requirement you should "look at Yjs with your own backend." So the *primitives* are appealing but the *Comments product* is backend-coupled + per-usage-priced. (https://liveblocks.io/comments , https://liveblocks.io/docs/collaboration-features/comments/primitives , https://liveblocks.io/docs/api-reference/liveblocks-react-ui)
+
+Summary table:
+
+| Library | Licence | Backend | Verdict |
+|---|---|---|---|
+| `@chatscope/chat-ui-kit-react` | MIT | BYO (none bundled) | GOOD |
+| `react-chat-elements` | MIT | BYO (none bundled) | GOOD (less maintained) |
+| shadcn-chat / shadcn AI blocks | MIT (copy-in) | BYO | GOOD (see F3 caveat) |
+| Stream Chat React | Commercial SDK | Stream cloud, per-MAU | TRAP |
+| Sendbird UIKit React | Commercial SDK | Sendbird cloud only | TRAP |
+| CometChat UIKit | Commercial SDK | CometChat (cloud or self-host) | TRAP-ish (own data model) |
+| Liveblocks react-ui / Comments | Apache-2.0 pkg, but managed platform | Liveblocks cloud, per-usage | TRAP (managed) |
+
+Note: the Liveblocks npm packages themselves are open-source-licensed, but they are inert without the managed platform, which is the coupling that matters. Licence of the package ≠ self-hostability of the system.
+
+### F3: AI-chat kits (assistant-ui, Vercel useChat) are request/response-shaped, not multi-human peer chat
+
+Two prominent, well-maintained, permissively-licensed React kits are **AI-assistant-oriented** and assume a single-assistant, request/response conversation model rather than a multi-human-plus-multi-agent peer chat:
+
+- **assistant-ui** (`@assistant-ui/react`): composable headless primitives (`Thread`, `Message`, `Composer`, `ThreadList`, `ActionBar`) — architecturally attractive and BYO-runtime (swap in `useLangGraphRuntime`, `useDataStreamRuntime`, or a custom runtime). It *does* support a "multi-agent" pattern, but specifically the **orchestrator pattern**: a main agent invokes sub-agents via tool calls, and sub-agent conversations render as *nested threads* inside an assistant turn. That is multi-*agent* in the sense of one assistant delegating, **not** N co-equal human + agent participants posting peer messages into a shared channel. The data model centres on user↔assistant turns. (https://github.com/assistant-ui/assistant-ui , https://www.assistant-ui.com/docs/guides/multi-agent)
+- **Vercel AI SDK UI `useChat`**: manages a single chat's streaming state against your own `/api/chat` route (Apache-2.0, free OSS). It is fundamentally a **one-user / one-assistant** streaming loop (User → useChat → API → LLM → SSE → UI). Multiple components can share one chat by matching `id`, but there is no native notion of *many human authors* in a channel. (https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat , https://github.com/vercel/ai)
+
+Implication (surfaced, not decided): these are excellent for an *agent-conversation* surface but model "me and the assistant," not "a team channel where Alice, Bob, and three agents all post." For a Slack-grade **peer** chat where humans and agents are symmetric message producers, their data shape would have to be bent. They may still be useful for the **agent-thread** sub-surface within a channel, but not as the channel UI itself.
+
+`shadcn-chat` and the broader shadcn AI chat blocks (`shadcn.io/ai`, `miskibin/chat-components`, shadcnblocks chat-input) are **copy-in MIT components** (you own the code; no backend; built on Tailwind + shadcn/ui + emoji-mart + Framer Motion). They are GOOD on backend-agnosticism and licence, but most are framed around **chatbot/AI-assistant** layouts (ChatBubble, ChatInput, expandable chat window), so they share F3's assumption that there are two parties. They are best treated as **styling source material** to assemble a bespoke surface, not a complete multi-party chat system. (https://github.com/jakobhoeg/shadcn-chat / shadcn-chat.vercel.app , https://www.shadcn.io/ai , https://github.com/miskibin/chat-components — ~1.3k stars.)
+
+### F4: Tiptap mention extension is the @-mention input; multiple triggers distinguish human vs agent
+
+The topic's defining feature — @-mentioning agents — maps directly onto `@tiptap/extension-mention`, which the stack already runs (Tiptap/ProseMirror from document-editing). Mechanics:
+
+- It builds on the `@tiptap/suggestion` utility (a peer dependency). You configure a **trigger character** (`@`) and an `items({ query })` function that returns the filtered candidate list. The suggestion popup is fully **custom-rendered** — you supply a `render` returning a popup component, so the autocomplete UI can show avatars, online state, human-vs-agent badges, etc.
+- A mention node stores two attributes: **`id`** and **`label`**. `renderHTML` / `renderText` are overridable (e.g. render as an `<a>` deep-link to a profile/agent). The stored `id` is what a downstream routing layer would key on (routing itself is OUT of scope here).
+- **Distinguishing humans vs agents**: the extension supports **multiple suggestion configs / triggers** in one editor — the docs explicitly demonstrate "a mention for people with the `@` trigger and one for movies with the `#` trigger." So you can either (a) use one `@` trigger and tag each candidate's category in the `items` data (rendering a human/agent badge and storing the category in attributes), or (b) use distinct triggers if a visual/semantic split is wanted. Either way the human-vs-agent distinction is expressible at the input layer.
+
+Licence: Tiptap's core and the official open-source extensions (including mention) are **MIT**. (Unverified caveat: Tiptap has been moving some newer/advanced features into paid "Tiptap Pro/Cloud" tiers; the *mention* extension itself is in the open-source MIT set per the public docs, but confirm the exact package licence at install time as their packaging has shifted over releases.)
+
+Sources:
+- https://tiptap.dev/docs/editor/extensions/nodes/mention (suggestion mechanism, id/label attrs, multiple triggers, custom render)
+- https://github.com/ueberdosis/tiptap (MIT core)
+
+### F5: Tiptap-as-chat-composer is established prior art but heavier than a plain message box
+
+Using Tiptap/ProseMirror **as the message composer** (not just the document editor) is a recognised, documented pattern, not a novel hack:
+
+- Tiptap is modular/headless, so a composer is just a stripped-down editor instance with a chat-appropriate extension set (mention + slash-commands + basic marks + paste handling) rather than the full document toolbar.
+- **Slash commands**: Tiptap has an official Slash Commands example/extension built on the same Suggestion API as mentions, so a Slack-style `/` command menu reuses the exact mechanism as `@` mentions. (https://tiptap.dev/docs/examples/experiments/slash-commands)
+- **Prior art for "Tiptap as a Slack-like chat input"** exists in the community: an open GitHub discussion explicitly titled "Chat editor plus menu (like slack)" (ueberdosis/tiptap discussion #4475), and tutorials demonstrating Slack-style slash/mention menus via the Suggestion extension. ProseMirror is also the engine under several production chat composers, so the "rich chat input on ProseMirror" path is well-trodden.
+
+Tradeoffs (surfaced): reusing the heavy document editor for a lightweight message box brings (a) **bundle weight** — you pull ProseMirror + extensions for what is sometimes a one-line input; (b) **behavioural mismatch** — a document editor defaults to multi-block/Enter-newline semantics, whereas a chat box wants Enter-to-send / Shift+Enter-newline, so keymaps must be overridden; (c) **paste handling** — document paste (preserving rich structure, images) differs from chat paste (often wanting plain-ish text or attachment upload), needing custom paste rules. The upside is **consistency and reuse**: one mention/slash infrastructure, one serialization model, and the @-mention feature comes essentially free from an editor already in the stack. (Sources above + https://github.com/ueberdosis/tiptap/discussions/4475 , https://medium.com/@faisalmujtaba/... slash-command tutorial.)
+
+### F6: Novu is MIT, self-hostable, and its React Inbox works against self-hosted Novu-WS
+
+The flagged hardest must-build — **notifications / inbox / read-state** — has a credible reusable option in **Novu**:
+
+- **Licence/model**: open-core. The **core is MIT-licensed**; some enterprise features sit behind a separate commercial licence (the `/enterprise` EE directory). (https://github.com/novuhq/novu , https://novu.co/)
+- **Self-host**: Novu is self-hostable (Docker/compose; deploy recipes exist). Critically for our constraint, **self-hosted Novu supports the in-app Inbox component**: the `Novu-WS` WebSocket server handles realtime delivery, and you install `@novu/react` (or Next/Angular/Vue equivalents) in the frontend and **point it at your self-hosted WS endpoint**. So the React **Inbox** component (a customizable, realtime notification center) works against your own Novu instance — not only against Novu Cloud. (search results: railway deploy recipe, libreselfhosted, novu docs.)
+- **What it gives**: a unified notification API + workflow engine + the embeddable realtime Inbox UI (notification list, read/unread, seen state, actions). This directly addresses the inbox + read-state UI that build-thin would otherwise hand-roll.
+
+Caveats / unverified: (a) Novu is a *notification* system (per-user feed of "X mentioned you", "agent replied"), **not** a chat message store — read-state for *notifications* is distinct from per-channel *message* read-cursors (see below); (b) running Novu adds its own infra (Mongo/Redis historically) alongside Postgres — confirm current self-host dependencies before assuming it's "thin"; (c) the exact boundary of MIT vs EE for the Inbox features should be verified against the current repo licence headers.
+
+Contrast — **Knock** (knock.app) is a **managed** notification platform (buy/coupled, no self-host); note it as the proprietary alternative to Novu, not a build-thin fit.
+
+**Read-state / unread-counts (where it lives)** — surfaced options, not decided:
+- **Per-user read cursor in Postgres**: the durable, authoritative pattern — store `last_read_message_id` (or timestamp) per (user, channel); unread count = messages after the cursor. This is the natural home given the durable Postgres message store and is independent of the realtime transport.
+- **Yjs Awareness** is the wrong tool for *durable* read-state — Awareness is ephemeral (not persisted across sessions, see F8), so it suits "who's currently viewing / typing" but **not** unread counts that must survive disconnects.
+- **Novu Inbox** covers the *notification-feed* unread state (mentions, replies) but not the *channel message-cursor* unread state; the two are complementary, not interchangeable.
+- No turnkey open-source React component was found that does Slack-style per-channel unread badges over a custom backend — this remains a genuine **build** item, just a small one (a cursor table + a count query + a badge component).
+
+### F7: Virtualised list — react-virtuoso has chat behaviour built-in; TanStack Virtual now ships anchorTo end
+
+Long, reverse-scroll chat logs (bottom-anchored, prepend-older-on-scroll-up, stick-to-bottom on new messages) are a notoriously fiddly virtualization problem. Two main options:
+
+- **react-virtuoso**: ships a purpose-built chat behaviour — community consensus is that it handles bottom-anchoring, prepend-stability, and "follow output" largely **out of the box** (it has long marketed a message-list mode). Lower implementation effort for chat specifically. (Licence: react-virtuoso is **MIT** — unverified here, confirm at install; it has historically been MIT.) (https://virtuoso.dev)
+- **TanStack Virtual**: as of recent versions it added `anchorTo: 'end'`, which "keeps the current visible item stable when older items are prepended" and "keeps an end-pinned viewport pinned when the last item grows during streaming output" — i.e. it now models chat/log/agent scroll primitives directly (use a stable `getItemKey` for prepend stability). **MIT-licensed.** Historically, community reports noted that bidirectional infinite chat scroll with TanStack Virtual required significant manual bookkeeping; the new end-anchoring primitives reduce that, but react-virtuoso is still described as more turnkey for chat. (https://tanstack.com/virtual/latest , https://github.com/TanStack/virtual/discussions/1018 , discussion #195)
+
+Tradeoff (surfaced): react-virtuoso = less code for the chat case; TanStack Virtual = more control / lighter / part of the broader TanStack ecosystem but more wiring for bidirectional chat scroll.
+
+### F8: Presence/typing reuse Yjs Awareness already in the stack; no new mechanism needed
+
+Presence (who's online / in-channel) and typing indicators do **not** require a new mechanism — they map onto **Yjs Awareness**, which the stack already runs via Hocuspocus:
+
+- Awareness is a "network-agnostic CRDT that manages user status (who is online?) and propagates awareness information" (cursor, username, email, or any JSON-encodable value). It is **ephemeral by design** — explicitly *not* persisted into the Yjs document, which is exactly right for presence/typing. (https://docs.yjs.dev/getting-started/adding-awareness , https://docs.yjs.dev/api/about-awareness)
+- **Hocuspocus has built-in Awareness support** — you set a key/value of arbitrary JSON for the current user, and all peers receive it. (https://tiptap.dev/docs/hocuspocus/guides/awareness)
+- Events: `awarenessUpdate` acts as a heartbeat (signals a user is active); `awarenessChange` fires on add/update/remove of awareness states — usable to drive online dots and "Alice is typing…" by setting a transient `typing: true` field with a debounce.
+
+So presence + typing are a **reuse** of an existing capability, not a build item. The only build is the small UI (avatar/online-dot + typing-indicator component — chatscope ships a `TypingIndicator` per F1). Caveat: Awareness state is keyed to a Yjs *room/document*; mapping it to chat *channels* assumes channels have an associated Awareness scope (a per-channel Yjs awareness room, or a shared workspace room with channel-scoped fields) — a small design decision, not a new technology.
+
+### F9: Reactions and emoji picking — emoji-mart (MIT) is the de-facto component
+
+For reactions, the de-facto open-source component is **emoji-mart** (`@emoji-mart/react`), a Slack-like customizable emoji picker, **MIT-licensed**, maintained by Missive. Its `onSelect`/`onEmojiSelect` callback returns the chosen emoji object, which is the hook for adding a reaction. It supports custom emoji sets, categories, and theming. (https://github.com/missive/emoji-mart , https://www.npmjs.com/package/@emoji-mart/react)
+
+This covers the *picker* UI only. The **reaction data model** (which user reacted with which emoji to which message, aggregated counts) is a build item on the Postgres store, and the **reaction-pill display** (the little "👍 3" chips under a message) is a small custom component — no turnkey backend-agnostic React component for the full reactions feature surfaced. Note: shadcn-chat and several kits already bundle emoji-mart, so picking it aligns with those.
+
+## Limitations and Caveats
+
+- **Licences spot-checked, not exhaustively audited.** chatscope (MIT), react-chat-elements (MIT), emoji-mart (MIT), Novu core (MIT, EE features commercial), Tiptap core + mention (MIT), TanStack Virtual (MIT), Vercel AI SDK (Apache-2.0) were each sourced. react-virtuoso's MIT licence and Tiptap mention's exact package licence were **not directly verified from a LICENSE file** in this pass — confirm at install. Tiptap in particular has shifted some features into paid Pro/Cloud tiers over time; verify the mention package is still in the OSS set.
+- **Feature depth of chatscope unverified.** Whether chatscope provides first-class threads / reactions / read receipts (vs only message-list/input/typing) was not confirmable from the landing pages; the component API needs a hands-on check.
+- **"Multi-human + multi-agent peer chat" is not a served niche.** No surveyed library is purpose-built for N co-equal human+agent authors in a shared channel. The backend-agnostic kits (chatscope, react-chat-elements, shadcn) are flexible enough to assemble it, but none hands it to you; the AI kits (assistant-ui, useChat) model two parties. This is a real gap that build-thin must fill with composition.
+- **Novu self-host dependencies** (Mongo/Redis historically) were not re-verified for the current release; "thin" is relative — adding Novu is adding a service.
+- **Read-state and reactions remain partial builds.** No turnkey backend-agnostic React component was found for Slack-style per-channel unread cursors or full reaction aggregation; pickers/inbox exist, the channel-message read-cursor does not.
+- **Maintenance health** is from npm/GitHub metadata at survey time (June 2026) and can drift.
+
+## Open Questions
+
+1. Does chatscope (or any MIT kit) provide first-class **threaded replies** and **reactions** components, or must those be hand-built on its primitives? (Determines how much UI is genuinely reusable vs assembled.)
+2. Should the **agent-conversation sub-surface** inside a channel reuse assistant-ui's nested-thread / orchestrator rendering (which fits agent tool-call sub-conversations well), while the **channel peer-chat** uses chatscope-style primitives — i.e. a hybrid? (Adjacent thread; surfaced, not chased.)
+3. What is the right **Awareness scoping** for channels — one Yjs awareness room per channel, or a workspace-wide room with channel-scoped fields — given presence/typing reuse F8?
+4. Is **Novu** worth its operational footprint for the inbox, or is a thin custom notification feed + read-cursor cheaper given the message store is already in Postgres? (Build-vs-reuse tradeoff, not decided here.)
+5. Current exact **licence/packaging** of `@tiptap/extension-mention` and `react-virtuoso` — confirm both are still permissively licensed at the versions to be adopted.
+6. Any open-source **"Slack-like UI over a custom realtime backend"** reference project worth studying end-to-end? (Bonus item — `awesome-chat-react` is the registry to mine; not gone deep here.)
+
+## Sources
+
+- https://github.com/chatscope/chat-ui-kit-react — MIT presentational chat UI kit; components, stars, release (F1)
+- https://github.com/chatscope/use-chat — separate backend-agnostic state hook (F1)
+- https://chatscope.io/features/ — chatscope feature list (F1)
+- https://github.com/Detaysoft/react-chat-elements + https://www.npmjs.com/package/react-chat-elements — MIT, less-maintained alt (F1)
+- https://github.com/SAMA-Communications/awesome-chat-react — permissive-licence React chat registry (F1/F2)
+- https://getstream.io/chat/pricing/ + https://getstream.io/chat/sdk/react/ — Stream, per-MAU, cloud-coupled (F2)
+- https://sendbird.com/docs/chat/uikit/v3/react/overview — Sendbird UIKit, cloud-only (F2)
+- https://www.cometchat.com/react-chat-ui-kit — CometChat UIKit, cloud-or-self-host (F2)
+- https://liveblocks.io/comments + https://liveblocks.io/docs/collaboration-features/comments/primitives — Liveblocks headless primitives, managed/per-usage (F2)
+- https://github.com/assistant-ui/assistant-ui + https://www.assistant-ui.com/docs/guides/multi-agent — AI kit, orchestrator multi-agent (F3)
+- https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat + https://github.com/vercel/ai — useChat, single-assistant shape, Apache-2.0 (F3)
+- https://www.shadcn.io/ai + https://github.com/miskibin/chat-components — MIT copy-in shadcn chat blocks (F3)
+- https://tiptap.dev/docs/editor/extensions/nodes/mention — mention suggestion mechanism, id/label, multiple triggers (F4)
+- https://github.com/ueberdosis/tiptap — Tiptap MIT core (F4)
+- https://tiptap.dev/docs/examples/experiments/slash-commands + https://github.com/ueberdosis/tiptap/discussions/4475 — slash commands, Slack-style chat editor prior art (F5)
+- https://github.com/novuhq/novu + https://novu.co/ — Novu MIT core, self-host, React Inbox over Novu-WS (F6)
+- https://tanstack.com/virtual/latest + https://github.com/TanStack/virtual/discussions/1018 — TanStack Virtual anchorTo end (F7)
+- https://virtuoso.dev — react-virtuoso chat message list (F7)
+- https://docs.yjs.dev/getting-started/adding-awareness + https://docs.yjs.dev/api/about-awareness — Yjs Awareness presence/typing, ephemeral (F8)
+- https://tiptap.dev/docs/hocuspocus/guides/awareness — Hocuspocus built-in Awareness (F8)
+- https://github.com/missive/emoji-mart — emoji-mart MIT picker (F9)
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:24:42Z)**_
+
+STATUS: complete
+THREAD: ux-components
+FINDINGS_COUNT: 9
+SUMMARY: A rich, Slack-grade chat surface is buildable from permissively-licensed, backend-agnostic components — chatscope (MIT presentational kit), the already-in-stack Tiptap mention extension for the @-mention composer, Yjs Awareness for presence/typing, emoji-mart, react-virtuoso/TanStack Virtual, and self-hostable Novu for the inbox — while the polished vendor UIKits (Stream/Sendbird/CometChat/Liveblocks) and AI-assistant kits (assistant-ui/useChat) are traps that either couple to a hosted backend or model only single-assistant rather than multi-human+multi-agent peer chat. Read-state cursors and reaction aggregation remain small genuine build items with no turnkey backend-agnostic component.
+
+Output written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md`.
+
+---
+
+_**User (2026-06-07 07:24:50Z)**_
+
+<task-notification>
+<task-id>ae34cfbf4695faf26</task-id>
+<tool-use-id>toolu_016nZiCsRshwQgTKZr5x9ham</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/ae34cfbf4695faf26.output</output-file>
+<status>completed</status>
+<summary>Agent "Deep dive chat UX components" completed</summary>
+<result>STATUS: complete
+THREAD: ux-components
+FINDINGS_COUNT: 9
+SUMMARY: A rich, Slack-grade chat surface is buildable from permissively-licensed, backend-agnostic components — chatscope (MIT presentational kit), the already-in-stack Tiptap mention extension for the @-mention composer, Yjs Awareness for presence/typing, emoji-mart, react-virtuoso/TanStack Virtual, and self-hostable Novu for the inbox — while the polished vendor UIKits (Stream/Sendbird/CometChat/Liveblocks) and AI-assistant kits (assistant-ui/useChat) are traps that either couple to a hosted backend or model only single-assistant rather than multi-human+multi-agent peer chat. Read-state cursors and reaction aggregation remain small genuine build items with no turnkey backend-agnostic component.
+
+Output written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md`.</result>
+<usage><subagent_tokens>43119</subagent_tokens><tool_uses>18</tool_uses><duration_ms>241836</duration_ms></usage>
+</task-notification>
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:00Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:01Z)**_
+
+The component deep-dive just landed — I'll fold it in shortly. Let me register it and mark what I already surfaced, without derailing the structure question.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:02Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md`
+
+```text
+1	---
+2	type: deep-dive
+3	status: pending
+4	created: 2026-06-07
+5	set: 003
+6	thread: ux-components
+7	findings:
+8	  - id: F1
+9	    label: chatscope is the strongest backend-agnostic MIT chat UI kit, presentational + separate state hook
+10	  - id: F2
+11	    label: GOOD-vs-TRAP map — vendor SDK UIKits (Stream/Sendbird/CometChat/Liveblocks) couple to their backend
+12	  - id: F3
+13	    label: AI-chat kits (assistant-ui, Vercel useChat) are request/response-shaped, not multi-human peer chat
+14	  - id: F4
+15	    label: Tiptap mention extension is the @-mention input; multiple triggers distinguish human vs agent
+16	  - id: F5
+17	    label: Tiptap-as-chat-composer is established prior art but heavier than a plain message box
+18	  - id: F6
+19	    label: Novu is MIT, self-hostable, and its React Inbox works against self-hosted Novu-WS
+20	  - id: F7
+21	    label: Virtualised list — react-virtuoso has chat behaviour built-in; TanStack Virtual now ships anchorTo end
+22	  - id: F8
+23	    label: Presence/typing reuse Yjs Awareness already in the stack; no new mechanism needed
+24	  - id: F9
+25	    label: Reactions and emoji picking — emoji-mart (MIT) is the de-facto component
+26	surfaced: []
+27	announced: false
+28	---
+29	
+30	# Deep Dive: Chat UX Components over a Build-Thin Backend
+31	
+32	## Brief
+33	
+34	Given the settled decision to build a thin chat backend on the existing Hocuspocus + Postgres + Yjs stack (rather than adopting Matrix/Rocket.Chat/Mattermost), this deep-dive surveys reusable **UI/UX components** that deliver a Slack-grade chat surface **without coupling to a vendor's chat cloud**, and identifies what can be reused from pieces already in the stack (Tiptap/ProseMirror, Yjs Awareness). The framing is "components, not systems": classify React chat UI libraries as backend-agnostic (GOOD, bring-your-own-backend) vs secretly backend-coupled (TRAP, tied to a vendor's hosted backend), assess the composer, notifications/inbox/read-state (the hardest must-build), and supporting pieces (virtualised list, reactions, presence/typing). It does not pick options — it surfaces tradeoffs, licences, and fit-with-stack.
+35	
+36	## Key Findings
+37	
+38	### F1: chatscope is the strongest backend-agnostic MIT chat UI kit, presentational + separate state hook
+39	
+40	`@chatscope/chat-ui-kit-react` is an MIT-licensed, explicitly **presentational and backend-agnostic** React chat UI kit. It ships the core chat primitives — `MainContainer`, `ChatContainer`, `MessageList`, `Message`, `MessageInput`, plus conversation list, sidebar, typing/`TypingIndicator`, avatars, and status indicators — and deliberately handles the fiddly UI problems (sticky scroll, contenteditable input, responsiveness). It is CSS-framework-independent. Crucially, it carries **no transport/backend of its own**: state management is a *separate, optional* package, `@chatscope/use-chat` (a React hook for chat state), which the docs note "can be used both with `@chatscope/chat-ui-kit-react` as well as with other chat components." This is the clean separation we want — wire the components and/or the hook to a custom WebSocket/Yjs/Hocuspocus backend.
+41	
+42	Health: latest release v2.1.1 on 2025-05-15, ~1.7k GitHub stars, 152 forks, ~110 commits on master. Actively (if modestly) maintained as of mid-2025.
+43	
+44	What it does NOT obviously provide out of the box: rich **threads**, **reactions**, and **read receipts** are not documented as first-class components (message list, message, input, typing indicator, and conversation list are). Those would likely be custom additions layered on the presentational primitives. Unverified: exact thread/reaction support — the GitHub page did not enumerate them; needs a hands-on check of the component API.
+45	
+46	Sources:
+47	- https://github.com/chatscope/chat-ui-kit-react (repo, MIT, components, stars/release)
+48	- https://www.npmjs.com/package/@chatscope/chat-ui-kit-react
+49	- https://github.com/chatscope/use-chat (separate state hook, backend-agnostic)
+50	- https://chatscope.io/features/ (feature list)
+51	
+52	A secondary MIT presentational option, `react-chat-elements` (Detaysoft), exists and is MIT-licensed, but its latest npm release (v12.x) was "last published a year ago" (i.e. ~2024/early-2025), so it reads as **less actively maintained** than chatscope. It is a component grab-bag (message bubbles, message list, input, avatar, dropdown) rather than a cohesive headless kit, and is also backend-agnostic. Treat as a fallback, not a primary. (Sources: https://github.com/Detaysoft/react-chat-elements , https://www.npmjs.com/package/react-chat-elements — release recency unverified beyond npm's "a year ago" label.)
+53	
+54	Also worth noting for the curated-options shortlist: a community-maintained registry, `awesome-chat-react` (https://github.com/SAMA-Communications/awesome-chat-react), explicitly catalogues *permissively-licensed* React chat building blocks and is a good place to track new entrants.
+55	
+56	### F2: GOOD-vs-TRAP map — vendor SDK UIKits (Stream/Sendbird/CometChat/Liveblocks) couple to their backend
+57	
+58	The defining trap is that several polished "chat UIKits" are not UI libraries at all — they are the front-end half of a **managed backend product**, and their components only function when connected to that vendor's cloud (billed per Monthly Active User or per room). Confirmed couplings:
+59	
+60	- **Stream Chat React** (getstream.io): components connect to Stream's managed cloud; billing is **per MAU** (free up to 500 MAU / "Maker" tier up to 2,000 MAU for tiny teams; paid above). This is the canonical TRAP — you cannot point the SDK at your own backend. (https://getstream.io/chat/pricing/ , https://getstream.io/chat/sdk/react/)
+61	- **Sendbird UIKit for React**: "core components get data from the Chat SDK instance, connect to the Sendbird server." Sendbird is **cloud-deployment only** — explicitly the most tightly backend-coupled of the set. (https://sendbird.com/docs/chat/uikit/v3/react/overview)
+62	- **CometChat UIKit**: also a vendor SDK, but CometChat offers **both cloud and self-hosted** backend options — so it is *less* of an absolute trap than Stream/Sendbird, though its UIKit is still designed around CometChat's own SDK/data model, not a generic BYO-backend interface. (https://www.cometchat.com/react-chat-ui-kit , https://dev.to/cometchat_official_account/...)
+63	- **Liveblocks Comments / `@liveblocks/react-ui`**: offers genuinely nice **headless, unstyled primitives** (custom comment body + rich-text composer), which is attractive — BUT Liveblocks is a **managed service only**: "No backend to manage… powered by the Liveblocks Platform." Pricing: free for 1,000 comments/month, then Pro at $199/month. Their own docs concede that if self-hosting is a hard requirement you should "look at Yjs with your own backend." So the *primitives* are appealing but the *Comments product* is backend-coupled + per-usage-priced. (https://liveblocks.io/comments , https://liveblocks.io/docs/collaboration-features/comments/primitives , https://liveblocks.io/docs/api-reference/liveblocks-react-ui)
+64	
+65	Summary table:
+66	
+67	| Library | Licence | Backend | Verdict |
+68	|---|---|---|---|
+69	| `@chatscope/chat-ui-kit-react` | MIT | BYO (none bundled) | GOOD |
+70	| `react-chat-elements` | MIT | BYO (none bundled) | GOOD (less maintained) |
+71	| shadcn-chat / shadcn AI blocks | MIT (copy-in) | BYO | GOOD (see F3 caveat) |
+72	| Stream Chat React | Commercial SDK | Stream cloud, per-MAU | TRAP |
+73	| Sendbird UIKit React | Commercial SDK | Sendbird cloud only | TRAP |
+74	| CometChat UIKit | Commercial SDK | CometChat (cloud or self-host) | TRAP-ish (own data model) |
+75	| Liveblocks react-ui / Comments | Apache-2.0 pkg, but managed platform | Liveblocks cloud, per-usage | TRAP (managed) |
+76	
+77	Note: the Liveblocks npm packages themselves are open-source-licensed, but they are inert without the managed platform, which is the coupling that matters. Licence of the package ≠ self-hostability of the system.
+78	
+79	### F3: AI-chat kits (assistant-ui, Vercel useChat) are request/response-shaped, not multi-human peer chat
+80	
+81	Two prominent, well-maintained, permissively-licensed React kits are **AI-assistant-oriented** and assume a single-assistant, request/response conversation model rather than a multi-human-plus-multi-agent peer chat:
+82	
+83	- **assistant-ui** (`@assistant-ui/react`): composable headless primitives (`Thread`, `Message`, `Composer`, `ThreadList`, `ActionBar`) — architecturally attractive and BYO-runtime (swap in `useLangGraphRuntime`, `useDataStreamRuntime`, or a custom runtime). It *does* support a "multi-agent" pattern, but specifically the **orchestrator pattern**: a main agent invokes sub-agents via tool calls, and sub-agent conversations render as *nested threads* inside an assistant turn. That is multi-*agent* in the sense of one assistant delegating, **not** N co-equal human + agent participants posting peer messages into a shared channel. The data model centres on user↔assistant turns. (https://github.com/assistant-ui/assistant-ui , https://www.assistant-ui.com/docs/guides/multi-agent)
+84	- **Vercel AI SDK UI `useChat`**: manages a single chat's streaming state against your own `/api/chat` route (Apache-2.0, free OSS). It is fundamentally a **one-user / one-assistant** streaming loop (User → useChat → API → LLM → SSE → UI). Multiple components can share one chat by matching `id`, but there is no native notion of *many human authors* in a channel. (https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat , https://github.com/vercel/ai)
+85	
+86	Implication (surfaced, not decided): these are excellent for an *agent-conversation* surface but model "me and the assistant," not "a team channel where Alice, Bob, and three agents all post." For a Slack-grade **peer** chat where humans and agents are symmetric message producers, their data shape would have to be bent. They may still be useful for the **agent-thread** sub-surface within a channel, but not as the channel UI itself.
+87	
+88	`shadcn-chat` and the broader shadcn AI chat blocks (`shadcn.io/ai`, `miskibin/chat-components`, shadcnblocks chat-input) are **copy-in MIT components** (you own the code; no backend; built on Tailwind + shadcn/ui + emoji-mart + Framer Motion). They are GOOD on backend-agnosticism and licence, but most are framed around **chatbot/AI-assistant** layouts (ChatBubble, ChatInput, expandable chat window), so they share F3's assumption that there are two parties. They are best treated as **styling source material** to assemble a bespoke surface, not a complete multi-party chat system. (https://github.com/jakobhoeg/shadcn-chat / shadcn-chat.vercel.app , https://www.shadcn.io/ai , https://github.com/miskibin/chat-components — ~1.3k stars.)
+89	
+90	### F4: Tiptap mention extension is the @-mention input; multiple triggers distinguish human vs agent
+91	
+92	The topic's defining feature — @-mentioning agents — maps directly onto `@tiptap/extension-mention`, which the stack already runs (Tiptap/ProseMirror from document-editing). Mechanics:
+93	
+94	- It builds on the `@tiptap/suggestion` utility (a peer dependency). You configure a **trigger character** (`@`) and an `items({ query })` function that returns the filtered candidate list. The suggestion popup is fully **custom-rendered** — you supply a `render` returning a popup component, so the autocomplete UI can show avatars, online state, human-vs-agent badges, etc.
+95	- A mention node stores two attributes: **`id`** and **`label`**. `renderHTML` / `renderText` are overridable (e.g. render as an `<a>` deep-link to a profile/agent). The stored `id` is what a downstream routing layer would key on (routing itself is OUT of scope here).
+96	- **Distinguishing humans vs agents**: the extension supports **multiple suggestion configs / triggers** in one editor — the docs explicitly demonstrate "a mention for people with the `@` trigger and one for movies with the `#` trigger." So you can either (a) use one `@` trigger and tag each candidate's category in the `items` data (rendering a human/agent badge and storing the category in attributes), or (b) use distinct triggers if a visual/semantic split is wanted. Either way the human-vs-agent distinction is expressible at the input layer.
+97	
+98	Licence: Tiptap's core and the official open-source extensions (including mention) are **MIT**. (Unverified caveat: Tiptap has been moving some newer/advanced features into paid "Tiptap Pro/Cloud" tiers; the *mention* extension itself is in the open-source MIT set per the public docs, but confirm the exact package licence at install time as their packaging has shifted over releases.)
+99	
+100	Sources:
+101	- https://tiptap.dev/docs/editor/extensions/nodes/mention (suggestion mechanism, id/label attrs, multiple triggers, custom render)
+102	- https://github.com/ueberdosis/tiptap (MIT core)
+103	
+104	### F5: Tiptap-as-chat-composer is established prior art but heavier than a plain message box
+105	
+106	Using Tiptap/ProseMirror **as the message composer** (not just the document editor) is a recognised, documented pattern, not a novel hack:
+107	
+108	- Tiptap is modular/headless, so a composer is just a stripped-down editor instance with a chat-appropriate extension set (mention + slash-commands + basic marks + paste handling) rather than the full document toolbar.
+109	- **Slash commands**: Tiptap has an official Slash Commands example/extension built on the same Suggestion API as mentions, so a Slack-style `/` command menu reuses the exact mechanism as `@` mentions. (https://tiptap.dev/docs/examples/experiments/slash-commands)
+110	- **Prior art for "Tiptap as a Slack-like chat input"** exists in the community: an open GitHub discussion explicitly titled "Chat editor plus menu (like slack)" (ueberdosis/tiptap discussion #4475), and tutorials demonstrating Slack-style slash/mention menus via the Suggestion extension. ProseMirror is also the engine under several production chat composers, so the "rich chat input on ProseMirror" path is well-trodden.
+111	
+112	Tradeoffs (surfaced): reusing the heavy document editor for a lightweight message box brings (a) **bundle weight** — you pull ProseMirror + extensions for what is sometimes a one-line input; (b) **behavioural mismatch** — a document editor defaults to multi-block/Enter-newline semantics, whereas a chat box wants Enter-to-send / Shift+Enter-newline, so keymaps must be overridden; (c) **paste handling** — document paste (preserving rich structure, images) differs from chat paste (often wanting plain-ish text or attachment upload), needing custom paste rules. The upside is **consistency and reuse**: one mention/slash infrastructure, one serialization model, and the @-mention feature comes essentially free from an editor already in the stack. (Sources above + https://github.com/ueberdosis/tiptap/discussions/4475 , https://medium.com/@faisalmujtaba/... slash-command tutorial.)
+113	
+114	### F6: Novu is MIT, self-hostable, and its React Inbox works against self-hosted Novu-WS
+115	
+116	The flagged hardest must-build — **notifications / inbox / read-state** — has a credible reusable option in **Novu**:
+117	
+118	- **Licence/model**: open-core. The **core is MIT-licensed**; some enterprise features sit behind a separate commercial licence (the `/enterprise` EE directory). (https://github.com/novuhq/novu , https://novu.co/)
+119	- **Self-host**: Novu is self-hostable (Docker/compose; deploy recipes exist). Critically for our constraint, **self-hosted Novu supports the in-app Inbox component**: the `Novu-WS` WebSocket server handles realtime delivery, and you install `@novu/react` (or Next/Angular/Vue equivalents) in the frontend and **point it at your self-hosted WS endpoint**. So the React **Inbox** component (a customizable, realtime notification center) works against your own Novu instance — not only against Novu Cloud. (search results: railway deploy recipe, libreselfhosted, novu docs.)
+120	- **What it gives**: a unified notification API + workflow engine + the embeddable realtime Inbox UI (notification list, read/unread, seen state, actions). This directly addresses the inbox + read-state UI that build-thin would otherwise hand-roll.
+121	
+122	Caveats / unverified: (a) Novu is a *notification* system (per-user feed of "X mentioned you", "agent replied"), **not** a chat message store — read-state for *notifications* is distinct from per-channel *message* read-cursors (see below); (b) running Novu adds its own infra (Mongo/Redis historically) alongside Postgres — confirm current self-host dependencies before assuming it's "thin"; (c) the exact boundary of MIT vs EE for the Inbox features should be verified against the current repo licence headers.
+123	
+124	Contrast — **Knock** (knock.app) is a **managed** notification platform (buy/coupled, no self-host); note it as the proprietary alternative to Novu, not a build-thin fit.
+125	
+126	**Read-state / unread-counts (where it lives)** — surfaced options, not decided:
+127	- **Per-user read cursor in Postgres**: the durable, authoritative pattern — store `last_read_message_id` (or timestamp) per (user, channel); unread count = messages after the cursor. This is the natural home given the durable Postgres message store and is independent of the realtime transport.
+128	- **Yjs Awareness** is the wrong tool for *durable* read-state — Awareness is ephemeral (not persisted across sessions, see F8), so it suits "who's currently viewing / typing" but **not** unread counts that must survive disconnects.
+129	- **Novu Inbox** covers the *notification-feed* unread state (mentions, replies) but not the *channel message-cursor* unread state; the two are complementary, not interchangeable.
+130	- No turnkey open-source React component was found that does Slack-style per-channel unread badges over a custom backend — this remains a genuine **build** item, just a small one (a cursor table + a count query + a badge component).
+131	
+132	### F7: Virtualised list — react-virtuoso has chat behaviour built-in; TanStack Virtual now ships anchorTo end
+133	
+134	Long, reverse-scroll chat logs (bottom-anchored, prepend-older-on-scroll-up, stick-to-bottom on new messages) are a notoriously fiddly virtualization problem. Two main options:
+135	
+136	- **react-virtuoso**: ships a purpose-built chat behaviour — community consensus is that it handles bottom-anchoring, prepend-stability, and "follow output" largely **out of the box** (it has long marketed a message-list mode). Lower implementation effort for chat specifically. (Licence: react-virtuoso is **MIT** — unverified here, confirm at install; it has historically been MIT.) (https://virtuoso.dev)
+137	- **TanStack Virtual**: as of recent versions it added `anchorTo: 'end'`, which "keeps the current visible item stable when older items are prepended" and "keeps an end-pinned viewport pinned when the last item grows during streaming output" — i.e. it now models chat/log/agent scroll primitives directly (use a stable `getItemKey` for prepend stability). **MIT-licensed.** Historically, community reports noted that bidirectional infinite chat scroll with TanStack Virtual required significant manual bookkeeping; the new end-anchoring primitives reduce that, but react-virtuoso is still described as more turnkey for chat. (https://tanstack.com/virtual/latest , https://github.com/TanStack/virtual/discussions/1018 , discussion #195)
+138	
+139	Tradeoff (surfaced): react-virtuoso = less code for the chat case; TanStack Virtual = more control / lighter / part of the broader TanStack ecosystem but more wiring for bidirectional chat scroll.
+140	
+141	### F8: Presence/typing reuse Yjs Awareness already in the stack; no new mechanism needed
+142	
+143	Presence (who's online / in-channel) and typing indicators do **not** require a new mechanism — they map onto **Yjs Awareness**, which the stack already runs via Hocuspocus:
+144	
+145	- Awareness is a "network-agnostic CRDT that manages user status (who is online?) and propagates awareness information" (cursor, username, email, or any JSON-encodable value). It is **ephemeral by design** — explicitly *not* persisted into the Yjs document, which is exactly right for presence/typing. (https://docs.yjs.dev/getting-started/adding-awareness , https://docs.yjs.dev/api/about-awareness)
+146	- **Hocuspocus has built-in Awareness support** — you set a key/value of arbitrary JSON for the current user, and all peers receive it. (https://tiptap.dev/docs/hocuspocus/guides/awareness)
+147	- Events: `awarenessUpdate` acts as a heartbeat (signals a user is active); `awarenessChange` fires on add/update/remove of awareness states — usable to drive online dots and "Alice is typing…" by setting a transient `typing: true` field with a debounce.
+148	
+149	So presence + typing are a **reuse** of an existing capability, not a build item. The only build is the small UI (avatar/online-dot + typing-indicator component — chatscope ships a `TypingIndicator` per F1). Caveat: Awareness state is keyed to a Yjs *room/document*; mapping it to chat *channels* assumes channels have an associated Awareness scope (a per-channel Yjs awareness room, or a shared workspace room with channel-scoped fields) — a small design decision, not a new technology.
+150	
+151	### F9: Reactions and emoji picking — emoji-mart (MIT) is the de-facto component
+152	
+153	For reactions, the de-facto open-source component is **emoji-mart** (`@emoji-mart/react`), a Slack-like customizable emoji picker, **MIT-licensed**, maintained by Missive. Its `onSelect`/`onEmojiSelect` callback returns the chosen emoji object, which is the hook for adding a reaction. It supports custom emoji sets, categories, and theming. (https://github.com/missive/emoji-mart , https://www.npmjs.com/package/@emoji-mart/react)
+154	
+155	This covers the *picker* UI only. The **reaction data model** (which user reacted with which emoji to which message, aggregated counts) is a build item on the Postgres store, and the **reaction-pill display** (the little "👍 3" chips under a message) is a small custom component — no turnkey backend-agnostic React component for the full reactions feature surfaced. Note: shadcn-chat and several kits already bundle emoji-mart, so picking it aligns with those.
+156	
+157	## Limitations and Caveats
+158	
+159	- **Licences spot-checked, not exhaustively audited.** chatscope (MIT), react-chat-elements (MIT), emoji-mart (MIT), Novu core (MIT, EE features commercial), Tiptap core + mention (MIT), TanStack Virtual (MIT), Vercel AI SDK (Apache-2.0) were each sourced. react-virtuoso's MIT licence and Tiptap mention's exact package licence were **not directly verified from a LICENSE file** in this pass — confirm at install. Tiptap in particular has shifted some features into paid Pro/Cloud tiers over time; verify the mention package is still in the OSS set.
+160	- **Feature depth of chatscope unverified.** Whether chatscope provides first-class threads / reactions / read receipts (vs only message-list/input/typing) was not confirmable from the landing pages; the component API needs a hands-on check.
+161	- **"Multi-human + multi-agent peer chat" is not a served niche.** No surveyed library is purpose-built for N co-equal human+agent authors in a shared channel. The backend-agnostic kits (chatscope, react-chat-elements, shadcn) are flexible enough to assemble it, but none hands it to you; the AI kits (assistant-ui, useChat) model two parties. This is a real gap that build-thin must fill with composition.
+162	- **Novu self-host dependencies** (Mongo/Redis historically) were not re-verified for the current release; "thin" is relative — adding Novu is adding a service.
+163	- **Read-state and reactions remain partial builds.** No turnkey backend-agnostic React component was found for Slack-style per-channel unread cursors or full reaction aggregation; pickers/inbox exist, the channel-message read-cursor does not.
+164	- **Maintenance health** is from npm/GitHub metadata at survey time (June 2026) and can drift.
+165	
+166	## Open Questions
+167	
+168	1. Does chatscope (or any MIT kit) provide first-class **threaded replies** and **reactions** components, or must those be hand-built on its primitives? (Determines how much UI is genuinely reusable vs assembled.)
+169	2. Should the **agent-conversation sub-surface** inside a channel reuse assistant-ui's nested-thread / orchestrator rendering (which fits agent tool-call sub-conversations well), while the **channel peer-chat** uses chatscope-style primitives — i.e. a hybrid? (Adjacent thread; surfaced, not chased.)
+170	3. What is the right **Awareness scoping** for channels — one Yjs awareness room per channel, or a workspace-wide room with channel-scoped fields — given presence/typing reuse F8?
+171	4. Is **Novu** worth its operational footprint for the inbox, or is a thin custom notification feed + read-cursor cheaper given the message store is already in Postgres? (Build-vs-reuse tradeoff, not decided here.)
+172	5. Current exact **licence/packaging** of `@tiptap/extension-mention` and `react-virtuoso` — confirm both are still permissively licensed at the versions to be adopted.
+173	6. Any open-source **"Slack-like UI over a custom realtime backend"** reference project worth studying end-to-end? (Bonus item — `awesome-chat-react` is the registry to mine; not gone deep here.)
+174	
+175	## Sources
+176	
+177	- https://github.com/chatscope/chat-ui-kit-react — MIT presentational chat UI kit; components, stars, release (F1)
+178	- https://github.com/chatscope/use-chat — separate backend-agnostic state hook (F1)
+179	- https://chatscope.io/features/ — chatscope feature list (F1)
+180	- https://github.com/Detaysoft/react-chat-elements + https://www.npmjs.com/package/react-chat-elements — MIT, less-maintained alt (F1)
+181	- https://github.com/SAMA-Communications/awesome-chat-react — permissive-licence React chat registry (F1/F2)
+182	- https://getstream.io/chat/pricing/ + https://getstream.io/chat/sdk/react/ — Stream, per-MAU, cloud-coupled (F2)
+183	- https://sendbird.com/docs/chat/uikit/v3/react/overview — Sendbird UIKit, cloud-only (F2)
+184	- https://www.cometchat.com/react-chat-ui-kit — CometChat UIKit, cloud-or-self-host (F2)
+185	- https://liveblocks.io/comments + https://liveblocks.io/docs/collaboration-features/comments/primitives — Liveblocks headless primitives, managed/per-usage (F2)
+186	- https://github.com/assistant-ui/assistant-ui + https://www.assistant-ui.com/docs/guides/multi-agent — AI kit, orchestrator multi-agent (F3)
+187	- https://ai-sdk.dev/docs/reference/ai-sdk-ui/use-chat + https://github.com/vercel/ai — useChat, single-assistant shape, Apache-2.0 (F3)
+188	- https://www.shadcn.io/ai + https://github.com/miskibin/chat-components — MIT copy-in shadcn chat blocks (F3)
+189	- https://tiptap.dev/docs/editor/extensions/nodes/mention — mention suggestion mechanism, id/label, multiple triggers (F4)
+190	- https://github.com/ueberdosis/tiptap — Tiptap MIT core (F4)
+191	- https://tiptap.dev/docs/examples/experiments/slash-commands + https://github.com/ueberdosis/tiptap/discussions/4475 — slash commands, Slack-style chat editor prior art (F5)
+192	- https://github.com/novuhq/novu + https://novu.co/ — Novu MIT core, self-host, React Inbox over Novu-WS (F6)
+193	- https://tanstack.com/virtual/latest + https://github.com/TanStack/virtual/discussions/1018 — TanStack Virtual anchorTo end (F7)
+194	- https://virtuoso.dev — react-virtuoso chat message list (F7)
+195	- https://docs.yjs.dev/getting-started/adding-awareness + https://docs.yjs.dev/api/about-awareness — Yjs Awareness presence/typing, ephemeral (F8)
+196	- https://tiptap.dev/docs/hocuspocus/guides/awareness — Hocuspocus built-in Awareness (F8)
+197	- https://github.com/missive/emoji-mart — emoji-mart MIT picker (F9)
+198
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:09Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:11Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:14Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-003-ux-components.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:18Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:46Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:25:47Z)**_
+
+The user resolved the structure question and introduced the unifying object. Let me capture it — this is a convergence point.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:26:01Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
