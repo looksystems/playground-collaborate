@@ -275,6 +275,18 @@ Four open questions closed together; they bound what a v1 live artefact *is*.
 
 **Net v1 artefact definition:** a **single self-contained HTML file, static or interactive, may pull from a vetted external allowlist, rendered in a sandboxed srcdoc frame** (→ separate-origin later), commented via `(version, DOM)` snapshot anchoring. Custom-editing-interfaces and markdown-embedded-live-HTML are **deferred future enhancements**; embedded HTML (when added) is static-only.
 
+### Snapshot store is lightweight — re-aiming the mode-3 cost concern (user pushback on review F14, 2026-06-07)
+
+User challenged the implication that the snapshot store is complex. **Conceded — it isn't.** The snapshot is just **serialized post-script DOM (an HTML string/blob) keyed by `(artefact, version)` → blob ref in DB**, written only for *commented* versions (bounded). Storage is trivial; re-display loads the **inert** snapshot into a sandboxed frame (no agent JS re-runs) — which is *why* it's simultaneously the secure and the deterministic highlight path.
+
+**The two genuine (small) wrinkles, not complexity:**
+1. **Capture happens *inside* the sandbox.** Under `sandbox` without `allow-same-origin` (opaque origin), the parent **cannot read the iframe's DOM**. So the iframe **bootstrap** serializes its own `document.documentElement.outerHTML` at comment time and **postMessages it out** as **inert data** (the parent stores it, never injects it into itself). Fits the existing bridge + inert-data discipline — no new mechanism.
+2. **What you store is a spectrum.** Post-script `outerHTML` is **cheap and sufficient for anchoring** (DOM structure + the minted token). Full *visual* fidelity (inlined CDN CSS/images, or a screenshot) is a heavier *optional* upgrade — not needed for "find and highlight the element."
+
+**So the real bespoke cost of mode 3 is NOT the snapshot** — it's the **postMessage bridge + token-mint render-prep + the queue/lock iteration loop + the mount driver**. F14's "size it" concern stands for *those*; the snapshot is correctly in v1 (cheap *and* load-bearing for security + determinism).
+
+**Implied v1 core (to confirm):** comment-pin + agent-iterate + **snapshot-highlight from day one** (it's cheap, so no reason to defer it), on the srcdoc mount; the separate-origin grow-out and full-fidelity snapshots are the fast-follow.
+
 ---
 
 ## Part C — Artefact generation (NOT yet researched — to cover)
