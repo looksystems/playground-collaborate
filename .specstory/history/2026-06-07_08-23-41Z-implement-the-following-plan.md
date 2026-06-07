@@ -5481,3 +5481,136 @@ _**Agent (claude-opus-4-8 2026-06-07 10:51:28Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:51:36Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R5
+
+`git add -A && git commit -q -m "research(collaborate): R5 layered granularity (undo=CRDT, git=checkpoints); confirm responsible-human principle closes F4" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:51:53Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:52:02Z)**_
+
+Now the rock: **retention & GC (decision #4)** — and the layer model makes the tension precise. The CRDT layer is pulling *double duty*: it's both the **history-of-record** (undo, time-travel, faithful attribution all live there and nowhere else) *and*, per R2, the **in-flight durability mechanism** ("publish not backup" leans on CRDT-in-object-storage being safe — exactly what review F2 questioned). A retention policy has to serve both jobs at once, and they pull in opposite directions: history-of-record wants to keep everything forever; durability just wants the latest state safe and cheap.
+
+And it doesn't keep for free — `document-editing` already surfaced the Yjs constraint that snapshots aren't standalone (you need the full update log retained to reconstruct an old state), plus unbounded tombstone growth. So "keep the whole CRDT history" has a real, growing cost.
+
+The natural place to hang a policy is the **room lifecycle** — and `chat` already established that rooms have one (lazy creation; conversation archived at the merge boundary; abandoned-session disposition is *user-directed* archive-vs-discard). So GC probably keys off "live → idle → archived," same as that.
+
+The question that decides decision #4: **when a room is archived (worktree evicted), what happens to the fine-grained CRDT layer?**
+
+- **Keep it durably** — the room can reopen with full undo + time-travel + complete attribution. Maximum fidelity, but unbounded storage growth per room, forever.
+- **Compact to snapshots** — collapse the op-log to periodic snapshots; you keep coarse time-travel and the published git history, but lose per-op undo and some attribution granularity below the snapshot interval.
+- **Hand over to git entirely** — let the CRDT go; git checkpoints (a) + slices (b) become the system of record. Bounded and simple, but the blow-by-blow attribution and continuous scrub are gone.
+
+Where's your instinct — and is this disposition something the *user* chooses at archival (like the chat archive/discard fork), or a system-wide policy they don't see?
+
+---
+
+_**User (2026-06-07 10:53:35Z)**_
+
+likely keep it durably but with option to compact, handover, etc as the sessions age or are archived
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:13Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:16Z)**_
+
+That lands decision #4 — and it's got a nice symmetry with the attribution model. **Attribution degrades across *space* (CRDT → local → remote); retention degrades across *time* (live → aged → archived).** Same philosophy — full fidelity where it's cheap and useful, graceful degradation as you move away from the hot path — applied on two different axes.
+
+It also quietly resolves review F2, but by *promotion* rather than proof: if the default is "keep the CRDT history durably" and it's the history-of-record, then the CRDT persistence layer **must** be a genuinely durable, restorable store — that stops being an unexamined assumption and becomes a stated requirement. "Durable enough to be the system of record" is the bar.
+
+Let me capture it.
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:27Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:33Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+<tool_use_error>String to replace not found in file.
+String: surfaced: []
+announced: true</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:37Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:39Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+<tool_use_error>String to replace not found in file.
+String: surfaced: []
+---</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:42Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:43Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/versioning-and-git/review-001.md`
+
+```text
+1	---
+2	type: review
+3	status: acknowledged
+4	created: 2026-06-07
+5	set: 001
+6	announced: true
+7	findings:
+8	  - id: F1
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:46Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/versioning-and-git/review-001.md`
+
+```text
+60	    detail: "document-editing parks 'app RBAC and host-native permissions can diverge' explicitly for versioning-and-git. R1/R2's attribution model commits via the app's integration identity (GitHub installation token / GitLab bot or OAuth token), so an app-editor without host write access, or commits attributed to a user who lacks host permissions, is a concrete reconciliation question this topic inherited but hasn't opened."
+61	    severity: low
+62	    kind: gap
+63	surfaced: []
+64	announced: false
+65	---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:49Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:51Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

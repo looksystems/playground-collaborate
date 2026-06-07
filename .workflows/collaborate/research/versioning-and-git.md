@@ -169,6 +169,20 @@ The stack that falls out:
 
 **Answers the version-history fork:** the continuous "scrub earlier states" UX is a **CRDT affordance** (undo + snapshots), *not* a git one. Git = checkpoints + published versions, not the scrub substrate. → fine-grained time-travel is a property of the CRDT layer's retention, which lands us in decision #4.
 
+### R6. Retention & GC — tiered, keyed off session lifecycle (user) — resolves decision #4
+
+**Default: keep the CRDT history durably**, with **compaction / handover as configurable options that trigger as sessions age or are archived.** A storage-tiering policy keyed off the room lifecycle (`chat` already established rooms have one: lazy creation, archive at merge boundary, user-directed abandoned-session disposition).
+
+- **Hot (live / recent):** full CRDT history retained → full undo, time-travel, blow-by-blow attribution.
+- **Warm (aging):** optional **compaction** — collapse the op-log to periodic snapshots (keeps coarse time-travel between snapshots; loses per-op undo below the interval).
+- **Cold (archived):** optional **handover** to git — checkpoints (a) + slices (b) become the system of record; optionally retain a **serialized attribution log** (per R4) so accountability survives even after the live CRDT is collected.
+
+**Symmetry worth noting:** attribution degrades across *space* (CRDT → local git → remote, R4); retention degrades across *time* (hot → warm → cold, R6). Same principle — full fidelity where cheap/useful, graceful degradation away from the hot path.
+
+**Closes review F6** (GC was a bare heading). **Resolves review F2 by promotion:** "keep durably" makes the CRDT persistence layer the history-of-record, so durable-and-restorable becomes a **stated requirement**, not an assumption. (Yjs cost constraint stands — snapshots need the full update log to reconstruct; tombstone growth — which is *why* compaction exists as the warm-tier tool.)
+
+**Still open:** the *trigger thresholds* (what age / what archival event flips hot→warm→cold) and whether compaction is automatic-policy or user-chosen at archival — likely both (system default + user override, mirroring chat's disposition fork). — *parked, not blocking*
+
 ---
 
 ## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)
