@@ -177,13 +177,15 @@ Important revision to the room-granularity model (supersedes the per-file-room s
 - **Room = a project/branch you join or leave** — the collaborative session/sync boundary is the **project at a branch**, *not* a single file.
 - **Projects partition files (no overlap):** every file belongs to exactly one project → no cross-project file contention; aligns cleanly with per-project RBAC.
 - **Server manages real local worktrees/clones and runs real git:** it holds working copies per active project/branch and performs `merge`, branch, and PR operations against the remote (GitHub/GitLab/…). "Real branches, idiomatic PRs/merges" taken literally — the server is a genuine git client, not just REST-API file writes.
-- **Within a room, per-document CRDTs:** individual documents each still have their own `Y.Doc`/CRDT for live editing, sharing the one room/worktree/session context (per-file editing, intra-room, worktree as the shared git surface). *(One detail to confirm in discussion/spec — but the natural reading.)*
+- **Within a room, per-document CRDTs:** individual documents each still have their own `Y.Doc`/CRDT for live editing, sharing the one room/worktree/session context (per-file editing, intra-room, worktree as the shared git surface). **Confirmed (user, 2026-06-07): yes — per-document `Y.Doc` *within* the project/branch room.**
 
 **Resolves F11 (fan-out):** a multi-file change (PR merge, agent's N-file commit) is a **single git op on one worktree, reconciled into one room** — no fan-out across N independent per-file rooms, and the lazy-vs-eager question largely evaporates (a room is joined or not; when joined it reflects the worktree).
 
 **Reframes F6 (cost envelope):** scaling shifts from "in-memory `Y.Doc` per file" to **server-managed worktrees per active project/branch** — the cost model is **disk + git processes per live project/branch**, not per-file room count. A real but tractable, more conventional commitment (worktree lifecycle: clone/checkout on join, evict on idle).
 
 **Reframes the (a)⇄(b) seam concretely:** (a)→(b) = CRDT state → write files into the worktree → `git commit` → push; (b)→(a) = remote change → worktree `pull`/`merge` → propagate into the live room's per-document CRDTs. The `node-diff3` reconciliation and `savedContent` base still apply per document, but inside a real worktree rather than via REST file fetches.
+
+**Commit boundary — configurable: explicit + debounce (user, 2026-06-07):** resolves open-Q #1. The boundary at which a live doc materialises into a git commit is a **configurable policy**, not a single hardcoded rule — support **explicit "save version"** (user-triggered commit) **and** **debounced idle auto-commit**, with the mix configurable (e.g. explicit-only, or explicit + idle backstop). Never per-keystroke. Pairs with the configurable conflict policy and the lightweight convergence check.
 
 **Key bounding principle — always on branches, never on `main` (user, 2026-06-06):** live collaborative editing always happens on a **branch** worktree; nothing edits `main` directly. Integration to `main` is **plain git — rebase / merge / PR — as human-triggered actions in the familiar patterns**. Consequences:
 - The high-risk CRDT↔git seam is **bounded to within a single branch**; reaching `main` goes through ordinary review/PR flow.
@@ -285,6 +287,34 @@ Common worry: does the lossy-parse / serialization risk mean we lose Mermaid or 
 - **Serialization untouched** — only the *display* of mermaid-language code blocks changes; markdown output is still a vanilla ` ```mermaid ` fence.
 
 **Why it's right for us:** the predicted architecture shipped — source-as-fence in the model + CRDT + git; SVG purely in the view. ⇒ **zero serialization-determinism risk from Mermaid**; composes with Yjs cleanly (CRDT syncs the code-block *text*; each client renders SVG independently — rendering is not shared state). Watch only that the `data-id` view attribute doesn't leak into the markdown artefact (markdown fences can't carry attributes, so it naturally drops — confirm the serializer agrees).
+
+### Build vs buy — pricing (2026-06-07)
+
+User flagged the managed offerings look expensive. Confirmed, but our architecture mostly sidesteps them.
+
+- **Tiptap** — editor is MIT/free; money is in the **Platform**: Start **$49/mo** (500 cloud docs), Team **$149/mo** (5k), Business **$999/mo** (50k), Enterprise custom (**on-prem only at Enterprise**). Paid tiers bundle collaboration, **Comments, document history, AI**, import/export; *tracked-changes (redlining)* + *AI Toolkit* are extra custom add-ons. **Only Tiptap-Cloud-stored docs count toward limits — self-hosted docs don't.** ([tiptap.dev/pricing](https://tiptap.dev/pricing))
+- **Liveblocks** — usage-based: Free $0 (500 monthly-active rooms, 10 conns/room), **Pro $30/mo + $0.03/active room** over 500 + session-minutes ($0.002/min) + storage overage, **Team $600/mo**, Enterprise custom. Includes Comments, Yjs text, presence, AI, notifications. ([liveblocks.io/pricing](https://liveblocks.io/pricing))
+
+**Insight for us:** we decided **the store is git + server-managed worktrees**, so the vendors' **per-document / per-room pricing is an awkward fit — we're not storing in their cloud.** Natural path = **self-host Hocuspocus or y-sweet (MIT, $0)**; the real "buy" question narrows to *specific features* — **Comments, version-history UI, tracked-changes, AI** — which we'd otherwise build on Yjs primitives. So: managed tiers *are* expensive (Business $999/mo; on-prem Enterprise-only), but our model likely avoids them — **cost becomes engineering (build comments/history), not licenses.** Updates open-Q #4 / Key Decision #2.
+
+### The "Why we don't use Yjs" critique (Moment) — and why it lands hard for us (2026-06-07)
+
+Faithful read of [moment.dev "Lies I was told… Pt 2"](https://www.moment.dev/blog/lies-i-was-told-pt-2). Eight objections to Yjs/CRDTs for live editing:
+1. **Delete/recreate the whole doc per keystroke** (y-prosemirror, *by design*) → breaks position-mapping (comments/presence), undo, widget state.
+2. **Rich-text impedance** — CRDTs can't natively model rich text (open research problem); Yjs round-trips ProseMirror transactions ↔ XML (lossy + costly).
+3. **Tombstone GC (YATA ~30s)** — pointless cost unless truly masterless P2P.
+4. **Schema-validation fragility** — a schema throw could *permanently delete* a node and propagate it; dangerous after offline edits across a version upgrade.
+5. **Permissions awkward** — must predict a CRDT op's materialized effect vs. just inspecting a transaction.
+6. **Availability claim hollow** — you depend on permissions/presence/durability services anyway, so "you're using the CRDT as a *networking protocol*, not an availability strategy."
+7. **~100× harder to debug.**
+8. **Their alternative:** server-authoritative **version-based rebasing** via `prosemirror-collab` (~40 LOC). **Concession:** CRDTs uniquely win only for *truly-masterless P2P*, which most apps don't need.
+
+**Balance:** one team's opinion, no benchmarks, Yjs is evolving finer-grained updates (y-prosemirror PR #216). **But it lands hard *for us*** because we've already chosen a **central authoritative server + server-managed worktrees + branches-never-main + per-project RBAC**, and we're explicitly *not* betting on masterless availability — i.e. **essentially their recommended model.** So `prosemirror-collab` (server rebasing) is a **real contender alongside Yjs**, not an edge case:
+
+- **Yjs** = huge off-the-shelf ecosystem (Hocuspocus, offline via `y-indexeddb`, presence providers, Graft reference, Tiptap/Milkdown collab bindings all assume Yjs) + easy offline re-merge — **but** real rich-text/CRDT pain (the 8 points).
+- **prosemirror-collab** = lean, server-authoritative (matches our other decisions), no tombstone GC / schema-fragility, easy permission checks + debugging — **but** you build more yourself and lose the Yjs ecosystem (incl. the markdown-native editor collab bindings).
+
+⇒ Sharpens **Key Decision #1** into a genuine discussion-phase fork. Note the coupling: choosing prosemirror-collab over Yjs also reshapes the editor decision (Milkdown/Tiptap *collab* bindings are Yjs-based) and the offline story (lose `y-indexeddb`, build reconnection on `changes(lastSeenVersion)`).
 
 ### Editor options — survey for our use case (2026-06-06)
 
