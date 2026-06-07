@@ -7543,3 +7543,82 @@ _**Agent (claude-opus-4-8 2026-06-07 11:40:52Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:40:57Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:41:00Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R10
+
+`git add -A && git commit -q -m "research(collaborate): R10 archiving vs publishing as separate ops with distinct compaction floors (resolves review-002 F3)" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:41:18Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:41:26Z)**_
+
+On to **F4** — the one genuinely hard corner the review says I deferred rather than argued. Now that R4 makes *autonomous, owner-accountable runs* a legitimate mode (not an edge to design away), the question is sharper: an agent is working autonomously, owner offline, auto-accept on — and an **external git change lands on the branch** and the (b)→(a) 3-way merge converges *syntactically clean but semantically wrong* (the "frostysoft" class). No human is there to catch it.
+
+Let me make the argument I previously punted on, and you can confirm or push back. I think **block/queue is actually adequate here, and it's H3 that makes it so:**
+
+- Editing is *always on a branch, never main* (H3). So the only external changes that can collide into a live autonomous session are commits **to that same branch** — which is rare while an agent is actively editing it (nobody else is typically pushing to your in-flight working branch).
+- When it does happen, block/queue means we **don't silently merge the external change into the live doc** — we hold it. The worst case becomes *divergence pending review*, not *silent corruption*. The agent keeps working against its base; the queued external change reconciles when a human returns.
+- That's the right failure direction: an autonomous run should prefer "stay consistent, reconcile later" over "auto-merge something that might be quietly wrong."
+
+So the corner the review worried about resolves to: **block/queue is safe precisely because branches-never-main makes external (b)→(a) collisions on an actively-edited branch rare, and queuing converts the danger from corruption into deferred reconciliation.**
+
+Does that hold for you — block/queue as the autonomous default — or would you want an autonomous session to do something more active on a detected external conflict, like pause the agent and escalate async to the accountable owner?
+
+---
+
+_**User (2026-06-07 11:43:30Z)**_
+
+if there's no human editing the cdrt, how do we end up with a merge conflict on the live code?
+
+_**User (2026-06-07 11:43:36Z)**_
+
+[Request interrupted by user]
+
+_**User (2026-06-07 11:43:57Z)**_
+
+if there's no human editing the cdrt, how do we end up with a merge conflict on the live document or local git branch/worktree?
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:44:31Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:44:39Z)**_
+
+You're right to push on that — the premise is inconsistent, and tracing it dissolves the finding. The (b)→(a) merge only ever fires on an **external git change to the live branch**. So the real question is: where could that external change come from during a no-human autonomous run? Walk the sources:
+
+- **Another human/session pushing to the same branch** — but the branch *is* the room (H3). If the agent holds the session on this branch, there's no second human editing it. Contradicts "no human present."
+- **A filesystem/terminal agent editing the worktree on disk** (the `ai-agents` level-b path) — but in this autonomous run the agent edits *through the CRDT* (R8: its writes are CRDT ops, auto-accept or not). It isn't writing files on disk behind the session's back. No level-b actor.
+- **`main` advancing / a rebase** — that's a *deliberate, human-triggered* integration action (H3), not something that happens spontaneously mid-session.
+
+So: **a single autonomous agent editing via the CRDT is a single writer. One writer can't conflict with itself.** The merge surface is gated entirely on *concurrency*, and an autonomous-single-actor run has none. The "frostysoft no-human auto-merge" scenario isn't reachable unless you *also* posit a concurrent external writer on that branch — which is precisely the thing "no human editing" rules out.
+
+Which means F4 doesn't reduce to "how do we auto-resolve a semantic conflict with no human" at all. It reduces to a much simpler **concurrency-control** question: *do we even permit a concurrent external writer on a branch that has an active autonomous session?* If no — the active session effectively locks the branch — a conflict literally cannot arise. If yes — block/queue holds the external write for later reconciliation. Either way it's a coordination policy, not a semantic-merge-correctness problem. Let me capture that, because it's a real simplification.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:44:49Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

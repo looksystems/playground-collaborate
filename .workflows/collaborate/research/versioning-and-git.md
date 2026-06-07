@@ -260,6 +260,22 @@ The retention/GC compaction (R6) and the remote push (R2/R3) are **two distinct 
 
 > Refines R6: the cold-tier "handover to git" isn't a risky one-shot distillation — the changeset record already exists locally from (a) and is what archiving retains.
 
+### R11. The no-human auto-merge corner is mostly vacuous — conflict is gated on concurrency (user) — resolves review-002 F4 / sharpens Q1
+
+User challenge: *if no human is editing the CRDT, how do we get a merge conflict on the live doc or worktree at all?* Tracing it dissolves the scary case. The (b)→(a) merge only fires on an **external git change to the live branch**; every source of such a change requires a **second actor** that contradicts the "no human present" premise:
+
+- **Another human/session on the same branch** — but the branch *is* the room (H3); the agent holds the session, no second human edits it.
+- **A filesystem/terminal (level-b) agent editing the worktree on disk** — but in an autonomous run the agent edits *through the CRDT* (R8), not files behind the session's back. No level-b actor.
+- **`main` advancing / rebase** — a deliberate human-triggered integration action (H3), not a spontaneous mid-session event.
+
+**A single autonomous agent editing via the CRDT is a single writer; one writer can't conflict with itself.** The merge surface is gated entirely on *concurrency*, and an autonomous-single-actor run has none. The "frostysoft no-human auto-merge" is unreachable unless one *also* posits a concurrent external writer — exactly what "no human editing" excludes.
+
+**So F4/Q1 reduces from a semantic-merge-correctness problem to a concurrency-control policy:** *do we permit a concurrent external writer on a branch with an active autonomous session?*
+- **No** (active session locks the branch) → conflict cannot arise.
+- **Yes** → block/queue holds the external write for later reconciliation (the divergence-pending-review failure direction, not corruption).
+
+Either way it's coordination policy, not a no-human auto-resolver. **The genuinely-hard "semantically-wrong silent auto-merge with no human" case requires concurrency that the autonomous-single-actor scenario doesn't have.** (Q1's residual narrows accordingly — see below.)
+
 ---
 
 ## Open questions — carry-forward (not research blockers)
