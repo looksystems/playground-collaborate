@@ -4793,3 +4793,64 @@ _**Agent (claude-opus-4-8 2026-06-07 07:12:55Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:13:01Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit corpus-value findings
+
+`git add -A && git commit -q -m "research(collaborate/chat): why the corpus is valuable — intent/artefact fidelity check + non-linear agent memory; map = dialogue mapping/IBIS" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:13:25Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:13:27Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:13:39Z)**_
+
+Your "dialogue mapping" instinct is doing more work than it might look, because it lands exactly on the hardest objection to the whole agent-querying-the-corpus idea — and the deep-dive surfaced the same fault line independently.
+
+Here's the tension. A raw conversation corpus isn't clean signal: it's full of **abandoned ideas, reversed decisions, and live disagreement**. If an agent just does semantic retrieval over all of it, the danger is it pulls up a *superseded* decision as if it were current, or treats a rejected option as endorsed — and acts on it. The very richness that makes the corpus valuable (it keeps the dead ends and the why) is also what makes it dangerous as undifferentiated agent context.
+
+And dialogue mapping is precisely the structure that defuses that — IBIS doesn't store a flat pile of statements, it stores *issues → positions → arguments*, so "this option was raised and argued *against*" is encoded as structure, not lost in a transcript. The deep-dive independently found the temporal-graph tools (Graphiti especially) built for exactly this: they attach **temporal validity** to facts — when something became true, and when it was *superseded* — so a query can ask "what's current" vs "what did we once believe."
+
+So the question I want to put to you:
+
+**When you picture the agent (or a human) querying this corpus, does it need to distinguish *what's still live* from *what was considered and discarded* — i.e. is "this decision was reversed" / "this thread was abandoned" something the map has to encode as first-class structure — or is a flatter "here's everything that was ever said about X, figure it out" surface actually good enough for what you're reaching for?**
+
+---
+
+_**User (2026-06-07 07:15:31Z)**_
+
+i am imagining a future where the agent is more of an active participant in the discussion, making the dialog map a first class structure. but we'll start with persistence and flatter structure for now, which allows us to grow into the latter
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:15:52Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:15:52Z)**_
+
+That's a clean phasing — and it carries a design constraint worth making explicit, so let me capture both.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:16:05Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

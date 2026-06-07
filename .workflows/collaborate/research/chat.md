@@ -107,6 +107,17 @@ Pressure-tested the internal tension (review F13): *if crystallisation happens i
 
 **Why this matters for the topic:** it resolves F13 (the corpus *does* hold value the artefacts strip) AND it sharpens Layer B's "map" from "knowledge graph" to "**argumentation map (IBIS-style) + temporal knowledge graph**." Connects directly to the deep-dive's graph options (Apache AGE / Graphiti) — but the *schema* being extracted is deliberation structure, not just entities. New thread worth exploring: **dialogue mapping / IBIS as the conversation-intelligence model.**
 
+### Maturity roadmap: flat-now → structured-later (user, this session) — *convergence/sequencing signal*
+
+User's intended evolution (flagging this as a **sequencing decision** emerging — belongs to discussion/planning to ratify, but the shape is clear):
+
+- **Future state:** the agent is an **active participant** in the discussion, with the **dialogue map as a first-class structure** — the agent doesn't just *query* the deliberation, it *contributes to and reasons over* the IBIS/argument structure directly (emits positions/arguments as first-class moves). Deep integration; ties hard to `ai-agents`.
+- **Start state (now):** **persistence + flatter structure.** Capture the durable corpus and a flat retrieval surface (search), *not* the full dialogue-map. "Allows us to grow into the latter."
+
+**The load-bearing constraint this creates:** the start-simple layer must **capture enough fidelity now that the structured (dialogue-map) layer can be extracted retroactively over the historical corpus later.** Don't discard data now that the future structured layer would need — full messages, attribution (human vs which agent), threading, timestamps, and links to artefacts must all be retained from day one, even though only flat search uses them initially. Persist-rich, structure-later. This is the "don't foreclose the growth path" rule, and it maps cleanly onto the deep-dive's layering: **flat layer = wholesale archive + hybrid search (pgvector + FTS, deep-dive F5); structured layer = IBIS/temporal-KG map (Apache AGE / Graphiti, deep-dive F6/F7), added later as extraction over the already-captured corpus.**
+
+> Mirrors the `document-editing` research's "start-simple but design the surface in" posture. Convergence noted — the *sequencing* is decision territory for later phases; research's job here is to confirm the flat foundation doesn't block the structured future (it doesn't, given persist-rich).
+
 ### Confirmed: hot/cold split (user, this session)
 
 - **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.
