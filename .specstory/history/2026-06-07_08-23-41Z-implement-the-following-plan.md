@@ -7622,3 +7622,76 @@ _**Agent (claude-opus-4-8 2026-06-07 11:44:49Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:45:03Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:45:10Z)**_
+
+Now the last one, **F5** — and the review's right that it's resolvable on the spot. Q4 flagged that an error-gated doc sitting in an unparseable state (mid-edit Mermaid, unclosed HTML) gets *no* (a) git checkpoint, leaving a "durability window." R6 separately said durability rests on CRDT-persistence-to-object-storage. Those are the same worry from two layers, and once you put them together the gap closes:
+
+**CRDT persistence operates at the op/update level — it's completely independent of artefact validity.** Every Yjs update gets persisted to the store (Postgres/object storage) regardless of whether the *serialized* markdown/Mermaid/HTML currently parses. Error-gating only blocks the **git checkpoint** (the (a) commit), not the CRDT persistence. So while a doc is unparseable, you simply don't get a *git-readable* checkpoint for that stretch — but the live state is still being durably saved op-by-op the whole time. The "durability window" is illusory: nothing is at risk, the checkpoint is just *deferred* until the artefact is valid again.
+
+So F5 resolves to: **error-gating defers git-readability, never durability** — the two layers cover each other. Does that match your intent — error-gating is purely about not writing a *broken checkpoint to git*, with CRDT persistence carrying durability across the gap?
+
+_**Agent (claude-opus-4-8 2026-06-07 11:45:11Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:45:14Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R11
+
+`git add -A && git commit -q -m "research(collaborate): R11 no-human merge corner is concurrency-gated/vacuous (resolves review-002 F4); raise F5" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:45:18Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:45:18Z)**_
+
+(That's the last of the five flagged — once we settle this, the review's fully drained and we're at the conclude/keep decision for the topic.)
+
+---
+
+_**User (2026-06-07 11:46:43Z)**_
+
+agreed
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:46:52Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:46:53Z)**_
+
+All five final-review findings are now resolved. Capturing the F5 resolution and draining the review.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:46:59Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:47:00Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
