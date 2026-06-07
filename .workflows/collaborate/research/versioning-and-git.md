@@ -99,4 +99,34 @@ The agenda for this session. Several are *partially* pre-answered by the harvest
 
 ---
 
+## Session resolutions (2026-06-07)
+
+### R1. Agent edit model — propose-approve, not direct co-write (user)
+
+Refines (and partly supersedes) `document-editing`'s "one primary edit-capable agent edits the CRDT directly" model:
+
+- **The human sees and owns the live document.** The agent does **not** co-write the CRDT as an equal author.
+- **The agent offers diffs and asks permission** — the **same permission flow as Claude Code** (propose an edit → human accepts / rejects / accept-all-in-session auto-accept toggle).
+- **Consequences:**
+  - **Multi-author attribution (open decision #3) falls out for free** — this is exactly Claude Code's model: the **human is the committing author**; the agent rides along as a **`Co-authored-by:` trailer** on the diffs the human accepted. No commit-per-author-flush, no "who really wrote this" ambiguity. Mechanism parity already confirmed (H4), so this works identically on GitHub and GitLab.
+  - **The scary "no-human-present auto-merge" case shrinks** (open decision #2) — agent edits are never unattended writes into the live doc; a human is in the loop approving. The hard conflict surface stays bounded to live-session ⇄ external-git (level b), as `document-editing` already narrowed.
+  - **Tension to stay deliberate about:** this pulls the agent *out* of the CRDT as a direct writer. The earlier "agent edits CRDT, converges automatically" framing is superseded for the approval-gated flow. (An always-in-doc agent that writes level-(a) ops directly may still exist as a separate mode — not yet reconciled.)
+
+### R2. Two commit boundaries, not one (user) — ratifies decision #1
+
+The commit boundary isn't a single policy — there are **two distinct boundaries** with different philosophies:
+
+- **(a) CRDT → server worktree (local commit).** *More freedom.* Free (local git — no API, no rate limit), so be liberal: **debounced auto-commit** (~60s idle, GitDoc-style), **error-gated** (never checkpoint a structurally-broken artefact — GitDoc refuses to commit files with pending errors; our analogue is invalid markdown/Mermaid/HTML). Provides durability + fine-grained recovery points on the branch worktree.
+- **(b) server worktree → remote (push).** *More purposeful.* This is where rate limits, outside-world visibility, and semantic meaning live. Triggered by a **deliberate action** — "save version" / publish / PR. Coarse and authored.
+
+**Why this matters:**
+- **Dissolves the rate-limit concern** (scratch §2.1 / §6): the costly thing was always frequent *remote* commits, but boundary (a) never touches the remote. Coarse pushes at (b) keep GitLab's flat per-user budget (and GitHub's) comfortable.
+- **Durability is decoupled from (b):** in-flight work is already durable via CRDT persistence to object storage (H1) + liberal (a) commits. So (b) is **publish, not backup** — it can be purely purposeful without risking data loss.
+- **Composes with "always on branches, never main" (H3):** (a) accumulates on the branch worktree; (b) publishes the branch; PR→main is the most purposeful, human-gated boundary of all.
+- **Corroboration:** GitDoc (lostintangent) independently validates the (a)-side stance — debounced, error-gated, coarse auto-commit-on-save, never per-keystroke (deep-dive F6).
+
+**Open at (b):** does the push *squash* the noisy (a) history into a clean semantic commit, or *preserve* the fine-grained trail on the remote? Ties directly to retention/GC (decision #4). — *in flight*
+
+---
+
 {Content follows}

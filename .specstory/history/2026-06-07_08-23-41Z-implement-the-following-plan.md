@@ -2598,3 +2598,1326 @@ _**Agent (claude-opus-4-8 2026-06-07 08:26:48Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:26:54Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit harvested findings
+
+`git add -A && git commit -q -m "research(collaborate): harvest established versioning-and-git machinery (two-layer model, bidirectional seam, room=worktree, GitHub/GitLab parity); frame open decisions" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:27:14Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:27:21Z)**_
+
+The harvest is committed. I'm now opening the research session.
+
+Here's where this topic stands: unusually well pre-explored. The two-layer model (CRDT working copy + git archive), the bidirectional seam (both directions proven, `tkjaer/graft` as the (b)→(a) recipe), the `room = project/branch worktree` unit model, and even a full GitHub↔GitLab parity analysis are all already established. So this is genuinely a **harvest-and-ratify** pass — most of the work is resolving the seven open policy decisions I framed in the file, not re-deriving machinery.
+
+One of those — **#7, GitHub Next's "Realtime GitHub" / `rtgh`** (lostintangent) — is the only item that's never been touched and needs fresh external research. It's independent of everything we'd discuss, and it's exactly the kind of thing worth investigating in the background while we talk through the policy decisions.
+
+· · · · · · · · · · · ·
+GitHub Next's "Realtime GitHub" / `rtgh` (lostintangent) — a second, institutionally-backed take on real-time editing over git — looks like it could use a deep dive. It's never been investigated, and a background pass could tell us whether it validates or challenges our `tkjaer/graft`-derived design.
+
+Want me to spin up a background investigation while we work through the commit-boundary and conflict-policy decisions?
+
+- **`y`/`yes`** — Dispatch a deep-dive agent on `rtgh`
+- **`n`/`no`** — Skip, we'll cover it in conversation
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 08:28:08Z)**_
+
+y
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:28:10Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:28:12Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Ensure cache dir and check existing sets
+
+`mkdir -p .workflows/.cache/collaborate/research/versioning-and-git && ls .workflows/.cache/collaborate/research/versioning-and-git/ 2>/dev/null; echo "---done---"`
+
+```text
+---done---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:28:16Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:28:40Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="Agent"><details>
+<summary>Tool use: **Agent**</summary>
+Deep dive on rtgh / Realtime GitHub
+
+```text
+Async agent launched successfully.
+agentId: a3c839dd111fd64af (internal ID - do not mention to user. Use SendMessage with to: 'a3c839dd111fd64af' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using. Work on non-overlapping tasks, or briefly tell the user what you launched and end your response.
+output_file: /private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/a3c839dd111fd64af.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+```
+</details></tool-use>
+
+_**Agent - sidechain (2026-06-07 08:28:40Z)**_
+
+You are a deep-dive research agent investigating a specific thread for the "versioning-and-git" topic of the "collaborate" epic. You have NO conversation history — this brief is self-contained.
+
+## What to investigate
+
+**GitHub Next's "Realtime GitHub" / `rtgh`** — a project associated with **lostintangent** (Jonathan Carter) at GitHub Next. It is "a second, institutionally-backed take on real-time editing over git." We have never investigated it. Find out what it actually is and whether it validates or challenges our existing design.
+
+## Why it matters (our context)
+
+Our `collaborate` epic is building Google-Docs-style real-time collaborative editing of plain-text artefacts (markdown/HTML/Mermaid) that live in git via GitHub/GitLab. Our established design (do NOT re-derive — this is the baseline you are comparing rtgh against):
+
+- **Two-layer model:** a CRDT (Yjs) is the live working copy; git commits are explicit, coarse-grained, debounced checkpoints — never per-keystroke. The committed form is serialized clean text, not opaque CRDT state.
+- **Bidirectional seam:** (a)→(b) debounced CRDT→git commit; (b)→(a) a git push-webhook triggers a `node-diff3` 3-way merge (base = last-committed text, ours = live doc, theirs = git HEAD) applied into the live `Y.Doc`. Our reference implementation for this is **`tkjaer/graft`** (a git-app + VSCode-client collaborative editor — NOT `orbitinghail/graft` the storage engine).
+- **Unit model:** room = a project/branch git worktree; server runs real git; always edit on a branch, never `main`; idiomatic PRs/merges to integrate.
+- **Host-agnostic:** GitHub adapter + GitLab twin behind one interface.
+
+## Specific questions to answer
+
+1. **What is rtgh / Realtime GitHub, concretely?** Is it a published GitHub Next project, a personal experiment, a VS Code extension, a Live Share offshoot, a blog post, a conference talk, a repo? What is its actual status (shipped / prototype / abandoned)?
+2. **What is its architecture for the live-edit ⇄ git seam?** Does it use CRDTs? OT? Does it commit per-edit, debounced, or explicitly? Does it treat git as the live transport or as an archive? How does it reconcile concurrent edits with commits?
+3. **How does it compare to our `tkjaer/graft`-derived design?** Same approach (CRDT + debounced checkpoints), or a fundamentally different bet (e.g. git-as-realtime-transport, operation-log-in-git, branch-per-user)?
+4. **Does it surface anything we're missing** — a technique, a failure mode, a UX pattern for branch/PR/merge in a realtime context, or a multi-author attribution approach?
+5. **lostintangent's related work** — this author has built several relevant tools (GitDoc, Live Share, gistpad, etc.). Briefly note any that bear on realtime + git, especially **GitDoc** (auto-commit-on-save VS Code extension) since it's directly relevant to our commit-boundary decision.
+
+## Boundaries
+
+- In scope: rtgh and directly-adjacent lostintangent / GitHub Next realtime-over-git work; how their seam design compares to ours.
+- Out of scope: re-deriving our own CRDT/git design; general CRDT theory; GitLab specifics; a full competitor survey of the collaborative-editing market.
+- If `rtgh` turns out to be thin / not a real public project, say so plainly and pivot the value to GitDoc and any other concrete lostintangent realtime-git artefacts — don't pad.
+
+## Output
+
+Write your findings to: `.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md`
+
+Begin the file with EXACTLY this frontmatter block, then your findings below it:
+
+```yaml
+---
+type: deep-dive
+status: pending
+created: 2026-06-07
+set: 001
+thread: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+findings: []
+surfaced: []
+announced: false
+---
+```
+
+As you work, populate the `findings:` list with stable IDs. Each finding entry must be an object with keys: `id` (F1, F2, …), `title` (short), `detail` (1-3 sentences, the substance), `confidence` (high/medium/low based on source quality), `sources` (list of URLs). After the frontmatter, write a fuller narrative organized by your specific questions, with inline source URLs. When done, set `status: complete` in the frontmatter.
+
+Cite sources (URLs) for every substantive claim. If you cannot verify something, say so rather than guessing. Your final returned message should be a short status: STATUS, THREAD, FINDINGS_COUNT, and a 1-2 sentence SUMMARY.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:28:43Z)**_
+
+I'll investigate rtgh / Realtime GitHub and the related lostintangent work. Let me start by reading the research context and running initial searches.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:28:43Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/versioning-and-git`
+
+```text
+EISDIR: illegal operation on a directory, read '/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git'
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:28:52Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `lostintangent rtgh realtime GitHub`
+
+```text
+Web search results for query: "lostintangent rtgh realtime GitHub"
+
+Links: [{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"},{"title":"lostintangent (Jonathan Carter) · GitHub","url":"https://github.com/lostintangent"},{"title":"GitHub - lostintangent/lostintangent","url":"https://github.com/lostintangent/lostintangent"},{"title":"lostintangent’s gists","url":"https://gist.github.com/lostintangent"},{"title":"lostintangent (Jonathan Carter) / Starred · GitHub","url":"https://github.com/lostintangent?tab=stars"},{"title":"lostintangent (Jonathan Carter) / Following · GitHub","url":"https://github.com/lostintangent?tab=following"},{"title":"GitHub - lostintangent/awesome-liveshare: ⚡️Awesome resources for Visual Studio Live Share","url":"https://github.com/lostintangent/awesome-liveshare"},{"title":"GitHub - lostintangent/gistpad-mcp: 📓 An MCP server for managing your personal knowledge, daily notes, and re-usable prompts via GitHub Gists","url":"https://github.com/lostintangent/gistpad-mcp"},{"title":"Actions · lostintangent/workspace-layout","url":"https://github.com/lostintangent/workspace-layout/actions"},{"title":"GitHub - lostintangent/conduit-release: 🔌 A terminal-centric workspace manager (a \"DIY-DE\"), that's built for task parallelization with coding agents","url":"https://github.com/lostintangent/conduit-release"}]
+
+Based on the search results, here's what I found:
+
+**Realtime GitHub (rtgh)** is a tool for multiplayer collaboration for your whole repo, available at githubnext.com.
+
+**lostintangent** (Jonathan Carter) is a GitHub Staff member who works at GitHub and likes to explore the future of software. He creates tools for thought and silly-named VS Code extensions like CodeTour and GitDoc.
+
+The search results show that lostintangent is the creator or maintainer associated with rtgh (Realtime GitHub), which is part of GitHub Next's initiatives. The tool appears to be designed for enabling real-time multiplayer collaboration features within GitHub repositories.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:28:52Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `GitHub Next "Realtime GitHub" Jonathan Carter`
+
+```text
+Web search results for query: "GitHub Next "Realtime GitHub" Jonathan Carter"
+
+Links: [{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"}]
+
+Based on the search results, here's what I found:
+
+With Realtime GitHub, you can share a link ("meet me in this branch!") and instantly edit repository files together with your team. Realtime GitHub is a prototype of realtime multiplayer collaboration in your repository developed by GitHub Next.
+
+Realtime GitHub is collaborative like Google Docs, providing realtime multiplayer editing, cursor and selection presence, and threaded comments, while also supporting GitHub-style async collaboration: a branch in your repository becomes a distinct "room" for multiplayer collaboration; you can work privately or with others, and merge it back to the main branch when you're ready.
+
+Documents are stored as JSON files in your project's GitHub repo—so they can be edited on a branch and included in PRs, searched along with other files, backed up, or used in other ways.
+
+However, the search results don't specifically mention Jonathan Carter's role or involvement with this project. The project page is hosted at githubnext.com.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:28:54Z)**_
+
+This is very relevant. Let me fetch the project page and look at the directory structure.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:28:54Z)**_
+
+```
+Deep-dive dispatched: rtgh / Realtime GitHub (GitHub Next, lostintangent).
+Results will be surfaced when available.
+```
+
+Good — that's running in the background. Now let's work through the policy decisions while it investigates.
+
+Let me start with the most central one, because everything else hangs off it: **the commit boundary** (decision #1).
+
+The `document-editing` pass logged a steer from you — *"configurable: explicit + debounce, never per-keystroke"* — but it was logged as a coupling point rather than fully reasoned out here. So let me probe the *why* rather than just ratify the *what*.
+
+The core question is **what a git commit should mean to a user of this product**. There are two quite different framings, and they lead to different defaults:
+
+- **Commit as durability checkpoint** — frequent, cheap, semi-automatic (debounced idle flush). The user barely thinks about it; git is just where the bytes get safely parked. History is noisy but complete. This is the GitDoc/auto-commit philosophy.
+- **Commit as a semantic, authored unit** — coarse, deliberate, "I'm publishing a version" (Upwelling's named draft → squashed PR). History is clean and reviewable, but it relies on the user *choosing* to mark boundaries.
+
+These aren't mutually exclusive — the obvious synthesis is *debounced durability commits on a working branch* + *explicit "save version" / PR-merge as the semantic boundary that reaches `main`*. That actually maps neatly onto your "always on branches, never on main" principle: the branch can be noisy-but-safe, and the squash-to-main is where semantic meaning gets imposed.
+
+So my question: **when you picture someone using this — a human and an agent co-writing a doc — do you imagine them ever explicitly thinking "commit this now," or should the product mostly hide git entirely and surface only "versions" / "published" as the user-facing concept, with raw commits being an implementation detail they rarely see?**
+
+Where you land here largely determines decision #6 (the branch/PR/merge UX) too.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:06Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://githubnext.com/projects/rtgh/`
+
+```text
+# Realtime GitHub (rtgh) Project Summary
+
+## What It Is
+Realtime GitHub is a prototype enabling multiplayer collaboration on repository files. Users can "share a link and instantly edit repository files together" while maintaining asynchronous workflow capabilities through branching.
+
+## Status
+**Research Prototype** (published November 2023)
+
+## Creators
+Jake Donham and Devon Rifkin
+
+## Data Storage
+Documents are stored as JSON files directly in the GitHub repository, allowing them to be "edited on a branch and included in PRs, searched along with other files, backed up, or used in other ways."
+
+## Architecture & Technical Approach
+
+**Not CRDT-Based**: The team deliberately chose against existing CRDT libraries, finding they "don't seem to be designed with these requirements in mind."
+
+**Git-Inspired Approach**: The system treats "each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server." State is represented by commits with corresponding hashes, mirroring standard Git mechanics.
+
+**Conflict Resolution**:
+- For realtime edits: Uses ProseMirror transactions, which are "rebased" across clients for conflict-free multiplayer editing
+- For branch merges: Implements "Git-style three-way merge on the JSON structure," with conflicts marked as special document nodes for manual resolution
+
+## Collaboration Features
+
+**Realtime Elements**: Multiplayer editing, cursor/selection presence, threaded comments with emoji reactions
+
+**Asynchronous Elements**: Branches serve as distinct "rooms"; users can work privately then merge when ready
+
+**Live-Edit to Commit Seam**: When a client makes a change, it applies locally, then submits to the server with the most recent branch hash. The server either applies and broadcasts the update, or the client must rebase and retry.
+
+## Technology Stack
+Built on ProseMirror and Tiptap for rich-text editing
+
+## Maturity Notes
+The team is "dog-fooding" the prototype internally but acknowledges "a lot more to do."
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:28:58Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+List versioning-and-git research directory
+
+`ls -la /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/`
+
+```text
+total 0
+drwxr-xr-x@ 2 adrian  staff   64  7 Jun 09:28 .
+drwxr-xr-x@ 5 adrian  staff  160  7 Jun 09:28 ..
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:09Z)**_
+
+The directory is empty. The rtgh page is rich. Note the creators are Jake Donham and Devon Rifkin (not lostintangent directly). Let me dig deeper into the technical blog post and lostintangent's GitDoc.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:20Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Realtime GitHub rtgh ProseMirror rebase three-way merge JSON architecture blog`
+
+```text
+Web search results for query: "Realtime GitHub rtgh ProseMirror rebase three-way merge JSON architecture blog"
+
+Links: [{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"},{"title":"Rebasing does not work on a very basic example · Issue #874 · ProseMirror/prosemirror","url":"https://github.com/ProseMirror/prosemirror/issues/874"},{"title":"GitHub - trimerge/trimerge: Three-way merge JSON structures · GitHub","url":"https://github.com/trimerge/trimerge"},{"title":"website/markdown/guide/transform.md at master · ProseMirror/website","url":"https://github.com/ProseMirror/website/blob/master/markdown/guide/transform.md"},{"title":"The Magic of 3-Way Merge","url":"https://blog.git-init.com/the-magic-of-3-way-merge/"},{"title":"GitHub - piomar123/json-merger: Mergetool for 3-way JSON files merge","url":"https://github.com/piomar123/json-merger"},{"title":"Rebase and merge pull requests - The GitHub Blog","url":"https://github.blog/developer-skills/github/rebase-and-merge-pull-requests/"},{"title":"GitHub - ProseMirror/rfcs: ProseMirror RFCs","url":"https://github.com/prosemirror/rfcs"},{"title":"GitHub - movableink/three-way-merge: Javascript/typescript library for performing three-way merges and diffs · GitHub","url":"https://github.com/movableink/three-way-merge"}]
+
+I found relevant search results for your query. Here are the key findings:
+
+**Realtime GitHub (rtgh) Project:**
+
+Realtime GitHub uses an approach inspired by Git and ProseMirror's collaborative editing design, which differs from traditional Git's merge and rebase operations that work line-by-line using diff3 and don't consider syntax or semantics.
+
+The main idea treats each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server.
+
+**ProseMirror and JSON Architecture:**
+
+For ProseMirror documents stored as JSON, line-by-line approaches don't work well for realtime edits and can produce invalid JSON at syntactic or semantic levels. ProseMirror knows about changes (transactions) and how to combine them through rebasing to provide conflict-free multiplayer editing.
+
+**Three-Way Merge Implementation:**
+
+Documents in Realtime GitHub are stored as JSON files in the project's GitHub repository, allowing them to be edited on a branch and included in pull requests. The system provides collaborative editing like Google Docs with realtime multiplayer editing, cursor presence, and threaded comments, while also supporting GitHub-style async collaboration with branches as distinct "rooms" for multiplayer collaboration.
+
+The primary source is from GitHub Next's official Realtime GitHub project page, which contains the architectural details you're looking for.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:20Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Jake Donham Realtime GitHub how it works prosemirror collaboration git`
+
+```text
+Web search results for query: "Jake Donham Realtime GitHub how it works prosemirror collaboration git"
+
+Links: [{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"},{"title":"GitHub - ProseMirror/prosemirror-collab: Collaborative editing for ProseMirror · GitHub","url":"https://github.com/ProseMirror/prosemirror-collab"},{"title":"jaked (Jake Donham) · GitHub","url":"https://github.com/jaked"},{"title":"ProseMirror collab example","url":"https://prosemirror.net/examples/collab/"},{"title":"realtime-collaboration · GitHub Topics · GitHub","url":"https://github.com/topics/realtime-collaboration"},{"title":"Multiplayer mode (real time collaboration) · Issue #154 · cosmocode/dokuwiki-plugin-prosemirror","url":"https://github.com/cosmocode/dokuwiki-plugin-prosemirror/issues/154"},{"title":"GitHub - ProseMirror/prosemirror: The ProseMirror WYSIWYM editor · GitHub","url":"https://github.com/ProseMirror/prosemirror"},{"title":"ProseMirror | Yjs Docs","url":"https://docs.yjs.dev/ecosystem/editor-bindings/prosemirror"},{"title":"GitHub - ProseMirror/website: The ProseMirror website · GitHub","url":"https://github.com/ProseMirror/website"},{"title":"Real-time collaborative editing with editor.js · codex-team/editor.js · Discussion #1874","url":"https://github.com/codex-team/editor.js/discussions/1874"}]
+
+Based on the search results, here's what I found about Jake Donham's Realtime GitHub project and how it works with ProseMirror collaboration:
+
+## Overview
+
+Realtime GitHub provides a rich-text editor like Google Docs, built on the excellent ProseMirror and Tiptap projects. Documents are stored as JSON files in your project's GitHub repo—so they can be edited on a branch and included in PRs, searched along with other files, backed up, or used in other ways.
+
+## How It Works
+
+For fine-grained realtime changes, clients write a ProseMirror transaction, which produces a new Git state on the server, and also sends the transaction to other clients to apply to their local state (rebasing local changes if needed).
+
+The main idea is to think of each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server.
+
+## Collaboration Features
+
+Realtime GitHub is collaborative like Google Docs, providing realtime multiplayer editing, cursor and selection presence, and threaded comments (with emoji reactions). It also supports GitHub-style async collaboration: a branch in your repository becomes a distinct "room" for multiplayer collaboration; you can work privately or with others, and merge it back to the main branch when you're ready.
+
+## Design Approach
+
+The approach takes inspiration from Git, as well as from the ProseMirror collaborative editing design, Replicache, Irmin, and others.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:19Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `lostintangent GitDoc VS Code auto commit on save git realtime`
+
+```text
+Web search results for query: "lostintangent GitDoc VS Code auto commit on save git realtime"
+
+Links: [{"title":"GitHub - lostintangent/gitdoc: VS Code extension that allows you to edit a Git repo, like it's a multi-file, versioned document. · GitHub","url":"https://github.com/lostintangent/gitdoc"},{"title":"gitdoc/README.md at master · lostintangent/gitdoc","url":"https://github.com/lostintangent/gitdoc/blob/master/README.md"},{"title":"gitdoc/package.json at master · lostintangent/gitdoc","url":"https://github.com/lostintangent/gitdoc/blob/master/package.json"},{"title":"GitDoc isn't creating a commit on save · Issue #61 · lostintangent/gitdoc","url":"https://github.com/lostintangent/gitdoc/issues/61"},{"title":"gitdoc/CHANGELOG.md at master · lostintangent/gitdoc","url":"https://github.com/lostintangent/gitdoc/blob/master/CHANGELOG.md"},{"title":"GitDoc - Visual Studio Marketplace","url":"https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc"},{"title":"lostintangent (Jonathan Carter) · GitHub","url":"https://github.com/LostInTangent"},{"title":"GitHub - LearnDVCS/GitDocUsage: Use this repository as a test of your VS Code settings for GitDoc in your school projects. · GitHub","url":"https://github.com/LearnDVCS/GitDocUsage"},{"title":"vsls-contrib.gitdoc broken by foam.foam-vscode; requires Enable/Disable/Enable command on every new session to function. · Issue #88 · lostintangent/gitdoc","url":"https://github.com/lostintangent/gitdoc/issues/88"}]
+
+Based on the search results, here's what I found about GitDoc by lostintangent:
+
+## GitDoc Overview
+
+GitDoc is a VS Code extension that allows you to edit a Git repo, like it's a multi-file, versioned document.
+
+## Auto-Commit Functionality
+
+When you enable GitDoc, it creates a new commit anytime you save a file. More specifically, by default, when you enable GitDoc, it will create commits every 30s, whenever there are actually changes.
+
+If you find that 30s is too short or too long, you can customize this by setting the GitDoc: Auto Commit Delay setting to the appropriate value.
+
+## Real-Time Synchronization
+
+In addition to automatically creating commits, GitDoc will automatically push your changes to the configured remote. By default, changes will be pushed as soon as you commit them, but this can be configured via the GitDoc: Autopush setting.
+
+## Key Features
+
+- By default, auto-commits are only made when a file is changed, and it doesn't have any pending errors. This prevents you from creating commits that represent invalid changes.
+
+- If you'd like to only enable auto-commiting for specific files, you can set the GitDoc: File Pattern setting to a file glob. For example, you could set this to **/*.md in order to auto-commit markdown files, but nothing else. By default, this is set to **/*.
+
+The extension is available on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc).
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:24Z)**_
+
+I have strong material. Let me get the full technical "How it works" section from the rtgh page directly, and check Jake Donham's profile/repos for any open-source code, plus the GitDoc commit-boundary details.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:37Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://githubnext.com/projects/rtgh/`
+
+```text
+# Realtime GitHub Technical Architecture
+
+Based on the content provided, here's what can be said about the technical approach:
+
+## (1) Client-as-Git-Clone Model
+
+The document states: "think of each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server." The mechanism works as follows:
+
+- Server maintains authoritative branch hash
+- Clients are notified when branch hash changes and pull updates
+- When a client edits, it applies locally then submits change plus its most recent branch hash
+- If server hash matches client's, the change is applied and other clients notified
+- If hashes differ, another client's change intervened; the first client must "pull the second client's changes, rebase its own changes, and try again"
+
+## (2) ProseMirror Transactions → Git State
+
+"For fine-grained realtime changes, clients write a ProseMirror transaction, which produces a new Git state on the server, and also sends the transaction to other clients." Each transaction generates a new commit with corresponding hash.
+
+## (3) What Gets Committed to GitHub & When
+
+**The document does not specify:** whether edits commit continuously, are debounced, or require explicit action. The text indicates documents are "stored as JSON files in your project's GitHub repo" and "can be edited on a branch and included in PRs," but provides no detail on commit granularity or frequency.
+
+The realtime sync protocol operates separately from GitHub—live collaboration happens via the hash-based system, but the actual repository appears to be used as persistent storage without clarifying the commit strategy.
+
+## (4) Three-Way Merge on JSON
+
+The approach is "not implemented yet" but described as: doing "a Git-style three-way merge on the JSON structure of the document, producing a semantically valid document. Conflicts are marked as special document nodes, which are displayed in the editor UI for manual resolution."
+
+## (5) Inspirations & Alternatives
+
+The authors explicitly state they took "inspiration from Git, as well as from the ProseMirror collaborative editing design, Replicache, Irmin, and others." They noted that "Existing CRDT libraries" (referencing Yjs and Automerge) "don't seem to be designed with these requirements in mind."
+
+## (6) Authoritative State Location
+
+The document distinguishes: "the server maintains the authoritative current hash for the branch." This suggests the realtime server (not the GitHub repo directly) holds live state during collaboration, with GitHub serving as versioned storage.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:36Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://github.com/jaked`
+
+```text
+# Jake Donham (@jaked) - GitHub Profile
+
+## Bio & Location
+- **Name:** Jake Donham
+- **Location:** San Francisco
+- **Website:** https://jaked.org/
+- **Social:** Mastodon @jakedonham@sfba.social
+- **Followers:** 262 | **Following:** 51
+
+## Notable Repositories
+
+**Popular projects include:**
+
+1. **ocamljs** — "Javascript back-end for OCamlc" (OCaml, 136 stars)
+2. **programmable-matter** — "A dynamic data-driven document development environment" (TypeScript, 87 stars)
+3. **froc** — "Functional reactive programming in OCaml" (OCaml, 67 stars)
+4. **reconstructing-typescript** — Code and demos for TypeScript blog posts (35 stars)
+5. **deriving** — "Extension to OCaml for deriving functions from type declarations" (OCaml, 24 stars)
+6. **ooauth** — OAuth implementation in OCaml (OCaml, 21 stars)
+
+## Key Notes
+- **No visible GitHub Next affiliation** mentioned in profile
+- **No repositories matching** Realtime GitHub (rtgh), ProseMirror, git-based collaboration, CRDT, or merge-related projects appear in the pinned/notable section displayed
+- Account holds Pro status and multiple GitHub achievements (Pull Shark, Quickdraw, Pair Extraordinaire, among others)
+- Total of **51 repositories** available on profile
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:40Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://github.com/lostintangent/gitdoc/blob/master/README.md`
+
+```text
+# GitDoc Commit-Boundary Model
+
+## Commit Timing
+GitDoc commits **on save**, not on a timed interval. The documentation states: *"create commits every 30s, whenever there are actually changes."* However, this 30-second value refers to the `GitDoc: Auto Commit Delay` setting—a debounce period that batches multiple file saves into single commits rather than triggering commits at fixed intervals.
+
+## Squashing
+GitDoc supports squashing via the Timeline view. Users can *"squash them together by right-clicking the oldest version"* and selecting `Squash Version(s) Above`, which consolidates multiple commits into one with a custom message.
+
+## Auto-Push & Auto-Pull
+- **Auto-push**: Enabled by default, pushing *"as soon as you commit"* (configurable to `afterDelay` or `off`)
+- **Auto-pull**: Enabled by default on workspace open and after pushes, with settings to customize behavior
+
+## Conflict Handling
+The documentation mentions GitDoc *"attempts to mitigate merge conflicts from happening"* by keeping local copies in sync with remotes, but provides **no detailed conflict resolution strategy**.
+
+## Collaboration Model
+GitDoc is **single-user focused**. There is **no mention** of live share, co-authoring, real-time collaboration, or multi-user synchronization. It's designed for individual document-like versioning in git repositories.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:44Z)**_
+
+I have enough to write a thorough comparison. Let me get a couple more specifics: confirm the exact CRDT rejection rationale and the rebase failure-mode wording from the page, and confirm GitDoc's relationship to the same team (vsls-contrib namespace = Live Share contrib). Let me do one targeted fetch of the deeper "How it works" prose if there's a linked blog, and confirm dates/authors.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:54Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `"Realtime GitHub" githubnext "not implemented yet" CRDT Yjs Automerge rebase prosemirror requirements`
+
+```text
+Web search results for query: ""Realtime GitHub" githubnext "not implemented yet" CRDT Yjs Automerge rebase prosemirror requirements"
+
+Links: [{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"},{"title":"GitHub - yjs/yjs: Shared data types for building collaborative software · GitHub","url":"https://github.com/yjs/yjs"},{"title":"Yjs vs Automerge vs Loro: CRDT Libraries 2026 — PkgPulse Guides","url":"https://www.pkgpulse.com/guides/yjs-vs-automerge-vs-loro-crdt-libraries-2026"},{"title":"GitHub - josephg/reference-crdts: Simple, tiny spec-compliant reference implementations of Yjs and Automerge's list types. · GitHub","url":"https://github.com/josephg/reference-crdts"},{"title":"Automerge","url":"https://automerge.org/"},{"title":"Yjs | Homepage","url":"https://yjs.dev/"},{"title":"Best CRDT Libraries 2025 | Real-Time Data Sync Guide | Velt","url":"https://velt.dev/blog/best-crdt-libraries-real-time-data-sync"},{"title":"Code (Implementations) - Conflict-free Replicated Data Types","url":"https://crdt.tech/implementations"},{"title":"note4yaoo/lib-collab-crdt-examples.md at main · uptonking/note4yaoo","url":"https://github.com/uptonking/note4yaoo/blob/main/lib-collab-crdt-examples.md"},{"title":"Introduction | Yjs Docs","url":"https://docs.yjs.dev/"}]
+
+Based on the search results, I found detailed information about Realtime GitHub and its approach to collaborative editing. Here are the key findings:
+
+## Realtime GitHub Overview
+
+There are many approaches to collaborative editing, including CRDTs like Yjs and Automerge available off the shelf. However, for Realtime GitHub, a different direction was taken. The vision involves fully-integrated cloud environments for development with unusual requirements: users collaborate on an entire codebase while maintaining a consistent view without requiring clients to load the whole tree up front.
+
+## Key Requirements
+
+The project aims to maintain a consistent view without requiring clients to load the whole tree upfront or handle updates for parts they aren't accessing, while providing asynchronous as well as realtime collaboration and supporting cheap branching from any edit state.
+
+## Why Not CRDTs?
+
+Existing CRDT libraries don't seem to be designed with these requirements in mind, and some particular strengths of CRDTs (decentralization, handling a large number of collaborators) aren't requirements for the project.
+
+## Design Approach
+
+The approach takes inspiration from Git, as well as from the ProseMirror collaborative editing design, Replicache, Irmin, and others. The main idea is to think of each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server.
+
+The search results show that while Yjs and Automerge are mentioned as alternatives, Realtime GitHub chose a Git-inspired architecture that better suits the specific needs of codebase collaboration rather than implementing traditional CRDT approaches.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:51Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `githubnext rtgh prototype discontinued archived status 2024 2025`
+
+```text
+Web search results for query: "githubnext rtgh prototype discontinued archived status 2024 2025"
+
+Links: [{"title":"Projects","url":"https://githubnext.com/projects/"},{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"},{"title":"GitHub Next","url":"https://githubnext.com/"},{"title":"GitHub Next · GitHub","url":"https://github.com/githubnext"},{"title":"The Missing GitHub Status Page","url":"https://mrshu.github.io/github-statuses/"},{"title":"GitHub Status","url":"https://www.githubstatus.com/"},{"title":"GitHub Next on X: \"5/ 🔍 This is a research demonstrator, not a product or even a prototype. We’re learning in the open. Help us figure out what works, what’s safe, and what’s reusable! Code: https://t.co/qGSNWus1kh Examples: https://t.co/MhtAr7IJq9\" / X","url":"https://x.com/GitHubNext/status/1956451288365113743"},{"title":"GitHub Changelog","url":"https://github.blog/changelog/"},{"title":"GitHub Next: how their research and prototyping team operates - InfoQ","url":"https://www.infoq.com/podcasts/github-research-prototyping-team/"},{"title":"How GitHub Next took Copilot Workspace from concept to code · community · Discussion #142971","url":"https://github.com/orgs/community/discussions/142971"}]
+
+Based on the search results, I found information about the RTGH (Realtime GitHub) prototype from GitHub Next:
+
+Realtime GitHub is a prototype of realtime multiplayer collaboration in your repository that allows you to share a link and instantly edit repository files together with your team.
+
+However, the search results do not contain specific information about whether the RTGH prototype has been discontinued or archived in 2024-2025. The project page exists on GitHub Next's website (githubnext.com/projects/rtgh/), but the search results provided don't include details about its current status or any announcement regarding discontinuation or archival.
+
+To get more specific information about the current status of this prototype, you may want to:
+- Check the GitHub repository directly for archived status
+- Visit the GitHub Next projects page to see if RTGH is listed as an active, completed, or discontinued project
+- Look for any official announcements from the GitHub Next team
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:29:56Z)**_
+
+Let me check the GitHub Next projects page to see how rtgh is currently categorized (active/archived) and whether there's a public repo.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:30:02Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://githubnext.com/projects/`
+
+```text
+# Realtime GitHub (RTGH) Project Status
+
+**Status:** Archived
+
+**Category:** Research Prototype (dated Nov 2023)
+
+**Description:** According to the page, it's described as "Multiplayer collaboration for your whole repo."
+
+**Team:** The project lists two contributors:
+- Jake Donham
+- Devon Rifkin
+
+**Repository Link:** No public code repository link is provided on this projects page.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:30:07Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `"rtgh" OR "realtime github" githubnext public repo source code github.com/githubnext`
+
+```text
+Web search results for query: ""rtgh" OR "realtime github" githubnext public repo source code github.com/githubnext"
+
+Links: [{"title":"Realtime GitHub","url":"https://githubnext.com/projects/rtgh/"},{"title":"GitHub - githubnext/githubnext: A public point of contact for GitHub Next · GitHub","url":"https://github.com/githubnext/githubnext"},{"title":"real-time · GitHub Topics","url":"https://github.com/topics/real-time"},{"title":"GitHub Next · GitHub","url":"https://github.com/githubnext"},{"title":"GitHub Next","url":"https://githubnext.com/"},{"title":"realtime - Overview","url":"https://github.com/realtime"},{"title":"GitHub - magenta/magenta-realtime: Magenta RealTime 2: An Open-Weights Live Music Model · GitHub","url":"https://github.com/magenta/magenta-realtime"},{"title":"realtime · GitHub Topics · GitHub","url":"https://github.com/topics/realtime"},{"title":"Actions · githubnext/githubnext","url":"https://github.com/githubnext/githubnext/actions"}]
+
+Based on the search results, I found information about the project you're looking for:
+
+## Realtime GitHub (RTGH)
+
+Realtime GitHub is a prototype of realtime multiplayer collaboration in your repository from GitHub Next. With Realtime GitHub, you can share a link ("meet me in this branch!") and instantly edit repository files together with your team.
+
+### Key Features:
+
+- **Multiplayer Editing**: It provides realtime multiplayer editing, cursor and selection presence, and threaded comments (with emoji reactions)
+
+- **Rich-text Editor**: It provides a rich-text editor like Google Docs, built on the excellent ProseMirror and Tiptap projects, with documents stored as JSON files in your project's GitHub repo
+
+- **Async Collaboration**: A branch in your repository becomes a distinct "room" for multiplayer collaboration; you can work privately or with others, and merge it back to the main branch when you're ready
+
+### GitHub Organization:
+
+GitHub Next is exploring the future of software development and has 100 repositories available on GitHub. You can access more information at https://githubnext.com.
+
+For the specific RTGH source code repository, the project page is available at https://githubnext.com/projects/rtgh/
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:30:10Z)**_
+
+I have a comprehensive picture. The project is archived, prototype, no public source code, built by Jake Donham and Devon Rifkin (not lostintangent directly — lostintangent's relevant artefact is GitDoc). Now I'll write the findings file.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:31:37Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: deep-dive
+status: complete
+created: 2026-06-07
+set: 001
+thread: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+findings:
+  - id: F1
+    title: rtgh is a real, archived GitHub Next research prototype (Nov 2023)
+    detail: >-
+      "Realtime GitHub" (rtgh) is a published GitHub Next prototype from Nov 2023, now
+      listed as Archived, built by Jake Donham and Devon Rifkin — NOT by lostintangent.
+      No public source repo; only the project page exists. It is a real institutional
+      take on Google-Docs-style editing where a branch is a "room" and docs land in the repo.
+    confidence: high
+    sources:
+      - https://githubnext.com/projects/rtgh/
+      - https://githubnext.com/projects/
+  - id: F2
+    title: rtgh deliberately rejected CRDTs (Yjs/Automerge) for a git-clone/rebase model
+    detail: >-
+      rtgh explicitly chose NOT to use off-the-shelf CRDTs, arguing they aren't designed
+      for "whole-repo, partial-load, cheap-branch-from-any-state" requirements and that
+      CRDT strengths (decentralization, huge collaborator counts) aren't needed. Instead
+      each client is a "git clone" that pulls/rebases/pushes ProseMirror transactions
+      against a server-held authoritative branch hash. This directly challenges our Yjs bet.
+    confidence: high
+    sources:
+      - https://githubnext.com/projects/rtgh/
+  - id: F3
+    title: rtgh's realtime transport is OT-style transaction rebasing, not git commits
+    detail: >-
+      The fine-grained realtime stream is ProseMirror transactions rebased across clients
+      (the prosemirror-collab model), with a server holding the authoritative state hash —
+      it is operational-transform-flavoured, not per-keystroke git commits. Git/GitHub is
+      the durable storage layer (docs as JSON files on a branch), conceptually analogous to
+      our two-layer split, but the page does NOT specify commit granularity/debounce timing.
+    confidence: high
+    sources:
+      - https://githubnext.com/projects/rtgh/
+  - id: F4
+    title: rtgh stores docs as ProseMirror JSON, not clean serialized text
+    detail: >-
+      rtgh commits opaque ProseMirror/Tiptap JSON document trees into the repo, and plans a
+      git-style THREE-WAY MERGE on the JSON structure (conflicts as special doc nodes shown
+      in-editor). This is the opposite of our "committed form is clean serialized text"
+      decision, and that branch-merge JSON-merge was "not implemented yet" at archival.
+    confidence: high
+    sources:
+      - https://githubnext.com/projects/rtgh/
+  - id: F5
+    title: Our node-diff3-on-text seam and rtgh's JSON-three-way-merge are siblings
+    detail: >-
+      rtgh independently arrived at a three-way merge to reconcile branch divergence with a
+      live doc — the same shape as our node-diff3 (base/ours/theirs) seam — validating the
+      three-way-merge core. The key divergence is the merge SUBSTRATE: rtgh merges structured
+      JSON (semantic, invalid-syntax-proof) where we merge plain text lines.
+    confidence: high
+    sources:
+      - https://githubnext.com/projects/rtgh/
+  - id: F6
+    title: lostintangent's GitDoc is the relevant commit-boundary artefact (debounced auto-commit)
+    detail: >-
+      GitDoc (lostintangent, vsls-contrib namespace) auto-commits a git repo on save with a
+      debounce (default 30s), auto-pushes/auto-pulls, supports squashing, and refuses to
+      commit files with pending errors. It is explicitly SINGLE-USER (no realtime/CRDT) — it
+      validates "debounced coarse commits, not per-keystroke" but is not a realtime seam.
+    confidence: high
+    sources:
+      - https://github.com/lostintangent/gitdoc
+      - https://github.com/lostintangent/gitdoc/blob/master/README.md
+      - https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc
+---
+
+# Deep Dive: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+
+## Brief
+
+Investigate GitHub Next's "Realtime GitHub" (`rtgh`) — reportedly a second, institutionally-backed take on real-time editing over git associated with lostintangent (Jonathan Carter) — and determine whether it validates or challenges our established `collaborate` design (Yjs live working copy + debounced coarse git checkpoints + a `node-diff3` three-way-merge seam, modelled on `tkjaer/graft`). Also note lostintangent's directly-relevant prior art, especially GitDoc.
+
+## Answers to the specific questions
+
+### Q1 — What is rtgh, concretely, and what is its status?
+
+**rtgh / "Realtime GitHub" is a real, published GitHub Next research prototype, dated November 2023, now marked Archived on the GitHub Next projects index.** (Source: <https://githubnext.com/projects/rtgh/>, <https://githubnext.com/projects/>.)
+
+- It is **not** a VS Code extension, not a Live Share offshoot, not merely a blog post — it is a working web-app prototype with its own pitch page. GitHub Next described it as "multiplayer collaboration for your whole repo."
+- The pitch: share a link ("meet me in this branch!") and edit repository files together, Google-Docs-style — realtime multiplayer editing, cursor/selection presence, and threaded comments (with emoji reactions) — while preserving GitHub-style async collaboration (branch = "room", merge back to main when ready).
+- **Authorship correction:** the project page credits **Jake Donham** (<https://github.com/jaked>, <https://jaked.org/>) and **Devon Rifkin** as the builders. **lostintangent (Jonathan Carter) is not credited on rtgh.** The brief's association of rtgh with lostintangent appears to be a conflation — lostintangent's relevant contribution is the adjacent GitDoc extension (see F6/Q5), not rtgh. I could not find any evidence tying lostintangent to rtgh's authorship.
+- **No public source code.** Neither the project page nor the `githubnext` org surfaces an open repo for rtgh; it appears to be a closed/internal prototype that was "dog-fooded" internally and then archived. So we cannot read its implementation — all architecture claims below come from the project page's own "How it works" description.
+
+### Q2 — Architecture of the live-edit ⇄ git seam
+
+This is where rtgh is most interesting, because **it made the opposite bet from us on almost every axis.** (All from <https://githubnext.com/projects/rtgh/>.)
+
+**No CRDT (F2).** rtgh explicitly considered and rejected off-the-shelf CRDTs (Yjs, Automerge by name). Their stated reasoning:
+- Their target was fully-integrated cloud dev environments where clients collaborate on an *entire codebase* and must keep a consistent view *without loading the whole tree up front* and without receiving updates for parts they aren't viewing.
+- They wanted async + realtime in one model, plus *cheap branching from any edit state*.
+- They judged existing CRDT libraries "don't seem to be designed with these requirements in mind," and noted CRDT strengths they didn't need (decentralization, very large collaborator counts).
+
+**Git-clone-as-client + rebase transport (F3).** The core idea: "think of each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server."
+- The **server holds the authoritative current hash for the branch.**
+- For fine-grained realtime edits, a client writes a **ProseMirror transaction**, which "produces a new Git state on the server" and is also sent to other clients to apply locally (rebasing local changes if needed).
+- Concurrency protocol: client submits its change plus its most-recent branch hash. If the server's hash matches, the change is applied and broadcast; if not, another client got there first, so the submitting client must **pull the other client's changes, rebase its own, and retry.** This is the classic prosemirror-collab / operational-transform rebase loop dressed in git vocabulary — not a CRDT merge.
+
+**Git as durable store, realtime server as authority (F3).** Documents are "stored as JSON files in your project's GitHub repo," so they can be branched, PR'd, searched, and backed up. But during a live session the **realtime server (not the GitHub repo) holds the live authoritative state** via the branch hash. So rtgh, like us, is a **two-layer system** (live authoritative state ⇄ durable git store) — but the live layer is an OT-style transaction log keyed by content hashes rather than a Yjs Y.Doc.
+
+**Commit granularity is unspecified.** Critically, the page does **not** say whether realtime edits are committed to GitHub per-edit, debounced, or only on an explicit checkpoint/PR action. It says docs "can be edited on a branch and included in PRs," which implies coarse git commits exist, but the seam timing (our debounced-checkpoint decision) is simply not documented. This is a genuine gap, not something I can infer.
+
+### Q3 — Comparison to our `tkjaer/graft`-derived design
+
+| Axis | Our design (graft-derived) | rtgh |
+|---|---|---|
+| Live working-copy model | **CRDT (Yjs Y.Doc)** | **No CRDT** — OT-style ProseMirror transaction rebasing against a server hash |
+| Live authority | CRDT merges (peer/relay) | **Central server** holds authoritative branch hash |
+| Committed form in git | **Clean serialized text** (markdown/HTML/Mermaid) | **Opaque ProseMirror/Tiptap JSON** document tree |
+| Editor | host-agnostic plain-text artefacts | rich-text WYSIWYG (ProseMirror/Tiptap) |
+| (b)→(a) reconcile (branch HEAD vs live) | **`node-diff3` 3-way merge on text** (base/ours/theirs) into Y.Doc | **git-style 3-way merge on JSON structure**, conflicts as special doc nodes (NOT YET IMPLEMENTED) |
+| Room unit | project/branch git worktree, server runs real git | branch = "room" |
+| Commit boundary | **debounced coarse checkpoints, never per-keystroke** | unspecified on the page |
+| Host coupling | host-agnostic (GitHub + GitLab adapters) | GitHub-specific prototype |
+
+**Net:** rtgh is a *fundamentally different bet on the live layer* (OT/rebase vs CRDT) and on the *committed substrate* (structured JSON vs clean text), but it **converges with us on the two big structural choices**: (1) branch = collaboration room, integrate via PR/merge; (2) a three-way merge is the right primitive for reconciling branch divergence against a live doc. It is genuinely "a second, institutionally-backed take," and it lands on the same coarse-grained, git-is-storage philosophy rather than the "git-as-realtime-transport / per-keystroke commit" anti-pattern.
+
+### Q4 — Things rtgh surfaces that we might be missing
+
+1. **Semantic / structured three-way merge (F4, F5).** rtgh merges the *document's JSON structure*, guaranteeing a "semantically valid document," and renders conflicts as **special in-document nodes shown inline in the editor** for manual resolution — rather than `<<<<<<<`/`=======` text conflict markers. Our `node-diff3`-on-text seam can, in principle, produce text that is structurally invalid for markdown/Mermaid (e.g. a conflict marker injected mid-Mermaid-block breaks the diagram). rtgh's structured merge sidesteps that entire failure class. This is a UX + correctness pattern worth weighing, even though we deliberately chose clean text for git-friendliness. Tension to note: structured-JSON-in-git is *worse* for human PR review and grep than our clean text.
+2. **"Conflict-as-document-node" UX.** Presenting a merge conflict as a first-class, rendered editor object that two humans resolve live is a concrete UX pattern for "branch/PR/merge in a realtime context" that our brief flags as an open area.
+3. **Hash-keyed authoritative-state-on-server protocol.** rtgh's "client carries the last-seen branch hash; server accepts-or-rejects-and-asks-you-to-rebase" is a compare-and-swap concurrency control that is simpler to reason about than peer CRDT convergence for the *git-boundary* specifically. We use CRDT for the live layer, but their hash-CAS pattern is a clean model for *our* (a)→(b) commit step (debounced commit only succeeds if HEAD unchanged, else rebase/merge then retry).
+4. **Inspirations to mine:** rtgh cites **Replicache** and **Irmin** alongside git and prosemirror-collab. Irmin (a git-like distributed database with mergeable data types) and Replicache (sync engine with server authority + client rebase) are adjacent prior art we have not logged — flagged as open questions, not chased here.
+5. **A documented failure mode for our choice:** rtgh's authors assert plain line-based diff3 "doesn't work well" for realtime structured edits and "can produce invalid JSON." For *our* artefacts (markdown/HTML/Mermaid) the analogue is invalid-structure-after-text-merge. They treat this as the reason to abandon text merge entirely; we should at least confirm our debounced-checkpoint cadence keeps the merge surface small enough that text-diff3 stays safe.
+
+### Q5 — lostintangent's related realtime+git work (esp. GitDoc) (F6)
+
+lostintangent (Jonathan Carter) is a GitHub staffer behind several relevant tools (CodeTour, GistPad, and historically Visual Studio Live Share). The one directly bearing on our **commit-boundary** decision is **GitDoc**:
+
+- **GitDoc** (<https://github.com/lostintangent/gitdoc>, marketplace `vsls-contrib.gitdoc`) — a VS Code extension that "lets you edit a Git repo like it's a multi-file, versioned document." It **auto-commits on save with a debounce** (`GitDoc: Auto Commit Delay`, default **30s** — batches multiple saves into one commit, not a fixed-interval poll), **auto-pushes** (default on commit) and **auto-pulls** (on open and after push). It supports **squashing** commits from the Timeline view, and it **refuses to commit a file that has pending errors** so you don't checkpoint invalid states. (Sources: README <https://github.com/lostintangent/gitdoc/blob/master/README.md>.)
+- **Crucially, GitDoc is single-user.** It has **no realtime layer, no CRDT, no multi-cursor** — it is a local auto-versioning convenience. It does not solve concurrent editing; it only mitigates conflicts by keeping local in sync with remote.
+- **Why it matters to us:** GitDoc is independent corroboration of our core commit-boundary stance — *debounced, coarse, error-gated git commits rather than per-keystroke commits* — from the same author the brief flagged. The `vsls-contrib` namespace ties it to the Live Share lineage, but GitDoc itself does not provide the realtime ⇄ git seam; rtgh is the project that attempts that.
+
+## Limitations and Caveats
+
+- **No source code.** rtgh has no public repo I could find; every architectural claim is from GitHub Next's own marketing/explainer page, which is necessarily simplified. I could not verify implementation details, commit cadence, or whether the JSON three-way merge was ever finished (the page says it was "not implemented yet" at the time of writing, and the project is now archived).
+- **Authorship.** I found no evidence lostintangent built rtgh; it is credited to Jake Donham and Devon Rifkin. The brief's premise on that point appears mistaken, so I pivoted the lostintangent value to GitDoc as instructed.
+- **Commit-granularity gap.** The single most relevant detail for our design — how/when rtgh writes to actual git commits vs. holds state in the realtime server — is not stated on the page. I have flagged it rather than guessed.
+- **"Realtime is OT not CRDT" is an inference of category**, not a verbatim claim. The page never says "OT"; it describes prosemirror-collab-style transaction rebasing against a central authoritative hash, which is the operational-transform family by construction. Confidence high but worth noting it's a categorisation.
+- **Archived status** means rtgh reflects a 2023 design snapshot; GitHub Next's thinking may have moved into other products (e.g. Copilot Workspace) that I did not investigate per scope.
+
+## Open Questions
+
+1. Did rtgh ever ship the JSON three-way merge for branch integration, and if so how did the "conflict-as-document-node" UX perform in dogfooding? (No public postmortem found.)
+2. What exactly does rtgh commit to GitHub and on what cadence — is there a debounce, an explicit checkpoint, or commit-per-accepted-transaction? Unanswerable from public sources.
+3. **Irmin** and **Replicache** are cited inspirations we have not logged — both are git-like/sync-engine prior art relevant to our seam. Worth a separate thread (out of scope here).
+4. Does the hash-CAS "submit-with-last-hash, rebase-on-reject" pattern map cleanly onto our (a)→(b) debounced-commit step as a concurrency guard against the git HEAD moving mid-commit?
+5. For our clean-text-in-git choice: can a text `node-diff3` merge ever inject a conflict marker that structurally breaks a Mermaid/HTML artefact, and does our debounced cadence keep that surface small enough to be safe? (rtgh treated this risk as fatal to text merge; we should confirm it isn't for us.)
+
+## Sources
+
+- <https://githubnext.com/projects/rtgh/> — primary: Realtime GitHub project page ("How it works", CRDT rejection, git-clone/rebase model, JSON storage, three-way merge, inspirations)
+- <https://githubnext.com/projects/> — GitHub Next projects index: rtgh listed as Archived, Nov 2023, credited to Jake Donham & Devon Rifkin
+- <https://github.com/jaked> / <https://jaked.org/> — Jake Donham (rtgh co-author); no public rtgh repo on profile
+- <https://github.com/lostintangent/gitdoc> + <https://github.com/lostintangent/gitdoc/blob/master/README.md> — GitDoc: debounced auto-commit-on-save, auto-push/pull, squash, error-gating, single-user
+- <https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc> — GitDoc marketplace listing (vsls-contrib namespace, Live Share lineage)
+- <https://github.com/lostintangent> — lostintangent (Jonathan Carter) profile; tools-for-thought / VS Code extensions
+- <https://github.com/githubnext> — GitHub Next org (no public rtgh source found)
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 08:31:43Z)**_
+
+STATUS: complete
+THREAD: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+FINDINGS_COUNT: 6
+SUMMARY: rtgh is a real but archived (Nov 2023) GitHub Next prototype by Jake Donham and Devon Rifkin — not lostintangent — that converges with us on "branch = room, PR to integrate, three-way-merge to reconcile, git-as-storage" but makes the opposite bet on the live layer: it deliberately rejected CRDTs (Yjs/Automerge) for an OT-style prosemirror-collab rebase-against-a-server-hash protocol, and stores opaque ProseMirror JSON (with a planned semantic JSON three-way merge) rather than our clean serialized text; lostintangent's actually-relevant artefact is GitDoc, whose debounced error-gated auto-commit-on-save independently corroborates our coarse-checkpoint commit boundary.
+
+Output file: `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md`
+
+---
+
+_**User (2026-06-07 08:31:45Z)**_
+
+<task-notification>
+<task-id>a3c839dd111fd64af</task-id>
+<tool-use-id>toolu_019CvQfiD6dvsFNkBiorrbFm</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/a3c839dd111fd64af.output</output-file>
+<status>completed</status>
+<summary>Agent "Deep dive on rtgh / Realtime GitHub" completed</summary>
+<result>STATUS: complete
+THREAD: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+FINDINGS_COUNT: 6
+SUMMARY: rtgh is a real but archived (Nov 2023) GitHub Next prototype by Jake Donham and Devon Rifkin — not lostintangent — that converges with us on "branch = room, PR to integrate, three-way-merge to reconcile, git-as-storage" but makes the opposite bet on the live layer: it deliberately rejected CRDTs (Yjs/Automerge) for an OT-style prosemirror-collab rebase-against-a-server-hash protocol, and stores opaque ProseMirror JSON (with a planned semantic JSON three-way merge) rather than our clean serialized text; lostintangent's actually-relevant artefact is GitDoc, whose debounced error-gated auto-commit-on-save independently corroborates our coarse-checkpoint commit boundary.
+
+Output file: `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md`</result>
+<usage><subagent_tokens>27150</subagent_tokens><tool_uses>16</tool_uses><duration_ms>182581</duration_ms></usage>
+</task-notification>
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:00Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:01Z)**_
+
+The `rtgh` deep-dive just completed — and it bears directly on the commit-boundary question I just put to you. Let me check the surfacing protocol so I handle it correctly.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:01Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/background-agent-surfacing.md`
+
+```text
+1	# Background Agent Surfacing
+2	
+3	*Shared reference for workflow skills with background agents (review, perspective/synthesis, deep-dive).*
+4	
+5	---
+6	
+7	This reference defines how to surface findings from background agents without dumping walls of text. It is loaded by agent reference files with parameters for the specific agent type.
+8	
+9	**Parameters** (provided by caller via Load directive):
+10	
+11	- `agent_type` — `review` | `synthesis` | `deep-dive` — human-readable name used in user-facing messages
+12	- `cache_dir` — the agent's cache directory (work-unit scoped)
+13	- `cache_glob` — glob pattern for this agent's cache files (e.g., `review-*.md`)
+14	- `findings_key` — frontmatter key containing the finding ID list (`findings` for review/deep-dive, `tensions` for synthesis)
+15	
+16	## The Core Rules
+17	
+18	**Never dump findings.** Three hard rules govern every surfacing interaction:
+19	
+20	1. **Two-phase surfacing.** First acknowledge the file exists (micro-menu, no content). Only after the user opts in, start raising findings one at a time.
+21	2. **One finding per turn, then exit.** Each invocation of this protocol does at most one thing and hands control back. Never expect the protocol to "resume" after the user has engaged with a finding — the next session-loop check will pick up the next one at the next natural break.
+22	3. **Mid-thread protection.** If you are mid-Q/A with the user, defer the announce menu until the next natural break. A one-line parenthetical is acceptable, but only the first time.
+23	
+24	Natural-break detection is guidance, not hard-enforced.
+25	
+26	→ Load **[natural-breaks.md](natural-breaks.md)** and follow its instructions as written.
+27	
+28	## LLM Turn Semantics (IMPORTANT)
+29	
+30	This protocol runs as a turn-level check, not a long-running state machine. Each invocation:
+31	- Reads the cache file
+32	- Updates frontmatter flags (`status`, `surfaced`, `announced`)
+33	- Optionally produces a small output (parenthetical, menu, or one raised finding)
+34	- **Exits back to the session loop**
+35	
+36	Once you raise a finding, control belongs to the conversation. The user engages naturally — it may take five turns or fifty. Do NOT wait "inside the protocol" for that engagement to finish. The next iteration of the session loop's check-for-results will naturally re-enter this protocol at the next natural break, pick the next unsurfaced finding, and raise it.
+37	
+38	**The cache file is the only state.** If it's not in frontmatter, it doesn't survive. Never expect cross-turn continuity within this protocol.
+39	
+40	## State Machine
+41	
+42	Cache files move through these states:
+43	
+44	**`pending`** → Sub-agent wrote the file. You haven't read it yet.
+45	
+46	**`acknowledged`** → You have read the file. Two frontmatter flags track sub-state:
+47	- `announced: false/true` — has the user been told the file exists? Prevents repeated parenthetical interruptions on silent re-checks.
+48	- `surfaced: [F1, F3, …]` — which finding IDs have been raised. Empty means nothing raised yet; partial means mid-presentation.
+49	
+50	**`incorporated`** → All findings have been raised. Terminal state.
+51	
+52	---
+53	
+54	## A. Check for Results
+55	
+56	Scan `{cache_dir}` for files matching `{cache_glob}` with `status: pending` OR `status: acknowledged` in their frontmatter.
+57	
+58	#### If no matching files
+59	
+60	Nothing to surface.
+61	
+62	→ Return to caller.
+63	
+64	#### If a `pending` file exists
+65	
+66	→ Proceed to **B. First Read**.
+67	
+68	#### If an `acknowledged` file exists
+69	
+70	The file was first-read on an earlier iteration. C. Decide Action will read its flags and decide what to do next.
+71	
+72	→ Proceed to **C. Decide Action**.
+73	
+74	---
+75	
+76	## B. First Read
+77	
+78	1. Read the cache file completely.
+79	2. Count findings in the frontmatter `{findings_key}` list.
+80	3. Transition the frontmatter: `status: pending` → `status: acknowledged`. The `surfaced: []` and `announced: false` fields were set by the orchestrator at dispatch time and are already present.
+81	
+82	#### If the finding count is 0 (zero-gap case)
+83	
+84	No menu needed. Append this single line at the end of your current turn:
+85	
+86	> *Output the next fenced block as a code block:*
+87	
+88	```
+89	Background {agent_type} returned — nothing new beyond what we've already covered.
+90	```
+91	
+92	Then transition the file directly to `status: incorporated`.
+93	
+94	→ Return to caller.
+95	
+96	#### Otherwise
+97	
+98	→ Proceed to **C. Decide Action**.
+99	
+100	---
+101	
+102	## C. Decide Action
+103	
+104	Read current `surfaced:` and `announced:` from the cache file frontmatter. Compute the unsurfaced set: IDs in `{findings_key}` not in `surfaced:`.
+105	
+106	#### If the unsurfaced set is empty
+107	
+108	All findings have been raised. Transition `status: acknowledged` → `status: incorporated`.
+109	
+110	→ Return to caller.
+111	
+112	#### If the unsurfaced set is non-empty and NOT a natural break
+113	
+114	Consult the natural-breaks checklist. Route on the `announced:` flag.
+115	
+116	**If `announced: false`:**
+117	
+118	Append this one-line parenthetical at the end of your current turn, then set `announced: true` in the cache file frontmatter.
+119	
+120	> *Output the next fenced block as markdown (not a code block):*
+121	
+122	```
+123	*(Background {agent_type} just returned — I'll raise it when we pause.)*
+124	```
+125	
+126	→ Return to caller.
+127	
+128	**If `announced: true`:**
+129	
+130	The user already knows the file is waiting. Silent return — no output. The next natural break will pick it up.
+131	
+132	→ Return to caller.
+133	
+134	#### If the unsurfaced set is non-empty and IS a natural break
+135	
+136	Route on whether the user has already opted in. `surfaced:` is the signal: empty means we still need to announce; non-empty means the user picked `now` on a prior iteration and more findings remain.
+137	
+138	**If `surfaced:` is empty (first time at a break):**
+139	
+140	Render the announce menu. Do not describe findings, do not summarise, do not preview — just the count and the menu.
+141	
+142	> *Output the next fenced block as markdown (not a code block):*
+143	
+144	```
+145	· · · · · · · · · · · ·
+146	Background {agent_type} returned — flagged {N} area(s).
+147	
+148	- **`n`/`now`** — Walk through them one at a time
+149	- **`l`/`later`** — Keep pulling on the current thread, I'll raise them at the next pause
+150	· · · · · · · · · · · ·
+151	```
+152	
+153	After rendering the menu, set `announced: true` in the cache file frontmatter.
+154	
+155	**STOP.** Wait for user response.
+156	
+157	**If `now`:**
+158	
+159	→ Proceed to **D. Raise One Finding**.
+160	
+161	**If `later`:**
+162	
+163	Leave `surfaced:` empty. The next natural break will re-raise this menu.
+164	
+165	→ Return to caller.
+166	
+167	**If `surfaced:` is non-empty (user already opted in, more findings remain):**
+168	
+169	Do not re-ask. The user has already committed to walking through the set.
+170	
+171	→ Proceed to **D. Raise One Finding**.
+172	
+173	---
+174	
+175	## D. Raise One Finding
+176	
+177	This section runs once per invocation and then exits. It never waits in-protocol for the user to finish engaging — that's the conversation's job.
+178	
+179	1. Read `{findings_key}` and `surfaced:` from the cache file.
+180	2. Compute the unsurfaced set.
+181	3. Pick the single most contextually relevant unsurfaced finding. **Contextual relevance outranks sub-agent order.** If the current conversation has just touched on a related area, prefer that finding. If nothing is particularly relevant, pick the one with the broadest implications.
+182	4. Append its ID to `surfaced:` in the cache file frontmatter.
+183	5. Digest the finding. Do NOT read it out verbatim. Reframe it as one concrete concern tied to the current context, phrased as a single question.
+184	6. Raise it in the current turn. One question, no lists, no bundled follow-ups, no menu.
+185	
+186	After this, control belongs to the conversation. The user will engage (or deflect, or redirect) naturally. Handle their response as normal discussion — not as protocol-driven routing.
+187	
+188	**Coverage guarantee**: the goal is natural flow during engagement AND eventual coverage of every finding. The `surfaced:` list ensures nothing is forgotten across turns — every session-loop iteration re-enters this protocol, and at each natural break the next unsurfaced finding is raised. When all findings have been raised (regardless of whether the user engaged or deflected), the next check transitions the file to `incorporated`.
+189	
+190	→ Return to caller.
+191	
+192	---
+193	
+194	## Never-Dump Checklist
+195	
+196	Before producing any surfacing output, verify:
+197	
+198	- □ Raising AT MOST one finding this turn
+199	- □ Asking AT MOST one question this turn
+200	- □ No bulleted list of gaps
+201	- □ Not reading the cache file contents verbatim
+202	
+203	If any box is unchecked, stop and reframe.
+204
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:13Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:14Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md`
+
+```text
+1	---
+2	type: deep-dive
+3	status: complete
+4	created: 2026-06-07
+5	set: 001
+6	thread: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+7	findings:
+8	  - id: F1
+9	    title: rtgh is a real, archived GitHub Next research prototype (Nov 2023)
+10	    detail: >-
+11	      "Realtime GitHub" (rtgh) is a published GitHub Next prototype from Nov 2023, now
+12	      listed as Archived, built by Jake Donham and Devon Rifkin — NOT by lostintangent.
+13	      No public source repo; only the project page exists. It is a real institutional
+14	      take on Google-Docs-style editing where a branch is a "room" and docs land in the repo.
+15	    confidence: high
+16	    sources:
+17	      - https://githubnext.com/projects/rtgh/
+18	      - https://githubnext.com/projects/
+19	  - id: F2
+20	    title: rtgh deliberately rejected CRDTs (Yjs/Automerge) for a git-clone/rebase model
+21	    detail: >-
+22	      rtgh explicitly chose NOT to use off-the-shelf CRDTs, arguing they aren't designed
+23	      for "whole-repo, partial-load, cheap-branch-from-any-state" requirements and that
+24	      CRDT strengths (decentralization, huge collaborator counts) aren't needed. Instead
+25	      each client is a "git clone" that pulls/rebases/pushes ProseMirror transactions
+26	      against a server-held authoritative branch hash. This directly challenges our Yjs bet.
+27	    confidence: high
+28	    sources:
+29	      - https://githubnext.com/projects/rtgh/
+30	  - id: F3
+31	    title: rtgh's realtime transport is OT-style transaction rebasing, not git commits
+32	    detail: >-
+33	      The fine-grained realtime stream is ProseMirror transactions rebased across clients
+34	      (the prosemirror-collab model), with a server holding the authoritative state hash —
+35	      it is operational-transform-flavoured, not per-keystroke git commits. Git/GitHub is
+36	      the durable storage layer (docs as JSON files on a branch), conceptually analogous to
+37	      our two-layer split, but the page does NOT specify commit granularity/debounce timing.
+38	    confidence: high
+39	    sources:
+40	      - https://githubnext.com/projects/rtgh/
+41	  - id: F4
+42	    title: rtgh stores docs as ProseMirror JSON, not clean serialized text
+43	    detail: >-
+44	      rtgh commits opaque ProseMirror/Tiptap JSON document trees into the repo, and plans a
+45	      git-style THREE-WAY MERGE on the JSON structure (conflicts as special doc nodes shown
+46	      in-editor). This is the opposite of our "committed form is clean serialized text"
+47	      decision, and that branch-merge JSON-merge was "not implemented yet" at archival.
+48	    confidence: high
+49	    sources:
+50	      - https://githubnext.com/projects/rtgh/
+51	  - id: F5
+52	    title: Our node-diff3-on-text seam and rtgh's JSON-three-way-merge are siblings
+53	    detail: >-
+54	      rtgh independently arrived at a three-way merge to reconcile branch divergence with a
+55	      live doc — the same shape as our node-diff3 (base/ours/theirs) seam — validating the
+56	      three-way-merge core. The key divergence is the merge SUBSTRATE: rtgh merges structured
+57	      JSON (semantic, invalid-syntax-proof) where we merge plain text lines.
+58	    confidence: high
+59	    sources:
+60	      - https://githubnext.com/projects/rtgh/
+61	  - id: F6
+62	    title: lostintangent's GitDoc is the relevant commit-boundary artefact (debounced auto-commit)
+63	    detail: >-
+64	      GitDoc (lostintangent, vsls-contrib namespace) auto-commits a git repo on save with a
+65	      debounce (default 30s), auto-pushes/auto-pulls, supports squashing, and refuses to
+66	      commit files with pending errors. It is explicitly SINGLE-USER (no realtime/CRDT) — it
+67	      validates "debounced coarse commits, not per-keystroke" but is not a realtime seam.
+68	    confidence: high
+69	    sources:
+70	      - https://github.com/lostintangent/gitdoc
+71	      - https://github.com/lostintangent/gitdoc/blob/master/README.md
+72	      - https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc
+73	---
+74	
+75	# Deep Dive: rtgh / Realtime GitHub (GitHub Next, lostintangent)
+76	
+77	## Brief
+78	
+79	Investigate GitHub Next's "Realtime GitHub" (`rtgh`) — reportedly a second, institutionally-backed take on real-time editing over git associated with lostintangent (Jonathan Carter) — and determine whether it validates or challenges our established `collaborate` design (Yjs live working copy + debounced coarse git checkpoints + a `node-diff3` three-way-merge seam, modelled on `tkjaer/graft`). Also note lostintangent's directly-relevant prior art, especially GitDoc.
+80	
+81	## Answers to the specific questions
+82	
+83	### Q1 — What is rtgh, concretely, and what is its status?
+84	
+85	**rtgh / "Realtime GitHub" is a real, published GitHub Next research prototype, dated November 2023, now marked Archived on the GitHub Next projects index.** (Source: <https://githubnext.com/projects/rtgh/>, <https://githubnext.com/projects/>.)
+86	
+87	- It is **not** a VS Code extension, not a Live Share offshoot, not merely a blog post — it is a working web-app prototype with its own pitch page. GitHub Next described it as "multiplayer collaboration for your whole repo."
+88	- The pitch: share a link ("meet me in this branch!") and edit repository files together, Google-Docs-style — realtime multiplayer editing, cursor/selection presence, and threaded comments (with emoji reactions) — while preserving GitHub-style async collaboration (branch = "room", merge back to main when ready).
+89	- **Authorship correction:** the project page credits **Jake Donham** (<https://github.com/jaked>, <https://jaked.org/>) and **Devon Rifkin** as the builders. **lostintangent (Jonathan Carter) is not credited on rtgh.** The brief's association of rtgh with lostintangent appears to be a conflation — lostintangent's relevant contribution is the adjacent GitDoc extension (see F6/Q5), not rtgh. I could not find any evidence tying lostintangent to rtgh's authorship.
+90	- **No public source code.** Neither the project page nor the `githubnext` org surfaces an open repo for rtgh; it appears to be a closed/internal prototype that was "dog-fooded" internally and then archived. So we cannot read its implementation — all architecture claims below come from the project page's own "How it works" description.
+91	
+92	### Q2 — Architecture of the live-edit ⇄ git seam
+93	
+94	This is where rtgh is most interesting, because **it made the opposite bet from us on almost every axis.** (All from <https://githubnext.com/projects/rtgh/>.)
+95	
+96	**No CRDT (F2).** rtgh explicitly considered and rejected off-the-shelf CRDTs (Yjs, Automerge by name). Their stated reasoning:
+97	- Their target was fully-integrated cloud dev environments where clients collaborate on an *entire codebase* and must keep a consistent view *without loading the whole tree up front* and without receiving updates for parts they aren't viewing.
+98	- They wanted async + realtime in one model, plus *cheap branching from any edit state*.
+99	- They judged existing CRDT libraries "don't seem to be designed with these requirements in mind," and noted CRDT strengths they didn't need (decentralization, very large collaborator counts).
+100	
+101	**Git-clone-as-client + rebase transport (F3).** The core idea: "think of each client as a Git clone, communicating local changes by pulling, rebasing, and pushing them to the server."
+102	- The **server holds the authoritative current hash for the branch.**
+103	- For fine-grained realtime edits, a client writes a **ProseMirror transaction**, which "produces a new Git state on the server" and is also sent to other clients to apply locally (rebasing local changes if needed).
+104	- Concurrency protocol: client submits its change plus its most-recent branch hash. If the server's hash matches, the change is applied and broadcast; if not, another client got there first, so the submitting client must **pull the other client's changes, rebase its own, and retry.** This is the classic prosemirror-collab / operational-transform rebase loop dressed in git vocabulary — not a CRDT merge.
+105	
+106	**Git as durable store, realtime server as authority (F3).** Documents are "stored as JSON files in your project's GitHub repo," so they can be branched, PR'd, searched, and backed up. But during a live session the **realtime server (not the GitHub repo) holds the live authoritative state** via the branch hash. So rtgh, like us, is a **two-layer system** (live authoritative state ⇄ durable git store) — but the live layer is an OT-style transaction log keyed by content hashes rather than a Yjs Y.Doc.
+107	
+108	**Commit granularity is unspecified.** Critically, the page does **not** say whether realtime edits are committed to GitHub per-edit, debounced, or only on an explicit checkpoint/PR action. It says docs "can be edited on a branch and included in PRs," which implies coarse git commits exist, but the seam timing (our debounced-checkpoint decision) is simply not documented. This is a genuine gap, not something I can infer.
+109	
+110	### Q3 — Comparison to our `tkjaer/graft`-derived design
+111	
+112	| Axis | Our design (graft-derived) | rtgh |
+113	|---|---|---|
+114	| Live working-copy model | **CRDT (Yjs Y.Doc)** | **No CRDT** — OT-style ProseMirror transaction rebasing against a server hash |
+115	| Live authority | CRDT merges (peer/relay) | **Central server** holds authoritative branch hash |
+116	| Committed form in git | **Clean serialized text** (markdown/HTML/Mermaid) | **Opaque ProseMirror/Tiptap JSON** document tree |
+117	| Editor | host-agnostic plain-text artefacts | rich-text WYSIWYG (ProseMirror/Tiptap) |
+118	| (b)→(a) reconcile (branch HEAD vs live) | **`node-diff3` 3-way merge on text** (base/ours/theirs) into Y.Doc | **git-style 3-way merge on JSON structure**, conflicts as special doc nodes (NOT YET IMPLEMENTED) |
+119	| Room unit | project/branch git worktree, server runs real git | branch = "room" |
+120	| Commit boundary | **debounced coarse checkpoints, never per-keystroke** | unspecified on the page |
+121	| Host coupling | host-agnostic (GitHub + GitLab adapters) | GitHub-specific prototype |
+122	
+123	**Net:** rtgh is a *fundamentally different bet on the live layer* (OT/rebase vs CRDT) and on the *committed substrate* (structured JSON vs clean text), but it **converges with us on the two big structural choices**: (1) branch = collaboration room, integrate via PR/merge; (2) a three-way merge is the right primitive for reconciling branch divergence against a live doc. It is genuinely "a second, institutionally-backed take," and it lands on the same coarse-grained, git-is-storage philosophy rather than the "git-as-realtime-transport / per-keystroke commit" anti-pattern.
+124	
+125	### Q4 — Things rtgh surfaces that we might be missing
+126	
+127	1. **Semantic / structured three-way merge (F4, F5).** rtgh merges the *document's JSON structure*, guaranteeing a "semantically valid document," and renders conflicts as **special in-document nodes shown inline in the editor** for manual resolution — rather than `<<<<<<<`/`=======` text conflict markers. Our `node-diff3`-on-text seam can, in principle, produce text that is structurally invalid for markdown/Mermaid (e.g. a conflict marker injected mid-Mermaid-block breaks the diagram). rtgh's structured merge sidesteps that entire failure class. This is a UX + correctness pattern worth weighing, even though we deliberately chose clean text for git-friendliness. Tension to note: structured-JSON-in-git is *worse* for human PR review and grep than our clean text.
+128	2. **"Conflict-as-document-node" UX.** Presenting a merge conflict as a first-class, rendered editor object that two humans resolve live is a concrete UX pattern for "branch/PR/merge in a realtime context" that our brief flags as an open area.
+129	3. **Hash-keyed authoritative-state-on-server protocol.** rtgh's "client carries the last-seen branch hash; server accepts-or-rejects-and-asks-you-to-rebase" is a compare-and-swap concurrency control that is simpler to reason about than peer CRDT convergence for the *git-boundary* specifically. We use CRDT for the live layer, but their hash-CAS pattern is a clean model for *our* (a)→(b) commit step (debounced commit only succeeds if HEAD unchanged, else rebase/merge then retry).
+130	4. **Inspirations to mine:** rtgh cites **Replicache** and **Irmin** alongside git and prosemirror-collab. Irmin (a git-like distributed database with mergeable data types) and Replicache (sync engine with server authority + client rebase) are adjacent prior art we have not logged — flagged as open questions, not chased here.
+131	5. **A documented failure mode for our choice:** rtgh's authors assert plain line-based diff3 "doesn't work well" for realtime structured edits and "can produce invalid JSON." For *our* artefacts (markdown/HTML/Mermaid) the analogue is invalid-structure-after-text-merge. They treat this as the reason to abandon text merge entirely; we should at least confirm our debounced-checkpoint cadence keeps the merge surface small enough that text-diff3 stays safe.
+132	
+133	### Q5 — lostintangent's related realtime+git work (esp. GitDoc) (F6)
+134	
+135	lostintangent (Jonathan Carter) is a GitHub staffer behind several relevant tools (CodeTour, GistPad, and historically Visual Studio Live Share). The one directly bearing on our **commit-boundary** decision is **GitDoc**:
+136	
+137	- **GitDoc** (<https://github.com/lostintangent/gitdoc>, marketplace `vsls-contrib.gitdoc`) — a VS Code extension that "lets you edit a Git repo like it's a multi-file, versioned document." It **auto-commits on save with a debounce** (`GitDoc: Auto Commit Delay`, default **30s** — batches multiple saves into one commit, not a fixed-interval poll), **auto-pushes** (default on commit) and **auto-pulls** (on open and after push). It supports **squashing** commits from the Timeline view, and it **refuses to commit a file that has pending errors** so you don't checkpoint invalid states. (Sources: README <https://github.com/lostintangent/gitdoc/blob/master/README.md>.)
+138	- **Crucially, GitDoc is single-user.** It has **no realtime layer, no CRDT, no multi-cursor** — it is a local auto-versioning convenience. It does not solve concurrent editing; it only mitigates conflicts by keeping local in sync with remote.
+139	- **Why it matters to us:** GitDoc is independent corroboration of our core commit-boundary stance — *debounced, coarse, error-gated git commits rather than per-keystroke commits* — from the same author the brief flagged. The `vsls-contrib` namespace ties it to the Live Share lineage, but GitDoc itself does not provide the realtime ⇄ git seam; rtgh is the project that attempts that.
+140	
+141	## Limitations and Caveats
+142	
+143	- **No source code.** rtgh has no public repo I could find; every architectural claim is from GitHub Next's own marketing/explainer page, which is necessarily simplified. I could not verify implementation details, commit cadence, or whether the JSON three-way merge was ever finished (the page says it was "not implemented yet" at the time of writing, and the project is now archived).
+144	- **Authorship.** I found no evidence lostintangent built rtgh; it is credited to Jake Donham and Devon Rifkin. The brief's premise on that point appears mistaken, so I pivoted the lostintangent value to GitDoc as instructed.
+145	- **Commit-granularity gap.** The single most relevant detail for our design — how/when rtgh writes to actual git commits vs. holds state in the realtime server — is not stated on the page. I have flagged it rather than guessed.
+146	- **"Realtime is OT not CRDT" is an inference of category**, not a verbatim claim. The page never says "OT"; it describes prosemirror-collab-style transaction rebasing against a central authoritative hash, which is the operational-transform family by construction. Confidence high but worth noting it's a categorisation.
+147	- **Archived status** means rtgh reflects a 2023 design snapshot; GitHub Next's thinking may have moved into other products (e.g. Copilot Workspace) that I did not investigate per scope.
+148	
+149	## Open Questions
+150	
+151	1. Did rtgh ever ship the JSON three-way merge for branch integration, and if so how did the "conflict-as-document-node" UX perform in dogfooding? (No public postmortem found.)
+152	2. What exactly does rtgh commit to GitHub and on what cadence — is there a debounce, an explicit checkpoint, or commit-per-accepted-transaction? Unanswerable from public sources.
+153	3. **Irmin** and **Replicache** are cited inspirations we have not logged — both are git-like/sync-engine prior art relevant to our seam. Worth a separate thread (out of scope here).
+154	4. Does the hash-CAS "submit-with-last-hash, rebase-on-reject" pattern map cleanly onto our (a)→(b) debounced-commit step as a concurrency guard against the git HEAD moving mid-commit?
+155	5. For our clean-text-in-git choice: can a text `node-diff3` merge ever inject a conflict marker that structurally breaks a Mermaid/HTML artefact, and does our debounced cadence keep that surface small enough to be safe? (rtgh treated this risk as fatal to text merge; we should confirm it isn't for us.)
+156	
+157	## Sources
+158	
+159	- <https://githubnext.com/projects/rtgh/> — primary: Realtime GitHub project page ("How it works", CRDT rejection, git-clone/rebase model, JSON storage, three-way merge, inspirations)
+160	- <https://githubnext.com/projects/> — GitHub Next projects index: rtgh listed as Archived, Nov 2023, credited to Jake Donham & Devon Rifkin
+161	- <https://github.com/jaked> / <https://jaked.org/> — Jake Donham (rtgh co-author); no public rtgh repo on profile
+162	- <https://github.com/lostintangent/gitdoc> + <https://github.com/lostintangent/gitdoc/blob/master/README.md> — GitDoc: debounced auto-commit-on-save, auto-push/pull, squash, error-gating, single-user
+163	- <https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc> — GitDoc marketplace listing (vsls-contrib namespace, Live Share lineage)
+164	- <https://github.com/lostintangent> — lostintangent (Jonathan Carter) profile; tools-for-thought / VS Code extensions
+165	- <https://github.com/githubnext> — GitHub Next org (no public rtgh source found)
+166
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:19Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:21Z)**_
+
+The deep-dive returned six findings — and several bear directly on the question already on the table. I'm mid-thread, so I'll flag it and keep the floor on the commit-boundary question rather than dumping. Updating the cache file state first.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:23Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:29Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:32:32Z)**_
+
+*(Background deep-dive just returned — I'll walk through it when we pause. One nugget is directly on-point, though: the actual lostintangent artefact isn't `rtgh` but **GitDoc**, whose debounced, error-gated auto-commit-on-save independently corroborates the "coarse checkpoints, never per-keystroke" stance — so the question below is the right one to be asking.)*
+
+Back to you on the commit boundary: **when you picture a human + agent co-writing a doc, do you imagine them ever explicitly thinking "commit this now" — or should the product hide git almost entirely and surface only "versions" / "published" as the user-facing concept, with raw commits being a mostly-invisible implementation detail?**
+
+---
+
+_**User (2026-06-07 09:06:48Z)**_
+
+i think human see's and owns live document, agent offers diffs and asks permissions - following same permission flow as claude code with
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 09:07:09Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 09:07:18Z)**_
+
+That's a meaningful refinement — and it reframes more than just the commit boundary. Let me reflect it back: **the human sees and owns the live document; the agent doesn't co-write it as an equal author — it *proposes* diffs and requests permission, mirroring Claude Code's edit-approval flow.**
+
+That's a different shape from what the `document-editing` pass landed on. There, the model was "one primary edit-capable agent per session, editing the CRDT directly, converging automatically with the human." What you're describing pulls the agent *out* of the CRDT as a direct writer and puts it behind a propose-approve gate. That's a real change, and I think it's a cleaner one — worth noting the tension so we're deliberate about it.
+
+The implication I want to flag, because it's almost a freebie: this hands us the **multi-author attribution** answer (decision #3). Claude Code already solved exactly this — the human is the author/committer, the agent rides along as a `Co-authored-by:` trailer on the approved change. If your model is "agent proposes, human accepts," then the human is unambiguously the committing author and the agent is a co-author on the diffs they accepted. No commit-per-author-flush gymnastics, no "who really wrote this" ambiguity — it falls straight out of the permission flow. And it means the agent's edits are *never* unattended writes, which also shrinks the scary "no-human-present auto-merge" case (decision #2).
+
+Your sentence cut off at "...following the same permission flow as Claude Code with —" so let me catch the rest: **with what?** I'm guessing you mean something like accept / reject / accept-all-in-session (an auto-accept toggle), but I don't want to put words in your mouth. What were you about to say?
+
+---
+
+_**User (2026-06-07 09:09:54Z)**_
+
+exactly so. also thinking about the commit boundary and auto commit, etc. there's actually two boundaries here (a) the worktree on the server and (b) the remote boundary. we have more freedom with (a) and are more purposeful with (b).
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 09:10:35Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 09:10:42Z)**_
+
+Yes — and that's an important decomposition I'd been collapsing into one thing. There aren't two commit *cadences*, there are **two different boundaries** with different philosophies:
+
+- **(a) CRDT → server worktree** — local commits to the server-managed worktree. *More freedom here.* These are free (no API, no rate limits — it's local git), so they can be liberal: debounced auto-commit, GitDoc-style (~60s idle, error-gated so you never checkpoint a broken state). Durability + fine-grained recovery, cheap.
+- **(b) worktree → remote** — pushing to GitHub/GitLab. *More purposeful.* This is where rate limits live, where the change becomes visible to the outside world, and where semantic meaning matters. Explicit "save version" / publish / PR action.
+
+This is cleaner than the single-boundary framing because it **dissolves the rate-limit worry** entirely (the scary cost was always frequent *remote* commits — but (a) never touches the remote) and it gives us a place to be generous with durability without polluting published history. It also composes with something already established: in-flight durability doesn't even *depend* on (b), because CRDT state already persists to object storage independently. So (b) really can be purely purposeful — it's *publish*, not *backup*.
+
+Let me capture both this and the propose-approve agent model before they drift, then there's one fork at (b) worth pulling on.
+
+_**Agent (claude-opus-4-8 2026-06-07 09:10:59Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
