@@ -242,6 +242,17 @@ The scratch proposed a concrete v1-vs-later split that wasn't in Part B. Carried
 
 > **Still open (carry):** what "harden the structure" means *operationally* for the live-artefact CSP — the **concrete v1 CSP directive set + sandbox-flag set** (esp. `connect-src` policy and whether inline scripts use nonce vs `'unsafe-inline'`-in-isolation) — the user flagged wanting to explore this. Candidate for a focused deep-dive when ready. Also still open: **render-surface enumeration** (review F6 — every surface must sanitise: web, VSCode webview, exports, API consumers reading git), and **author-trust-tier render policy** (review F5 / Q9).
 
+### srcdoc v1: how the hardening levers actually attach (user reaffirmed srcdoc for v1, 2026-06-07)
+
+The user reaffirmed **v1 uses the less-strict `srcdoc` mount** (grow into separate-origin later, via the mount driver). Honest consequence — the *same* defence-in-depth applies, but the **wiring is different and weaker** with srcdoc (deep-dive F3):
+
+- **CSP can't be a clean response header** (srcdoc has no HTTP response; it *inherits the parent's CSP*). So the artefact's own egress/resource CSP is applied by **injecting a `<meta http-equiv="Content-Security-Policy">` into the srcdoc HTML at render-prep** — that's the v1 lever for `connect-src`/`img-src`/`script-src` on the frame. Workable, but it's *inside* the untrusted document (render-prep must prepend it and ensure the artefact can't override it).
+- **Capability control (WebRTC/camera/etc.) via the iframe `allow` attribute** (Permissions-Policy delegation) — default-deny by simply not granting; this part is clean even for srcdoc.
+- **Isolation still real:** `sandbox` without `allow-same-origin` gives the opaque origin → parent-DOM/cookie isolation holds.
+- **The cost vs separate-origin:** **no `event.origin` validation on the bridge** (opaque `null` origin) → bridge security leans entirely on `event.source`/`MessagePort` identity + inert-data discipline (deep-dive F1); and meta-CSP is fiddlier and historically more bypass-prone than a header CSP (Firefox CVE-2017-7788 was sandbox+srcdoc CSP bypass). These are **accepted v1 tradeoffs**, bought back by the separate-origin grow-out.
+
+So a focused CSP/sandbox deep-dive, if run, should target the **srcdoc recipe specifically** — meta-CSP injection + `sandbox` flags + iframe `allow` — not just the cleaner separate-origin header model.
+
 ---
 
 ## Part C — Artefact generation (NOT yet researched — to cover)
