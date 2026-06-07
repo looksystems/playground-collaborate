@@ -119,6 +119,9 @@
         },
         "chat": {
           "status": "completed"
+        },
+        "versioning-and-git": {
+          "status": "in-progress"
         }
       },
       "analysis_cache": {

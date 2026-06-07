@@ -10335,3 +10335,1768 @@ checksum=98afcc09dfe116b039e0748181d83da6
 Indexed 1 chunks from .workflows/collaborate/.state/discovery-gap-analysis.md
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:14Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:15Z)**_
+
+The new topic landed and both analysis caches are stamped. Let me commit and refresh the discovery state.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:21Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit discovery changes and check sequencing state
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+git add -A && git commit -q -m "discovery(collaborate): add conversation-intelligence topic (from chat research-analysis); mark chat handled; stamp analysis caches" && echo committed
+echo "=== discovery ==="
+node .claude/skills/workflow-continue-epic/scripts/discovery.cjs collaborate 2>&1 | grep -E "needs_sequencing|conversation-intelligence|map_summary" | head
+```
+
+```text
+committed
+=== discovery ===
+    discovery_map (11 topics — 0 decided, 2 in-flight, 1 ready, 7 fresh, 1 handled, 0 cancelled, convergence: in-progress, needs_sequencing: true):
+      - ○ conversation-intelligence [fresh] -> start_research [summary: present, description: present] (from chat)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:24Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:25Z)**_
+
+`needs_sequencing` is true — the new topic has no position in the execution order yet. Let me sequence the map.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:25Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/sequence-discovery-map.md`
+
+```text
+1	# Sequence Discovery Map
+2	
+3	*Shared reference. Loaded by `workflow-continue-epic` and `workflow-bridge`.*
+4	
+5	---
+6	
+7	Assign a suggested execution order across the live topics of an epic's discovery map — Claude's read of which topic to tackle first. The order is soft: it sorts the map rows and selects which item is `(recommended)`, but never gates. It is re-derived wholesale — a full renumber of all live topics — whenever a new one lands without an order.
+8	
+9	Manifest-driven, so it runs identically from either caller. The caller fires it only when its discovery output reports `needs_sequencing: true`, and re-runs discovery afterward so the render picks up the new order.
+10	
+11	## Parameters
+12	
+13	The caller provides this via context before loading:
+14	
+15	- `work_unit` — the epic's work unit name. Always present.
+16	
+17	## A. Gate on Work Type
+18	
+19	A discovery map only exists for epics.
+20	
+21	```bash
+22	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} work_type
+23	```
+24	
+25	#### If the work type is `epic`
+26	
+27	→ Proceed to **B. Gather Live Topics**.
+28	
+29	#### Otherwise
+30	
+31	→ Return to caller.
+32	
+33	## B. Gather Live Topics
+34	
+35	Take the live topic names from the caller's most recent discovery output — every `discovery_map` row whose tier is neither `⊘` (cancelled) nor `⊙` (handled). Handled topics are non-actionable — a research umbrella that fanned out — so they get no execution order, the same as cancelled.
+36	
+37	For richer context, read each live topic's `summary` and `description` from the manifest:
+38	
+39	```bash
+40	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{topic} summary
+41	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.discovery.{topic} description
+42	```
+43	
+44	→ Proceed to **C. Assign and Write Order**.
+45	
+46	## C. Assign and Write Order
+47	
+48	Analyse the live set holistically and decide a suggested execution order — which topic to start with, which to do next, and so on. Weigh what is foundational versus dependent, what de-risks the rest of the work, and what the user signalled as a starting point. This is a judgement call across the whole set, not a per-topic rule.
+49	
+50	Assign contiguous integers `1..N` over the live topics — `1` is the suggested first topic. Full renumber every time: close any gaps, ignore any prior `order` values. Write each one:
+51	
+52	```bash
+53	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.discovery.{topic} order {N}
+54	```
+55	
+56	→ Proceed to **D. Commit**.
+57	
+58	## D. Commit
+59	
+60	```bash
+61	git add -- .workflows/{work_unit}/
+62	git commit -m "discovery({work_unit}): sequence topic map"
+63	```
+64	
+65	→ Return to caller.
+66
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:31Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:08:37Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Dump current topic orders, routing, handled, research status
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+node -e "
+const fs=require('fs');
+const m=JSON.parse(fs.readFileSync('.workflows/collaborate/manifest.json','utf8'));
+const items=m.phases.discovery.items;
+const rows=Object.entries(items).map(([k,v])=>({k,order:v.order,routing:v.routing,handled:v.handled||false,status:v.status,phase:(((m.phases.research||{}).items||{})[k]||{}).status}));
+rows.sort((a,b)=>(a.order||99)-(b.order||99));
+for(const r of rows) console.log((r.order||'-'), r.k, '| routing:'+r.routing, '| handled:'+r.handled, '| research:'+(r.phase||'none'));
+"
+```
+
+```text
+1 document-editing | routing:research | handled:false | research:completed
+2 versioning-and-git | routing:research | handled:false | research:none
+3 access-control | routing:research | handled:false | research:none
+4 content-security | routing:research | handled:false | research:in-progress
+5 artefact-types-and-modes | routing:research | handled:false | research:in-progress
+6 ai-agents | routing:research | handled:false | research:none
+7 artefact-generation | routing:research | handled:false | research:none
+8 chat | routing:discussion | handled:true | research:completed
+9 knowledge-bases | routing:research | handled:false | research:none
+10 client-surfaces | routing:discussion | handled:false | research:none
+- conversation-intelligence | routing:research | handled:false | research:none
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:02Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:04Z)**_
+
+I'll place `conversation-intelligence` at position 8 — it's a downstream capability (the Phase-2 structured layer built over chat's persisted corpus, depending on `ai-agents`), so it groups with the other higher-level knowledge capabilities after the foundational substrate, agents, and artefact topics. The existing order is sound and already contiguous over the live set with a gap at 8 (chat now handled), so this slots in cleanly.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:09Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Set order, commit sequencing, verify needs_sequencing cleared
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery.conversation-intelligence order 8
+git add -- .workflows/collaborate/
+git commit -q -m "discovery(collaborate): sequence topic map" && echo committed
+node .claude/skills/workflow-continue-epic/scripts/discovery.cjs collaborate 2>&1 | grep -E "needs_sequencing" | head -1
+```
+
+```text
+committed
+    discovery_map (11 topics — 0 decided, 2 in-flight, 1 ready, 7 fresh, 1 handled, 0 cancelled, convergence: in-progress, needs_sequencing: false):
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:19Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:20Z)**_
+
+The map is sequenced and `needs_sequencing` is clear. Not all topics have completed review, so we go to the epic menu.
+
+```
+Research completed for "Collaborate".
+```
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:21Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-continue-epic/references/epic-display-and-menu.md`
+
+```text
+1	# Epic State Display and Menu
+2	
+3	*Reference for **[workflow-continue-epic](../SKILL.md)***
+4	
+5	---
+6	
+7	Display the full phase-by-phase breakdown for the selected epic, then present an interactive menu of actionable items. The caller is responsible for providing:
+8	- Discovery output from `workflow-continue-epic/scripts/discovery.cjs` (the `detail` object for the selected epic)
+9	- `work_unit` — the epic's work unit name
+10	- `new_arrivals` (optional) — tracker from `topic-discovery.md` listing topic names added during this boot-up, per analysis. Used to render the "new topics added" callout above the Discovery Map. Empty / absent means no callout.
+11	
+12	This reference collects the user's selection and returns control to the caller. The caller decides what to do with the selection (invoke a skill directly, enter plan mode, etc.).
+13	
+14	---
+15	
+16	## A. State Display
+17	
+18	#### If no phases have items (brand-new epic)
+19	
+20	> *Output the next fenced block as a code block:*
+21	
+22	```
+23	●───────────────────────────────────────────────●
+24	  {work_unit:(titlecase)}
+25	●───────────────────────────────────────────────●
+26	
+27	No work started yet.
+28	```
+29	
+30	→ Proceed to **C. Menu**.
+31	
+32	#### If `discovery_map` is non-empty
+33	
+34	Group every phase under three stage dividers: **DISCOVERY** (the research & discussion map), **DEFINITION** (specification, planning), and **DELIVERY** (implementation, review).
+35	
+36	> *Output the next fenced block as a code block:*
+37	
+38	```
+39	●───────────────────────────────────────────────●
+40	  {work_unit:(titlecase)}
+41	●───────────────────────────────────────────────●
+42	
+43	── DISCOVERY ────────────────────────────────────
+44	
+45	  RESEARCH & DISCUSSION ({total} topics{status_suffix})
+46	@foreach(topic in discovery_map)
+47	  {branch} {topic.tier} {topic.name:(titlecase)} [{lifecycle_label}]
+48	@if(topic.summary)
+49	@foreach(line in wrap(topic.summary, 65))
+50	  {gutter}{line}
+51	@endforeach
+52	@endif
+53	@if(topic.source_provenance)
+54	  {gutter}{topic.source_provenance}
+55	@endif
+56	@endforeach
+57	
+58	@if(specification.items or planning.items)
+59	── DEFINITION ───────────────────────────────────
+60	
+61	@foreach(phase in [specification, planning])
+62	@if(phase.items)
+63	  {phase:(uppercase)} ({phase.count_summary})
+64	@foreach(item in phase.items)
+65	  {item_branch} {item.name:(titlecase)} [{item.status}]@if(phase == planning and item.format) · {item.format}@endif
+66	@if(phase == specification and item.sources)
+67	@foreach(source in item.sources)
+68	  {child_gutter}{child_branch} {source.topic:(titlecase)} [{source.status}]
+69	@endforeach
+70	@endif
+71	@endforeach
+72	
+73	@endif
+74	@endforeach
+75	@endif
+76	@if(implementation.items or review.items)
+77	── DELIVERY ─────────────────────────────────────
+78	
+79	@foreach(phase in [implementation, review])
+80	@if(phase.items)
+81	  {phase:(uppercase)} ({phase.count_summary})
+82	@foreach(item in phase.items)
+83	  {item_branch} {item.name:(titlecase)} [{item.status}]
+84	@if(phase == implementation and item.current_phase)
+85	  {child_gutter}└─ Phase {item.current_phase}, {item.completed_tasks.length} task(s) completed
+86	@else
+87	@if(phase == implementation and item.completed_tasks)
+88	  {child_gutter}└─ {item.completed_tasks.length} task(s) completed
+89	@endif
+90	@endif
+91	@endforeach
+92	
+93	@endif
+94	@endforeach
+95	@endif
+96	```
+97	
+98	**Stage and tree display rules:**
+99	
+100	The display groups every phase under three stage dividers — **DISCOVERY** (research & discussion, the map), **DEFINITION** (specification, planning), **DELIVERY** (implementation, review). Each divider is flush to the code block's left edge and padded to 49 characters, matching step-marker width (`── DISCOVERY ───…`). A blank line follows each divider before its content; a blank line separates stages.
+101	
+102	- **Stage presence**: the DISCOVERY divider always renders here (the map is non-empty). Render the DEFINITION divider only when `specification` or `planning` has items; the DELIVERY divider only when `implementation` or `review` has items.
+103	- **Stage-meta callouts**: when present, render between the DISCOVERY divider's blank line and the `RESEARCH & DISCUSSION` header, each on its own 2-space-indented line, followed by a blank line. Omit the trailing blank line (and all callouts) when none apply.
+104	  - Seed (`seeds_count > 0`): `· seeded from the inbox`
+105	  - Imports (`show_imports_callout`): `· {imports_count} import` for 1, `· {imports_count} imports` for 2+. True only when `imports_count > 0` **and** `imports_count != discovery_map.length` (when every topic is itself an import, per-row provenance already says so).
+106	  - New arrivals: `⚑ {N} new topic(s) added to the map from research-analysis.` and/or `⚑ {N} new topic(s) added to the map from gap-analysis.`, one per analysis in `new_arrivals` with a non-empty list. Shown once per boot-up that added items; the topic rows' provenance sub-lines are the persistent surface afterwards.
+107	- **Discovery header**: `RESEARCH & DISCUSSION ({total} topics{status_suffix})`. The topic tree branches directly off this line — no blank between.
+108	  - `{status_suffix}`: ` · all decided` when `convergence_state == 'settled'`. Otherwise ` · {decided} decided · {in_flight} in flight · {ready} ready · {fresh} fresh · {handled} handled · {cancelled} cancelled`, omitting zero-count categories. Read counts from `map_summary`.
+109	- **Topic rows** are pre-sorted by the discovery script (tier rank `→ ◐ ✓ ○ ⊙ ⊘`, then suggested execution order). Render in order. Row: `{branch} {topic.tier} {topic.name:(titlecase)} [{lifecycle_label}]`, single space between segments.
+110	  - `{branch}`: `├─` for every row except the last; `└─` for the last (or only) row. Never `┌─` — the leading `├─` (or sole `└─`) ticks upward into the header so the list hangs off it.
+111	  - **Lifecycle label** by tier: `→` (ready_for_discussion) `research complete · ready for discussion`; `◐` (researching) `researching` or (discussing) `discussing`; `✓` (decided) `decided`; `○` (fresh) `fresh · routed to {topic.routing}` (omit ` · routed to …` if `topic.routing` is null); `⊙` (handled) `handled · research fanned out`; `⊘` (cancelled) `cancelled`.
+112	  - **Summary / provenance sub-lines** via `{gutter}`. Summary first (hard-wrapped at 65 chars), provenance below it. Source `discovery` produces no provenance line.
+113	    - `{gutter}` — **non-last topic**: 2 spaces, `│`, 6 spaces; **last topic**: 9 spaces. Both land sub-line text at the same column, two columns right of the topic name. The `│` runs continuously through every sub-line of every non-last topic so the tree never breaks; the last topic drops it so nothing dangles below `└─`.
+114	    - **Example** (non-last topic, summary wraps onto three lines, provenance below):
+115	      ```
+116	        ├─ ◐ Ai Content Engine [researching]
+117	        │      AI imagery (enhancement-only v1), description
+118	        │      generation, per-tenant tone / base-knowledge
+119	        │      primitive, allowance + overage cost shape
+120	        │      from exploration
+121	      ```
+122	    - **Example** (last topic — same shape, no `│`):
+123	      ```
+124	        └─ ◐ Menu And Admin [researching]
+125	               Business-side menu modelling, admin shell (Filament vs
+126	               custom Vue/Nuxt), JustEat import, staff/roles
+127	               from exploration
+128	      ```
+129	- **Build-phase sub-headers**: `{phase:(uppercase)} ({phase.count_summary})` — the phase name uppercased (`SPECIFICATION`, `PLANNING`, `IMPLEMENTATION`, `REVIEW`) with a parenthetical count summary combining the statuses present (e.g. `(2 completed)`, `(3 completed, 1 cancelled)`; omit zero counts). The item tree branches directly off the sub-header. Blank line between sub-headers within a stage.
+130	- **Item rows** (`{item_branch}`): `├─` for non-final items, `└─` for the final item in the phase. Planning items append ` · {format}` after the status.
+131	- **Item sub-rows** — specification sources, implementation progress — branch beneath their item via `{child_gutter}` + `{child_branch}`:
+132	  - `{child_gutter}` — under a **non-last item**: 2 spaces, `│`, 2 spaces; under the **last item**: 5 spaces. Both land the child branch at the same column, under the item name.
+133	  - `{child_branch}`: `├─` for non-final children, `└─` for the final (or only) child.
+134	  - Specification source status: `[incorporated]` or `[pending]` from the manifest. Implementation shows `Phase {N}, {M} task(s) completed` when in-progress with `current_phase`, else `{M} task(s) completed` (always a single `└─` child).
+135	- **Promoted items** render with `[promoted]` in the display but not the menu. **Cancelled items** show `[cancelled]`. Phases with no items don't appear.
+136	- **No trailing recommendation callout** in this code block — build-phase recommendations attach to menu entries (see **C. Menu**).
+137	
+138	After the render block, run the **Plans Not Ready Check** below; it applies to both this branch and the otherwise branch.
+139	
+140	→ Proceed to **B. Key**.
+141	
+142	#### Otherwise
+143	
+144	Group the phases under the same three stage dividers. This branch has no map — research and discussion render as flat phase trees under the DISCOVERY divider. Stage → phase mapping: **DISCOVERY** → research, discussion; **DEFINITION** → specification, planning; **DELIVERY** → implementation, review.
+145	
+146	> *Output the next fenced block as a code block:*
+147	
+148	```
+149	●───────────────────────────────────────────────●
+150	  {work_unit:(titlecase)}
+151	●───────────────────────────────────────────────●
+152	
+153	@foreach(stage in [DISCOVERY, DEFINITION, DELIVERY] where any mapped phase has items)
+154	── {stage} ──────────────────────────────────────
+155	
+156	@foreach(phase in stage where phase.items)
+157	  {phase:(uppercase)} ({phase.count_summary})
+158	@foreach(item in phase.items)
+159	  {item_branch} {item.name:(titlecase)} [{item.status}]@if(phase == planning and item.format) · {item.format}@endif
+160	@if(phase == specification and item.sources)
+161	@foreach(source in item.sources)
+162	  {child_gutter}{child_branch} {source.topic:(titlecase)} [{source.status}]
+163	@endforeach
+164	@endif
+165	@if(phase == implementation and item.current_phase)
+166	  {child_gutter}└─ Phase {item.current_phase}, {item.completed_tasks.length} task(s) completed
+167	@else
+168	@if(phase == implementation and item.completed_tasks)
+169	  {child_gutter}└─ {item.completed_tasks.length} task(s) completed
+170	@endif
+171	@endif
+172	@endforeach
+173	
+174	@endforeach
+175	@endforeach
+176	@if(recommendation)
+177	  ⚑ {recommendation text}
+178	@endif
+179	```
+180	
+181	**Display rules:**
+182	
+183	- Stage dividers, uppercase sub-headers, count summaries, and tree grammar (`{item_branch}`, `{child_gutter}`, `{child_branch}`) follow the **Stage and tree display rules** above. Render a stage divider only when at least one of its mapped phases has items; blank line after each divider, between sub-headers, and between stages.
+184	- Pending discussion topics from research count as siblings when determining the final item in the discussion phase.
+185	- Phases with no items don't appear. No trailing blank line after the last stage (the code block ends after the last item, or the recommendation if present).
+186	
+187	**Recommendations:** Check the following conditions in order. Show the first that applies as a `⚑`-prefixed line after the last stage, separated by a blank line. If the recommendation text is long, wrap it across two lines (both 2-space indented, only the first has `⚑`). If none apply, no recommendation.
+188	
+189	| Condition | Recommendation |
+190	|-----------|---------------|
+191	| In-progress items across multiple phases | No recommendation |
+192	| Some research in-progress, some completed | "Consider completing remaining research before starting discussion. Topic analysis works best with all research available." |
+193	| Some discussions in-progress, some completed | "Consider completing remaining discussions before starting specification. The grouping analysis works best with all discussions available." |
+194	| All discussions completed, specs not started | "All discussions are completed. Specification will analyze and group them." |
+195	| Some specs completed, some in-progress | "Completing all specifications before planning helps identify cross-cutting dependencies." |
+196	| Some plans completed, some in-progress | "Completing all plans before implementation helps surface task dependencies across plans." |
+197	| Reopened discussion that's a source in a spec | "{Spec} specification sources the reopened {Discussion} discussion. Once that discussion concludes, the specification will need revisiting to extract new content." |
+198	
+199	After the render block, run the **Plans Not Ready Check** below.
+200	
+201	→ Proceed to **B. Key**.
+202	
+203	---
+204	
+205	**Plans Not Ready Check** (shared post-render check, used by both populated branches above): check for plans with `deps_blocking` entries. If any exist, show in a separate code block:
+206	
+207	> *Output the next fenced block as a code block:*
+208	
+209	```
+210	⚑ Plans not ready for implementation:
+211	  These plans have unresolved dependencies that must be
+212	  addressed first.
+213	
+214	@foreach(plan in plans_with_deps_blocking)
+215	  {topic:(titlecase)}
+216	@foreach(dep in plan.deps_blocking)
+217	  └─ Blocked by @if(dep.internal_id) {dep_topic}:{internal_id} @else {dep_topic} @endif
+218	@endforeach
+219	
+220	@endforeach
+221	```
+222	
+223	Use the `deps_blocking` array from the planning phase items. Show each blocking dependency with its cross-plan task reference using colon notation (`{plan}:{internal_id}`) when an `internal_id` is present. Omit this block entirely if no plans are blocked.
+224	
+225	---
+226	
+227	## B. Key
+228	
+229	Show only statuses and categories that appear in the current display. No `---` separator before this section.
+230	
+231	#### If `discovery_map` is non-empty
+232	
+233	> *Output the next fenced block as a code block:*
+234	
+235	```
+236	  Key:
+237	    Discovery tier:
+238	      →  ready for next phase   ◐  in flight
+239	      ✓  decided                ○  fresh
+240	      ⊙  handled                ⊘  cancelled
+241	
+242	    Status:
+243	      in-progress — work is ongoing
+244	      completed   — phase or implementation done
+245	      cancelled   — topic removed from active work
+246	      promoted    — moved to its own cross-cutting work unit
+247	
+248	    Blocking reason:
+249	      blocked by {plan}:{task} — depends on another plan's task
+250	      blocked by {plan}        — dependency unresolved
+251	```
+252	
+253	Show only categories present in the current display: include the Discovery tier block whenever `discovery_map` has entries; include the Status block when `phases` (specification onwards) has items; include the Blocking reason block when any plan has `deps_blocking`.
+254	
+255	→ Proceed to **C. Menu**.
+256	
+257	#### Otherwise
+258	
+259	> *Output the next fenced block as a code block:*
+260	
+261	```
+262	  Key:
+263	    Status:
+264	      in-progress — work is ongoing
+265	      completed   — phase or implementation done
+266	      cancelled   — topic removed from active work
+267	      promoted    — moved to its own cross-cutting work unit
+268	
+269	    Blocking reason:
+270	      blocked by {plan}:{task} — depends on another plan's task
+271	      blocked by {plan}        — dependency unresolved
+272	```
+273	
+274	→ Proceed to **C. Menu**.
+275	
+276	---
+277	
+278	## C. Menu
+279	
+280	Build a menu with two types of options:
+281	
+282	**Numbered items** — topic-targeting actions where you're selecting a specific topic. Use sequential numbers. The set differs based on whether the epic uses a discovery map.
+283	
+284	#### If `discovery_map` is non-empty
+285	
+286	**Numbered items, in order:**
+287	
+288	1. **Discovery topics** — one entry per `discovery_map` row whose `next_action` is non-null. Skip rows with tier `✓` (decided), `⊙` (handled), and `⊘` (cancelled) — those have no menu entry. Label by `next_action`:
+289	
+290	   | next_action                       | Label                                                            |
+291	   |-----------------------------------|------------------------------------------------------------------|
+292	   | `start_research`                  | `Start research for "{topic:(titlecase)}"`                       |
+293	   | `start_discussion`                | `Start discussion for "{topic:(titlecase)}"`                     |
+294	   | `continue_research`               | `Continue "{topic:(titlecase)}" — research`                      |
+295	   | `continue_discussion`             | `Continue "{topic:(titlecase)}" — discussion`                    |
+296	   | `start_discussion_after_research` | `Start discussion for "{topic:(titlecase)}" — research completed`|
+297	
+298	   Discovery-topic order matches the `discovery_map` row order: tier `→`, then `◐`, then `○` (suggested execution order within each tier).
+299	
+300	2. **Build-phase entries** — from `next_phase_ready` and any in-progress items in `phases.specification`/`planning`/`implementation`/`review`:
+301	   - In-progress in build phases:
+302	     - Specification in-progress: `Continue "{topic:(titlecase)}" — specification [in-progress]`
+303	     - Planning in-progress: `Continue "{topic:(titlecase)}" — planning [in-progress]`
+304	     - Implementation in-progress with progress: `Continue "{topic:(titlecase)}" — implementation (Phase {N}, Task {M})`
+305	     - Implementation in-progress without progress: `Continue "{topic:(titlecase)}" — implementation [in-progress]`
+306	     - Review in-progress: `Continue "{topic:(titlecase)}" — review [in-progress]`
+307	   - From `next_phase_ready`:
+308	     - Completed spec with no plan: `Start planning for "{topic:(titlecase)}" — spec completed`
+309	     - Completed plan with no implementation:
+310	       - If `blocked`: shown but not selectable — `Start implementation of "{topic:(titlecase)}" — blocked by {dep_topic}:{internal_id}`
+311	       - Otherwise: `Start implementation of "{topic:(titlecase)}" — plan completed`
+312	     - Completed implementation with no review: `Start review for "{topic:(titlecase)}" — implementation completed`
+313	
+314	**Command options:**
+315	- **`s`/`spec`** — Start specification — {N} discussion(s) not yet in a spec (only shown if `gating.can_start_specification` is true and `unaccounted_discussions` has items)
+316	- **`d`/`discuss`** — Start a discussion on a new topic (always present)
+317	- **`r`/`research`** — Start research on a new topic (always present)
+318	- **`i`/`discovery`** — Continue discovery (always present when `discovery_map` is non-empty)
+319	- **`c`/`completed`** — Resume a completed topic (only shown when `completed` items exist)
+320	- **`a`/`cancel`** — Cancel a topic (phase work) (only shown when non-cancelled, non-promoted items exist in any phase)
+321	- **`e`/`reactivate`** — Reactivate a cancelled topic (only shown when `cancelled` items exist in discovery output)
+322	- **`m`/`map`** — View pipeline map (always present when at least one phase has items)
+323	
+324	**Phase-forward gating** (build-phase entries only):
+325	- No "Start planning" unless `gating.can_start_planning` is true
+326	- No "Start implementation" unless `gating.can_start_implementation` is true
+327	- No "Start review" unless `gating.can_start_review` is true
+328	- No "Start specification" unless `gating.can_start_specification` is true
+329	
+330	**Ordering and recommendation** — evaluate by `convergence_state`:
+331	
+332	| Convergence state | Recommendation source                                               |
+333	|-------------------|---------------------------------------------------------------------|
+334	| `in-progress`     | Top of `discovery_map` — first row with non-null `next_action` (tier order: `→` first, then `◐`, then `○`). Never `✓`, `⊙`, or `⊘`. |
+335	| `settled`         | First build-phase `next_phase_ready` item in pipeline order (planning before implementation before review). If none, `s`/`spec` when applicable. Otherwise no recommendation. |
+336	
+337	The recommended item always appears first. Mark it `(recommended)`. After the recommended item, list remaining numbered items in their natural order (discovery topics, then build-phase items), then command options.
+338	
+339	**Promoted items:** Items with `[promoted]` status are shown in the state display but are **not listed in the menu** — they've been moved to their own cross-cutting work unit and are no longer actionable in this epic.
+340	
+341	**Blocked items:** Items marked `blocked` in `next_phase_ready` are shown in the menu but are **not selectable**. If the user picks a blocked item, explain why it's blocked and re-present the menu.
+342	
+343	> *Output the next fenced block as markdown (not a code block):*
+344	
+345	```
+346	· · · · · · · · · · · ·
+347	What would you like to do?
+348	
+349	- **`1`** — Start discussion for "Kitchen Hardware" — research completed (recommended)
+350	- **`2`** — Continue "AI Image Generation" — research
+351	- **`3`** — Continue "Tenant Onboarding" — discussion
+352	- **`4`** — Start research for "Customer Portal"
+353	- **`5`** — Start planning for "Roles And Permissions" — spec completed
+354	
+355	- **`s`/`spec`** — Start specification — 2 discussion(s) not yet in a spec
+356	- **`d`/`discuss`** — Start a discussion on a new topic
+357	- **`r`/`research`** — Start research on a new topic
+358	- **`i`/`discovery`** — Continue discovery
+359	- **`c`/`completed`** — Resume a completed topic
+360	- **`a`/`cancel`** — Cancel a topic (phase work)
+361	- **`e`/`reactivate`** — Reactivate a cancelled topic
+362	- **`m`/`map`** — View pipeline map
+363	
+364	Select an option:
+365	· · · · · · · · · · · ·
+366	```
+367	
+368	Recreate with actual items from discovery.
+369	
+370	**STOP.** Wait for user response.
+371	
+372	→ Proceed to **D. Handle Selection**.
+373	
+374	#### Otherwise
+375	
+376	**Numbered items** — topic-targeting actions where you're selecting a specific topic. Use sequential numbers. These include:
+377	- Continue items: any item with status `in-progress` in any phase
+378	  - Planning in-progress: `Continue "{topic:(titlecase)}" — planning [in-progress]`
+379	  - Implementation in-progress with progress: `Continue "{topic:(titlecase)}" — implementation (Phase {N}, Task {M})`
+380	  - Implementation in-progress without progress: `Continue "{topic:(titlecase)}" — implementation [in-progress]`
+381	  - Other phases: `Continue "{topic:(titlecase)}" — {phase} [in-progress]`
+382	- Next-phase-ready items from `next_phase_ready` in discovery output:
+383	  - Completed spec with no plan: `Start planning for "{topic:(titlecase)}" — spec completed`
+384	  - Completed plan with no implementation:
+385	    - If `blocked`: show but mark as not selectable: `Start implementation of "{topic:(titlecase)}" — blocked by {dep_topic}:{internal_id}`
+386	    - Otherwise: `Start implementation of "{topic:(titlecase)}" — plan completed`
+387	  - Completed implementation with no review: `Start review for "{topic:(titlecase)}" — implementation completed`
+388	
+389	**Command options** — entry-point actions that launch a flow handling its own selection. Use letter shortcuts (first letter of command; second letter if disambiguation needed):
+390	- **`s`/`spec`** — Start specification — {N} discussion(s) not yet in a spec (only shown if `gating.can_start_specification` is true and `unaccounted_discussions` has items)
+391	- **`d`/`discuss`** — Start new discussion (always present)
+392	- **`r`/`research`** — Start new research (always present)
+393	- **`c`/`completed`** — Resume a completed topic (only shown when `completed` items exist)
+394	- **`a`/`cancel`** — Cancel a topic (only shown when non-cancelled, non-promoted items exist in any phase)
+395	- **`e`/`reactivate`** — Reactivate a cancelled topic (only shown when `cancelled` items exist in discovery output)
+396	- **`m`/`map`** — View epic dependency map (always present when at least one phase has items)
+397	
+398	**Phase-forward gating:**
+399	- No "Start planning" unless `gating.can_start_planning` is true
+400	- No "Start implementation" unless `gating.can_start_implementation` is true
+401	- No "Start review" unless `gating.can_start_review` is true
+402	- No "Start specification" unless `gating.can_start_specification` is true
+403	
+404	**Ordering:** The recommended item always appears first. Mark one item as `(recommended)` based on phase completion state:
+405	- All discussions completed, no specifications exist → `s`/`spec` (recommended)
+406	- All plannable specifications completed, some without plans → first plannable spec "(recommended)"
+407	- All plans completed (and deps satisfied), some without implementations → first implementable plan "(recommended)"
+408	- All implementations completed, some without reviews → first reviewable implementation "(recommended)"
+409	- Otherwise → no recommendation (complete in-progress work first)
+410	
+411	After the recommended item, list remaining numbered items, then command options.
+412	
+413	**Promoted items:** Items with `[promoted]` status are shown in the state display but are **not listed in the menu** — they've been moved to their own cross-cutting work unit and are no longer actionable in this epic.
+414	
+415	**Blocked items:** Items marked `blocked` in `next_phase_ready` are shown in the menu but are **not selectable**. If the user picks a blocked item, explain why it's blocked and re-present the menu.
+416	
+417	> *Output the next fenced block as markdown (not a code block):*
+418	
+419	```
+420	· · · · · · · · · · · ·
+421	What would you like to do?
+422	
+423	- **`1`** — Start implementation of "Notifications" — plan completed (recommended)
+424	- **`2`** — Continue "Auth Flow" — discussion [in-progress]
+425	- **`3`** — Continue "Caching" — planning [in-progress]
+426	- **`4`** — Start planning for "User Profiles" — spec completed
+427	- **`5`** — Start implementation of "Reporting" — blocked by core-features:core-2-3
+428	- **`s`/`spec`** — Start specification — 3 discussion(s) not yet in a spec
+429	- **`d`/`discuss`** — Start new discussion
+430	- **`r`/`research`** — Start new research
+431	- **`c`/`completed`** — Resume a completed topic
+432	- **`a`/`cancel`** — Cancel a topic
+433	- **`e`/`reactivate`** — Reactivate a cancelled topic
+434	- **`m`/`map`** — View epic dependency map
+435	
+436	Select an option:
+437	· · · · · · · · · · · ·
+438	```
+439	
+440	Recreate with actual items from discovery.
+441	
+442	**STOP.** Wait for user response.
+443	
+444	→ Proceed to **D. Handle Selection**.
+445	
+446	---
+447	
+448	## D. Handle Selection
+449	
+450	#### If user chose a blocked item
+451	
+452	Explain which dependencies are blocking and how to resolve them:
+453	
+454	> *Output the next fenced block as a code block:*
+455	
+456	```
+457	"{topic:(titlecase)}" cannot start implementation yet.
+458	
+459	Blocking dependencies:
+460	  • {dep_topic}:{internal_id} — {reason}
+461	  • {dep_topic} — {reason}
+462	```
+463	
+464	> *Output the next fenced block as markdown (not a code block):*
+465	
+466	```
+467	· · · · · · · · · · · ·
+468	- **`u`/`unblock`** — Mark a dependency as satisfied externally
+469	- **`b`/`back`** — Return to menu
+470	· · · · · · · · · · · ·
+471	```
+472	
+473	**STOP.** Wait for user response.
+474	
+475	**If user chose `unblock`:**
+476	
+477	Ask which dependency to mark as satisfied. Update via manifest CLI:
+478	
+479	```bash
+480	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.planning.{topic} external_dependencies.{dep_topic}.state satisfied_externally
+481	```
+482	
+483	Commit the change.
+484	
+485	→ Return to **C. Menu**.
+486	
+487	**If user chose `back`:**
+488	
+489	→ Return to **C. Menu**.
+490	
+491	#### If user chose `m`/`map`
+492	
+493	Load **[display-epic-map.md](display-epic-map.md)** and follow its instructions as written.
+494	
+495	→ Return to **C. Menu**.
+496	
+497	#### If user chose `i`/`discovery`
+498	
+499	Set selection to `Continue discovery`. The caller routes this to `/workflow-discovery` for the work unit (no topic argument) — the discovery skill re-shapes the map in existing-epic mode.
+500	
+501	→ Return to caller.
+502	
+503	#### If user chose `c`/`completed`
+504	
+505	→ Proceed to **F. Resume Completed**.
+506	
+507	#### If user chose `a`/`cancel`
+508	
+509	→ Proceed to **H. Cancel Topic**.
+510	
+511	#### If user chose `e`/`reactivate`
+512	
+513	→ Proceed to **I. Reactivate Topic**.
+514	
+515	#### Otherwise
+516	
+517	**Soft gate check** — before routing, check if the user's selection conflicts with a phase-completion recommendation. These are advisory, not blocking. The conditions use the `phases` data from discovery to count in-progress vs total items.
+518	
+519	| User selected phase | Condition | Gate message |
+520	|---------------------|-----------|--------------|
+521	| discussion (new or continue) | research items exist with some in-progress | "{N} of {M} research topics still in-progress. Topic analysis works best with all research available." |
+522	| specification (new or continue) | discussion items exist with some in-progress | "{N} of {M} discussions still in-progress. Grouping analysis works best with all discussions available." |
+523	| planning | specification items exist with some in-progress | "{N} of {M} specifications still in-progress. Cross-cutting dependencies are easier to identify with all completed." |
+524	| implementation | planning items exist with some in-progress | "{N} of {M} plans still in-progress. Task dependencies across plans may be missed." |
+525	
+526	**If a soft gate condition matches:**
+527	
+528	> *Output the next fenced block as markdown (not a code block):*
+529	
+530	```
+531	· · · · · · · · · · · ·
+532	{Gate message}
+533	
+534	The system will re-analyse if you revisit later — proceeding
+535	now is safe, but may require rework.
+536	
+537	- **`y`/`yes`** — Proceed anyway
+538	- **`b`/`back`** — Return to menu
+539	· · · · · · · · · · · ·
+540	```
+541	
+542	Gate messages are self-contained first lines. For "N of M in-progress" conditions, compose the count prefix into the message (e.g., "3 of 5 research topics still in-progress. Discussion topic analysis works best with all research available.").
+543	
+544	**STOP.** Wait for user response.
+545	
+546	**If user chose `back`:**
+547	
+548	→ Return to **C. Menu**.
+549	
+550	**If user chose `yes`:**
+551	
+552	→ Proceed to **E. Route Selection**.
+553	
+554	**If no soft gate condition matches:**
+555	
+556	→ Proceed to **E. Route Selection**.
+557	
+558	---
+559	
+560	## E. Route Selection
+561	
+562	Store the selected action, phase, and topic (if applicable). Match the user's selection to a routing entry by **prefix** — selection labels may carry a trailing context segment (e.g., `Start discussion for "X" — research completed`, `Continue "Y" — implementation (Phase 2, Task 3)`) which doesn't change the routing target.
+563	
+564	| Selection | Phase | Topic |
+565	|-----------|-------|-------|
+566	| Start research for {topic} | research | {topic} |
+567	| Start discussion for {topic} | discussion | {topic} |
+568	| Continue {topic} — discussion | discussion | {topic} |
+569	| Continue {topic} — research | research | {topic} |
+570	| Continue {topic} — specification | specification | {topic} |
+571	| Continue {topic} — planning | planning | {topic} |
+572	| Continue {topic} — implementation | implementation | {topic} |
+573	| Continue {topic} — review | review | {topic} |
+574	| Start planning for {topic} | planning | {topic} |
+575	| Start implementation of {topic} | implementation | {topic} |
+576	| Start review for {topic} | review | {topic} |
+577	| Start specification | specification | — |
+578	| Start new discussion | discussion | — |
+579	| Start new research | research | — |
+580	| Continue discovery | discovery | — |
+581	
+582	→ Return to caller.
+583	
+584	---
+585	
+586	## F. Resume Completed
+587	
+588	Display all completed items across all phases and let the user select one to resume.
+589	
+590	Using the `completed` items from discovery output, group by phase:
+591	
+592	> *Output the next fenced block as a code block:*
+593	
+594	```
+595	Completed Topics
+596	
+597	@foreach(phase in phases)
+598	@if(phase.completed_items)
+599	  {phase:(titlecase)}
+600	@foreach(item in completed where item.phase == phase)
+601	    └─ {item.name:(titlecase)} [completed]
+602	@endforeach
+603	@endif
+604	
+605	@endforeach
+606	```
+607	
+608	Only show phases with completed items. Blank line between phase sections.
+609	
+610	> *Output the next fenced block as markdown (not a code block):*
+611	
+612	```
+613	· · · · · · · · · · · ·
+614	Which topic would you like to resume?
+615	
+616	- **`1`** — Resume "{item.name:(titlecase)}" — {item.phase}
+617	- **`2`** — ...
+618	- **`{N}`** — Back to main menu
+619	
+620	Select an option:
+621	· · · · · · · · · · · ·
+622	```
+623	
+624	List all completed items across all phases.
+625	
+626	**STOP.** Wait for user response.
+627	
+628	#### If user chose `Back to main menu`
+629	
+630	→ Return to **C. Menu**.
+631	
+632	#### If user chose a topic
+633	
+634	Store the selected phase and topic.
+635	
+636	→ Return to caller.
+637	
+638	---
+639	
+640	## H. Cancel Topic
+641	
+642	Display all non-cancelled, non-promoted items across all phases, grouped by phase.
+643	
+644	> *Output the next fenced block as a code block:*
+645	
+646	```
+647	Cancellable Topics
+648	
+649	@foreach(phase in phases)
+650	@if(phase has non-cancelled, non-promoted items)
+651	  {phase:(titlecase)}
+652	@foreach(item in phase.items where status != cancelled and status != promoted)
+653	    {N}. {item.name:(titlecase)} [{item.status}]
+654	@endforeach
+655	@endif
+656	
+657	@endforeach
+658	```
+659	
+660	Number all items sequentially across all phases. Only show phases with cancellable items. Blank line between phase sections.
+661	
+662	> *Output the next fenced block as markdown (not a code block):*
+663	
+664	```
+665	· · · · · · · · · · · ·
+666	Which topic would you like to cancel?
+667	
+668	- **`1`** — Cancel "{item_1.name:(titlecase)}" — {item_1.phase} [{item_1.status}]
+669	- **`2`** — ...
+670	- **`b`/`back`** — Return to menu
+671	
+672	Select an option:
+673	· · · · · · · · · · · ·
+674	```
+675	
+676	Recreate with actual items from discovery.
+677	
+678	**STOP.** Wait for user response.
+679	
+680	#### If user chose `back`
+681	
+682	→ Return to **C. Menu**.
+683	
+684	#### If user chose a numbered topic
+685	
+686	Confirm with the user:
+687	
+688	> *Output the next fenced block as markdown (not a code block):*
+689	
+690	```
+691	· · · · · · · · · · · ·
+692	Cancel "{topic:(titlecase)}" in {phase}? This will mark it as
+693	cancelled. You can reactivate it later.
+694	
+695	- **`y`/`yes`** — Confirm cancellation
+696	- **`n`/`no`** — Return to menu
+697	· · · · · · · · · · · ·
+698	```
+699	
+700	**STOP.** Wait for user response.
+701	
+702	**If user chose `no`:**
+703	
+704	→ Return to **C. Menu**.
+705	
+706	**If user chose `yes`:**
+707	
+708	Run two manifest CLI calls to set cancelled status and preserve previous status:
+709	
+710	```bash
+711	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.{phase}.{topic} previous_status {current_status}
+712	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.{phase}.{topic} status cancelled
+713	```
+714	
+715	Drop the topic's discovery-map order so reactivation renumbers it cleanly:
+716	
+717	```bash
+718	node .claude/skills/workflow-manifest/scripts/manifest.cjs delete {work_unit}.discovery.{topic} order
+719	```
+720	
+721	Remove the cancelled topic's chunks from the knowledge base:
+722	
+723	```bash
+724	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs remove --work-unit {work_unit} --phase {phase} --topic {topic}
+725	```
+726	
+727	If the remove command fails, display the error but do not block — the cancellation is already recorded:
+728	
+729	> *Output the next fenced block as a code block:*
+730	
+731	```
+732	⚑ Knowledge removal warning
+733	  {error details}
+734	  The topic is cancelled. You can run knowledge remove manually later.
+735	```
+736	
+737	Commit the change.
+738	
+739	> *Output the next fenced block as a code block:*
+740	
+741	```
+742	Cancelled "{topic:(titlecase)}" in {phase}.
+743	```
+744	
+745	→ Return to **C. Menu**.
+746	
+747	---
+748	
+749	## I. Reactivate Topic
+750	
+751	Display all cancelled items across all phases, grouped by phase.
+752	
+753	> *Output the next fenced block as a code block:*
+754	
+755	```
+756	Cancelled Topics
+757	
+758	@foreach(phase in phases)
+759	@if(phase has cancelled items)
+760	  {phase:(titlecase)}
+761	@foreach(item in phase.items where status == cancelled)
+762	    {N}. {item.name:(titlecase)} [cancelled] (was: {item.previous_status})
+763	@endforeach
+764	@endif
+765	
+766	@endforeach
+767	```
+768	
+769	Number all items sequentially across all phases. Only show phases with cancelled items. Blank line between phase sections.
+770	
+771	> *Output the next fenced block as markdown (not a code block):*
+772	
+773	```
+774	· · · · · · · · · · · ·
+775	Which topic would you like to reactivate?
+776	
+777	- **`1`** — Reactivate "{item_1.name:(titlecase)}" — {item_1.phase} (was: {item_1.previous_status})
+778	- **`2`** — ...
+779	- **`b`/`back`** — Return to menu
+780	
+781	Select an option:
+782	· · · · · · · · · · · ·
+783	```
+784	
+785	Recreate with actual items from discovery.
+786	
+787	**STOP.** Wait for user response.
+788	
+789	#### If user chose `back`
+790	
+791	→ Return to **C. Menu**.
+792	
+793	#### If user chose a numbered topic
+794	
+795	Read the `previous_status` via manifest CLI:
+796	
+797	```bash
+798	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit}.{phase}.{topic} previous_status
+799	```
+800	
+801	Use the returned value as `{previous_status}` in the next two commands to restore the original status and remove the `previous_status` field:
+802	
+803	```bash
+804	node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.{phase}.{topic} status {previous_status}
+805	node .claude/skills/workflow-manifest/scripts/manifest.cjs delete {work_unit}.{phase}.{topic} previous_status
+806	```
+807	
+808	**If `previous_status` is `completed` and `phase` is one of the indexed phases (research / discussion / investigation / specification):**
+809	
+810	Re-index the reactivated topic's artifact into the knowledge base. Resolve the artifact path by phase:
+811	- research: `.workflows/{work_unit}/research/{topic}.md`
+812	- discussion: `.workflows/{work_unit}/discussion/{topic}.md`
+813	- investigation: `.workflows/{work_unit}/investigation/{topic}.md`
+814	- specification: `.workflows/{work_unit}/specification/{topic}/specification.md`
+815	
+816	```bash
+817	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index {artifact_path}
+818	```
+819	
+820	If the index command fails, display the error but do not block — the reactivation is already recorded:
+821	
+822	> *Output the next fenced block as a code block:*
+823	
+824	```
+825	⚑ Knowledge indexing warning
+826	  {error details}
+827	  The artifact is saved. Indexing can be retried later.
+828	```
+829	
+830	Commit the change.
+831	
+832	> *Output the next fenced block as a code block:*
+833	
+834	```
+835	Reactivated "{topic:(titlecase)}" in {phase}. Status restored to {previous_status}.
+836	```
+837	
+838	→ Return to **C. Menu**.
+839
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:34Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:34Z)**_
+
+The map is sequenced. Let me pull the structured state to render the epic dashboard accurately.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:09:41Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Get structured discovery detail as JSON
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+node .claude/skills/workflow-continue-epic/scripts/discovery.cjs collaborate --json 2>/dev/null | node -e "
+let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{
+let j;try{j=JSON.parse(s)}catch(e){console.log('NOJSON');process.exit(0)}
+const e=(j.epics&&j.epics[0])||j.detail||j;
+const d=e.detail||e;
+console.log('convergence:', d.convergence_state||d.map_summary&&d.map_summary.convergence);
+console.log('gating:', JSON.stringify(d.gating||{}));
+console.log('completed:', JSON.stringify((d.completed||[]).map(x=>x.name||x)));
+console.log('--- map rows ---');
+for(const r of (d.discovery_map||[])){console.log(r.tier, r.name, '| life:'+(r.lifecycle||r.lifecycle_label||''), '| next:'+(r.next_action||'-'), '| routing:'+(r.routing||'-'), '| order:'+(r.order||'-'));}
+});
+" 2>/dev/null || echo "JSON_MODE_UNSUPPORTED"
+```
+
+```text
+NOJSON
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:10:13Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:10:25Z)**_
+
+The map is sequenced and the new topic is in place. Here's the epic state.
+
+```
+●───────────────────────────────────────────────●
+  Collaborate
+●───────────────────────────────────────────────●
+
+── DISCOVERY ────────────────────────────────────
+
+  ⚑ 1 new topic added to the map from research-analysis.
+
+  RESEARCH & DISCUSSION (11 topics · 2 in flight · 1 ready · 7 fresh · 1 handled)
+  ├─ → Document-Editing [research complete · ready for discussion]
+  │      Real-time collaborative editing of artefacts (markdown,
+  │      HTML, Mermaid) with comments and live version history
+  ├─ ◐ Content-Security [researching]
+  │      Sanitising and safely rendering collaboratively- and
+  │      agent-authored content (HTML, SVG, Mermaid, markdown)
+  │      shown in other users' browsers and committed to git
+  │      from artefact-generation
+  ├─ ◐ Artefact-Types-And-Modes [researching]
+  │      Artefact taxonomy (markdown, code, live interactive HTML),
+  │      plan/develop editor modes, editing-surface-per-type, and
+  │      live-artefact preview orchestration
+  │      from document-editing
+  ├─ ○ Versioning-And-Git [fresh · routed to research]
+  │      Git-backed storage and version control via GitHub/GitLab:
+  │      diffs, branching, merging, and reconciling live edits with
+  │      commits
+  ├─ ○ Access-Control [fresh · routed to research]
+  │      Authentication and authorization across the workspace —
+  │      per-project RBAC, roles, agent permission tiers,
+  │      sync/WebSocket auth, and reconciliation with git-host
+  │      permissions
+  │      from document-editing
+  ├─ ○ Ai-Agents [fresh · routed to research]
+  │      Cloud and local terminal-shared AI agents that edit
+  │      documents from discussions and comments, with visible
+  │      agent work
+  ├─ ○ Artefact-Generation [fresh · routed to research]
+  │      How artefacts are produced — AI generation/authoring from
+  │      discussions and comments, templates and scaffolding —
+  │      distinct from the editing substrate and the agent runtime
+  │      from document-editing
+  ├─ ○ Conversation-Intelligence [fresh · routed to research]
+  │      Archiving the conversation corpus and making it computable
+  │      — map/mine/query/analyse over chat, with dialogue-mapping/
+  │      IBIS structure and RAG-for-agents
+  │      from chat
+  ├─ ○ Knowledge-Bases [fresh · routed to research]
+  │      Projects and knowledge bases with an AI agent researching
+  │      and co-curating them
+  ├─ ○ Client-Surfaces [fresh · routed to discussion]
+  │      Delivery across web app, VS Code extension, possible
+  │      mobile, and channels like Slack/WhatsApp
+  └─ ⊙ Chat [handled · research fanned out]
+         Multi-user, Slack-style chat layered over the workspace,
+         tying discussion to artefacts and agents
+```
+
+```
+  Key:
+    Discovery tier:
+      →  ready for next phase   ◐  in flight
+      ✓  decided                ○  fresh
+      ⊙  handled                ⊘  cancelled
+```
+
+· · · · · · · · · · · ·
+What would you like to do?
+
+- **`1`** — Start discussion for "Document-Editing" — research completed (recommended)
+- **`2`** — Continue "Content-Security" — research
+- **`3`** — Continue "Artefact-Types-And-Modes" — research
+- **`4`** — Start research for "Versioning-And-Git"
+- **`5`** — Start research for "Access-Control"
+- **`6`** — Start research for "Ai-Agents"
+- **`7`** — Start research for "Artefact-Generation"
+- **`8`** — Start research for "Conversation-Intelligence"
+- **`9`** — Start research for "Knowledge-Bases"
+- **`10`** — Start discussion for "Client-Surfaces"
+
+- **`d`/`discuss`** — Start a discussion on a new topic
+- **`r`/`research`** — Start research on a new topic
+- **`i`/`discovery`** — Continue discovery
+- **`c`/`completed`** — Resume a completed topic
+- **`a`/`cancel`** — Cancel a topic
+- **`m`/`map`** — View pipeline map
+
+Select an option:
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 08:18:40Z)**_
+
+m
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:18:45Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:18:46Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-continue-epic/references/display-epic-map.md`
+
+```text
+1	# Epic Dependency Map
+2	
+3	*Reference for **[workflow-continue-epic](../SKILL.md)***
+4	
+5	---
+6	
+7	Display two complementary views of the epic's cross-phase progress: a compact summary matrix and a detailed phase-by-phase tree. The caller provides:
+8	- Discovery output from `workflow-continue-epic/scripts/discovery.cjs` (the `detail` object for the selected epic)
+9	- `work_unit` — the epic's work unit name
+10	
+11	---
+12	
+13	## A. Compute Pipelines
+14	
+15	Before rendering, derive the pipeline data from the discovery `detail` object. This section is not displayed to the user.
+16	
+17	**Pipeline definition:** Each specification topic defines a pipeline. The pipeline name is the spec topic name. Additional virtual rows exist for unassigned discussions and promoted items.
+18	
+19	**Per-pipeline data:**
+20	
+21	| Column | Source | Icon logic |
+22	|--------|--------|------------|
+23	| disc | Count of sources for this spec (from `phases.specification[topic].sources`). Each source has `topic` and `status` fields. | `{N}✓` if all source discussions are completed. `{N}◐` if any source discussion is in-progress. `N` is the source count. |
+24	| spec | `phases.specification[topic].status` | `✓` completed, `◐` in-progress, `○` not started |
+25	| plan | Match by topic name in `phases.planning` | Same icons. Blank if no matching plan exists. |
+26	| impl | Match by topic name in `phases.implementation` | Same icons. Blank if no matching impl exists. |
+27	| rev | Match by topic name in `phases.review` | Same icons. Blank if no matching review exists. |
+28	
+29	**Research summary:** Shared across all pipelines — shown as a standalone line, not a column. `✓` if all research items completed, `◐` if any in-progress, `○` if none exist.
+30	
+31	**Unassigned row:** From `unaccounted_discussions`. Count of unaccounted discussions. `{N}✓` if all completed, `{N}◐` if any in-progress. Only the `disc` column is populated.
+32	
+33	**Promoted row:** Spec items with status `promoted`. Show `promoted` in the spec column. Only the `disc` column (source count) and `spec` column are populated.
+34	
+35	**Pipeline ordering:** Completed pipelines first (all phases ✓), then in-progress (earliest active phase first), then not-started.
+36	
+37	**Phase-level status icon** (for detail view headers): `✓` if all items in that phase are completed, `◐` if any are in-progress or some are completed but not all, `○` if no items are completed. When pending topics from research exist, include them in the discussion count.
+38	
+39	→ Proceed to **B. Summary Matrix**.
+40	
+41	---
+42	
+43	## B. Summary Matrix
+44	
+45	#### If no phases have items (brand-new epic)
+46	
+47	> *Output the next fenced block as a code block:*
+48	
+49	```
+50	●───────────────────────────────────────────────●
+51	  Epic Map — {work_unit:(titlecase)}
+52	●───────────────────────────────────────────────●
+53	
+54	  No work started yet.
+55	```
+56	
+57	→ Proceed to **E. Back to Menu**.
+58	
+59	#### If phases have items
+60	
+61	> *Output the next fenced block as a code block:*
+62	
+63	```
+64	●───────────────────────────────────────────────●
+65	  Epic Map — {work_unit:(titlecase)}
+66	●───────────────────────────────────────────────●
+67	
+68	  Research: {status_icon} ({completed} of {total})
+69	
+70	@if(has_pipelines)
+71	                       disc  spec  plan  impl  rev
+72	@foreach(pipeline in pipelines)
+73	  {pipeline.name:(left-padded)}  {disc}  {spec}  {plan}  {impl}  {rev}
+74	@endforeach
+75	@if(has_promoted)
+76	  {promoted.name:(left-padded)}  {disc}  promoted
+77	@endif
+78	@if(has_unassigned)
+79	  unassigned{padding}  {disc}
+80	@endif
+81	@else
+82	  No pipelines yet — specifications define pipeline
+83	  structure.
+84	@if(has_unassigned)
+85	
+86	  Unassigned discussions: {count}
+87	@endif
+88	@endif
+89	```
+90	
+91	**Display rules:**
+92	
+93	- Research summary line: `Research: ✓ (2 of 2)` or `Research: ◐ (1 of 2)` or `Research: — (none)` if no research phase exists
+94	- Column headers right-aligned, 6 characters per column with 2 spaces between
+95	- Pipeline names left-aligned, padded to the longest pipeline name + 2 spaces before the first column
+96	- Status cells use icons: `✓`, `◐`, `○`. Discussion column prefixes with count: `3✓`, `2◐`
+97	- Blank cells (phase doesn't exist for this pipeline) use empty space
+98	- `promoted` spans from the spec column onward
+99	- Blank line between the research summary and the column headers
+100	- If no specification items exist, show the "No pipelines yet" message. Still show unassigned discussion count if applicable.
+101	
+102	→ Proceed to **C. Detail View**.
+103	
+104	---
+105	
+106	## C. Detail View
+107	
+108	> *Output the next fenced block as a code block:*
+109	
+110	```
+111	  Detail
+112	  ──────
+113	
+114	@foreach(phase in [research, discussion, specification, planning, implementation, review])
+115	@if(phase has items)
+116	  {phase:(titlecase)} {phase_status_icon} ({completed_count} of {total_count})
+117	  │
+118	@foreach(item in phase.items)
+119	  @if(not last_in_phase) ├─ @else └─ @endif {item_status_icon} {item.name}
+120	@if(phase == specification and item.sources)
+121	@foreach(source in item.sources)
+122	  │  @if(not last_source) ├─ @else └─ @endif ← {source.topic}
+123	@endforeach
+124	@endif
+125	@if(phase == specification and item.status == 'promoted')
+126	  │  └─ → promoted to {item.promoted_to}
+127	@endif
+128	@if(phase == implementation and item.current_phase)
+129	  │  └─ Phase {item.current_phase}, {item.completed_tasks.length} task(s) completed
+130	@endif
+131	@endforeach
+132	
+133	@endif
+134	@endforeach
+135	@if(has_unassigned_discussions)
+136	  ⚑ Unassigned discussions:
+137	@foreach(disc in unaccounted_discussions)
+138	    ✓ {disc}
+139	@endforeach
+140	
+141	@endif
+142	```
+143	
+144	**Display rules:**
+145	
+146	- Phase header: titlecased name, phase-level status icon, count in parens `({completed} of {total})`
+147	- Status icons before item names: `✓` completed, `◐` in-progress, `○` not started
+148	- Tree grammar: `├─` non-final, `└─` final within each phase
+149	- Specification items show source discussions as `← {source-topic}` sub-items using tree grammar
+150	- Promoted items show `→ promoted to {work_unit}` as a sub-item
+151	- Implementation items show progress as a sub-item when in-progress
+152	- Blank line between phase sections
+153	- Only show phases that have items
+154	- Unassigned discussions section: `⚑` callout with each discussion listed. Separated from the last phase by a blank line. These are completed discussions so use `✓` icon.
+155	- Item names in kebabcase as stored — these are technical identifiers
+156	
+157	→ Proceed to **D. Insights**.
+158	
+159	---
+160	
+161	## D. Insights
+162	
+163	Check all conditions below. Show all that apply. If none apply, skip this section entirely.
+164	
+165	> *Output the next fenced block as a code block:*
+166	
+167	Only output this block if at least one insight applies.
+168	
+169	```
+170	  Insights
+171	  ────────
+172	
+173	@foreach(insight in applicable_insights)
+174	  ⚑ {insight.text}
+175	@endforeach
+176	```
+177	
+178	**Insight conditions (check all, show all that apply):**
+179	
+180	| Condition | Text |
+181	|-----------|------|
+182	| `unaccounted_discussions` has items | `{N} completed discussion(s) not assigned to any specification.` |
+183	| Any plan has `deps_blocking` entries | `{topic:(titlecase)} plan blocked by {dep_topic}@if(dep.internal_id):{internal_id}@endif.` (one line per blocked plan) |
+184	| Critical path: an in-progress item whose completion unblocks 2+ downstream items in the same pipeline | `Critical path: completing {item.name} ({phase}) unblocks {N} downstream phase(s).` |
+185	
+186	**Critical path computation:**
+187	- For each in-progress item, count how many later phases have a matching item for the same pipeline (spec topic name). For discussion items, look up which spec(s) source them and count the spec's downstream phases. For spec items, count matching plan + impl + review. For plan items, count matching impl + review. For impl items, count matching review.
+188	- The item with the highest downstream count is the critical path.
+189	- Ties: pick the earliest-phase item.
+190	- Only show if downstream count is 2 or more.
+191	
+192	→ Proceed to **E. Back to Menu**.
+193	
+194	---
+195	
+196	## E. Back to Menu
+197	
+198	> *Output the next fenced block as markdown (not a code block):*
+199	
+200	```
+201	· · · · · · · · · · · ·
+202	- **`b`/`back`** — Return to menu
+203	· · · · · · · · · · · ·
+204	```
+205	
+206	**STOP.** Wait for user response.
+207	
+208	→ Return to caller.
+209
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:18:53Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:18:54Z)**_
+
+```
+●───────────────────────────────────────────────●
+  Epic Map — Collaborate
+●───────────────────────────────────────────────●
+
+  Research: ◐ (2 of 4)
+
+  No pipelines yet — specifications define pipeline
+  structure.
+```
+
+```
+  Detail
+  ──────
+
+  Research ◐ (2 of 4)
+  │
+  ├─ ✓ document-editing
+  ├─ ✓ chat
+  ├─ ◐ content-security
+  └─ ◐ artefact-types-and-modes
+```
+
+· · · · · · · · · · · ·
+- **`b`/`back`** — Return to menu
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 08:21:33Z)**_
+
+4 - how much of this topic has been resolved based on our conversations so far
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:21:57Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:21:58Z)**_
+
+Good question to ask before diving in — `versioning-and-git` is unusual because, although its own research hasn't started, it's been heavily *touched* as a cross-cutting concern in both completed topics. Let me check the document-editing research to give you an accurate read rather than going from memory.
+
+_**Agent (claude-opus-4-8 2026-06-07 08:22:01Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+List section headings in document-editing research
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+echo "=== headings in document-editing.md ==="
+grep -nE "^#{2,4} " .workflows/collaborate/research/document-editing.md | head -80
+```
+
+```text
+=== headings in document-editing.md ===
+5:## Starting Point
+15:## The two hard sub-problems
+26:## Approach landscape
+28:### CRDT vs Operational Transform (OT)
+36:### The named reference stack: Yjs + Tiptap + Hocuspocus (all MIT)
+44:### Alternatives
+51:### Mapping markdown / HTML / Mermaid
+58:### Inline comments anchored to moving text
+62:### Live version history / snapshots
+68:## Synthesis — leading candidate (to be decided in discussion, not here)
+74:## Key decisions & risks
+91:## Open questions
+110:## Session notes — user input (2026-06-06)
+117:### Reference implementation: `tkjaer/graft` (resolved 2026-06-06)
+144:### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+161:### Unit of collaboration = project scope, on real git (user resolution, 2026-06-06)
+173:### Revised architecture — room = project/branch worktree (F11, F6; user, 2026-06-06)
+196:### Seam observability — lightweight convergence detection (F7, 2026-06-06)
+204:### Offline / reconnection — what Yjs + Hocuspocus give us (F3, 2026-06-06)
+222:### Access-control model — app-owned RBAC (user, 2026-06-06)
+233:### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
+244:### Serialization-determinism — what it is and what breaks (2026-06-06)
+266:### Does serialization risk lose Mermaid? No — it's the safest case (2026-06-06)
+291:### Comments — anchoring approaches for our stack (2026-06-07)
+311:### Build vs buy — pricing (2026-06-07)
+322:### The "Why we don't use Yjs" critique (Moment) — and why it lands hard for us (2026-06-07)
+341:### Editor options — survey for our use case (2026-06-06)
+369:### Preliminary lean — editor (user, 2026-06-06)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:22:05Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/document-editing.md`
+
+```text
+91	## Open questions
+92	
+93	1. **Where exactly is the commit boundary?** Explicit "save version", debounced idle, on PR/branch action, or a mix? Core coupling to versioning-and-git.
+94	2. **Is live CRDT state ever committed, or only serialized text?** (Recommendation leans serialized-text-as-artefact; confirm whether opaque CRDT state is archived for fidelity.)
+95	3. **How are external git edits reconciled into a live `Y.Doc`** without losing in-flight edits or breaking anchors? Diff-apply vs doc-replace.
+96	4. **Self-host the sync backend or buy managed?** Drives comments/history build-vs-buy and the cost model.
+97	5. **Per-artefact auth model** and its mapping onto connection auth + workspace permissions.
+98	6. **Snapshot retention & GC policy** — how long is fine-grained live history kept before git takes over; how is growth bounded.
+99	7. **Multi-artefact / cross-document operations** — is each artefact its own `Y.Doc`/room, and how do branch-level (multi-file) operations interact with per-document live sessions?
+100	8. **Track-changes / suggestion mode** — needed for product-dev review flows? Interacts with snapshots + comments, may push toward Tiptap paid features.
+101	9. **Multi-author commit attribution** — how to attribute a single debounced commit containing edits from multiple distinct authors (humans + agents)? Options: commit-per-author-flush, `Co-authored-by:` trailers, or attribute to the save-triggering user. Graft punts on this. Co-owned with `ai-agents` and `versioning-and-git`.
+102	10. **Is textual `node-diff3` 3-way merge good enough**, or does merging *markdown* (vs the structured ProseMirror tree) break documents on real conflicts? Graft falls back to *manual* MergeView — is manual resolution acceptable in an agent-heavy flow where no human may be present to resolve?
+103	11. **Orphan-branch comment storage vs our own datastore** — elegant + infra-free, but couples comment writes to git-host API rate limits and the content debounce. Scales for our workspace, or keep comments in our own store?
+104	12. **Chase GitHub Next "Realtime GitHub" / rtgh** (lostintangent) — a second, more institutionally-backed take on real-time edits over git; not yet investigated.
+105	
+106	*(Full sourced version with citations: `.workflows/collaborate/research-scratch/document-editing.md`.)*
+107	
+108	---
+109	
+110	## Session notes — user input (2026-06-06)
+111	
+112	- **Concurrency scale:** small number of concurrent editors per artefact expected. Not a large-room problem — though Yjs is known to handle heavy loads, so scale is not the binding constraint here. → de-emphasises the managed-scaling driver in build-vs-buy; the decision is more about comments/history features than raw scale.
+113	- **Who edits:** **humans and agents edit together.** Working model the user has in mind: edits happen against the **CRDT**, then **sync from the CRDT doc → git**. This makes concurrent human+agent editing of one artefact a day-one assumption, and confirms the CRDT-as-working-copy / git-as-published-history direction. Reinforces the `ai-agents` topic's "document⇄filesystem diff-merge" risk as a shared seam.
+114	- **Feature scope:** **start simple and grow out** — not all of suggestion-mode / rich time-travel on day one. Lowers the immediate pull toward Tiptap's paid history/comments tier; basic presence + comments + commit-to-git is the starting bar.
+115	- **Git seam steer:** investigate the **Graft** project — user notes it has a **git app and a VSCode client**. (NB: the versioning-and-git background pass found `orbitinghail/graft` to be a SQLite-on-object-storage edge-replication engine, *not* a git tool — so either a different "Graft" is meant or it has a git-facing surface. Deep-dive dispatched to resolve.)
+116	
+117	### Reference implementation: `tkjaer/graft` (resolved 2026-06-06)
+118	
+119	User pointed to **https://github.com/tkjaer/graft** — confirmed a *different* project from `orbitinghail/graft`. It is a **collaborative markdown editor for GitHub** that is almost a one-to-one prototype of this topic. Highly informative as a reference (not a dependency — author calls it "a vibe-coded project… not battle-tested", 2 stars, no releases).
+120	
+121	**Why it matters:** it validates the entire frontrunner stack end-to-end and supplies concrete patterns for our two hardest seams.
+122	
+123	- **Stack = our frontrunner, proven to compose:** **Yjs CRDT + Tiptap (WYSIWYG) + CodeMirror 6 (live markdown source)** in a dual-pane UI, with **suggesting/track-changes mode** (green insert / red delete) and **inline comments**. Web app (Vue/Vite) **+ a VSCode extension** + optional Node.js sync server. TypeScript throughout.
+124	- **Git-seam pattern (directly relevant):** two modes —
+125	  - *Single-user, no sync server:* client talks **directly to GitHub's REST API**.
+126	  - *Multi-user:* browsers + VSCode extension connect over WebSocket to an optional **`y-websocket` + GitHub persistence-hooks** server that **debounces edits before persisting to GitHub** (commits to branches). This is exactly the "CRDT working copy → debounced commit at a boundary, central server as commit point" shape the research converged on — now with an existence proof.
+127	- **Comment-anchoring insight (answers risk #6 / open-Q about re-anchoring):** comments are stored on a **dedicated orphan branch `graft-comments` as JSON** (keeps annotation metadata out of content branches), and anchors use **contextual text matching — exact match first, then fuzzy prefix/suffix** — *not* pure Yjs `RelativePosition`. This is the pragmatic answer to "how do comments survive a git round-trip": persist a text-anchor that can be re-resolved against any version, rather than relying on CRDT-internal positions that don't survive a doc rebuild.
+128	- **GitHub-only today → ties straight to the open GitLab question:** Graft's "GitHub persistence hooks" / direct-REST-API approach is precisely the host adapter that would need a **GitLab twin**. It's evidence the per-host integration is a thin, swappable layer — reinforcing the host-agnostic git-backend interface idea (GitHub adapter + GitLab adapter).
+129	- Comments-as-orphan-branch and contextual anchoring are the two ideas most worth stealing.
+130	
+131	Source: https://github.com/tkjaer/graft
+132	
+133	**Source-level detail (from background deep-dive, read of actual server code):**
+134	
+135	- **Stack confirmed exactly:** `yjs ^13.6` + `y-websocket ^3` + `y-redis` pub/sub, Tiptap `extension-collaboration` + `collaboration-cursor`, CodeMirror 6, `tiptap-markdown ^0.8` with **explicit round-trip tests** (`test/roundtrip.test.ts`) — confirming markdown serialization determinism (our risk #4) is real and test-worthy. k8s HPA on WS connection count, sticky sessions on document ID.
+136	- **Commit seam mechanics (reusable pattern):** room ID = `owner/repo/branch/path` → one `Y.Doc` per file per branch. On load, fetch file via Octokit, seed the doc, and stash file `sha` + raw text as `savedContent` in a `Y.Map("meta")` — **`savedContent` is deliberately kept as the merge base**. Saves are **debounced on idle (default 60s)**, flushed on last-disconnect and SIGTERM; **no-op suppression** skips commits when content == `savedContent`; commits via `createOrUpdateFileContents` with the stored sha. This is our "debounced commit at a boundary, server as commit point" model in working code.
+137	- **External-edit reconciliation = answer to open-Q #3, implemented:** GitHub **push webhook** (HMAC-verified) detects changes to files with a live room; **skips the server's own commits** (loop-avoidance); resolves with **`node-diff3` 3-way merge** (base=`savedContent`, ours=live doc, theirs=HEAD). Clean merge → applied to the `Y.Doc` inside a `doc.transact` (all clients converge) + toast; conflict → **manual** client-side resolution via CodeMirror `@codemirror/merge` MergeView. Same path reused on a save-time HTTP 409. Validates "diff-apply, not doc-replace," with a concrete recipe: keep last-committed text as the CRDT merge base.
+138	- **Authorship gap (important for us):** commits use a **single server identity / bot token** with a fixed message — per-user identity is authenticated for presence/access but **not threaded into commit authorship**. Graft **does not solve multi-author attribution**, and a single debounced commit spanning several human+agent authors is unaddressed. Directly feeds `ai-agents` and open-Q #2.
+139	- **Comment anchoring is dual:** live source of truth is `Y.RelativePosition`; on persist it converts to a `TextAnchor` `{text, prefix, suffix}` (~50 chars context); on reload re-resolves **exact → fuzzy → orphaned**. (So RelativePosition *and* fuzzy text anchor, not one or the other.)
+140	- **Maturity / licensing caveat:** 2 stars, created + last-pushed Feb 2026 (single burst), no releases; `package.json` says MIT but **there is no LICENSE file** → grant is ambiguous, confirm before reusing code verbatim. Author's own "make it work" phase is mostly unchecked. Pattern source, not a dependency.
+141	
+142	New open questions raised by the deep-dive (added below): node-diff3-on-markdown adequacy in an agent-heavy flow with no human to resolve conflicts; orphan-branch comments vs our own store (couples to GitHub rate limits); and a second reference to chase — **GitHub Next's "Realtime GitHub" / rtgh** (lostintangent), a more institutionally-backed take on real-time edits over git.
+143	
+144	### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+145	
+146	User's key architectural point: versioning/merging is not one-directional (CRDT→git). It works at **two levels**, and changes can *originate* at either, so both directions must stay convergent:
+147	
+148	- **(a) CRDT-server level** — live editors and in-document agents mutate the `Y.Doc`; the CRDT auto-merges. The debounced **(a)→(b)** path serializes to clean text and commits to git.
+149	- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, and **agents that edit files on disk / via git** rather than in the live doc. The **(b)→(a)** path must detect those changes and reconcile them *back into* the live CRDT.
+150	
+151	**Graft proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent`, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+152	
+153	Implications this framing surfaces (each an open thread, several co-owned with `versioning-and-git` and `ai-agents`):
+154	
+155	1. **Two merge engines, different semantics.** Git merges at the commit-DAG / multi-file text level; the CRDT merges at the live-op level. A git-side merge must be *projected* into whatever CRDT rooms are open for the affected files. They are not the same merge and can disagree.
+156	2. **Branching maps onto rooms.** A room is keyed `owner/repo/branch/path` — so branch switches and branch merges change a room's *base*. Reconciling a branch advance is the same diff3-into-`Y.Doc` operation, but branch/PR operations span **many files** while CRDT rooms are **per-file** — how do multi-file git operations fan out across per-file live sessions? *(Superseded — this per-file-room concern is resolved by the later "room = project/branch worktree" revision below: the room is the whole branch worktree, so there is no cross-room fan-out.)*
+157	3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
+158	4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
+159	5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
+160	
+161	### Unit of collaboration = project scope, on real git (user resolution, 2026-06-06)
+162	
+163	Resolves the per-file-room vs whole-repo tension:
+164	
+165	- **The collaborative unit is a *project*** — scopes several documents, plus *features* and *access to knowledge bases*. Not a single artefact, not the whole repo.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:22:28Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:22:41Z)**_
+
+Here's an honest read — `versioning-and-git` is the most "pre-explored" of the unstarted topics, because it's the structural spine that `document-editing` and `chat` both leaned on. But there's a sharp distinction between *machinery already worked out* and *the topic's own decisions still open*.
+
+**Substantially explored already (mostly as a byproduct of document-editing):**
+- **The CRDT⇄git seam, both directions** — the core of this topic. Bidirectional sync at two levels: (a) live CRDT → debounced commit at a boundary (~60s idle, flush on disconnect, no-op suppression, server as commit point), and (b) external git changes (PR merges, branch advances, filesystem-agent edits) reconciled back into the live doc via a **push-webhook + `node-diff3` 3-way merge** with last-committed text as the merge base. There's a concrete working recipe from the `tkjaer/graft` reference.
+- **The unit model** — `room = project/branch worktree`, server-managed worktrees, branches-never-main, idiomatic PRs/merges.
+- **Host integration shape** — GitHub adapter proven; the host-agnostic "GitHub adapter + GitLab twin" idea established as a thin swappable layer.
+- **Serialized-clean-text-as-artefact** (not opaque CRDT state) as the committed form.
+- From chat: **lazy worktree creation**, **conversation archived at the merge boundary** (optional), **abandoned-session disposition** (user-directed archive/discard).
+
+**Still genuinely open — what a `versioning-and-git` pass would actually own:**
+- **Commit-boundary ratification** (open-Q #1) — debounced vs explicit-save vs on-PR-action vs a mix.
+- **`node-diff3`-on-markdown adequacy** in agent-heavy flows where no human is present to resolve a conflict (open-Q #10) — is the manual MergeView fallback acceptable, or is an auto-resolution policy needed?
+- **Multi-author commit attribution** (open-Q #9) — `Co-authored-by:` trailers vs commit-per-author-flush; co-owned with `ai-agents`.
+- **Snapshot retention & GC** (open-Q #6) — how long fine-grained live history is kept before git takes over.
+- **The GitLab adapter** and the concrete host-agnostic interface.
+- **Branch/PR/merge UX** — how the idiomatic git workflow is surfaced and driven in-product.
+- **GitHub Next's "Realtime GitHub" / rtgh** (open-Q #12) — flagged but never investigated.
+
+**Rough split:** the hard *technical seam* is maybe half-solved already (and well-evidenced), but the *product/policy decisions* — boundaries, attribution, retention, multi-host, conflict-without-a-human, workflow UX — are largely untouched. So a research pass here would be less "start cold" and more "harvest what document-editing and chat already established, then resolve the open policy questions" — which is exactly why it's sequenced early.
+
+You selected **4 (Start research for "Versioning-And-Git")**. Want me to proceed into that, or reconsider given the above?
+
+- **`y`/`yes`** — Proceed with starting versioning-and-git research
+- **`b`/`back`** — Return to the epic menu
+
+---
+
+_**User (2026-06-07 08:22:49Z)**_
+
+y
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 08:22:58Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:22:59Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ToolSearch"><details>
+<summary>Tool use: **ToolSearch**</summary>
+
+**Input:**
+
+- max_results: `5`
+- query: `select:EnterPlanMode,ExitPlanMode`
+
+**Result:**
+
+```
+
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:23:01Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="EnterPlanMode"><details>
+<summary>Tool use: **EnterPlanMode**</summary>
+
+```text
+Entered plan mode. You should now focus on exploring the codebase and designing an implementation approach.
+
+In plan mode, you should:
+1. Thoroughly explore the codebase to understand existing patterns
+2. Identify similar features and architectural approaches
+3. Consider multiple approaches and their trade-offs
+4. Use AskUserQuestion if you need to clarify the approach
+5. Design a concrete implementation strategy
+6. When ready, use ExitPlanMode to present your plan for approval
+
+Remember: DO NOT write or edit any files yet. This is a read-only exploration and planning phase.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:23:07Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 08:23:09Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Continue Epic: Research
+
+Continue research for "versioning-and-git" in "collaborate".
+
+## Next Step
+
+Invoke `/workflow-research-entry epic collaborate versioning-and-git`
+
+Arguments: work_type = epic, work_unit = collaborate, topic = versioning-and-git
+The skill will skip discovery and proceed directly to validation.
+
+## How to proceed
+
+Clear context and continue.
+
+```
+
+```text
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:23:13Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/plans/shimmying-toasting-plum.md`
+
+```text
+1	# Continue Epic: Research — Chat
+2	
+3	Continue research for "chat" in the "collaborate" epic.
+4	
+5	## Context
+6	
+7	The `document-editing` research just concluded with a strong architectural direction: a self-hosted, CRDT/Yjs-based (or possibly prosemirror-collab) editing substrate over **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges), per-project app-owned RBAC, humans + agents co-editing, and a build-not-buy posture. The user now wants to research **chat** — the multi-user, Slack-style conversation layer over the workspace and the entry point for @-mentioning AI agents — specifically: **what chat options/technologies are out there that would work well with this stack direction?**
+8	
+9	## Next Step
+10	
+11	Invoke `/workflow-research-entry epic collaborate chat`
+12	
+13	Arguments: work_type = epic, work_unit = collaborate, topic = chat
+14	The skill will skip discovery and proceed directly to validation, then into the research session.
+15	
+16	The research session should explore chat solutions that fit the established stack: self-hostable / open-source chat backends and realtime infrastructure, build-vs-buy options, how chat ties to artefacts + comments + agents (the @-mention entry point), and how a chat layer composes with the existing realtime/presence layer (Yjs/Hocuspocus or equivalent), per-project RBAC, and the git-backed worktree model.
+17	
+18	## How to proceed
+19	
+20	Clear context and continue.
+21
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:23:27Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Continue Epic: Research — Versioning-And-Git
+
+Continue research for "versioning-and-git" in the "collaborate" epic.
+
+## Context
+
+The `chat` research just concluded (and was marked `handled` — fanned out to the new `conversation-intelligence` topic). Two topics now have completed research: `document-editing` and `chat`. The user selected **Start research for "versioning-and-git"** from the epic menu.
+
+`versioning-and-git` is the most pre-explored of the unstarted topics — its core machinery was worked out as a byproduct of `document-editing` and `chat`, so this pass should **harvest what's already established and resolve the open policy decisions** rather than start cold.
+
+**Already explored (carry forward, don't re-derive):**
+- The CRDT⇄git seam, both directions — debounced commit at a boundary (~60s idle, flush on disconnect, no-op suppression, server as commit point); external git changes reconciled back into the live doc via push-webhook + `node-diff3` 3-way merge with last-committed text as the merge base (working recipe from `tkjaer/graft`).
+- Unit model: `room = project/branch worktree`; server-managed worktrees; branches-never-main; idiomatic PRs/merges.
+- Host integration shape: GitHub adapter proven; host-agnostic "GitHub adapter + GitLab twin" as a thin swappable layer.
+- Serialized-clean-text-as-artefact (not opaque CRDT state) as the committed form.
+- From chat: lazy worktree creation; conversation archived at the merge boundary (optional); abandoned-session disposition (user-directed archive/discard).
+
+**Open — what this pass should own:**
+- Commit-boundary ratification (debounced vs explicit-save vs on-PR-action vs mix).
+- `node-diff3`-on-markdown adequacy in agent-heavy, no-human-present flows (manual MergeView fallback vs auto-resolution policy).
+- Multi-author commit attribution (`Co-authored-by:` trailers vs commit-per-author-flush) — co-owned with `ai-agents`.
+- Snapshot retention & GC (fine-grained live history vs git handover).
+- The GitLab adapter and the concrete host-agnostic interface.
+- Branch/PR/merge workflow UX surfaced in-product.
+- GitHub Next's "Realtime GitHub" / rtgh (lostintangent) — flagged but never investigated.
+
+## Next Step
+
+Invoke `/workflow-research-entry epic collaborate versioning-and-git`
+
+Arguments: work_type = epic, work_unit = collaborate, topic = versioning-and-git
+The skill will skip discovery and proceed directly to validation, then into the research session.
+
+## How to proceed
+
+Clear context and continue.
+
+```
+
+```text
+The file /Users/adrian/.claude/plans/shimmying-toasting-plum.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 08:23:41Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="ExitPlanMode"><details>
+<summary>Tool use: **ExitPlanMode**</summary>
+
+```text
+The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.
+```
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 08:23:41Z)**_
+
+[Request interrupted by user for tool use]
