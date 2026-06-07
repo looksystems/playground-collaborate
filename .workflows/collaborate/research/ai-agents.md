@@ -139,6 +139,43 @@ Roadmap intuition (the user's recurring "start simple, grow" posture), not a fix
 
 **Open (decides it):** does the Participant ever need to *execute* (run/build/test), or only *edit*? If edit-only, (ii)/(iii) resolve it with no merge tension; the worktree/merge question then applies only to execute-capable (builder/Mode-2) agents. — *exploring*
 
+### N6. "It depends" — temporal rollout + a participant-vs-orchestration role axis (user)
+
+**Resolves N5 temporally:** *it depends, and it's a rollout.*
+- **Initial build:** the agent just **manages documents** (edit / co-curate) → **edit-only** → mechanism (ii)/(iii), level (a), **no worktree, no merge tension to solve for v1.** The hardest seam is deferred.
+- **Later:** for **artefact building**, **dialogue mapping**, and running **user-injected, project-scoped skills**, it needs a **run loop** to do real work — not just participate/co-curate.
+
+**New distinction (user, tentative — "i guess"): participant agent vs orchestration/central agent** — a *role* axis, distinct from N3's *presence* axis (not a replacement):
+- **Presence axis (N3):** in-workspace **Participant** vs attached **Remote Instance** — how it shows up.
+- **Role axis (new):** **co-curate** (edit-only, manages documents) vs **orchestrate/execute** (run-loop; builds artefacts, runs skills, dialogue-mapping) — what it does.
+- **Relationship (tentative):** the co-curator ≈ Mode-1 edit-only Participant. The orchestrator *needs an execute environment* → routed to either a **cloud worktree (H2 runner)** or the **user's machine (Mode 2)**. So the role axis decides *whether a shell is needed*; the presence axis decides *which environment provides it*. Orthogonal but coupled.
+
+**Notable new requirements / seams:**
+- **User-injected, project-scoped skills** → the orchestrator is a **real agent runtime** (Claude Code / Agent SDK with loadable skills, MCP servers, subagents), not a thin tool-caller. Reinforces "orchestrator wants files+shell," and ties "central agent" to the SDK skill/plugin machinery.
+- **Dialogue mapping** → belongs to `conversation-intelligence` (IBIS / dialogue mapping is its defining structure). The orchestrator is a *consumer* of that topic, not this topic's to design.
+
+**Concrete near-term (tentative):** rollout = co-curating **Participant first** (edit-only, level a, no merge tension), **execute-capable orchestrator later**.
+
+**Open:** is the orchestration/central agent **one per project** (a coordinating "brain" that participants feed into — hub-and-spoke, ties to multi-agent #8 + chat's secondary-agents) or **any agent escalated to execute-mode** (a flat set, capability is per-agent)? Decides the multi-agent topology. — *exploring*
+
+### N7. Deep dive — agent↔Yjs tooling: what exists (resolves N5 mechanism feasibility / review F1/F2)
+
+Findings in `.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md`. Bottom line: mechanism **(ii) is demonstrated-but-early**, mechanism **(iii) pure CRDT-VFS is greenfield**; no drop-in library exists.
+
+**The proven shape for editing a live CRDT doc: the model NEVER emits raw CRDT ops — it emits *intent*, and a deterministic runtime translates that into Yjs ops** (optionally human-gated). Two flavours, both validating the same principle:
+- **Tool-loop (Electric SQL, experimental ~25★).** Agent is a server-side Yjs peer; tools `search_text`→relative-position handle→`insert_text`; a runtime translates tool calls into Yjs ops (model never touches CRDT). Closest to (ii); a demo not a library; on Durable Streams, **not Hocuspocus** (that integration would be ours).
+- **Full-doc→diff→accept (Liveblocks AI Copilots, Tiptap AI Toolkit — PRODUCTION).** Model outputs the full edited doc / a patch → diffed client-side into a **read-only suggestion view** → on **Accept**, applied as the user's edit through normal sync. **This *is* our R8 propose-approve.** The industry *deliberately avoids* raw model→CRDT ops ("models generate nonsense that fails to apply").
+- **EVC Team Relay MCP (shipping, MIT)** proves "MCP → Yjs-backed store" ships, but at whole-doc `upsert_file` grain, not fine-grained ops.
+
+**For the execute/orchestrator path: Moment.dev (production)** keeps the agent's native file loop (edit `.md` on disk) → **watch file → diff → ProseMirror Steps → accept/reject suggestions**; explicitly rejects CRDT-ops/`.patch`; handles concurrency via **three-way merge + rebase**; mitigates FS races by halting writes while agents run. **This *is* mechanism (i) / the worktree+(b)→(a) seam — and it ships.** Pure CRDT-VFS (iii) is greenfield (only toys: crdt-over-fs ~7★, tonsky PoC, Elmerfs-over-AntidoteDB).
+
+**Resolution for our mechanisms (resolves review F1/F2):**
+- **Participant (edit-only, v1):** *model emits intent → deterministic runtime applies as Yjs ops, human-gated* = **R8 propose-approve**, proven in production (Liveblocks/Tiptap). The "raw CRDT-op tools" feasibility worry is **moot** — nobody does raw ops; a runtime owns the mutation. This also **dissolves the H1↔N2 contradiction (F2):** the Participant doesn't contradict files+shell because the *model emits intent, not ops* — it's not a filesystem coding agent at all.
+- **Orchestrator (execute, later):** native file loop + watch→diff→suggestion (Moment.dev) = the **worktree + (b)→(a) seam**, proven — *not* the greenfield VFS.
+- **VFS (iii):** greenfield — **parked** as "elegant if someone builds it," not our v1 path.
+
+**Honest caveats:** all prior art is small-N (25★ demo, 2★ MCP); no Hocuspocus-specific agent-peer example (ours to write); the cleanest example (Electric) is on a different transport; commercial internals (Tiptap patch path, self-host-Hocuspocus support) need first-hand testing.
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):

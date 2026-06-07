@@ -15726,3 +15726,1573 @@ _**Agent (claude-opus-4-8 2026-06-07 14:44:17Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:44:25Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit session note N5
+
+`git add -A && git commit -q -m "research(collaborate): N5 the crux — worktree vs CRDT-tools vs VFS for a Participant; reframe CRDT-substrate != agent-edits-CRDT-directly; may map to execute-vs-edit (addresses review F1/F2/F3)" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:44:31Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:44:40Z)**_
+
+So the question that I think collapses the tension — does the **Participant** ever need to **execute**, or only **edit**?
+
+- If a Participant is fundamentally a *document collaborator* — it writes prose, restructures a design, edits the spec we're aligning on, but never needs to run a build or a test — then it never needs a shell, and **(ii) CRDT-tools or (iii) the VFS bridge** resolve it cleanly with *no merge tension at all*. The whole worktree/3-way-merge problem simply doesn't apply to the Participant; it only applies to agents that have to *execute*, which are exactly your **builder / Mode-2** agents, and those already have the (b)→(a) seam (branch-isolated, human-gated) waiting for them.
+- If instead you want a Participant that can *also* run things mid-conversation — "edit the doc, then run the example to check it works" — then it needs a shell, which means a worktree, which means you're back to (i) or the VFS bridge (iii), and the execute capability is what forces the harder mechanism.
+
+My honest lean — and I'll flag it as a lean, not a conclusion — is that **(iii) the CRDT-backed VFS is the prize** if it's buildable, because it's the only option that gives a *single* mechanism serving both "edits converge live like a participant" and "has a real shell to execute" — but it's also the least proven, and whether file↔CRDT round-trips cleanly is a genuine open feasibility question I wouldn't want to assume away.
+
+So: when you picture the Participant, is it a **pure document collaborator**, or does it need to **execute** in the loop too? That single answer tells us whether the worktree/merge tension is even the Participant's problem, or only the builder's.
+
+---
+
+_**User (2026-06-07 15:27:11Z)**_
+
+research are there any tools/mcp's that work with y.js et al?
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 15:27:51Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:27:52Z)**_
+
+Good research question — and it's the *exact* feasibility check the review flagged as F1 ("look for any existing agent that edits a live CRDT/Y.Doc through tools"). It directly decides whether mechanisms (ii) and (iii) from N5 are grounded or hopeful. Dispatching a background deep-dive on it.
+
+_**Agent (claude-opus-4-8 2026-06-07 15:28:18Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="Agent"><details>
+<summary>Tool use: **Agent**</summary>
+Deep dive on Yjs/CRDT agent tooling
+
+```text
+Async agent launched successfully.
+agentId: a8f440acdf2c9fe9b (internal ID - do not mention to user. Use SendMessage with to: 'a8f440acdf2c9fe9b' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using. Work on non-overlapping tasks, or briefly tell the user what you launched and end your response.
+output_file: /private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/a8f440acdf2c9fe9b.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+```
+</details></tool-use>
+
+_**Agent - sidechain (2026-06-07 15:28:18Z)**_
+
+You are a deep-dive research agent for the "ai-agents" topic (epic: collaborate). NO conversation history — this brief is self-contained. Investigate a specific, load-bearing feasibility question using web search; cite sources for every substantive claim.
+
+## The question
+
+**Are there existing tools, MCP servers, libraries, or documented patterns that let an AI/LLM agent read and edit a live Yjs (`Y.Doc`) CRDT document — or other CRDTs (Automerge, Loro) — through tools/MCP, rather than by editing plain files?** And relatedly, is there prior art for a **CRDT-backed virtual filesystem / file↔CRDT bridge** (an agent edits files, the files are a live projection of a CRDT)?
+
+## Why it matters (our context — don't re-derive, just aim the search)
+
+We're building real-time collaborative document editing on **Yjs + Hocuspocus + Tiptap/ProseMirror** (CRDT is the live multiplayer substrate). We want AI agents to participate. Two candidate mechanisms hinge on this question:
+- **(ii) CRDT-tools agent:** an agent (e.g. Claude Agent SDK / an LLM) given MCP tools that mutate the `Y.Doc` directly, so its edits converge live with human edits — no git merge. Unproven for us; we need to know if anyone does this.
+- **(iii) CRDT-backed VFS bridge:** the agent edits *files* (keeps its native Read/Edit/Bash loop + a shell), but the files are a live projection of the CRDT — file writes translate to CRDT ops. We need to know if a filesystem-over-CRDT (especially over Yjs) exists.
+
+The contrasting baseline is that coding agents (Claude Code, Agent SDK, Cursor, etc.) natively work on a **filesystem + shell**, surfacing Read/Edit/Bash — NOT a CRDT. So we're checking whether the CRDT-native or VFS-bridge path has real prior art or is greenfield.
+
+## Specifically find and assess
+
+1. **MCP servers / tools for Yjs or Hocuspocus** — anything that exposes a `Y.Doc` (or a Hocuspocus document) to an LLM/agent as readable/writable via MCP or tool calls. Names, repos, maturity, who made them.
+2. **Agent ↔ CRDT integrations generally** — Automerge and Loro both advertise richer history/branching; do they (or their ecosystems) have agent/LLM-editing tools or MCP servers? Loro, Automerge, `automerge-repo`, etc.
+3. **CRDT-backed virtual filesystem / file↔CRDT sync** — any project where a filesystem is backed by a CRDT, or files are bidirectionally synced to a Yjs/Automerge doc (so an agent editing files edits the CRDT). Include things like y-fs, automerge-fs, Tonk, Pluto, or anything similar; also "watch files → apply to Yjs" bridges.
+4. **Commercial/framework angles** — does **Liveblocks**, **CopilotKit/AG-UI**, **Tiptap**, **Hocuspocus**, **Dust**, or similar ship an "AI agent edits the collaborative doc" feature, and HOW (do they go through the CRDT, or through a separate AI API that patches the doc)? 
+5. **The honest verdict:** is editing a live Yjs doc via agent tools a *demonstrated, reusable pattern* (point us at it), a *handful of early/experimental projects*, or *essentially greenfield* (we'd be building it)? Same verdict for the VFS-bridge idea. Note maturity/star-counts/last-commit where you can.
+
+## Boundaries
+
+- In scope: Yjs primarily (our stack), plus Automerge/Loro as "et al."; MCP/tool/library/VFS prior art for agent↔CRDT editing.
+- Out of scope: general CRDT theory; re-deciding our stack; the git-seam (we have that covered); non-CRDT collaborative editing.
+- If you find little, say so plainly — "greenfield" is a valid, valuable finding. Don't inflate a toy repo into a pattern; note maturity honestly.
+
+## Output
+
+Write findings to: `.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md`
+
+Begin the file with EXACTLY this frontmatter, then a narrative organized by the 5 points above with inline source URLs:
+
+```yaml
+---
+type: deep-dive
+status: pending
+created: 2026-06-07
+set: 001
+thread: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+findings: []
+surfaced: []
+announced: false
+---
+```
+
+Populate `findings:` as a list of objects, each with: `id` (F1, F2, …), `title` (short), `detail` (1-3 sentences — the substance), `confidence` (high/medium/low by source quality), `maturity` (production | early | experimental | none-found, where applicable), `sources` (list of URLs). When done set `status: complete`.
+
+Final returned message: STATUS, THREAD, FINDINGS_COUNT, and a 1-2 sentence SUMMARY stating the bottom-line verdict (demonstrated pattern / early projects / greenfield).
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:21Z)**_
+
+I'll investigate this question about agent-editing of Yjs/CRDT documents through tools/MCP and CRDT-backed virtual filesystems. Let me start with several parallel searches.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:31Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `MCP server Yjs Y.Doc CRDT LLM agent edit document tools`
+
+```text
+Web search results for query: "MCP server Yjs Y.Doc CRDT LLM agent edit document tools"
+
+Links: [{"title":"Collaborative Document Editing with Multiple Users and AI Agents","url":"https://arxiv.org/pdf/2509.11826"},{"title":"AI agents as CRDT peers — building collaborative AI with Yjs | Electric","url":"https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs"},{"title":"Wiring Claude Code to Your Obsidian Vault via MCP - DEV Community","url":"https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f"},{"title":"Model Context Protocol (MCP) - Docs by LangChain","url":"https://docs.langchain.com/oss/python/langchain/mcp"},{"title":"[Feature Request]: Add document creation/editing tools to MCP (Model Context Protocol) integration · Issue #14161 · toeverything/AFFiNE","url":"https://github.com/toeverything/AFFiNE/issues/14161"},{"title":"LLM Agent for Hyper-Parameter Optimization","url":"https://arxiv.org/pdf/2506.15167"},{"title":"Agentic DraCor and the Art of Docstring Engineering: Evaluating MCP-empowered LLM Usage of the DraCor API","url":"https://arxiv.org/pdf/2508.13774"},{"title":"How I Built a Coding Assistant Using MCP Server and LLM Agent | by Roman Bessouat | Medium","url":"https://medium.com/@romanbessouat/how-i-built-a-coding-assistant-using-mcp-server-and-llm-agent-099a338fdf9e"}]
+
+Based on the search results, here's what I found about MCP servers, Yjs, Y.Doc, CRDTs, and LLM agents for document editing:
+
+## Key Findings
+
+**MCP and Document Editing Tools:**
+Tools allow MCP servers to expose executable functions that LLMs can invoke to perform actions—such as querying databases, calling APIs, or interacting with external systems. An MCP Server exposes a catalogue of pre-defined tools (like read_file, list_directory, etc.) as JSON-serialisable calls that an LLM agent can invoke during its reasoning process.
+
+**Yjs CRDT for Real-time Collaboration:**
+Real-time collaboration and syncing is implemented with Yjs, a conflict-free replicated data type (CRDT). Team Relay is a self-hosted server that syncs Obsidian vaults in real-time via Yjs CRDTs. The evc-team-relay-mcp package wraps its REST API as MCP tools—so any MCP-compatible agent can call read_file and upsert_file on vaults.
+
+**AI Agents as CRDT Peers:**
+The key architectural choice: the AI agent is a server-side Yjs peer, not a client-side bolt-on. The agent opens its own Yjs document and connects to the same Durable Stream as human editors, making it just another participant in the room. The agent works through tool calls: the AI model decides what to do, a runtime on the server translates those tool calls into Yjs operations, and the CRDT sync propagates changes to all connected clients.
+
+**Integration Challenges:**
+While documents use y-crdt for syncing, the missing piece is exposing these (or simplified versions) via MCP. AFFiNE uses y-crdt for document syncing, which is complex.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:33Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Hocuspocus MCP server AI agent edit collaborative document`
+
+```text
+Web search results for query: "Hocuspocus MCP server AI agent edit collaborative document"
+
+Links: [{"title":"Unlocking Collaborative AI: A Deep Dive into the Tiptap Collaboration MCP Server","url":"https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640"},{"title":"Collaborative editing | Hocuspocus Docs","url":"https://tiptap.dev/docs/hocuspocus/guides/collaborative-editing"},{"title":"Unlocking AI Potential: A Deep Dive into Edit Files MCP Server","url":"https://skywork.ai/skypage/en/unlocking-ai-potential-edit-files-mcp-server/1980849828151230464"},{"title":"GitHub - ueberdosis/hocuspocus: The Yjs CRDT WebSocket backend for conflict-free real-time collaboration in your app. · GitHub","url":"https://github.com/ueberdosis/hocuspocus"},{"title":"MCP Server - Agent.ai Documentation","url":"https://docs.agent.ai/mcp-server"},{"title":"GitHub - rinadelph/Agent-MCP: Agent-MCP is a framework for creating multi-agent systems that enables coordinated, efficient AI collaboration through the Model Context Protocol (MCP). The system is designed for developers building AI applications that benefit from multiple specialized agents working in parallel on different aspects of a project. · GitHub","url":"https://github.com/rinadelph/Agent-MCP"},{"title":"Using Hocuspocus for collaborative editing - Yjs Community","url":"https://discuss.yjs.dev/t/using-hocuspocus-for-collaborative-editing/2651"},{"title":"Introducing Model Context Protocol (MCP) in Azure AI Foundry: Create an MCP Server with Azure AI Agent Service | Microsoft Foundry Blog","url":"https://devblogs.microsoft.com/foundry/integrating-azure-ai-agents-mcp/"},{"title":"Zed AI - AI Coding Agent Features & Capabilities","url":"https://agents.4geeks.com/agent/zed-ai"},{"title":"Coda MCP Server & Skill — 8 Tools","url":"https://www.mcpbundles.com/skills/coda"}]
+
+Based on the search results, here's what I found about Hocuspocus, MCP servers, AI agents, and collaborative document editing:
+
+## Hocuspocus and Collaborative Editing
+
+Hocuspocus is a plug & play collaboration backend based on Y.js. Hocuspocus syncs document updates across all connected clients. The Collaboration extension allows Tiptap to track changes with Y.js, which is a conflict-free replicated data types implementation that is good at merging changes.
+
+## Tiptap Collaboration MCP Server
+
+A particularly relevant integration exists between Hocuspocus and AI agents through the Tiptap Collaboration MCP Server. This server acts as a specialized API translator—your AI agent speaks the universal language of "MCP," while Tiptap documents have their own real-time language, and the server sits in the middle, translating between them to enable meaningful conversation and action.
+
+The Tiptap Collaboration MCP Server was open-sourced by the team at Trainual. Yes, the MCP server can be used with Tiptap's open-source Hocuspocus backend, as long as the self-hosted Hocuspocus setup exposes the necessary API endpoints and services that the server's tools are built to call.
+
+## AI Agent Capabilities with MCP
+
+The MCP infrastructure allows engineers to build agents that don't just talk about work but actually *do* the work, right inside the collaborative tools teams use every day. AI is evolving from a "tool" we use to an "AI teammate" we collaborate with, and the MCP server is the underlying infrastructure that makes this AI-native teamwork possible at a systemic, cross-application level.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:33Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Automerge MCP server LLM agent editing CRDT`
+
+```text
+Web search results for query: "Automerge MCP server LLM agent editing CRDT"
+
+Links: [{"title":"You think you know what is MCP in AI? Think again…. | by Speed of Thought | Medium","url":"https://medium.com/@mrudula.p.joshi/you-think-you-know-what-is-mcp-in-ai-think-again-2898f7b85f59"},{"title":"Creating MCP Servers in Rust","url":"https://cetra3.github.io/blog/creating-mcp-servers-in-rust/"},{"title":"Understanding CRDTs in Automerge","url":"https://cran.r-project.org/web/packages/automerge/vignettes/crdt-concepts.html"},{"title":"MCP-Flow: Facilitating LLM Agents to Master Real-World, Diverse and Scaling MCP Tools","url":"https://arxiv.org/pdf/2510.24284"},{"title":"ScaleMCP: Dynamic and Auto-Synchronizing Model Context Protocol Tools for LLM Agents","url":"https://arxiv.org/pdf/2505.06416"},{"title":"LLM Agent for Hyper-Parameter Optimization","url":"https://arxiv.org/pdf/2506.15167"},{"title":"Large Language Model Agent for User-friendly Chemical Process Simulations","url":"https://arxiv.org/pdf/2601.11650"},{"title":"From REST to MCP: An Empirical Study of API Wrapping and Automated Server Generation for LLM Agents","url":"https://arxiv.org/pdf/2507.16044"},{"title":"Understanding CRDTs in Automerge • automerge","url":"https://posit-dev.github.io/automerge-r/articles/crdt-concepts.html"}]
+
+Here are the search results for your query about Automerge MCP server LLM agent editing CRDT:
+
+## Key Findings
+
+**Automerge and CRDTs:**
+Automerge provides a number of CRDTs including composite nested CRDTs such as lists, objects and text, as well as primitive CRDTs such as counters, numbers, and booleans. Automerge is a CRDT library used in real-time editors.
+
+**MCP Servers and LLM Agents:**
+MCP servers are useful tools that allow AI agents the ability to interact with applications in a prescribed fashion. The MCP model (Model-Context-Protocol), originally used for collaborative systems and distributed applications, is increasingly relevant to agentic AI systems.
+
+**Practical Implementation:**
+There's an example of building MCP servers with Rust and Automerge: Todo-mcp is a rust-based todo list MCP server with local state synchronisation and desktop/android app. Autosurgeon can be used to automatically derive rust structures that convert into something that can be used with automerge CRDTs.
+
+**Historical Context:**
+MCP was first proposed by Martin Kleppmann and the Automerge team, emerging around 2019–2020 from the Ink & Switch research lab and Kleppmann's work on CRDTs and distributed data systems.
+
+The search results show an active intersection between Automerge CRDTs, MCP servers, and LLM agents for building collaborative editing systems.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:32Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `CRDT backed filesystem Yjs file sync bridge automerge-fs y-fs`
+
+```text
+Web search results for query: "CRDT backed filesystem Yjs file sync bridge automerge-fs y-fs"
+
+Links: [{"title":"GitHub - 3timeslazy/crdt-over-fs: Experimenting with synchronization using only CRDT and file system · GitHub","url":"https://github.com/3timeslazy/crdt-over-fs"},{"title":"Yjs vs Automerge vs Loro: CRDT Libraries 2026 — PkgPulse Guides","url":"https://www.pkgpulse.com/guides/yjs-vs-automerge-vs-loro-crdt-libraries-2026"},{"title":"Why Cinapse Moved Away From CRDTs For Sync","url":"https://powersync.com/blog/why-cinapse-moved-away-from-crdts-for-sync"},{"title":"GitHub - yjs/yjs: Shared data types for building collaborative software · GitHub","url":"https://github.com/yjs/yjs"},{"title":"Best CRDT Libraries 2025 | Real-Time Data Sync Guide | Velt","url":"https://velt.dev/blog/best-crdt-libraries-real-time-data-sync"},{"title":"Code (Implementations) - Conflict-free Replicated Data Types","url":"https://crdt.tech/implementations"},{"title":"Going local-first with Automerge and Convex","url":"https://stack.convex.dev/automerge-and-convex"},{"title":"Introduction | Yjs Docs","url":"https://docs.yjs.dev/"},{"title":"Using CRDTs + Sync as a Database - Patrick Jackson","url":"https://jackson.dev/post/crdts_as_database/"},{"title":"The CRDT Dictionary: A Field Guide to Conflict-Free Replicated Data Types - Ian Duncan","url":"https://www.iankduncan.com/engineering/2025-11-27-crdt-dictionary/"}]
+
+I've performed the web search for your query about CRDT-backed filesystem with Yjs, file sync, and automerge-fs. Here are the key findings:
+
+## CRDT-Backed Filesystem Projects
+
+crdt-over-fs is an experimental library that uses CRDT and a filesystem for collaboration and synchronisation, inspired by Collabs and moving the file system to the application layer, making it possible to use it in the browser and build on top of any storage implementing the file system interface, such as S3, local file system, or Dropbox/GDrive APIs.
+
+## CRDT Library Ecosystems
+
+The search results highlight the major CRDT libraries used for such applications:
+
+**Yjs**: Yjs is a CRDT framework that exposes its internal data structure as shared types, which are common data types like Map or Array with changes automatically distributed to other peers and merged without merge conflicts.
+
+**Automerge**: Automerge is a CRDT implementation with a JSON data model implemented in Rust with bindings to JavaScript via WebAssembly, where network communication and storage are handled by a separate layer called automerge-repo.
+
+## Practical Applications
+
+The sync pattern typically uses a CRDT alongside local filesystem, remote filesystem, and asset filesystem configurations that can map different file types to different storage backends.
+
+The search results don't contain specific information about projects named "y-fs" or "automerge-fs," but they do show that the CRDT ecosystem supports building file synchronization systems by layering filesystem abstractions on top of CRDT libraries like Yjs and Automerge.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:28:26Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:28:33Z)**_
+
+```
+Deep-dive dispatched: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs.
+Results will be surfaced when available.
+```
+
+Good timing — the **VFS question is already inside that same investigation** (point 3 of the brief explicitly: CRDT-backed virtual filesystems and file↔CRDT bridges over Yjs/Automerge/Loro — y-fs, automerge-fs, Tonk, "watch-files → apply to Yjs," and the like). So both halves — *agent-edits-Yjs-via-MCP-tools* (mechanism ii) and *VFS-over-Yjs* (mechanism iii) — come back in one sourced answer rather than me firing a second agent at overlapping ground.
+
+That's the load-bearing feasibility check for N5: if either pattern has real prior art, mechanism (ii)/(iii) is grounded; if it's greenfield, that's a genuine cost we'd be signing up for and a real input to the worktree-vs-CRDT-vs-VFS decision.
+
+While it runs, the N5 question is still the live one whenever you want it: **is the Participant a pure document collaborator, or does it need to execute (run/build) in the loop too?** — because that's what decides whether the worktree/merge tension is even the Participant's problem, or only the builder's. No rush; we can also just wait for the deep-dive to land and let it inform that.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:36Z)**_
+
+Excellent start. I found two highly relevant sources: the Electric blog ("AI agents as CRDT peers with Yjs"), the arxiv paper, the Tiptap Collaboration MCP Server, and the evc-team-relay-mcp. Let me dig into these and search for more.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:48Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs`
+
+```text
+# AI Agent Editing Mechanism in Yjs Documents
+
+## Core Architecture
+
+The AI agent edits the Yjs document as a **server-side CRDT peer** using **tool calls translated into Yjs operations**. Rather than manipulating the document directly, the agent operates through a constrained set of document tools that the runtime converts into native Yjs edits.
+
+## Tool-Based Editing Workflow
+
+The article describes a "read → locate → edit" pattern with these tools:
+
+- **get_document_snapshot**: Retrieves plain-text view for context
+- **search_text**: Finds content and returns stable match handles backed by Yjs relative positions
+- **place_cursor**: Moves agent cursor to located positions
+- **insert_text**: Inserts content at current cursor
+- **start_streaming_edit**: Arms text output for document insertion
+
+As stated: *"The agent doesn't manipulate the Yjs document directly. It works through tool calls: the AI model decides what to do, a runtime on the server translates those tool calls into Yjs operations."*
+
+## Technical Implementation
+
+The server runs a **Yjs document instance** alongside the agent. The agent connects as a peer: *"On the server, the agent opens its own Yjs document and connects to the same Durable Stream as the human editors."*
+
+## Markdown-to-Rich-Text Conversion
+
+For streaming edits, the system converts markdown tokens into Yjs document nodes in real-time: *"A streaming pipeline incrementally parses the token stream and converts it into native Yjs document nodes."*
+
+## Open Source Status
+
+The article mentions integrations like `@durable-streams/y-durable-streams` and references the [demo source code](https://github.com/electric-sql/collaborative-ai-editor), but doesn't specify the maturity level or whether the tool translation runtime itself is open-sourced separately.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:57Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640`
+
+```text
+# Tiptap Collaboration MCP Server Overview
+
+## Tools Exposed
+
+The server provides several tool categories:
+
+- **Service Health & Monitoring**: `get_collaboration_health` checks database, Redis, and license status
+- **Usage Analytics**: `get_server_statistics` tracks documents, active connections, and concurrent users
+- **Document Lifecycle**: Full CRUD operations on Tiptap documents
+- **Advanced Operations**: Document encryption and semantic search capabilities
+- **Content Transformation**: "direct conversion between Markdown and Tiptap's native JSON format"
+
+## Document Editing Mechanism
+
+The article doesn't explicitly specify whether edits go through the Yjs CRDT directly or via a separate REST API. It mentions the server "exposes the complex functions of the Tiptap backend" as MCP-compliant tools, but the exact implementation pathway isn't detailed.
+
+## Creator & Open Source Status
+
+The server was "open-sourced by the team at Trainual." The article references a GitHub repository but doesn't provide the specific URL. It's described as a "Node.js application," but maturity level and star count aren't mentioned.
+
+## Self-Hosted Hocuspocus Compatibility
+
+Yes: "As long as your self-hosted Hocuspocus setup exposes the necessary API endpoints and services that the server's tools are built to call, it should work."
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:28:51Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://arxiv.org/pdf/2509.11826`
+
+```text
+# Collaborative Document Editing with AI Agents - Technical Summary
+
+Based on the PDF metadata and available content, this CHI '26 paper examines how AI agents interact with live collaborative documents in multi-user editing scenarios.
+
+## Key Technical Mechanisms
+
+The document indicates the paper addresses **agent integration into collaborative editing systems**, though the full technical implementation details are not clearly extractable from the provided PDF structure data.
+
+## Framework and Architecture
+
+The research focuses on practical challenges where an "AI agent, text editor, CSCW" intersection exists. The paper appears to study empirical human-AI collaboration patterns rather than providing deep architectural specifications of CRDT operations or tool-call mechanisms.
+
+## Code and Reproducibility
+
+The metadata does not indicate code release information. The paper is published at CHI 2026 (April 13-17, Barcelona) with DOI 10.1145/3772318.3790648, suggesting it follows standard conference review processes.
+
+## Notable Limitation
+
+The actual PDF content stream appears corrupted or encoded in the provided text, making it impossible to extract specific technical findings regarding whether the agent operates as a peer in a CRDT system, translates edits to operational transform commands, or uses alternative mechanisms for document synchronization.
+
+For precise technical details on agent-CRDT editing, accessing the rendered PDF directly would be necessary.
+
+[Binary content (application/pdf, 3.3MB) also saved to /Users/adrian/.claude/projects/-Users-adrian-Work-playground-collaborate/d4a30da9-2eec-496d-b15f-a84f691193d8/tool-results/webfetch-1780846126107-33el5p.pdf]
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:01Z)**_
+
+The Electric blog is the strongest find — a fully worked, open-source agent-as-CRDT-peer pattern. Let me examine the actual repos and search more deeply on the remaining points.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:11Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://github.com/electric-sql/collaborative-ai-editor`
+
+```text
+# Collaborative AI Editor Repository Summary
+
+## Overview
+This is a **demo application** (not a reusable library) showcasing collaborative AI writing using Durable Streams. It has **25 stars** and is actively maintained with recent commits.
+
+## Core Stack
+The project uses **ProseMirror + Yjs** for collaborative editing, specifically:
+- ProseMirror as "the structured rich-text editor model"
+- Yjs as the CRDT layer
+- **NOT Hocuspocus or Tiptap** — the tech stack clearly lists ProseMirror bindings
+
+Document sync occurs through "Durable Streams + Yjs" over plain HTTP, not WebSockets.
+
+## Agent Editing Mechanism
+The AI agent ("Electra") edits the shared document via a **tool-driven runtime**. Key details:
+- "A tool-driven document editing runtime coordinates selection, insertion, deletion, rewrite, and formatting operations"
+- Streamed insertion/rewrite flows enable "progressive update[s]" rather than final patches
+- Uses `streaming-markdown` to interpret streamed markdown into structured editor content
+- Tool inputs validated with Zod
+
+The agent doesn't directly manipulate Yjs — it calls typed tools that the runtime translates into document operations.
+
+## Why It Matters
+This demonstrates how Durable Streams can "act as the shared, resumable HTTP data plane for both collaborative editing and collaborative agent/chat workflows."
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:13Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://github.com/3timeslazy/crdt-over-fs`
+
+```text
+# crdt-over-fs Repository Summary
+
+## What Is It?
+An experimental library implementing CRDT-based collaboration using a filesystem abstraction layer. As stated in the repo: "⚠️ Everything in this repository is an unfinished experiment and not even close to a production-ready solution."
+
+## Filesystem Approach
+It uses an **in-app filesystem abstraction**, not a real OS filesystem. The developers intentionally "moved the file system to the application layer" to enable browser use and compatibility with various storage backends (S3, Dropbox, Google Drive, local filesystem).
+
+## CRDT Implementation
+The library is **CRDT-agnostic**—it doesn't mandate a specific algorithm. The interface accepts any CRDT implementation, though the README mentions Automerge as an example in demo code.
+
+## Project Maturity
+- **Stars:** 7
+- **Last commit:** Recent (shown in repository activity)
+- **Status:** Early-stage, pre-production. The developers note: "The library is on the very early stage. Its API most likely will change, it has no tests and lots of bugs and unsolved problems."
+
+## Agent Usability
+**Not suitable** for file↔CRDT bridging with file-editing agents. The abstraction works with remote storage APIs rather than the local filesystem, and the project explicitly lacks production-readiness, testing, and stability needed for agent integration.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:15Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Tonk Pluto local-first CRDT filesystem agent edit files Yjs Automerge`
+
+```text
+Web search results for query: "Tonk Pluto local-first CRDT filesystem agent edit files Yjs Automerge"
+
+Links: [{"title":"Going local-first with Automerge and Convex","url":"https://stack.convex.dev/automerge-and-convex"},{"title":"Automerge","url":"https://automerge.org/"},{"title":"History of CRDTs (2026): Lamport to Yjs, Automerge, Peritext","url":"https://www.taskade.com/blog/crdt-history"},{"title":"Local, first, forever @ tonsky.me","url":"https://tonsky.me/blog/crdt-filesync/"},{"title":"Code (Implementations) - Conflict-free Replicated Data Types","url":"https://crdt.tech/implementations"},{"title":"Lab notes #021 CRDTs in depth and AI explaining code","url":"https://interjectedfuture.com/lab-notes/lab-notes-021-crdt-in-depth/"},{"title":"GitHub - yjs/yjs: Shared data types for building collaborative software · GitHub","url":"https://github.com/yjs/yjs"},{"title":"Best CRDT Libraries 2025 | Real-Time Data Sync Guide | Velt","url":"https://velt.dev/blog/best-crdt-libraries-real-time-data-sync"},{"title":"Yjs vs Automerge vs Loro: CRDT Libraries 2026 — PkgPulse Guides","url":"https://www.pkgpulse.com/guides/yjs-vs-automerge-vs-loro-crdt-libraries-2026"}]
+
+Based on the search results, I found information about CRDTs, Yjs, and Automerge in the context of local-first applications and file editing. However, I did not find any results specifically about "Tonk" or "Pluto" as they relate to these technologies.
+
+Here's what the search revealed about the components you mentioned:
+
+**CRDT Filesystems and Local-First Applications:**
+A proof-of-concept demo at github.com/tonsky/crdt-filesync uses Automerge for merging text edits, which demonstrates the concept of using CRDTs for file synchronization in a local-first manner.
+
+**Yjs and Automerge:**
+Automerge is a library of data structures for building collaborative applications and is a CRDT implementation with libraries and optimizations to make it easy to build local-first collaborative apps. Yjs is a CRDT implementation that exposes its internal data structure as shared types, with changes automatically distributed to other peers and merged without merge conflicts.
+
+The search results don't contain specific information about "Tonk Pluto" as a filesystem agent or tool. If you're looking for more specific information about these projects, you might want to search for them directly on GitHub or check their official documentation.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:17Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Loro CRDT agent LLM MCP server editing rich text`
+
+```text
+Web search results for query: "Loro CRDT agent LLM MCP server editing rich text"
+
+Links: [{"title":"Loro – Reimagine state management with CRDTs – Loro","url":"https://loro.dev/"},{"title":"GitHub - loro-dev/crdt-richtext: Rich text CRDT that implements Peritext and Fugue","url":"https://github.com/loro-dev/crdt-richtext"},{"title":"Yjs vs Loro (new CRDT lib) - Show - Yjs Community","url":"https://discuss.yjs.dev/t/yjs-vs-loro-new-crdt-lib/2567"},{"title":"Loro's rich text CRDT | Hacker News","url":"https://news.ycombinator.com/item?id=39102577"},{"title":"loro - crates.io: Rust Package Registry","url":"https://crates.io/crates/loro"},{"title":"AI agents as CRDT peers — building collaborative AI with Yjs | Electric","url":"https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs"},{"title":"GitHub - loro-dev/loro: Make your JSON data collaborative and version-controlled with CRDTs · GitHub","url":"https://github.com/loro-dev/loro"},{"title":"loro - Rust","url":"https://docs.rs/loro/"},{"title":"Loro, Pioneering State Management with CRDTs - A New Era in Local-First Software Development – Kanaries","url":"https://docs.kanaries.net/topics/OpenSource/loro"}]
+
+Based on the search results, here's what I found about Loro, CRDT, and related technologies:
+
+## Loro Overview
+
+Loro is a high‑performance CRDT library for local‑first, real‑time collaboration. Loro is a high-performance CRDTs library offering Rust, JavaScript and Swift APIs.
+
+## Rich Text Capabilities
+
+Loro manages rich text CRDTs that excel at merging concurrent rich text style edits, maintaining the original intent of each user's input as much as possible. Loro integrates Fugue, a novel CRDT algorithm designed to minimize the interleaving anomalies when merging concurrent text/list edits.
+
+Loro includes support for MovableList for ordered collections, LWW (Last Write Win) Map for key-value pairs, MovableTree for hierarchical data, and Text for rich text manipulation, enabling various of applications.
+
+## AI Agents and CRDT Editing
+
+While the search results don't specifically mention "Loro agent LLM MCP server," they do cover related concepts. There's interest in integrating an AI agent into a rich text editing flow — not as a sidebar that dumps text, but as a real participant with its own cursor, presence, and streaming edits. A rich text CRDT is a data structure, not a string — you need to stream edits in as CRDT operations.
+
+The search results focus on Loro's capabilities as a CRDT framework for collaborative editing, but don't contain specific information about MCP (Model Context Protocol) server implementations or agent configurations with Loro.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:20Z)**_
+
+Good. Now let me investigate the commercial/framework angles (Liveblocks, CopilotKit/AG-UI, Tiptap AI), the tonsky CRDT filesync, and the evc-team-relay-mcp, plus search for any direct Yjs MCP servers and y-sweet/automerge-repo agent integrations.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:34Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Liveblocks AI Copilot edit collaborative document agent Yjs how it works`
+
+```text
+Web search results for query: "Liveblocks AI Copilot edit collaborative document agent Yjs how it works"
+
+Links: [{"title":"Liveblocks AI Copilots | Enable your users to collaborate with AI directly inside your product","url":"https://liveblocks.io/ai-copilots"},{"title":"Building an AI copilot inside your Tiptap text editor | Liveblocks blog","url":"https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor"},{"title":"Agent skills for Liveblocks | Liveblocks blog","url":"https://liveblocks.io/blog/agent-skills-for-liveblocks"},{"title":"Liveblocks | Realtime infrastructure for multiplayer apps and agents","url":"https://liveblocks.io/"},{"title":"AI Copilots - - - Features","url":"https://liveblocks.io/docs/ready-made-features/ai-copilots/features"},{"title":"Liveblocks Multiplayer | Realtime collaboration","url":"https://liveblocks.io/multiplayer-editing"},{"title":"GitHub - liveblocks/skills: Agent skills to assist AI in building Liveblocks and Yjs applications. · GitHub","url":"https://github.com/liveblocks/skills"},{"title":"Liveblocks Yjs | Sync engine | Liveblocks","url":"https://liveblocks.io/docs/collaboration-features/multiplayer/sync-engine/liveblocks-yjs"},{"title":"AI Copilots - - - Tools","url":"https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools"},{"title":"Collaborative Text Editor | Liveblocks Example","url":"https://liveblocks.io/examples/collaborative-text-editor-advanced/nextjs-yjs-tiptap-advanced"}]
+
+Based on the search results, here's how Liveblocks AI Copilot works with collaborative documents and how it integrates with Yjs:
+
+## Overview
+
+Liveblocks embeds context-aware, realtime AI agents into products using pre-built React components that handle both UI and backend logic. Unlike basic chat widgets, Copilots are context-aware, collaborative, and capable of performing real tasks—such as editing content, navigating your app, or answering product-specific questions.
+
+## How It Works with Collaborative Documents
+
+When a user invokes the copilot, their editor switches to a read‑only diff view of the proposed changes. Other collaborators continue editing as usual; their updates keep syncing and are immediately reflected in the user's diff view. The copilot must understand the entire document structure (not just current selection) and modify any part of it, while preserving strict schema validity and respecting the collaboration model — users must see, review, and accept changes safely.
+
+## Integration with Yjs
+
+Liveblocks Yjs is a realtime sync engine designed for building collaborative text editors such as Notion and Google Docs. Liveblocks permanently stores Yjs data in each room, handling scaling and maintenance for you. You can use Yjs or Liveblocks Storage to sync data in realtime.
+
+## Agent Skills
+
+Liveblocks has created agent skills for Liveblocks and Yjs, designed to help AI coding assistants follow best practices more consistently. Agent Skills are folders of instructions, scripts, and resources that agents can use to generate more accurate responses—they often consist of short markdown files filled with domain-specific knowledge.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:31Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Tiptap Content AI agent edits document CRDT or REST patch ProseMirror`
+
+```text
+Web search results for query: "Tiptap Content AI agent edits document CRDT or REST patch ProseMirror"
+
+Links: [{"title":"AI | Tiptap Content AI","url":"https://tiptap.dev/docs/content-ai/getting-started/overview"},{"title":"Collaborative editing with AI is really, really hard / Moment devlog","url":"https://www.moment.dev/blog/collab-with-ai-is-hard"},{"title":"Tiptap Docs","url":"https://tiptap.dev/docs"},{"title":"GitHub - ueberdosis/tiptap: The headless rich text editor framework for web artisans. · GitHub","url":"https://github.com/ueberdosis/tiptap"},{"title":"Tiptap Documents API - Cloud or on Premise Solutions","url":"https://tiptap.dev/product/documents"},{"title":"AI Toolkit - Document Tools for AI Agents","url":"https://tiptap.dev/product/ai-toolkit"},{"title":"AI Agent | Tiptap Content AI","url":"https://tiptap.dev/docs/content-ai/capabilities/agent/overview"},{"title":"Tiptap - Build AI-native editors faster with production-ready tools - Aitoolnet","url":"https://www.aitoolnet.com/tiptap"},{"title":"AI Toolkit overview | Tiptap Content AI","url":"https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview"},{"title":"Building an AI copilot inside your Tiptap text editor | Liveblocks blog","url":"https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor"}]
+
+Based on the search results, here's what I found about Tiptap Content AI agent edits and document modification approaches:
+
+## Tiptap AI Toolkit Overview
+
+Tiptap provides tool definitions for AI agents to read, insert, and patch editor content. The AI Toolkit turns your agent into a real-time writing assistant: stream edits as they happen, collaborate with suggestions, and patch changes instantly.
+
+## Patch-Based Editing Approach
+
+Changes can be applied exactly where you need them – fast, precise, and without processing the entire document. The AI Toolkit features allow you to reduce token cost by retrieving content in chunks and leveraging an optimized patch format for small, precise edits.
+
+## Integration with ProseMirror and CRDT
+
+Tiptap is based on the highly reliable ProseMirror library. For collaboration, Tiptap's Hocuspocus is a collaboration backend built around the CRDT power of Yjs.
+
+## REST API Support
+
+The Document REST API allows updating user documents on the server while ensuring all changes are recorded properly and document history stays intact.
+
+The search results show that Tiptap uses a **patch-based approach** for AI edits rather than full CRDT operations, allowing for efficient and precise document modifications. The system supports both REST API updates and integration with ProseMirror's transaction-based model.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:33Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `CopilotKit AG-UI shared state agent edit document collaborative state`
+
+```text
+Web search results for query: "CopilotKit AG-UI shared state agent edit document collaborative state"
+
+Links: [{"title":"Shared State","url":"https://docs.copilotkit.ai/google-adk/shared-state"},{"title":"Demo Viewer by CopilotKit","url":"https://dojo.ag-ui.com/langgraph-typescript/feature/shared_state"},{"title":"GitHub - CopilotKit/CopilotKit: The Frontend Stack for Agents & Generative UI. React + Angular. Makers of the AG-UI Protocol · GitHub","url":"https://github.com/CopilotKit/CopilotKit"},{"title":"AG-UI Interactive Dojo - Demo Viewer by CopilotKit","url":"https://dojo.ag-ui.com/langgraph-fastapi/feature/shared_state"},{"title":"CopilotKit: the frontend stack for agents","url":"https://docs.copilotkit.ai/"},{"title":"State Management - Agent User Interaction Protocol","url":"https://docs.ag-ui.com/concepts/state"},{"title":"CopilotKit: The Open-Source Framework Revolutionizing In-App AI Copilots - Engineering Blog","url":"https://engineering.01cloud.com/2026/02/04/copilotkit-the-open-source-framework-revolutionizing-in-app-ai-copilots/"},{"title":"AG-UI Protocol | CopilotKit","url":"https://www.copilotkit.ai/ag-ui"},{"title":"AG-UI Protocol: Bridging Agents to Any Front End | Blog | CopilotKit","url":"https://www.copilotkit.ai/blog/ag-ui-protocol-bridging-agents-to-any-front-end"},{"title":"CopilotKit Integration Example · Issue #493 · scttfrdmn/agenkit","url":"https://github.com/scttfrdmn/agenkit/issues/493"}]
+
+Based on the search results, here's what I found about CopilotKit, AG-UI, shared state, agent editing, and collaborative workflows:
+
+## Overview
+
+Shared State is a synchronized state layer that both agents and UI components can read from and write to in real time. CopilotKit is the frontend stack for building production chat, generative UI, shared state, and human-in-the-loop workflows on any AG-UI compatible backend.
+
+## Shared State in AG-UI
+
+The shared state system is fundamental to human-in-the-loop workflows in AG-UI, enabling real-time visibility, contextual awareness, collaborative decision-making, and feedback loops where humans can correct or guide the agent by modifying state properties.
+
+AG-UI provides bi-directional synchronization of agent and application state — either read/write or read-only.
+
+## Document Editing and Collaboration
+
+For document editing specifically, when the user asks you to write, draft, or revise any piece of text, the instruction is to call the `write_document` tool with the full content as a single string, never pasting the document into a chat message directly — the document belongs in shared state and the UI renders it live as you type.
+
+## Collaborative Workflows
+
+Human-in-the-Loop & Shared State supports collaborative workflows — users can interrupt agents, approve steps, edit intermediate results, or take over entirely.
+
+Use shared state when you want to facilitate collaboration between your agent and the user, with updates flowing both ways — the agent's outputs are automatically reflected in the UI, and any inputs the user updates in the UI are automatically reflected in the agent's execution.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:31Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `"yjs" MCP server github tool insert text agent`
+
+```text
+Web search results for query: ""yjs" MCP server github tool insert text agent"
+
+Links: [{"title":"GitHub - bhouston/mcp-server-text-editor: An open source implementation of the Claude built-in text editor tool · GitHub","url":"https://github.com/bhouston/mcp-server-text-editor"},{"title":"GitHub - mcp-use/mcp-use: The fullstack MCP framework to develop MCP Apps for ChatGPT / Claude & MCP Servers for AI Agents. · GitHub","url":"https://github.com/mcp-use/mcp-use"},{"title":"GitHub - yjs/yjs: Shared data types for building collaborative software · GitHub","url":"https://github.com/yjs/yjs"},{"title":"GitHub - github/github-mcp-server: GitHub's official MCP Server · GitHub","url":"https://github.com/github/github-mcp-server"},{"title":"GitHub - Dicklesworthstone/ultimate_mcp_server: Comprehensive MCP server exposing dozens of capabilities to AI agents: multi-provider LLM delegation, browser automation, document processing, vector ops, and cognitive memory systems · GitHub","url":"https://github.com/Dicklesworthstone/ultimate_mcp_server"},{"title":"GitHub - tylerdavis/speak-mcp: MCP server for agent-to-user communication","url":"https://github.com/tylerdavis/speak-mcp"},{"title":"Connect GitHub Copilot coding agent to the Azure MCP Server - Azure MCP Server | Microsoft Learn","url":"https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/how-to/github-copilot-coding-agent"},{"title":"GitHub - modelcontextprotocol/ext-apps: Official repo for spec & SDK of MCP Apps protocol - standard for UIs embedded AI chatbots, served by MCP servers · GitHub","url":"https://github.com/modelcontextprotocol/ext-apps/"},{"title":"GitHub - electric-sql/collaborative-ai-editor: This app demos a collaborative AI writing workflow built on Durable Streams. The document is shared with Yjs over HTTP, while chat, tool calls, and model streams run through the Durable Session pattern for TanStack AI. · GitHub","url":"https://github.com/electric-sql/collaborative-ai-editor"}]
+
+Based on the search results, here's what I found related to your query:
+
+## Key Findings
+
+**1. MCP Text Editor Server (Insert Text Tool)**
+The mcp-server-text-editor is an open source implementation that includes an "insert" command to insert text at a specific line. This appears to be the most directly relevant result for your query about MCP server tools that insert text.
+
+**2. Yjs for Collaborative Editing**
+Yjs is a library for "shared data types for building collaborative software". While Yjs itself is not specifically a MCP server, it can be synced over HTTP through Durable Streams and integrated with collaborative AI workflows that use agents.
+
+**3. Agent-Driven Editing**
+A tool-driven document editing runtime can coordinate insertion, deletion, rewrite, and formatting operations, with streamed insertion and rewrite flows allowing the agent to progressively update documents.
+
+The search results show several MCP servers and tools designed for AI agents, but the most direct match for an MCP server with text insertion capabilities appears to be the mcp-server-text-editor repository on GitHub.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:38Z)**_
+
+I have rich material now. Let me get the key details on the Tiptap AI Toolkit (does it go through Yjs CRDT?), the Liveblocks AI Copilot mechanism, the Moment.dev devlog (which is directly about collab + AI being hard), and the evc-team-relay-mcp / tonsky filesync.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:47Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview`
+
+```text
+# AI Toolkit: Collaboration & Implementation Details
+
+Based on the provided documentation, I cannot find answers to most of your specific technical questions. The page lacks details about:
+
+- **ProseMirror transactions vs. REST API**: No information provided about how edits propagate
+- **Yjs/Hocuspocus integration**: Not mentioned
+- **Specific tools exposed**: The docs reference "AI agent tools" but don't detail individual capabilities like read/insert/patch operations
+- **Client-side vs. server-side execution**: Not specified
+- **Tiptap Cloud dependency**: Not addressed
+- **Self-hosted Hocuspocus compatibility**: Not discussed
+- **Pricing details**: Only mentions purchasing a "paid AI Toolkit add-on" with a contact option
+
+## What the documentation does confirm:
+
+The toolkit enables agents to work with documents, as it states: "Build AI agents with document-editing superpowers" and mentions capabilities like "insert content, proofread the document, and more."
+
+For your specific technical and architectural questions, you'd need to contact Tiptap's team directly or consult their complete API reference documentation.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:53Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://www.moment.dev/blog/collab-with-ai-is-hard`
+
+```text
+# Collaborative Editing with AI: Summary
+
+## Why It's Hard
+
+The team found that live collaborative AI editing has "much harder than it looks" challenges. Major products take different approaches: ChatGPT Canvas pauses the editor, Cursor works only with plaintext, and Notion/Google Docs use suggestion buttons rather than live collaboration.
+
+## Tech Stack
+
+**Editor & CRDT:** They use [ProseMirror](https://prosemirror.net/) as their rich text editor, explicitly recommending it over alternatives like TipTap due to state management robustness. They pair it with [`@handlewithcare/react-prosemirror`](https://github.com/handlewithcarecollective/react-prosemirror) for React integration.
+
+**Data Format:** Documents serialize to Markdown rather than JSON or patch files. As they note, "LLMs are string-in, string-out machines, and they are trained extensively on Markdown."
+
+## How AI Applies Edits
+
+The approach bypasses traditional CRDT operations entirely:
+
+1. AI agents (`claude`, `amp`, `copilot`) edit `.md` files directly on disk
+2. The app detects file changes and computes diffs
+3. Diffs convert to ProseMirror `Step` objects that transform the user's `EditorState` into the AI's version
+4. Changes render as suggestions (red/green highlighting) for user acceptance
+
+They explicitly warn against "`.patch` files or CRDT ops" because "models...regularly generate nonsense that fails to apply."
+
+## Technical Challenges
+
+**Concurrent editing:** Their "naïve solution" paused the editor during AI work. The improved version requires "three-way merge" logic—storing user changes separately and rebasing AI changes through them.
+
+**Filesystem races:** They identify a classic time-of-check-to-use vulnerability when coordinating file writes between the app and embedded AI terminals. Their solution: halt file writes while agents run.
+
+**Performance:** Diffing blocks the render thread but remains acceptable empirically.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:54Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor`
+
+```text
+# How Liveblocks AI Copilot Edits Collaborative Tiptap Documents
+
+Based on the article, here's how the editing mechanism works:
+
+## Architecture: Client-Side Diffing + Accept/Reject
+
+The copilot operates through a **local preview layer** rather than directly modifying the shared document. The process is:
+
+1. **Generation**: The AI model outputs a complete edited document in a restricted JSX-style markup matching the schema
+2. **Diffing**: The system compares this against the original using "extended-text diffing" to identify precise changes
+3. **Preview**: Users see a read-only diff view with insertions, deletions, and updates highlighted
+4. **Publication**: Only after the user clicks "Accept" are changes applied to the actual editor and published as that user's edits
+
+## Integration with Collaboration
+
+The article states: *"This keeps the session private without pausing collaboration or forking state."* 
+
+The changes don't go through Yjs directly during preview—they exist only as a local diff view. Once accepted, they're applied to the editor and synced normally through the existing collaboration layer (Liveblocks handles realtime sync).
+
+## Client-Side Execution
+
+The implementation is client-side: "The implementation is a custom diff renderer inside the editor—no paid editor plugins, no special server mode."
+
+This preserves trust by keeping AI suggestions transparent and user-controlled before they affect the shared document.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:29:56Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `evc-team-relay-mcp Obsidian Yjs read_file upsert_file MCP CRDT`
+
+```text
+Web search results for query: "evc-team-relay-mcp Obsidian Yjs read_file upsert_file MCP CRDT"
+
+Links: [{"title":"Wiring Claude Code to Your Obsidian Vault via MCP - DEV Community","url":"https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f"},{"title":"GitHub - entire-vc/evc-team-relay-mcp: MCP server for reading and writing Obsidian vault documents via EVC Team Relay · GitHub","url":"https://github.com/entire-vc/evc-team-relay-mcp"},{"title":"evc-team-relay-mcp by entire-vc | Glama","url":"https://glama.ai/mcp/servers/@entire-vc/evc-team-relay-mcp"},{"title":"EVC Team Relay MCP MCP Server","url":"https://chat.mcp.so/zh/server/evc-team-relay-mcp/entire-vc?tab=tools"},{"title":"EVC Team Relay - Obsidian Plugin","url":"https://community.obsidian.md/plugins/evc-team-relay"},{"title":"GitHub - entire-vc/evc-team-relay-obsidian-plugin: Obsidian plugin for live team editing and sync via Team Relay · GitHub","url":"https://github.com/entire-vc/evc-team-relay-obsidian-plugin"},{"title":"GitHub - entire-vc/evc-team-relay: Self-hosted real-time collaboration and web publishing server for Obsidian vaults · GitHub","url":"https://github.com/entire-vc/evc-team-relay"},{"title":"Entire VC · GitHub","url":"https://github.com/entire-vc"},{"title":"Obsidian for work — Relay Docs","url":"https://docs.relay.md/guides/obsidian-for-work/"},{"title":"GitHub - No-Instructions/Relay: Multiplayer Mode for Obsidian · GitHub","url":"https://github.com/No-Instructions/Relay"}]
+
+Based on the search results, here's what I found about **evc-team-relay-mcp**, Obsidian, Yjs, and the related technologies:
+
+## Overview
+
+The evc-team-relay-mcp package wraps its REST API as MCP tools — so any MCP-compatible agent (Claude Code, Codex CLI, OpenCode) can call read_file and upsert_file on your vault.
+
+## Architecture
+
+The MCP server wraps Team Relay's REST API into standard MCP tools, with AI agents communicating via stdio / HTTP, the MCP Server reading/writing via REST, Team Relay performing real-time sync via Yjs CRDT, and syncing with Obsidian clients.
+
+## CRDT Technology
+
+Team Relay stores documents as Yjs CRDTs and syncs them to Obsidian clients in real-time. This approach provides significant advantages: Most MCP-to-knowledge-base setups assume single-writer, which falls apart when you have a human editing notes in Obsidian while an agent is also writing session summaries, but CRDTs handle that without the locking dance.
+
+## Setup
+
+The MCP server can be configured with credentials to connect to Team Relay, either self-hosted or via the hosted service at entire.vc. It works with Claude Code, Codex CLI, OpenCode, and any MCP-compatible client.
+
+## Use Cases
+
+The integration allows AI agents to read from and write to an Obsidian vault, enabling capabilities such as listing files, reading document content, and creating or updating notes with real-time synchronization via the Team Relay API.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:01Z)**_
+
+This is very rich. The evc-team-relay-mcp is a real, shipping example of an MCP server that writes to a Yjs-backed doc (via a REST API where the server holds a Yjs peer). Let me get repo maturity details and check the DEV writeup for how upsert_file maps to Yjs (whole-doc replace vs ops), plus check the Liveblocks AI Copilots tools page (server-side tool-calling) and a couple more specifics.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:10Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f`
+
+```text
+# CRDT Implementation Details
+
+The article doesn't specify the technical mechanics of how `upsert_file` interacts with Yjs. It only states that Team Relay "syncs your Obsidian vault in real-time via Yjs CRDTs" and that "Changes appear in Obsidian instantly."
+
+**What the article confirms:**
+- The system uses Yjs for synchronization
+- "Notes you create from Claude appear in your sidebar within seconds"
+- A commenter notes that CRDTs "handle that without the locking dance" when humans and agents write concurrently
+
+**What remains unspecified:**
+- Whether writes are document-level replacements or granular CRDT operations
+- Exact conflict-resolution behavior with simultaneous edits
+- The Team Relay server's internal document model
+
+**Project maturity:**
+The repos are MIT-licensed and maintained by Entire VC (author Robert Johansson is co-founder). The article invites issue reports and feedback on "the tool API," suggesting active development rather than a stable 1.0 release.
+
+For architectural specifics on CRDT merge behavior, you'd need to examine the [Team Relay source code](https://github.com/entire-vc/evc-team-relay) directly.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:13Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://github.com/entire-vc/evc-team-relay-mcp`
+
+```text
+# EVC Team Relay MCP Server Summary
+
+**Repository:** entire-vc/evc-team-relay-mcp
+
+**Core Purpose:** An MCP server enabling AI agents to read and write Obsidian vault documents through the EVC Team Relay API.
+
+## Tools Exposed
+
+The server provides these primary operations:
+- `authenticate` — credential management (automatic)
+- `list_shares` — retrieve accessible shares with filtering
+- `list_files` — browse folder contents
+- `read_file` — retrieve file content by path
+- `upsert_file` — create or modify files by path
+- `delete_file` — remove files from shares
+- Lower-level document operations (`read_document`, `write_document`) by doc_id
+
+**Typical workflow:** "list_shares -> list_files -> read_file / upsert_file"
+
+## Upsert Behavior
+
+The documentation does not specify whether `upsert_file` performs whole-document replacement or granular Yjs CRDT edits. It only states the server "wraps Team Relay's REST API" without clarifying the edit strategy.
+
+## Metadata
+
+- **Language:** Python (98.6%)
+- **License:** MIT
+- **Stars:** 2
+- **Last Release:** v1.0.0 (Feb 24, 2026)
+- **Status:** Production-ready (versioned release, Docker support, PyPI distribution)
+
+## Security Model
+
+The server emphasizes security advantages: "no shell execution," automatic token management, and JSON-RPC validation—positioning it as a safer alternative to shell-based integrations.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:43Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools`
+
+```text
+# Liveblocks AI Copilot Tools Summary
+
+## What Tools Can Be Called
+
+AI Copilots can invoke tools developers define using `defineAiTool` and `RegisterAiTool`. The documentation describes several categories:
+
+- **Actions**: autonomously perform operations like editing documents or sending emails
+- **Custom components**: render React forms, graphs, and callouts within the chat
+- **Query actions**: search documents and retrieve application data
+- **Human-in-the-loop actions**: present confirmation dialogs before destructive operations
+
+## Document/State Editing Capability
+
+The documentation demonstrates combining tools with front-end knowledge to enable edits. One example shows: "you can use knowledge to pass the document's text to the AI, then create a tool that allows AI to edit the document." However, the examples show state changes through React state updates (`setDocument`), not direct Yjs manipulation. There's no explicit discussion of direct shared document access.
+
+## Execution Location
+
+Tools execute **client-side**. The documentation states: "Since the query is happening on the front-end, you don't need to implement separate authentication for your AI tool—it can leverage the same APIs that your users are already authorized to access."
+
+## Collaborative Room State Integration
+
+The documentation doesn't explicitly detail how tools interact with live collaborative room state. It focuses on component-level state management rather than Yjs or Liveblocks room integration specifics.
+
+## Tool Model Overview
+
+Tools follow a parameter-filling pattern where AI receives JSON schema definitions, infers parameter values from user requests, then executes `render` and/or `execute` functions that return data back to the AI for context-aware responses.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:46Z)**_
+
+I have comprehensive material. Let me do two final searches to round out the VFS/filesystem-over-CRDT angle (the strongest open question) and confirm there's no mature y-fs/automerge-fs, plus check Loro/Automerge ecosystem for any agent tooling.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:55Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `FUSE filesystem backed by Yjs Automerge CRDT mount files agent project`
+
+```text
+Web search results for query: "FUSE filesystem backed by Yjs Automerge CRDT mount files agent project"
+
+Links: [{"title":"Code (Implementations) - Conflict-free Replicated Data Types","url":"https://crdt.tech/implementations"},{"title":"Going local-first with Automerge and Convex","url":"https://stack.convex.dev/automerge-and-convex"},{"title":"GitHub - libfuse/libfuse: The reference implementation of the Linux FUSE (Filesystem in Userspace) interface · GitHub","url":"https://github.com/libfuse/libfuse"},{"title":"Yjs vs Automerge vs Loro: CRDT Libraries 2026 — PkgPulse Guides","url":"https://www.pkgpulse.com/guides/yjs-vs-automerge-vs-loro-crdt-libraries-2026"},{"title":"Automerge","url":"https://automerge.org/"},{"title":"How to Mount and Configure FUSE-Based File Systems on RHEL","url":"https://oneuptime.com/blog/post/2026-03-04-mount-configure-fuse-file-systems-rhel-9/view"},{"title":"GitHub - 3timeslazy/crdt-over-fs: Experimenting with synchronization using only CRDT and file system · GitHub","url":"https://github.com/3timeslazy/crdt-over-fs"},{"title":"Best CRDT Libraries 2025 | Real-Time Data Sync Guide | Velt","url":"https://velt.dev/blog/best-crdt-libraries-real-time-data-sync"},{"title":"Create your own Filesystem with FUSE · Cogs and Levers","url":"https://tuttlem.github.io/2025/08/18/create-your-own-filesystem-with-fuse.html"}]
+
+The search results contain some relevant information about FUSE filesystems and CRDT libraries. I found one particularly relevant result - Elmerfs, a distributed file system with a FUSE interface, written in Rust, which uses CRDTs to avoid structural conflicts and is built above AntidoteDB.
+
+However, the search didn't return a specific project that matches all the criteria mentioned in your query (FUSE filesystem backed by Yjs or Automerge CRDT with file mounting and agent capabilities). The results show:
+
+1. Information about FUSE filesystems in general and how they work
+2. Details about Yjs and Automerge as CRDT libraries
+3. An experimental library called crdt-over-fs that uses CRDT and filesystem for collaboration, and can be used on top of any storage that implements the file system interface, such as S3, local file system, or cloud drive APIs
+
+The search results don't contain a specific widely-known project that combines all these elements (FUSE + Yjs/Automerge + agent project). If you're looking for a specific project name or more details about a particular implementation, you might want to refine your search or provide additional context about where you encountered this project.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:30:59Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `"automerge-repo" OR "y-sweet" AI agent tool calls server side peer edit document 2025`
+
+```text
+Web search results for query: ""automerge-repo" OR "y-sweet" AI agent tool calls server side peer edit document 2025"
+
+Links: [{"title":"Automerge Repo: A \"batteries-included\" toolkit for building local-first applications","url":"https://automerge.org/blog/automerge-repo/"},{"title":"Automerge","url":"https://automerge.org/"},{"title":"GitHub - automerge/automerge-repo · GitHub","url":"https://github.com/automerge/automerge-repo"},{"title":"automerge-repo - npm","url":"https://www.npmjs.com/package/automerge-repo"},{"title":"Automerge-Repo: A \"batteries-included\" toolkit for local-first applications | Hacker News","url":"https://news.ycombinator.com/item?id=38193640"},{"title":"Releases · automerge/automerge-repo","url":"https://github.com/automerge/automerge-repo/releases"},{"title":"Automerge Repo 2.0","url":"https://automerge.org/blog/automerge-repo-2/"},{"title":"Automerge · GitHub","url":"https://github.com/automerge"},{"title":"Repo | Automerge Repo - v2.6.0-alpha.1","url":"https://automerge.org/automerge-repo/classes/_automerge_automerge-repo.Repo.html"},{"title":"Welcome to Automerge","url":"https://automerge.org/docs/hello/"}]
+
+Based on the search results, here's what I found about automerge-repo and collaborative document editing:
+
+## Automerge-Repo Overview
+
+Automerge-repo works with both client-server and peer-to-peer network transports, despite its naming. The automerge-repo core library handles dispatch of events and provides shared functionality such as deciding which peers to connect to or when to write data out to storage.
+
+## Document Editing and Synchronization
+
+A DocHandle is a reference to an Automerge document that a Repo syncs and stores, and the Repo instance saves any changes you make to the document and syncs with connected peers. The Repo calls DocHandle.on("change") whenever the document is modified – either due to a local change or a sync message being received from another peer.
+
+## Server-Side Support
+
+Automerge Repo comes with a sync server backend out-of-the-box, and a reference sync-server peer demonstrates the use of automerge-repo-network-websocket.
+
+## CRDT Technology
+
+Automerge is a Conflict-Free Replicated Data Type (CRDT), which allows concurrent changes on different devices to be merged automatically without requiring any central server.
+
+The search results did not include specific information about AI agent tool calls or 2025 developments for either automerge-repo or y-sweet. The results primarily focus on automerge-repo's core architecture and capabilities for collaborative document editing.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:31:04Z)**_
+
+I now have enough to write a well-grounded report. The picture is clear: agent-as-CRDT-peer is a demonstrated-but-early pattern (Electric demo, evc-team-relay production-ish, Tiptap commercial); commercial products mostly use a diff/accept indirection rather than letting the model emit raw CRDT ops; and the file↔CRDT VFS bridge is essentially greenfield (only toy/experimental projects, plus Moment.dev's pragmatic "agent edits .md files, app diffs to ProseMirror Steps" which is the closest real implementation). Let me write the findings file.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:31:05Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Create output directory for findings
+
+`mkdir -p /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents`
+
+```text
+(Bash completed with no output)
+```
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 15:32:40Z)**_
+
+the answer is "it depends". for initial build it just needs to manage the documents but later for artefacts building and/or or dialogue mapping it may need to do more. we'll also want to allow users to inject their own skills, etc based on the project. so it may need run loop fairly quickly to do real work vs just participate/co-curate. this is the distinction between a participant agent and an orchestration/central agent, i guess.
+
+---
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:33:04Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: deep-dive
+status: complete
+created: 2026-06-07
+set: 001
+thread: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+findings:
+  - id: F1
+    title: Agent-as-server-side-Yjs-peer is a demonstrated, open-source pattern (Electric)
+    detail: >-
+      Electric SQL's "collaborative-ai-editor" demos an LLM agent that opens its own Yjs
+      doc server-side, joins the same sync stream as humans, and edits via typed tools
+      (search_text / place_cursor / insert_text / streaming markdown→Yjs nodes) that a
+      runtime translates into Yjs ops. The model never emits raw CRDT ops. It is a demo
+      (~25 stars, ProseMirror+Yjs over Durable Streams, not Hocuspocus), not a library.
+    confidence: high
+    maturity: experimental
+    sources:
+      - https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs
+      - https://github.com/electric-sql/collaborative-ai-editor
+  - id: F2
+    title: A shipping MCP server writes to a Yjs-backed doc (EVC Team Relay), but file-grained
+    detail: >-
+      evc-team-relay-mcp (MIT, v1.0.0 Feb 2026, Python, ~2 stars) exposes read_file /
+      upsert_file / read_document / write_document over MCP; Team Relay holds the Yjs CRDT
+      server-side and syncs to Obsidian clients in real time, so human+agent concurrent
+      writes merge without locking. It is the closest production "agent edits a live Yjs
+      doc via MCP" prior art, but mediates through a REST API at file/document granularity
+      (whole-doc upsert), not fine-grained CRDT ops.
+    confidence: high
+    maturity: early
+    sources:
+      - https://github.com/entire-vc/evc-team-relay-mcp
+      - https://github.com/entire-vc/evc-team-relay
+      - https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f
+  - id: F3
+    title: Commercial editors (Liveblocks, Tiptap) prefer model→full-doc→diff→accept, not raw CRDT ops
+    detail: >-
+      Liveblocks AI Copilots and Tiptap's AI Toolkit both have the model produce edited
+      content (full doc or patch format), diff it client-side into a read-only suggestion
+      view, and only on Accept apply it through the normal editor→Yjs sync as the user's
+      edit. They deliberately avoid letting the LLM stream raw CRDT operations into the
+      shared doc. Tiptap AI Toolkit is a paid add-on; Liveblocks is its own sync engine.
+    confidence: high
+    maturity: production
+    sources:
+      - https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor
+      - https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools
+      - https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview
+  - id: F4
+    title: The "agent edits files → app diffs into editor Steps" pattern is real and battle-tested (Moment.dev)
+    detail: >-
+      Moment.dev keep the agent's native file loop (claude/amp/copilot edit .md files on
+      disk), then watch the file, compute a diff, convert it to ProseMirror Step objects,
+      and render as accept/reject suggestions. They explicitly reject ".patch files or CRDT
+      ops" because models generate ops that fail to apply, and handle concurrency via
+      three-way merge / rebasing. This is the practical inverse of a true CRDT-VFS: files
+      are source-of-truth, not a live projection of the CRDT.
+    confidence: high
+    maturity: production
+    sources:
+      - https://www.moment.dev/blog/collab-with-ai-is-hard
+  - id: F5
+    title: A real bidirectional CRDT-backed virtual filesystem over Yjs is essentially greenfield
+    detail: >-
+      No mature project mounts a real OS filesystem as a live projection of a Yjs (or
+      Automerge) doc such that an agent's file writes become CRDT ops. The nearest hits are
+      toys/experiments — crdt-over-fs (~7 stars, "unfinished experiment", in-app FS
+      abstraction over Automerge, not local FS), tonsky/crdt-filesync (Automerge PoC for
+      file sync), and Elmerfs (FUSE over AntidoteDB CRDTs, not Yjs/Automerge). No y-fs /
+      automerge-fs FUSE bridge of production quality was found.
+    confidence: high
+    maturity: experimental
+    sources:
+      - https://github.com/3timeslazy/crdt-over-fs
+      - https://tonsky.me/blog/crdt-filesync/
+      - https://crdt.tech/implementations
+  - id: F6
+    title: Academic + framework signals exist but don't give a reusable Yjs-agent library
+    detail: >-
+      CHI'26 paper "Collaborative Document Editing with Multiple Users and AI Agents"
+      studies the problem space (text/PDF content unextractable, no confirmed code).
+      CopilotKit/AG-UI offers bidirectional "shared state" between agent and UI
+      (write_document tool into shared state, rendered live) but it is app-state sync, not
+      Yjs-CRDT op-level editing. Liveblocks also ships agent "skills" (markdown guidance for
+      coding assistants), not a runtime that mutates Y.Docs.
+    confidence: medium
+    maturity: early
+    sources:
+      - https://arxiv.org/pdf/2509.11826
+      - https://docs.copilotkit.ai/google-adk/shared-state
+      - https://docs.ag-ui.com/concepts/state
+      - https://github.com/liveblocks/skills
+surfaced: []
+announced: false
+---
+
+# Deep Dive: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+
+## Brief
+
+We are building real-time collaborative editing on Yjs + Hocuspocus + Tiptap/ProseMirror and want AI agents to participate live (converging with human edits, no git merge). This investigates whether there is reusable prior art for two mechanisms: (ii) an agent given MCP/tools that mutate the `Y.Doc` directly, and (iii) a CRDT-backed virtual filesystem where an agent edits *files* that are a live projection of the CRDT. We searched the Yjs, Automerge, and Loro ecosystems plus commercial frameworks (Liveblocks, Tiptap, CopilotKit). Bottom line up front: the **agent-as-CRDT-peer-via-tools** path is a *demonstrated but early* pattern (a couple of real implementations, all roll-your-own, no drop-in library), commercial products mostly avoid raw CRDT ops in favour of a diff/accept indirection, and the **file↔CRDT virtual filesystem** path is *essentially greenfield*.
+
+## Key Findings
+
+### F1: Agent-as-server-side-Yjs-peer is a demonstrated, open-source pattern (Electric)
+
+The strongest direct prior art for mechanism (ii) is Electric SQL's blog post and companion demo "AI agents as CRDT peers — building collaborative AI with Yjs" (April 2026). The architecture matches exactly what we are considering:
+
+- The AI agent is a **server-side Yjs peer**, not a client bolt-on. "On the server, the agent opens its own Yjs document and connects to the same Durable Stream as the human editors" — it is just another participant in the room, so its edits converge via normal CRDT sync.
+- The model **does not** manipulate Yjs directly. It works through tool calls; "a runtime on the server translates those tool calls into Yjs operations." The tools are a read→locate→edit loop: `get_document_snapshot` (plain-text view for context), `search_text` (returns stable match handles backed by **Yjs relative positions**), `place_cursor`, `insert_text`, and `start_streaming_edit`.
+- For rich text, a streaming pipeline "incrementally parses the [markdown] token stream and converts it into native Yjs document nodes" using a `streaming-markdown` parser. Tool inputs are validated with Zod.
+
+Maturity/caveats: the companion repo `electric-sql/collaborative-ai-editor` is a **demo, not a reusable library** (~25 stars, actively committed). Crucially its stack is **ProseMirror + Yjs over Durable Streams (HTTP), NOT Hocuspocus/WebSocket** — so the sync transport differs from ours, but the editor model (ProseMirror+Yjs) and the tool-translation-to-Yjs-ops idea transfer directly. The tool-translation runtime is not published as a standalone package.
+
+Sources: https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs , https://github.com/electric-sql/collaborative-ai-editor
+
+### F2: A shipping MCP server writes to a Yjs-backed doc (EVC Team Relay), but at file/document granularity
+
+The closest thing to a *shipping MCP server that edits a live Yjs document* is **evc-team-relay-mcp** by Entire VC (Robert Johansson, co-founder). It wraps the "Team Relay" REST API as MCP tools so any MCP client (Claude Code, Codex CLI, OpenCode) can call them. Team Relay is a self-hostable real-time collaboration server that **stores documents as Yjs CRDTs and syncs them to Obsidian clients in real time**, so a human editing in Obsidian and an agent writing via MCP merge "without the locking dance."
+
+Tools exposed: `authenticate`, `list_shares`, `list_files`, `read_file`, `upsert_file`, `delete_file`, plus lower-level `read_document` / `write_document` by `doc_id`. Typical loop: `list_shares → list_files → read_file / upsert_file`.
+
+Maturity: MIT, **v1.0.0 released Feb 24 2026**, Python, PyPI + Docker, but only ~2 GitHub stars — versioned/packaged but tiny adoption. The author explicitly invites feedback "on the tool API," signalling active rather than settled design.
+
+Important caveat for our use case: the MCP server mediates through a **REST API at file/document granularity** — `upsert_file` is effectively a whole-document write, not a stream of fine-grained CRDT insert/delete ops. The docs do not confirm whether the relay server diffs the new content into granular Yjs ops or replaces the text; the CRDT merge benefit is real for *coarse* concurrent writes but this is not character-level co-editing the way F1's `insert_text`-at-relative-position approach is. So it proves "MCP → Yjs-backed store" is doable and shipped, but at a coarser grain than mechanism (ii) envisions.
+
+Sources: https://github.com/entire-vc/evc-team-relay-mcp , https://github.com/entire-vc/evc-team-relay , https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f
+
+A separate but related commercial offering exists from Tiptap/Trainual: the **Tiptap Collaboration MCP Server** (open-sourced by Trainual), which exposes Tiptap Collaboration backend functions (document CRUD, markdown↔Tiptap-JSON conversion, health/stats, encryption, semantic search) as MCP tools and reportedly works against self-hosted Hocuspocus if it exposes the needed endpoints. Its exact write path (CRDT ops vs REST patch) was not documented in the material found. Source: https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640
+
+### F3: Commercial editors (Liveblocks, Tiptap) prefer model→full-doc→diff→accept, NOT raw CRDT ops
+
+This is the most important *negative-shaped* finding for mechanism (ii). The two leading commercial "AI edits the collaborative doc" products both deliberately **avoid letting the LLM emit operations straight into the shared CRDT**:
+
+- **Liveblocks AI Copilots** (built on Liveblocks Yjs): the model outputs a *complete* edited document in restricted JSX-style markup matching the schema; the system diffs it client-side ("extended-text diffing") into a **read-only suggestion view** (insert/delete/update highlights); only when the user clicks **Accept** are changes "applied to the editor and published as that user's edits" through normal sync. During preview, "the changes don't go through Yjs directly" — this "keeps the session private without pausing collaboration or forking state." Implementation is client-side ("no special server mode").
+- **Tiptap AI Toolkit** (paid add-on, ProseMirror/Yjs/Hocuspocus underneath): provides tool definitions for agents to "read, insert, and patch editor content," using a "patch format for small, precise edits" and chunked reads to cut token cost. The toolkit applies through the editor's transaction model rather than the model hand-writing CRDT ops; whether the patch is applied as a user-visible suggestion or directly is configurable but not fully documented in the material found.
+
+Takeaway: the *industry pattern* is "LLM produces text/patch → app translates into editor transactions (which then become CRDT ops) → optional human accept gate." Nobody surfaced lets the raw model stream Yjs ops. This validates the F1 approach (a deterministic runtime owns the CRDT mutation; the model only emits intent), and warns against any design where the model is trusted to emit CRDT/patch operations directly (cf. F4).
+
+Sources: https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor , https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools , https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview , https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview
+
+### F4: The "agent edits files → app diffs into editor Steps" pattern is real and battle-tested (Moment.dev)
+
+Moment.dev's devlog "Collaborative editing with AI is really, really hard" is the most directly relevant write-up to mechanism (iii) — and notably they chose the *opposite* of a CRDT-VFS. Their stack is **ProseMirror** (they explicitly prefer it over Tiptap for state robustness) with documents serialized to **Markdown** (not JSON/patch), reasoning "LLMs are string-in, string-out machines... trained extensively on Markdown."
+
+Their AI-edit pipeline:
+1. AI agents (`claude`, `amp`, `copilot`) edit `.md` files **directly on disk** (native agent loop, embedded terminal).
+2. The app **watches the file**, detects changes, computes a diff.
+3. Diffs are converted to ProseMirror **`Step` objects** that transform the user's `EditorState` into the AI's version.
+4. Rendered as red/green **suggestions** for accept/reject.
+
+Hard-won lessons that bear directly on our two mechanisms:
+- They **warn against `.patch` files or CRDT ops** because "models... regularly generate nonsense that fails to apply" — same conclusion as F3, reached independently.
+- Concurrency: a naïve version paused the editor while the AI worked; the real solution needs **three-way merge**, storing the user's changes separately and **rebasing** the AI's changes through them.
+- **Filesystem races**: a classic time-of-check-to-time-of-use hazard between the app and the embedded AI terminal writing the same file; their mitigation was to **halt file writes while agents run**. This is precisely the coordination cost a naïve file↔CRDT bridge inherits.
+
+This is essentially mechanism (iii) implemented *without* a CRDT projection: files are source-of-truth and the app reconciles them into the editor, rather than the files being a live CRDT projection. It demonstrates the file-loop-plus-diff approach works in a shipping product, and it enumerates the exact race/merge problems a true CRDT-VFS would have to solve.
+
+Source: https://www.moment.dev/blog/collab-with-ai-is-hard
+
+### F5: A real bidirectional CRDT-backed virtual filesystem over Yjs is essentially greenfield
+
+For mechanism (iii) in its pure form — a real OS filesystem mounted such that file writes *are* live Yjs/Automerge CRDT ops — there is **no mature project**. Everything found is a toy, an experiment, or a different shape:
+
+- **crdt-over-fs** (`3timeslazy/crdt-over-fs`, ~7 stars): explicitly "an unfinished experiment and not even close to a production-ready solution," "no tests and lots of bugs." It is an **in-app filesystem abstraction** (S3/Dropbox/GDrive/local backends), CRDT-agnostic with Automerge in demos — **not** a real local FS an agent's shell would write to. Not usable as an agent file↔CRDT bridge.
+- **tonsky/crdt-filesync**: a proof-of-concept using Automerge to merge text edits for file sync; a PoC, not a mountable FS for agents.
+- **Elmerfs**: a real FUSE distributed filesystem using CRDTs — but built over **AntidoteDB**, not Yjs/Automerge/Loro, and aimed at distributed-systems storage, not agent doc-editing.
+- No project named **y-fs** or **automerge-fs** of production quality surfaced. Searches for "FUSE over Yjs/Automerge for agents" and for **Tonk / Pluto** local-first CRDT-filesystem products returned nothing concrete matching the brief.
+
+So: building a Yjs-backed VFS where agent file writes converge with live human edits is **greenfield work**. The pragmatic alternative that *does* exist is F4's "watch files → diff → editor Steps" — but that keeps files as source-of-truth and pays the FS-race/merge cost itself rather than getting CRDT convergence for free.
+
+Sources: https://github.com/3timeslazy/crdt-over-fs , https://tonsky.me/blog/crdt-filesync/ , https://crdt.tech/implementations
+
+### F6: Academic + framework signals exist but don't yield a reusable Yjs-agent library
+
+Supporting context, none of which is a drop-in solution:
+
+- **CHI'26 paper** "Collaborative Document Editing with Multiple Users and AI Agents" (arxiv 2509.11826, DOI 10.1145/3772318.3790648) studies the human+agent collaborative-editing problem space (text/AI-agent/CSCW). The PDF body was not machine-extractable in this investigation and no code release is confirmed; treat as a signal that this is an active research topic rather than a source of implementation detail.
+- **CopilotKit / AG-UI** provide **bidirectional "shared state"** between an agent and the UI: an agent calls e.g. `write_document` with the full content into shared state, which the UI renders live, and user edits in the UI flow back to the agent's execution. This is **application-state synchronization, not Yjs-CRDT op-level co-editing** — closer in spirit to F3's "model produces full doc" than to F1's op-level peer. Useful as a UI/agent-state pattern, not as a CRDT substrate.
+- **Liveblocks "skills"** (`liveblocks/skills`) are markdown guidance folders to help *coding assistants* build Liveblocks/Yjs apps correctly — i.e. tooling for the developer's agent, not a runtime that lets an agent mutate end-user Y.Docs.
+
+On **Loro** and **Automerge** specifically: both advertise richer history/branching and have active ecosystems (Loro: Fugue + Peritext rich-text CRDT, Rust/JS/Swift; `automerge-repo` 2.x is a "batteries-included" toolkit with a built-in websocket sync server and `DocHandle.on("change")` peer model that would make an "agent as automerge-repo peer" structurally easy). However, **no dedicated agent/LLM-editing tool or MCP server** for either was found, beyond toy examples (e.g. a Rust `todo-mcp` using Automerge for local state). The agent-as-peer mechanism is clearly *feasible* on automerge-repo, but it is unbuilt for agent editing.
+
+Sources: https://arxiv.org/pdf/2509.11826 , https://docs.copilotkit.ai/google-adk/shared-state , https://docs.ag-ui.com/concepts/state , https://github.com/liveblocks/skills , https://automerge.org/blog/automerge-repo-2/ , https://github.com/loro-dev/loro
+
+## Limitations and Caveats
+
+- **No direct source-code verification.** Findings rest on blog posts, docs, and repo summaries; I did not clone/run the Electric demo or the Team Relay server, so the precise op-translation grain (e.g. whether `evc upsert_file` diffs into granular Yjs ops or replaces text) is inferred from documentation, not confirmed in code.
+- **The CHI'26 paper body was unextractable** (PDF content stream not parseable by the fetch tool). Its technical mechanism is therefore unverified — it may or may not describe a reusable pattern.
+- **Star counts and dates are point-in-time** (June 2026) and small-N: a ~25-star demo and a ~2-star MCP server are signals of "someone built this once," not of an established, supported pattern. Maturity labels reflect this.
+- **Transport mismatch:** the cleanest agent-as-CRDT-peer example (Electric) uses Durable Streams/HTTP, not Hocuspocus/WebSocket. The conceptual pattern ports, but no example was found of this exact pattern *on Hocuspocus specifically* — that integration would be ours to write.
+- **Commercial internals are partly opaque:** Tiptap AI Toolkit and the Trainual MCP server are documented at a marketing level; exact CRDT-vs-REST write paths and self-hosted-Hocuspocus compatibility need first-hand testing to confirm.
+
+## Open Questions
+
+1. Does the Hocuspocus extension model expose a clean server-side hook to run an agent as an in-process Yjs peer on the same document (the way Electric does over Durable Streams), and does anyone do agent-as-peer *on Hocuspocus* specifically?
+2. For the F1/Electric pattern, how robust is the `search_text → relative-position handle → insert_text` loop under heavy concurrent human editing — does the runtime rebase agent edits like Moment.dev's three-way merge, or can the agent's located position drift?
+3. Would `automerge-repo`'s `DocHandle` peer/event model make a cleaner agent-as-peer substrate than Yjs/Hocuspocus for the agent side specifically (even if humans stay on Yjs)? I.e. is there a bridging cost worth quantifying — out of scope here (stack is decided) but flagged.
+4. Is the Tiptap AI Toolkit's "patch format" applied as a suggestion (human-gated) or directly into the shared doc, and can it target a self-hosted Hocuspocus document without Tiptap Cloud?
+5. For a future CRDT-VFS: is there any FUSE/virtual-FS layer that emits change events granular enough to map to Yjs text ops (vs whole-file rewrites), or is the only viable path the Moment.dev "watch file → diff → Steps" reconciliation (which forgoes free CRDT convergence)?
+
+## Sources
+
+- https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs — Electric: agent as server-side Yjs peer via tool calls translated to Yjs ops
+- https://github.com/electric-sql/collaborative-ai-editor — companion demo repo (ProseMirror+Yjs+Durable Streams)
+- https://github.com/entire-vc/evc-team-relay-mcp — MCP server (read_file/upsert_file) over a Yjs-backed Obsidian relay; v1.0.0, MIT
+- https://github.com/entire-vc/evc-team-relay — the Yjs CRDT self-hosted relay server behind it
+- https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f — author write-up; human+agent concurrent Yjs writes without locking
+- https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor — model→full-doc→diff→accept, not raw Yjs ops
+- https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools — Liveblocks AI tool model (client-side)
+- https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview — Tiptap AI Toolkit (read/insert/patch, paid add-on)
+- https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640 — Tiptap/Trainual Collaboration MCP Server overview
+- https://www.moment.dev/blog/collab-with-ai-is-hard — agent edits .md files → app diffs into ProseMirror Steps; rejects CRDT ops; three-way merge; FS races
+- https://github.com/3timeslazy/crdt-over-fs — experimental in-app CRDT-over-filesystem (Automerge), not production
+- https://tonsky.me/blog/crdt-filesync/ — Automerge file-sync proof-of-concept
+- https://crdt.tech/implementations — CRDT implementations index (Elmerfs FUSE-over-AntidoteDB noted)
+- https://arxiv.org/pdf/2509.11826 — CHI'26 "Collaborative Document Editing with Multiple Users and AI Agents" (body unextractable)
+- https://docs.copilotkit.ai/google-adk/shared-state , https://docs.ag-ui.com/concepts/state — AG-UI/CopilotKit bidirectional shared-state (app state, not Yjs ops)
+- https://github.com/liveblocks/skills — Liveblocks agent "skills" (dev-assistant guidance, not Y.Doc mutation)
+- https://automerge.org/blog/automerge-repo-2/ — automerge-repo peer/DocHandle model (feasible agent-peer substrate, no agent tooling found)
+- https://github.com/loro-dev/loro — Loro CRDT (Fugue/Peritext; no agent/MCP tooling found)
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 15:33:12Z)**_
+
+Findings written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md`.
+
+STATUS: complete
+THREAD: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+FINDINGS_COUNT: 6
+
+SUMMARY: The agent-as-server-side-Yjs-peer path (mechanism ii) is a demonstrated-but-early pattern — Electric SQL's open-source demo translates agent tool calls into Yjs ops, EVC Team Relay ships an MCP server writing to a Yjs-backed doc (at file granularity), and Tiptap/Trainual have a Collaboration MCP server — but there is no drop-in library and the leading commercial editors (Liveblocks, Tiptap) deliberately route the model through a full-doc→diff→accept indirection rather than raw CRDT ops. The CRDT-backed virtual-filesystem path (mechanism iii) is essentially greenfield: only toy/experimental projects exist, and the closest shipping approach (Moment.dev) keeps files as source-of-truth and reconciles them into ProseMirror Steps rather than projecting a live Yjs CRDT onto a real filesystem.
+
+_**Agent (claude-opus-4-8 2026-06-07 15:33:46Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:33:59Z)**_
+
+That's a clarifying answer on two levels — it resolves N5's question *temporally*, and it surfaces a role distinction worth pinning down.
+
+**The temporal part first, because it's a real near-term simplification.** "It depends, and it's a rollout": the **initial build** just manages documents — edit / co-curate — which means it's **edit-only**, which means mechanism (ii) or (iii) from N5 with **no worktree, no merge tension at all** to start. The whole 3-way-merge question you were wary of doesn't have to be solved for v1. The execute-capable path comes **later**, when the agent needs to build artefacts, map dialogue, or run project-scoped skills. So the architecture can defer its hardest seam — nice, and very much your usual "start simple, grow" shape.
+
+**The distinction you've surfaced — participant vs orchestration/central — I think is real, and it's a *different axis* from the two modes (N3), not a replacement for them.** Let me lay out how they might relate and you tell me if it holds:
+
+- **Presence axis** (N3): *in-workspace Participant* vs *attached Remote Instance* — how the agent shows up.
+- **Role axis** (new): *co-curate* (edit-only, manages documents) vs *orchestrate/execute* (run-loop, builds artefacts, runs skills, dialogue-mapping) — what the agent does.
+
+The co-curator sits naturally as a Mode-1 edit-only Participant. The orchestrator *needs a real execute environment* — and that's exactly what either a **cloud worktree (the H2 runner)** or the **user's machine (Mode 2)** provides. So the role axis doesn't replace the presence axis; it *routes* the orchestrator to wherever there's a shell. They're related but orthogonal: "what it does" decides whether it needs an execute environment; "where it's present" decides which environment.
+
+Two things your answer flags that I want to make sure we don't lose:
+
+- **User-injected, project-scoped skills** is a meaningful new requirement. It strongly implies the orchestrator is a *real agent runtime* — Claude Code / Agent SDK with loadable skills, MCP servers, subagents — not a thin tool-caller. That's another reason the orchestrator wants the files+shell environment, and it ties the "central agent" to the actual SDK skill/plugin machinery.
+- **"Dialogue mapping"** lands squarely in the `conversation-intelligence` topic (IBIS / dialogue mapping was its defining structure). So the orchestrator's dialogue-mapping work isn't this topic's to design — it's a *consumer* of conversation-intelligence. Worth noting the seam, not building it here.
+
+Let me capture this, then one question to sharpen "central."
+
+_**Agent (claude-opus-4-8 2026-06-07 15:34:08Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:35:14Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:35:14Z)**_
+
+The deep-dive you asked for just landed — and it directly answers your research question and reshapes the N5/N6 mechanism call. Let me read it, fold it in, then give you the bottom line.
+
+_**Agent (claude-opus-4-8 2026-06-07 15:35:15Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md`
+
+```text
+1	---
+2	type: deep-dive
+3	status: complete
+4	created: 2026-06-07
+5	set: 001
+6	thread: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+7	findings:
+8	  - id: F1
+9	    title: Agent-as-server-side-Yjs-peer is a demonstrated, open-source pattern (Electric)
+10	    detail: >-
+11	      Electric SQL's "collaborative-ai-editor" demos an LLM agent that opens its own Yjs
+12	      doc server-side, joins the same sync stream as humans, and edits via typed tools
+13	      (search_text / place_cursor / insert_text / streaming markdown→Yjs nodes) that a
+14	      runtime translates into Yjs ops. The model never emits raw CRDT ops. It is a demo
+15	      (~25 stars, ProseMirror+Yjs over Durable Streams, not Hocuspocus), not a library.
+16	    confidence: high
+17	    maturity: experimental
+18	    sources:
+19	      - https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs
+20	      - https://github.com/electric-sql/collaborative-ai-editor
+21	  - id: F2
+22	    title: A shipping MCP server writes to a Yjs-backed doc (EVC Team Relay), but file-grained
+23	    detail: >-
+24	      evc-team-relay-mcp (MIT, v1.0.0 Feb 2026, Python, ~2 stars) exposes read_file /
+25	      upsert_file / read_document / write_document over MCP; Team Relay holds the Yjs CRDT
+26	      server-side and syncs to Obsidian clients in real time, so human+agent concurrent
+27	      writes merge without locking. It is the closest production "agent edits a live Yjs
+28	      doc via MCP" prior art, but mediates through a REST API at file/document granularity
+29	      (whole-doc upsert), not fine-grained CRDT ops.
+30	    confidence: high
+31	    maturity: early
+32	    sources:
+33	      - https://github.com/entire-vc/evc-team-relay-mcp
+34	      - https://github.com/entire-vc/evc-team-relay
+35	      - https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f
+36	  - id: F3
+37	    title: Commercial editors (Liveblocks, Tiptap) prefer model→full-doc→diff→accept, not raw CRDT ops
+38	    detail: >-
+39	      Liveblocks AI Copilots and Tiptap's AI Toolkit both have the model produce edited
+40	      content (full doc or patch format), diff it client-side into a read-only suggestion
+41	      view, and only on Accept apply it through the normal editor→Yjs sync as the user's
+42	      edit. They deliberately avoid letting the LLM stream raw CRDT operations into the
+43	      shared doc. Tiptap AI Toolkit is a paid add-on; Liveblocks is its own sync engine.
+44	    confidence: high
+45	    maturity: production
+46	    sources:
+47	      - https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor
+48	      - https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools
+49	      - https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview
+50	  - id: F4
+51	    title: The "agent edits files → app diffs into editor Steps" pattern is real and battle-tested (Moment.dev)
+52	    detail: >-
+53	      Moment.dev keep the agent's native file loop (claude/amp/copilot edit .md files on
+54	      disk), then watch the file, compute a diff, convert it to ProseMirror Step objects,
+55	      and render as accept/reject suggestions. They explicitly reject ".patch files or CRDT
+56	      ops" because models generate ops that fail to apply, and handle concurrency via
+57	      three-way merge / rebasing. This is the practical inverse of a true CRDT-VFS: files
+58	      are source-of-truth, not a live projection of the CRDT.
+59	    confidence: high
+60	    maturity: production
+61	    sources:
+62	      - https://www.moment.dev/blog/collab-with-ai-is-hard
+63	  - id: F5
+64	    title: A real bidirectional CRDT-backed virtual filesystem over Yjs is essentially greenfield
+65	    detail: >-
+66	      No mature project mounts a real OS filesystem as a live projection of a Yjs (or
+67	      Automerge) doc such that an agent's file writes become CRDT ops. The nearest hits are
+68	      toys/experiments — crdt-over-fs (~7 stars, "unfinished experiment", in-app FS
+69	      abstraction over Automerge, not local FS), tonsky/crdt-filesync (Automerge PoC for
+70	      file sync), and Elmerfs (FUSE over AntidoteDB CRDTs, not Yjs/Automerge). No y-fs /
+71	      automerge-fs FUSE bridge of production quality was found.
+72	    confidence: high
+73	    maturity: experimental
+74	    sources:
+75	      - https://github.com/3timeslazy/crdt-over-fs
+76	      - https://tonsky.me/blog/crdt-filesync/
+77	      - https://crdt.tech/implementations
+78	  - id: F6
+79	    title: Academic + framework signals exist but don't give a reusable Yjs-agent library
+80	    detail: >-
+81	      CHI'26 paper "Collaborative Document Editing with Multiple Users and AI Agents"
+82	      studies the problem space (text/PDF content unextractable, no confirmed code).
+83	      CopilotKit/AG-UI offers bidirectional "shared state" between agent and UI
+84	      (write_document tool into shared state, rendered live) but it is app-state sync, not
+85	      Yjs-CRDT op-level editing. Liveblocks also ships agent "skills" (markdown guidance for
+86	      coding assistants), not a runtime that mutates Y.Docs.
+87	    confidence: medium
+88	    maturity: early
+89	    sources:
+90	      - https://arxiv.org/pdf/2509.11826
+91	      - https://docs.copilotkit.ai/google-adk/shared-state
+92	      - https://docs.ag-ui.com/concepts/state
+93	      - https://github.com/liveblocks/skills
+94	surfaced: []
+95	announced: false
+96	---
+97	
+98	# Deep Dive: MCP/tools and VFS bridges for agent-editing of Yjs/CRDT docs
+99	
+100	## Brief
+101	
+102	We are building real-time collaborative editing on Yjs + Hocuspocus + Tiptap/ProseMirror and want AI agents to participate live (converging with human edits, no git merge). This investigates whether there is reusable prior art for two mechanisms: (ii) an agent given MCP/tools that mutate the `Y.Doc` directly, and (iii) a CRDT-backed virtual filesystem where an agent edits *files* that are a live projection of the CRDT. We searched the Yjs, Automerge, and Loro ecosystems plus commercial frameworks (Liveblocks, Tiptap, CopilotKit). Bottom line up front: the **agent-as-CRDT-peer-via-tools** path is a *demonstrated but early* pattern (a couple of real implementations, all roll-your-own, no drop-in library), commercial products mostly avoid raw CRDT ops in favour of a diff/accept indirection, and the **file↔CRDT virtual filesystem** path is *essentially greenfield*.
+103	
+104	## Key Findings
+105	
+106	### F1: Agent-as-server-side-Yjs-peer is a demonstrated, open-source pattern (Electric)
+107	
+108	The strongest direct prior art for mechanism (ii) is Electric SQL's blog post and companion demo "AI agents as CRDT peers — building collaborative AI with Yjs" (April 2026). The architecture matches exactly what we are considering:
+109	
+110	- The AI agent is a **server-side Yjs peer**, not a client bolt-on. "On the server, the agent opens its own Yjs document and connects to the same Durable Stream as the human editors" — it is just another participant in the room, so its edits converge via normal CRDT sync.
+111	- The model **does not** manipulate Yjs directly. It works through tool calls; "a runtime on the server translates those tool calls into Yjs operations." The tools are a read→locate→edit loop: `get_document_snapshot` (plain-text view for context), `search_text` (returns stable match handles backed by **Yjs relative positions**), `place_cursor`, `insert_text`, and `start_streaming_edit`.
+112	- For rich text, a streaming pipeline "incrementally parses the [markdown] token stream and converts it into native Yjs document nodes" using a `streaming-markdown` parser. Tool inputs are validated with Zod.
+113	
+114	Maturity/caveats: the companion repo `electric-sql/collaborative-ai-editor` is a **demo, not a reusable library** (~25 stars, actively committed). Crucially its stack is **ProseMirror + Yjs over Durable Streams (HTTP), NOT Hocuspocus/WebSocket** — so the sync transport differs from ours, but the editor model (ProseMirror+Yjs) and the tool-translation-to-Yjs-ops idea transfer directly. The tool-translation runtime is not published as a standalone package.
+115	
+116	Sources: https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs , https://github.com/electric-sql/collaborative-ai-editor
+117	
+118	### F2: A shipping MCP server writes to a Yjs-backed doc (EVC Team Relay), but at file/document granularity
+119	
+120	The closest thing to a *shipping MCP server that edits a live Yjs document* is **evc-team-relay-mcp** by Entire VC (Robert Johansson, co-founder). It wraps the "Team Relay" REST API as MCP tools so any MCP client (Claude Code, Codex CLI, OpenCode) can call them. Team Relay is a self-hostable real-time collaboration server that **stores documents as Yjs CRDTs and syncs them to Obsidian clients in real time**, so a human editing in Obsidian and an agent writing via MCP merge "without the locking dance."
+121	
+122	Tools exposed: `authenticate`, `list_shares`, `list_files`, `read_file`, `upsert_file`, `delete_file`, plus lower-level `read_document` / `write_document` by `doc_id`. Typical loop: `list_shares → list_files → read_file / upsert_file`.
+123	
+124	Maturity: MIT, **v1.0.0 released Feb 24 2026**, Python, PyPI + Docker, but only ~2 GitHub stars — versioned/packaged but tiny adoption. The author explicitly invites feedback "on the tool API," signalling active rather than settled design.
+125	
+126	Important caveat for our use case: the MCP server mediates through a **REST API at file/document granularity** — `upsert_file` is effectively a whole-document write, not a stream of fine-grained CRDT insert/delete ops. The docs do not confirm whether the relay server diffs the new content into granular Yjs ops or replaces the text; the CRDT merge benefit is real for *coarse* concurrent writes but this is not character-level co-editing the way F1's `insert_text`-at-relative-position approach is. So it proves "MCP → Yjs-backed store" is doable and shipped, but at a coarser grain than mechanism (ii) envisions.
+127	
+128	Sources: https://github.com/entire-vc/evc-team-relay-mcp , https://github.com/entire-vc/evc-team-relay , https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f
+129	
+130	A separate but related commercial offering exists from Tiptap/Trainual: the **Tiptap Collaboration MCP Server** (open-sourced by Trainual), which exposes Tiptap Collaboration backend functions (document CRUD, markdown↔Tiptap-JSON conversion, health/stats, encryption, semantic search) as MCP tools and reportedly works against self-hosted Hocuspocus if it exposes the needed endpoints. Its exact write path (CRDT ops vs REST patch) was not documented in the material found. Source: https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640
+131	
+132	### F3: Commercial editors (Liveblocks, Tiptap) prefer model→full-doc→diff→accept, NOT raw CRDT ops
+133	
+134	This is the most important *negative-shaped* finding for mechanism (ii). The two leading commercial "AI edits the collaborative doc" products both deliberately **avoid letting the LLM emit operations straight into the shared CRDT**:
+135	
+136	- **Liveblocks AI Copilots** (built on Liveblocks Yjs): the model outputs a *complete* edited document in restricted JSX-style markup matching the schema; the system diffs it client-side ("extended-text diffing") into a **read-only suggestion view** (insert/delete/update highlights); only when the user clicks **Accept** are changes "applied to the editor and published as that user's edits" through normal sync. During preview, "the changes don't go through Yjs directly" — this "keeps the session private without pausing collaboration or forking state." Implementation is client-side ("no special server mode").
+137	- **Tiptap AI Toolkit** (paid add-on, ProseMirror/Yjs/Hocuspocus underneath): provides tool definitions for agents to "read, insert, and patch editor content," using a "patch format for small, precise edits" and chunked reads to cut token cost. The toolkit applies through the editor's transaction model rather than the model hand-writing CRDT ops; whether the patch is applied as a user-visible suggestion or directly is configurable but not fully documented in the material found.
+138	
+139	Takeaway: the *industry pattern* is "LLM produces text/patch → app translates into editor transactions (which then become CRDT ops) → optional human accept gate." Nobody surfaced lets the raw model stream Yjs ops. This validates the F1 approach (a deterministic runtime owns the CRDT mutation; the model only emits intent), and warns against any design where the model is trusted to emit CRDT/patch operations directly (cf. F4).
+140	
+141	Sources: https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor , https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools , https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview , https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview
+142	
+143	### F4: The "agent edits files → app diffs into editor Steps" pattern is real and battle-tested (Moment.dev)
+144	
+145	Moment.dev's devlog "Collaborative editing with AI is really, really hard" is the most directly relevant write-up to mechanism (iii) — and notably they chose the *opposite* of a CRDT-VFS. Their stack is **ProseMirror** (they explicitly prefer it over Tiptap for state robustness) with documents serialized to **Markdown** (not JSON/patch), reasoning "LLMs are string-in, string-out machines... trained extensively on Markdown."
+146	
+147	Their AI-edit pipeline:
+148	1. AI agents (`claude`, `amp`, `copilot`) edit `.md` files **directly on disk** (native agent loop, embedded terminal).
+149	2. The app **watches the file**, detects changes, computes a diff.
+150	3. Diffs are converted to ProseMirror **`Step` objects** that transform the user's `EditorState` into the AI's version.
+151	4. Rendered as red/green **suggestions** for accept/reject.
+152	
+153	Hard-won lessons that bear directly on our two mechanisms:
+154	- They **warn against `.patch` files or CRDT ops** because "models... regularly generate nonsense that fails to apply" — same conclusion as F3, reached independently.
+155	- Concurrency: a naïve version paused the editor while the AI worked; the real solution needs **three-way merge**, storing the user's changes separately and **rebasing** the AI's changes through them.
+156	- **Filesystem races**: a classic time-of-check-to-time-of-use hazard between the app and the embedded AI terminal writing the same file; their mitigation was to **halt file writes while agents run**. This is precisely the coordination cost a naïve file↔CRDT bridge inherits.
+157	
+158	This is essentially mechanism (iii) implemented *without* a CRDT projection: files are source-of-truth and the app reconciles them into the editor, rather than the files being a live CRDT projection. It demonstrates the file-loop-plus-diff approach works in a shipping product, and it enumerates the exact race/merge problems a true CRDT-VFS would have to solve.
+159	
+160	Source: https://www.moment.dev/blog/collab-with-ai-is-hard
+161	
+162	### F5: A real bidirectional CRDT-backed virtual filesystem over Yjs is essentially greenfield
+163	
+164	For mechanism (iii) in its pure form — a real OS filesystem mounted such that file writes *are* live Yjs/Automerge CRDT ops — there is **no mature project**. Everything found is a toy, an experiment, or a different shape:
+165	
+166	- **crdt-over-fs** (`3timeslazy/crdt-over-fs`, ~7 stars): explicitly "an unfinished experiment and not even close to a production-ready solution," "no tests and lots of bugs." It is an **in-app filesystem abstraction** (S3/Dropbox/GDrive/local backends), CRDT-agnostic with Automerge in demos — **not** a real local FS an agent's shell would write to. Not usable as an agent file↔CRDT bridge.
+167	- **tonsky/crdt-filesync**: a proof-of-concept using Automerge to merge text edits for file sync; a PoC, not a mountable FS for agents.
+168	- **Elmerfs**: a real FUSE distributed filesystem using CRDTs — but built over **AntidoteDB**, not Yjs/Automerge/Loro, and aimed at distributed-systems storage, not agent doc-editing.
+169	- No project named **y-fs** or **automerge-fs** of production quality surfaced. Searches for "FUSE over Yjs/Automerge for agents" and for **Tonk / Pluto** local-first CRDT-filesystem products returned nothing concrete matching the brief.
+170	
+171	So: building a Yjs-backed VFS where agent file writes converge with live human edits is **greenfield work**. The pragmatic alternative that *does* exist is F4's "watch files → diff → editor Steps" — but that keeps files as source-of-truth and pays the FS-race/merge cost itself rather than getting CRDT convergence for free.
+172	
+173	Sources: https://github.com/3timeslazy/crdt-over-fs , https://tonsky.me/blog/crdt-filesync/ , https://crdt.tech/implementations
+174	
+175	### F6: Academic + framework signals exist but don't yield a reusable Yjs-agent library
+176	
+177	Supporting context, none of which is a drop-in solution:
+178	
+179	- **CHI'26 paper** "Collaborative Document Editing with Multiple Users and AI Agents" (arxiv 2509.11826, DOI 10.1145/3772318.3790648) studies the human+agent collaborative-editing problem space (text/AI-agent/CSCW). The PDF body was not machine-extractable in this investigation and no code release is confirmed; treat as a signal that this is an active research topic rather than a source of implementation detail.
+180	- **CopilotKit / AG-UI** provide **bidirectional "shared state"** between an agent and the UI: an agent calls e.g. `write_document` with the full content into shared state, which the UI renders live, and user edits in the UI flow back to the agent's execution. This is **application-state synchronization, not Yjs-CRDT op-level co-editing** — closer in spirit to F3's "model produces full doc" than to F1's op-level peer. Useful as a UI/agent-state pattern, not as a CRDT substrate.
+181	- **Liveblocks "skills"** (`liveblocks/skills`) are markdown guidance folders to help *coding assistants* build Liveblocks/Yjs apps correctly — i.e. tooling for the developer's agent, not a runtime that lets an agent mutate end-user Y.Docs.
+182	
+183	On **Loro** and **Automerge** specifically: both advertise richer history/branching and have active ecosystems (Loro: Fugue + Peritext rich-text CRDT, Rust/JS/Swift; `automerge-repo` 2.x is a "batteries-included" toolkit with a built-in websocket sync server and `DocHandle.on("change")` peer model that would make an "agent as automerge-repo peer" structurally easy). However, **no dedicated agent/LLM-editing tool or MCP server** for either was found, beyond toy examples (e.g. a Rust `todo-mcp` using Automerge for local state). The agent-as-peer mechanism is clearly *feasible* on automerge-repo, but it is unbuilt for agent editing.
+184	
+185	Sources: https://arxiv.org/pdf/2509.11826 , https://docs.copilotkit.ai/google-adk/shared-state , https://docs.ag-ui.com/concepts/state , https://github.com/liveblocks/skills , https://automerge.org/blog/automerge-repo-2/ , https://github.com/loro-dev/loro
+186	
+187	## Limitations and Caveats
+188	
+189	- **No direct source-code verification.** Findings rest on blog posts, docs, and repo summaries; I did not clone/run the Electric demo or the Team Relay server, so the precise op-translation grain (e.g. whether `evc upsert_file` diffs into granular Yjs ops or replaces text) is inferred from documentation, not confirmed in code.
+190	- **The CHI'26 paper body was unextractable** (PDF content stream not parseable by the fetch tool). Its technical mechanism is therefore unverified — it may or may not describe a reusable pattern.
+191	- **Star counts and dates are point-in-time** (June 2026) and small-N: a ~25-star demo and a ~2-star MCP server are signals of "someone built this once," not of an established, supported pattern. Maturity labels reflect this.
+192	- **Transport mismatch:** the cleanest agent-as-CRDT-peer example (Electric) uses Durable Streams/HTTP, not Hocuspocus/WebSocket. The conceptual pattern ports, but no example was found of this exact pattern *on Hocuspocus specifically* — that integration would be ours to write.
+193	- **Commercial internals are partly opaque:** Tiptap AI Toolkit and the Trainual MCP server are documented at a marketing level; exact CRDT-vs-REST write paths and self-hosted-Hocuspocus compatibility need first-hand testing to confirm.
+194	
+195	## Open Questions
+196	
+197	1. Does the Hocuspocus extension model expose a clean server-side hook to run an agent as an in-process Yjs peer on the same document (the way Electric does over Durable Streams), and does anyone do agent-as-peer *on Hocuspocus* specifically?
+198	2. For the F1/Electric pattern, how robust is the `search_text → relative-position handle → insert_text` loop under heavy concurrent human editing — does the runtime rebase agent edits like Moment.dev's three-way merge, or can the agent's located position drift?
+199	3. Would `automerge-repo`'s `DocHandle` peer/event model make a cleaner agent-as-peer substrate than Yjs/Hocuspocus for the agent side specifically (even if humans stay on Yjs)? I.e. is there a bridging cost worth quantifying — out of scope here (stack is decided) but flagged.
+200	4. Is the Tiptap AI Toolkit's "patch format" applied as a suggestion (human-gated) or directly into the shared doc, and can it target a self-hosted Hocuspocus document without Tiptap Cloud?
+201	5. For a future CRDT-VFS: is there any FUSE/virtual-FS layer that emits change events granular enough to map to Yjs text ops (vs whole-file rewrites), or is the only viable path the Moment.dev "watch file → diff → Steps" reconciliation (which forgoes free CRDT convergence)?
+202	
+203	## Sources
+204	
+205	- https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs — Electric: agent as server-side Yjs peer via tool calls translated to Yjs ops
+206	- https://github.com/electric-sql/collaborative-ai-editor — companion demo repo (ProseMirror+Yjs+Durable Streams)
+207	- https://github.com/entire-vc/evc-team-relay-mcp — MCP server (read_file/upsert_file) over a Yjs-backed Obsidian relay; v1.0.0, MIT
+208	- https://github.com/entire-vc/evc-team-relay — the Yjs CRDT self-hosted relay server behind it
+209	- https://dev.to/robert_j_evc/wiring-claude-code-to-your-obsidian-vault-via-mcp-4k9f — author write-up; human+agent concurrent Yjs writes without locking
+210	- https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor — model→full-doc→diff→accept, not raw Yjs ops
+211	- https://liveblocks.io/docs/ready-made-features/ai-agents/liveblocks-ai-copilots/tools — Liveblocks AI tool model (client-side)
+212	- https://tiptap.dev/docs/content-ai/capabilities/ai-toolkit/overview — Tiptap AI Toolkit (read/insert/patch, paid add-on)
+213	- https://skywork.ai/skypage/en/collaborative-ai-tiptap-server/1980094702124912640 — Tiptap/Trainual Collaboration MCP Server overview
+214	- https://www.moment.dev/blog/collab-with-ai-is-hard — agent edits .md files → app diffs into ProseMirror Steps; rejects CRDT ops; three-way merge; FS races
+215	- https://github.com/3timeslazy/crdt-over-fs — experimental in-app CRDT-over-filesystem (Automerge), not production
+216	- https://tonsky.me/blog/crdt-filesync/ — Automerge file-sync proof-of-concept
+217	- https://crdt.tech/implementations — CRDT implementations index (Elmerfs FUSE-over-AntidoteDB noted)
+218	- https://arxiv.org/pdf/2509.11826 — CHI'26 "Collaborative Document Editing with Multiple Users and AI Agents" (body unextractable)
+219	- https://docs.copilotkit.ai/google-adk/shared-state , https://docs.ag-ui.com/concepts/state — AG-UI/CopilotKit bidirectional shared-state (app state, not Yjs ops)
+220	- https://github.com/liveblocks/skills — Liveblocks agent "skills" (dev-assistant guidance, not Y.Doc mutation)
+221	- https://automerge.org/blog/automerge-repo-2/ — automerge-repo peer/DocHandle model (feasible agent-peer substrate, no agent tooling found)
+222	- https://github.com/loro-dev/loro — Loro CRDT (Fugue/Peritext; no agent/MCP tooling found)
+223
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:36:37Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:36:38Z)**_
+
+This is a decisive answer — and it resolves the N5/N6 mechanism question while landing right on the review's feasibility worry. Let me fold it in, then give you the bottom line.
+
+_**Agent (claude-opus-4-8 2026-06-07 15:36:52Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:36:58Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-agent-tooling.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:37:00Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+<tool_use_error>String to replace not found in file.
+String: surfaced: []
+announced: true</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:37:04Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:37:04Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/ai-agents/review-001.md`
+
+```text
+50	    title: Mode convergence parked without testing whether it breaks the clean cut
+51	    detail: N4 observes that at the deep end a Remote Instance "acquires Participant-like capability" and the two modes converge, then parks whether they stay distinct. But N3 sells the two-mode cut as *the* organizing frame; if the modes converge under integration, the load-bearing distinction may be a spectrum, not a binary. Whether the cut survives its own deep end is assumed-resolvable-later rather than pressure-tested now.
+52	    severity: medium
+53	surfaced: []
+54	announced: false
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:37:14Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
