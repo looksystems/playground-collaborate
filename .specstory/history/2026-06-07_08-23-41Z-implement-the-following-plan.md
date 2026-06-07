@@ -20057,3 +20057,149 @@ _**Agent (claude-opus-4-8 2026-06-07 16:47:33Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:52Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Validate additions and commit
+
+```bash
+f=.workflows/collaborate/architecture-decisions.html
+echo "start section: $(grep -c 'id=\"start\"' $f)  index section: $(grep -c 'id=\"index\"' $f)"
+echo "essentials btn: $(grep -c 'data-f=\"essentials\"' $f)  data-key cards: $(grep -oc 'data-key=\"1\"' $f)  keystars: $(grep -oc 'keystar' $f)"
+echo "intros: $(grep -oc 'class=\"intro\"' $f)  scheme: $(grep -c 'class=\"scheme\"' $f)  svg balance: $(grep -c '<svg' $f)/$(grep -c '</svg>' $f)"
+echo "essentials JS: $(grep -c \"active==='essentials'\" $f)"
+git add -A && git commit -q -m "research(collaborate): make architecture-decisions.html cold-readable — Start-here overview, ★essentials filter + key markers, plain-English section intros, de-jargoned entry, reference index w/ ID-scheme legend" && echo committed
+```
+
+```text
+start section: 1  index section: 1
+essentials btn: 1  data-key cards: 6  keystars: 7
+intros: 5  scheme: 1  svg balance: 4/4
+essentials JS: 0
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:10Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:10Z)**_
+
+Let me verify the essentials filter logic actually landed in the JS (the grep came back 0).
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:11Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check essentials occurrences in file
+
+`grep -n "essentials" .workflows/collaborate/architecture-decisions.html`
+
+```text
+174:    <button class="fbtn" data-f="essentials"><i style="background:var(--seam)"></i>★ essentials</button>
+220:      <span><b>How to read this:</b> hit the <b>★ essentials</b> filter for the 6 load-bearing decisions, then explore the layer diagram &amp; decision graph below.</span>
+668:      var okTopic=(active==='all')?true:(active==='open')?isOpen:(active==='essentials')?c.getAttribute('data-key')==='1':topic===active;
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:30Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:30Z)**_
+
+All in and validated (essentials logic confirmed at the filter — the earlier 0 was just a shell-quoting false alarm). Delivering the cold-readable version.
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:33Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="SendUserFile"><details>
+<summary>Tool use: **SendUserFile**</summary>
+
+```text
+1 file delivered to user.
+  /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html → file_uuid: 1122615d-2551-4c0f-a2e3-fb9034156095
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:48:54Z)**_
+
+Done. A newcomer now lands on an on-ramp instead of a layer diagram:
+
+- **Start here** — the one-sentence pitch (Google Docs × GitHub × Claude), the core problem in plain words ("the seam"), three takeaways, a plain-words glossary for the jargon (CRDT, worktree, seam, propose-approve), and a "how to read / who it's for" line.
+- **★ essentials filter** — one click collapses the ~35-card map down to the **6 load-bearing decisions** (the two-layer model, the seam, propose-approve, attribution, the two agent modes, the edit mechanisms), each marked with a ★. That's the "if you read nothing else" path.
+- **Plain-English section intros** — every session now opens with an *"In plain terms:"* paragraph explaining what the layer is and the problem it solves, before any cards.
+- **Reference index** — explains the code scheme (**H#** inherited machinery · **R#** versioning resolution · **N#** ai-agents decision · **F#** finding) so `R8`/`N7` stop being opaque, with a clickable lookup list.
+
+So it now works for two readers at once: a stakeholder skims Start-here + essentials and leaves with the spine; someone joining the build expands into the full reference.
+
+We've invested a good run of turns in this artefact — it's in strong shape. The underlying `ai-agents` **research is still open**, with **governance (F4)** the sharpest unexplored thread. Want to head back into the research, or take stock and let me run the wrap so the topic's clean for the discussion phase?
+
+---
+
+_**User (2026-06-07 16:54:33Z)**_
+
+lets critique what we have so far in terms of feasibility and internal coherence
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 16:56:17Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:56:50Z)**_
+
+Good — this is the right time for an adversarial pass, and I'll be genuinely critical rather than tidy. Overall verdict up front: **the design is unusually coherent for research-stage work, and ACE existing is strong proof the whole combination is buildable — but several things we've marked "settled/proven" are over-confident, and there are a handful of real internal tensions the green "settled" labels are hiding.** Here's where I'd push.
+
+## Feasibility — the soft spots
+
+**1. The seam is our riskiest bet and we've labelled it our safest.** We mark H2 "settled" and say "Graft proves the recipe." Two problems. First, that confidence rests on *one* reference implementation (`tkjaer/graft`) that I have not been able to verify exists at the depth claimed — the original research even tangled it with the unrelated `orbitinghail/graft`. Second, and more damning: we chose **text `node-diff3`** as the merge mechanism, and that's precisely the approach the *two* most relevant production teams **explicitly rejected** — Moment.dev ("models generate ops that fail to apply… we use ProseMirror Steps") and rtgh's authors (text diff3 "doesn't work well… produces invalid structure"). So our "proven" seam uses the technique the field moved *away from*. That's the single biggest feasibility flag, and it's masked by a green label.
+
+**2. Mode 2 stands on research-preview sand.** The whole "agent on the dev's machine" mode depends on Channels + Remote Control, which are: research-preview ("may change based on feedback"), claude.ai-subscription-only (reject API keys), org-gated, not-allowlisted-for-custom-channels, and liveness-coupled (laptop must stay awake). Building a product surface on primitives Anthropic hasn't committed to is real risk. And N4's URI-pull integration over Remote Control (which is outbound-poll-only, MCP-stays-local) is *assumed* to work — the review (F6) flagged we never verified our-backend tools can even be injected into a remote-controlled session.
+
+**3. Serialization-determinism is a pervasive tax we've boxed as a one-line "risk."** The markdown round-trip problem doesn't sit in one place — it poisons no-op suppression, the diff3 merge base, comment anchors, *and* the agent edit path simultaneously. "Pin the serializer + round-trip tests" is a continuous correctness burden, not a solved problem, and it's worst for exactly our artefacts (Mermaid, embedded HTML).
+
+**4. Worktree-per-live-room is hand-waved at scale.** "Server runs real git per active project/branch" = disk + processes + eviction + cold-start per room. Fine at moderate scale; an unmodelled ops burden at large concurrency. Lazy creation helps but doesn't answer it.
+
+What's genuinely solid: the host-agnostic GitBackend (the best-evidenced piece), the propose-approve *pattern* (production-validated by Liveblocks/Tiptap), and ACE as existence-proof of the whole.
+
+## Internal coherence — the real tensions
+
+**1. "The agent is a CRDT client" (N2) contradicts "no model emits ops — a runtime does" (N7), and attribution may fall in the gap.** N1–N2 say the agent edits the CRDT like a web client. N7's grounded finding says the opposite: the *model* never touches the CRDT; a deterministic *runtime* owns the ops. Reconcilable — the runtime is the client, the LLM is upstream — but the slippage matters because of attribution: Liveblocks applies an accepted AI edit *"as that user's edit."* If our runtime does the same, then at the CRDT op level the agent is **erased** — recorded as the human. Yet R4 insists "every CRDT op carries its author (human or agent)" and calls the CRDT "the only place full multiplayer authorship lives." **R4 and N7 can't both be true as written** — either accepted agent edits carry agent authorship at the op level (contradicting the proven mechanism) or they don't (contradicting R4). This is the sharpest coherence break.
+
+**2. R11 ("the no-human merge is vacuous — one writer can't conflict") vs the Orchestrator (which needs three-way merge precisely because a human edits while it works).** R11 dissolved the merge fear by assuming a single autonomous writer. But the Orchestrator's whole value is human+agent *concurrent* — and Moment.dev (our orchestrator proof) says that case *requires* three-way merge + rebase + pausing writes. So R11 and the Orchestrator describe **opposite concurrency assumptions**, and both are presented as settled without flagging that R11's "vacuous" only holds in the no-human case the Orchestrator isn't.
+
+**3. "Orchestrator" is two different things wearing one name.** N1 settled it as a *lightweight remote viewport* building a *separate prototype that stays on the dev's machine*. N7's orchestrator mechanism is *files → diff → Steps → into the live shared doc*. Those are different artefacts and different data-flows. We never reconciled "executes to edit the shared doc" with "builds a separate derived thing" — the role blurs across N1 and N7.
+
+**4. The headline thesis isn't served by the work.** We adopted "alignment is the bottleneck — the shared doc is where we agree what to build" (from ACE) as *the point*. But essentially every decision on the page is editing mechanics and git plumbing; the actual *alignment* substance (decision capture, intent, IBIS) is punted entirely to `conversation-intelligence`, which we haven't researched. So the "why" and the "what" are coherent as a roadmap but disconnected as a deliverable — the artefact's own headline is the part we did *not* do.
+
+**5. Settled decisions resting on open ones.** R6 ("keep the CRDT durably as the system of record") is marked settled, but it *depends on* R9's substrate choice, which is open — you can't validate the durability guarantee until it's pinned. Similarly, the "leaning" agent mechanisms assume governance (F4, open) won't constrain them (e.g. if untrusted-triggered agents can't have a shell, the Orchestrator changes shape).
+
+## My read on severity
+
+- **Blockers to resolve before building:** the seam mechanism (text-diff3 vs structured-Step merge — #1 feasibility), and the R4↔N7 attribution contradiction (#1 coherence). These two are load-bearing and currently wrong-or-unproven, not just risky.
+- **De-risk before committing the mode:** Mode 2's research-preview dependency (#2 feasibility) — needs a fallback that doesn't assume Anthropic productizes Channels.
+- **Reconcile, cheap:** the Orchestrator double-meaning (#3) and R11-vs-Orchestrator (#2 coherence) — these are wording/scoping fixes, not redesigns.
+- **Honest framing fix:** acknowledge the alignment thesis is delivered by `conversation-intelligence`, not this work (#4).
+
+Want me to capture this as a critique note in the research file (it's exactly what the discussion phase should walk in knowing), and/or have an independent review agent stress-test *my* critique — I'd rather not be the only one asserting the seam is mis-bet?
+
+---
+
+_**User (2026-06-07 17:00:20Z)**_
+
+yes lets capture this for sure
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 17:00:51Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:00:52Z)**_
+
+Capturing it in the active research file as a cross-session critique note — including the parts that challenge the (now-concluded) versioning-and-git resolutions, flagged so the discussion phase knows to revisit them rather than treat those green "settled" labels as final.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:01:02Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

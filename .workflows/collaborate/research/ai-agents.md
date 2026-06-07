@@ -186,6 +186,31 @@ The user: *"the decision re. tools & channels vs API keys has yet to be resolved
 
 > Contrast with the **Participant baseline**, which is *not* open: it runs as our server-side runtime, bills on API key, works for everyone (N7). The fork is the *orchestrator's* only.
 
+### N9. Feasibility & internal-coherence critique (cross-session, adversarial — 2026-06-07)
+
+A deliberate critical pass over the whole architecture (document-editing + chat + versioning-and-git + ai-agents). Several items challenge `versioning-and-git`'s concluded "settled" resolutions — flagged here for the **discussion phase to revisit**, not to reopen the concluded phase. Overall: unusually coherent for research-stage, and ACE (GitHub Next) is existence-proof the whole combination is buildable — but some "settled/proven" labels are over-confident and a few genuine internal tensions are masked.
+
+**Feasibility soft spots:**
+1. **The seam is the riskiest bet, labelled the safest (HIGH).** H2 marked "settled / Graft proves it," but (a) the confidence rests on *one* reference (`tkjaer/graft`) not independently verified at the claimed depth (and historically tangled with the unrelated `orbitinghail/graft`); and (b) we chose **text `node-diff3`** — the exact mechanism the two most relevant production teams **rejected**: Moment.dev (uses ProseMirror Steps; "models generate ops that fail to apply") and rtgh ("text diff3 produces invalid structure"). Our "proven" seam uses the technique the field moved away from. **Revisit the merge substrate: text-diff3 vs structured/Step merge.**
+2. **Mode 2 stands on research-preview primitives (HIGH).** Channels + Remote Control are research-preview ("may change"), claude.ai-subscription-only (reject API keys), org-gated, custom-channels-not-allowlisted, liveness-coupled. N4's URI-pull *over* Remote Control (outbound-poll-only, MCP-stays-local) is assumed, not verified (review F6). Needs a fallback that doesn't assume Anthropic productizes these.
+3. **Serialization-determinism is a pervasive tax boxed as a one-line risk (MED).** The markdown round-trip poisons no-op suppression, the diff3 base, comment anchors, *and* the agent edit path at once — worst for Mermaid/embedded-HTML. Continuous correctness burden, not a solved problem.
+4. **Worktree-per-live-room is hand-waved at scale (MED).** Disk + processes + eviction + cold-start per active room; fine at moderate scale, unmodelled at large concurrency.
+
+*Genuinely solid:* host-agnostic GitBackend (best-evidenced), the propose-approve *pattern* (production-validated), ACE as whole-system existence proof.
+
+**Internal-coherence tensions:**
+1. **R4 ⟂ N7 — attribution may fall in the gap (HIGH, sharpest break).** N1–N2 say "the agent is a CRDT client"; N7's grounded finding says the opposite — the *model* never touches the CRDT, a deterministic *runtime* owns the ops. Reconcilable (runtime = client, LLM upstream) *except* for attribution: the proven mechanism applies an accepted AI edit **"as that user's edit"** (Liveblocks), which **erases the agent at the op level** — yet R4 insists "every CRDT op carries its author (human or agent)" and calls the CRDT "the only place full multiplayer authorship lives." **R4 and N7 cannot both be true as written.**
+2. **R11 ⟂ Orchestrator — opposite concurrency assumptions (MED).** R11 dissolved the merge fear by assuming a *single autonomous writer* ("can't conflict with itself"). The Orchestrator's value is *human+agent concurrent*, where Moment.dev (our proof) says you *need* three-way merge + rebase + pausing writes. Both presented settled; they describe opposite cases.
+3. **"Orchestrator" is two things under one name (MED).** N1 settled it as a *lightweight remote viewport building a separate prototype that stays on the dev's machine*; N7's orchestrator mechanism is *files → diff → Steps → into the live shared doc*. Different artefacts, different data-flow — never reconciled.
+4. **The headline thesis isn't served by the work (framing).** We adopted "alignment is the bottleneck — the shared doc is where we agree what to build" (from ACE) as *the point*, but essentially every decision is editing mechanics + git plumbing; the actual alignment substance (decision capture, intent, IBIS) is punted to `conversation-intelligence` (un-researched). The "why" and the "what" are a coherent roadmap but a disconnected deliverable.
+5. **Settled-on-open dependencies (LOW).** R6 ("keep CRDT durably as system-of-record", settled) depends on R9's substrate choice (open). The "leaning" agent mechanisms assume governance (F4, open) won't constrain them (e.g. no-shell-for-untrusted-triggered-agents would reshape the Orchestrator).
+
+**Severity triage:**
+- **Blockers before building:** the seam merge-substrate (F1) and the R4↔N7 attribution contradiction (C1) — load-bearing and currently wrong-or-unproven.
+- **De-risk before committing the mode:** Mode-2 research-preview dependency (F2) — needs a non-Channels fallback.
+- **Reconcile, cheap:** Orchestrator double-meaning (C3) + R11-vs-Orchestrator (C2) — wording/scoping, not redesign.
+- **Honest framing:** state the alignment thesis is delivered by `conversation-intelligence`, not this work (C4).
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):
