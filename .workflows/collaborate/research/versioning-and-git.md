@@ -183,6 +183,16 @@ The stack that falls out:
 
 **Still open:** the *trigger thresholds* (what age / what archival event flips hot→warm→cold) and whether compaction is automatic-policy or user-chosen at archival — likely both (system default + user override, mirroring chat's disposition fork). — *parked, not blocking*
 
+### R7. Branch/PR/merge UX vocabulary — cheap, reversible, deliberately parked (user) — decision #6
+
+For now **git-native *or* translated are both acceptable.** The vocabulary/presentation is a **cheap, easily-reversible decision** — *not* architecture.
+
+- **Why it's cheap:** the underlying model is **invariant to the choice** — real branches, real PRs, real git underneath regardless. Git-native vs translated only changes labels and affordances on top. Ship git-native, observe real users, re-skin to translated later at the cost of a presentation layer, not a re-architecture.
+- **The "hidden" posture** (git as pure implementation detail) is the one that *would* fight the model — "branches-never-main, idiomatic PRs" (H3) means branches/PRs are meant to be real workflow objects — so full hiding is the only posture with architectural friction; the other two are free.
+- **rtgh's "conflict-as-document-node"** (deep-dive F4) is the concrete pattern available if/when we move toward translated — real git underneath, conflict presented as a native in-editor interaction.
+
+**Closes review F7** — parked as a correct deferral (low-cost, reversible, decoupled from architecture), not an unresolved gap.
+
 ---
 
 ## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)

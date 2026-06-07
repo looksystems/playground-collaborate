@@ -5614,3 +5614,66 @@ _**Agent (claude-opus-4-8 2026-06-07 10:54:51Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:54:55Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R6 and cache tracking
+
+`git add -A && git commit -q -m "research(collaborate): R6 tiered lifecycle retention/GC (resolves #4, closes review F2/F6); track surfaced findings" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 10:55:10Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:55:22Z)**_
+
+Six of the seven decisions are now resolved or close (boundary, attribution, retention, rtgh, and the GitBackend shape via H4). The big one still genuinely untouched is the review's **F7 — branch/PR/merge UX for people who don't think in git terms** — and it sits in tension with a choice the harvest made deliberately.
+
+H3/R2 leaned on *"integration to main is ordinary human-triggered git — normal branches, normal PRs, normal conflicts, normal git flow."* That was a *de-risking* move: it keeps the bespoke real-time machinery bounded to the live branch and makes everything above it conventional. But the product premise is Google-Docs-style editing — and a lot of those users have never opened a PR, don't know what "rebase" means, and would be baffled by a conflict marker. So there's a real gap between "idiomatic git, no new abstractions" (cheap for us, alien to them) and "approachable product UX" (familiar to them, more for us to build).
+
+The rtgh deep-dive surfaced one concrete idea here worth weighing: it rendered merge conflicts as **first-class in-document nodes** that people resolve live in the editor — *not* `<<<<<<<` text markers. That's a hint you can keep real git underneath while presenting conflict/merge as a native-feeling document interaction.
+
+So the question for decision #6: **how much git vocabulary do you want to surface to the user?** Roughly three postures —
+
+- **Git-native** — show branches, PRs, merges, conflicts as themselves (power users, devs; cheapest for us; alienates non-technical users).
+- **Translated** — real git underneath, but dressed in product language ("versions," "propose changes," "suggestions to review," conflicts-as-document-nodes). More to build; familiar surface.
+- **Hidden** — git is pure implementation detail; users only ever see "versions" and "publish," never a branch or PR at all (most approachable; but your "branches-never-main, idiomatic PRs" model implies branches/PRs are *meant* to be real workflow objects, so fully hiding them may fight the model).
+
+Where's your instinct on that spectrum — and does it differ by audience (a dev collaborator vs a non-technical stakeholder editing the same doc)?
+
+---
+
+_**User (2026-06-07 11:18:43Z)**_
+
+for now git native is acceptable - this is a cheap decision that be reversed easily
+
+_**User (2026-06-07 11:19:03Z)**_
+
+[Request interrupted by user]
+
+_**User (2026-06-07 11:19:35Z)**_
+
+for now either git native or translated is acceptable - it feels like language is a cheap decision that be reversed easily
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:00Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:03Z)**_
+
+Agreed — and the reason it's cheap is the important part: the **underlying model is invariant to the choice.** Real branches, real PRs, real git underneath either way; git-native vs translated only changes the *labels and affordances on top*. Because the architecture doesn't move, you can ship git-native, watch real users, and re-skin to translated later at the cost of a presentation layer, not a re-architecture. That's a decision that's *correct to defer* — parking it is the right research outcome, not a gap. Let me record it that way.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:11Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
