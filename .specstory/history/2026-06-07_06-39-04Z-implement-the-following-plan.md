@@ -6384,3 +6384,75 @@ _**Agent (claude-opus-4-8 2026-06-07 07:29:50Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:29:55Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:29:59Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit project-derived access model
+
+`git add -A && git commit -q -m "research(collaborate/chat): access derived from project — project users + public/private sessions (Slack model)" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:30:18Z)**_
+
+Captured — and it closes the access question cleanly: **project has users; project has sessions; sessions are public (open to all project users) or private (invite-only within the project).** Chat access is just a projection of project RBAC, not a second permission system. That's the Slack model exactly — project = workspace, session = channel — and it falls out of the room=branch=session unification for free.
+
+Now, the component answer you asked for — the deep-dive came back, and the headline is that a Slack-grade surface is fully assemblable from permissive, backend-agnostic parts, with several pieces already in your stack:
+
+**Reusable (GOOD):**
+- **`@chatscope/chat-ui-kit-react`** (MIT, purely presentational, no backend) — message list, composer, conversation list, typing indicator, sticky-scroll handled. The strongest BYO-backend kit.
+- **Tiptap `@tiptap/extension-mention`** (MIT, *already in your stack*) — this *is* the @-mention composer; supports multiple triggers, so @human vs @agent is expressible at the input. Slash-commands ride the same Suggestion API.
+- **Yjs Awareness** (*already running via Hocuspocus*) — presence + typing for free; no new mechanism.
+- **`emoji-mart`** (MIT) for the reaction picker; **react-virtuoso** for the bottom-anchored virtualised message list (chat behaviour built-in).
+- **Novu** (MIT, self-hostable) — an embeddable realtime **Inbox** component for notifications, the hardest must-build, working against self-hosted Novu.
+
+**Traps (avoid):** Stream, Sendbird, CometChat, Liveblocks Comments — polished, but they're the front-end of a *managed backend*, billed per-MAU/room. And the AI kits (assistant-ui, Vercel `useChat`) model "me + one assistant," **not** N co-equal humans + agents — wrong data shape for peer chat.
+
+**The honest gap:** no library is purpose-built for *multi-human + multi-agent peer chat*. The MIT kits get you ~80%, but **threads, reactions aggregation, and per-channel read-cursors** are small genuine builds you compose on top. So "rich UX over a build-thin Hocuspocus backend" is real — it's assembly, not greenfield.
+
+That validates the whole "components not systems" instinct. Which leaves one genuinely-unexplored thing that the review flagged and we've sailed past — and it's the one place your boldest decision (archive **everything, wholesale, permanently, in git**) bites hardest:
+
+**Retention and erasure.** Once a message is committed to immutable git history, a participant can't truly delete or redact it — and some things land in chat that arguably *shouldn't* be permanent (a pasted secret/API key, an off-topic personal aside, something said in a private session). How do you want to think about that? Is the wholesale-permanent archive an accepted, deliberate property (this is a record, act accordingly) — or does there need to be an escape hatch (redaction, per-session "don't archive," secret-scrubbing before commit) even though it complicates the "everything travels with the repo" story?
+
+---
+
+_**User (2026-06-07 07:32:05Z)**_
+
+we can think about chat history as being archived when branch/worktree is merged.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:32:35Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:32:36Z)**_
+
+That reframes the archive from a streaming problem into a boundary event — and it quietly solves the thorniest objection. Let me capture it.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:32:48Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:32:55Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:33:01Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
