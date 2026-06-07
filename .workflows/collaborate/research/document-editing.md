@@ -259,6 +259,23 @@ Resolves final-review finding F12 (node-diff3 merge without a human resolver):
 
 **Mitigations (any editor):** pin all serializer options; run output through a **canonical formatter (Prettier/remark) on commit** — the real fix for external input, but a **product decision** (it imposes our canonical style on everyone's files, restyling a repo the first time we touch it); **round-trip tests** in CI; treat repo **first-import as a one-time "normalize" commit**; optionally normalize *incoming* external edits before diffing. Markdown-native editors (Milkdown/remark) shrink the gap because parse is far less lossy and the stringifier is a tested canonical inverse.
 
+### Artefact types beyond markdown — live HTML artefacts & "modes" (user, 2026-06-07)
+
+User raised that artefacts aren't only markdown: also **code** and **live/interactive HTML artefacts** (ref: Thariq's *"unreasonable effectiveness of HTML"* gallery — 20 self-contained interactive HTML files Claude generates *instead of* markdown: draggable triage boards, editable prompt tuners, feature-flag toggles, decks, interactive reports, "custom editing interfaces"). User envisions **modes**: *plan mode* → mostly markdown; *develop/code mode* → code.
+
+**Key insight — the substrate is artefact-agnostic.** Everything decided (CRDT-over-text + project/branch worktree + real git) **syncs text files**; markdown / `.html` / `.css` / `.js` / `.py` are all text, so the **collaboration + versioning core is unchanged**. Only two presentation-layer things vary by type:
+1. **Editing surface** — rich-text (Tiptap/Milkdown) for markdown; **CodeMirror 6** for code & HTML/CSS/JS source (collab via `y-codemirror.next`, same substrate).
+2. **Preview** — none for code; markdown render for `.md`; **live execution** for a runnable HTML artefact.
+"Modes" (plan=markdown / develop=code) is the UX layer over that.
+
+**Supporting a live HTML artefact:** CodeMirror collab edit of the source + **live preview in a sandboxed iframe** (`sandbox srcdoc`, separate origin, CSP), debounced re-render, per-client render (not shared state). **Security is the crux and it *is* the `content-security` topic** — a live HTML artefact is untrusted, agent-generated code you **must execute**, so you **isolate** (sandbox) rather than sanitise. Live HTML artefacts are the **strongest motivating case** for content-security's sandboxed-iframe model.
+
+**Genuinely new/harder:** live execution + resource allow/deny (CDN scripts, fetches); **"custom editing interfaces"** = a rendered artefact that is *itself an editor* writing back to data/files (artefact↔workspace data binding — deepest interaction, likely out of early scope); per-artefact-type detection + surface/preview/mode config.
+
+**Cross-topic:** `content-security` (sandboxed live execution — now a *core* driver), `artefact-generation` (generating live HTML as a first-class output), `ai-agents` (agents producing them).
+
+→ Flagged as potentially **its own topic** (artefact types / editor modes / live-artefact rendering) rather than a document-editing facet — pending user decision.
+
 ### Does serialization risk lose Mermaid? No — it's the safest case (2026-06-06)
 
 Common worry: does the lossy-parse / serialization risk mean we lose Mermaid or other markdown diagrams? **No — diagrams-as-code are the *safest* construct, not a casualty.**
