@@ -2057,3 +2057,59 @@ _**Agent (claude-opus-4-8 2026-06-07 06:55:09Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:55:14Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit reframing of chat topic
+
+`git add -A && git commit -q -m "research(collaborate/chat): reframe — chat as collaborative alignment layer (Appleton zero-alignment, GitHub Next ACE)" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:55:29Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:55:41Z)**_
+
+This is a meaningfully different starting point than "Slack clone," and it sharpens what the technology question even *is*. Let me reflect it back and then push on the seam.
+
+What Appleton and ACE are both saying is that the conversation **is the coordination primitive** — the place where humans and agents reach agreement on *what* before anyone (human or agent) burns effort on *how*. ACE's move is radical: it doesn't treat chat as a feature sitting next to the editor and the terminal — it **fuses** chat + shared terminal + live preview + multiplayer editor + PR into a single shared "session" object. Chat is the connective tissue, but it's inseparable from the workspace it's embedded in.
+
+That fusion is exactly where I want to probe, because it cuts against a clean technology answer. Here's the tension I see:
+
+- If chat is **a distinct layer** that *references* artefacts (messages link to a doc, a comment thread, an agent run), then a real chat backend — Matrix, Rocket.Chat, Mattermost, or a thin custom Postgres/Yjs-backed message store — is a coherent "buy a component" choice.
+- If chat is **fused into the session** the way ACE does it — the conversation, the agent's work, the preview, and the editable plan doc are all the *same* live object — then a standalone chat backend becomes an awkward parallel stack, and chat collapses into "just another view onto the realtime/Yjs workspace you already run."
+
+So my question, staying broad on purpose:
+
+**When you imagine a conversation happening in this product, where does the durable record of it live?** Is the chat itself the persistent, searchable archive of decisions (channels, threads, history — the Slack model, where the talk *is* the artefact) — or is the chat more ephemeral *talk around* durable artefacts, where the real record of "what we aligned on" gets crystallised into a **plan document / PR / decision artefact**, and the chat is the fast medium that produces those?
+
+I ask because that single distinction is what decides whether you're shopping for a chat *backend* at all, or whether "chat" is really a thin conversational surface over the alignment artefacts and agent-sessions you're already building.
+
+---
+
+_**User (2026-06-07 06:57:03Z)**_
+
+conversations should be durable with both agents and humans. where is another question. likely on the server but with option to persist in git. ditto comments.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 06:57:20Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:57:21Z)**_
+
+That "ditto comments" is a load-bearing connection — let me capture it, because it ties chat directly to a decision the `document-editing` research already wrestled with.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:57:36Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

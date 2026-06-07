@@ -37,3 +37,24 @@ The user's anchor (opening exchange): chat here is **"a collaborative layer betw
 > **Open tension to explore:** how much of this is "chat" vs "the workspace itself"? ACE fuses chat + terminal + preview + editor + PR into one session object. Our research needs to find the seam: what part is genuinely the *chat/conversation* layer (the thing this topic owns) vs what belongs to ai-agents / document-editing / planning.
 
 ---
+
+## Durability & storage — chat and comments are siblings
+
+**User (this session):** conversations should be **durable**, with **both agents and humans** as first-class participants. *Where* they're stored is an open question — **likely server-side, with an option to persist in git**. **"Ditto comments"** — comments follow the same storage model.
+
+Key takeaways:
+- **Chat ≠ ephemeral.** The durable archive matters (this is the alignment-trail / decision-record framing — the conversation is part of the project's memory, not throwaway).
+- **Agents and humans are symmetric producers** of durable messages. Agent messages need the same first-class treatment as human ones: attribution, threading, and being the target/source of @-mentions.
+- **Chat and comments share a storage model** — both server-first, both with an *optional* git-persistence path. This strongly suggests they may be **the same underlying primitive** (a durable, attributed, anchored message store) with two presentations: *comments* anchored to a span in an artefact, *chat* anchored to a channel/thread/session. Worth testing whether to build one messaging substrate underneath both.
+- This directly echoes `document-editing`'s comments work: that research landed on **"fuzzy-anchor + out-of-document store as the foundation"** and left open-Q #11 — *"orphan-branch comment storage vs our own datastore."* Chat inherits the same open question. → ties to `document-editing`, `access-control`, `versioning-and-git`.
+
+**Architectural distinction surfacing — transport vs persistence (two separate layers):**
+- **Realtime transport** — how a message *appears live* to other participants (presence, typing, instant delivery). Could ride the existing Yjs/Hocuspocus WebSocket, or a dedicated pub/sub.
+- **Durable persistence** — the authoritative stored record (server DB primary; git optional). Independent of how it's delivered live.
+- Conflating these is where a "buy a chat backend" decision gets murky: Matrix/Rocket.Chat/Mattermost bundle *both* transport and persistence in one opinionated stack, which may collide with the realtime layer we already run.
+
+**Open questions opened here:**
+- What does **"persist in git"** actually buy — decision-trail-as-part-of-repo (audit/portability), or a sync/export feature? What's the git shape (commit log, orphan branch à la comments idea, sidecar files)?
+- **One primitive or two?** Is there a single messaging/annotation substrate under both chat and comments, or are they distinct systems that merely share a storage policy?
+
+---
