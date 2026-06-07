@@ -288,6 +288,26 @@ Common worry: does the lossy-parse / serialization risk mean we lose Mermaid or 
 
 **Why it's right for us:** the predicted architecture shipped — source-as-fence in the model + CRDT + git; SVG purely in the view. ⇒ **zero serialization-determinism risk from Mermaid**; composes with Yjs cleanly (CRDT syncs the code-block *text*; each client renders SVG independently — rendering is not shared state). Watch only that the `data-id` view attribute doesn't leak into the markdown artefact (markdown fences can't carry attributes, so it naturally drops — confirm the serializer agrees).
 
+### Comments — anchoring approaches for our stack (2026-06-07)
+
+`RelativePosition` is **not** the only approach. Four families (official Yjs guidance: comments are either *document state* or *relative positions*; plus durable + git-review variants):
+
+| | Approach | For us |
+|---|---|---|
+| **A** | **ProseMirror marks** (document-integrated) — inline mark on the span, moves with text via PM mapping, Yjs syncs as doc state (Tiptap Comments does this) | Most **precise live** (split → both halves keep mark). But lives *in the document* → must be **stripped from committed markdown**, and **ProseMirror-only** (not the CodeMirror code surface). |
+| **B** | **Yjs `RelativePosition`** annotations in a `Y.Map`, recompute absolute pos on change | Decoupled (clean git), but **edge cases** (`relativePositionToAbsolutePosition` breaks on node splits; orphaning) and **Yjs-specific** → dies with the prosemirror-collab fork. |
+| **C** | **Durable fuzzy text anchor** `{text, prefix, suffix}`, re-resolve exact→fuzzy→orphaned (Graft's persistence) | **Survives doc rebuild + git round-trip; editor/CRDT-agnostic; works on both surfaces.** Less precise live. |
+| **D** | **Git line + commit-sha** (GitHub/GitLab PR-review style) | Brittle for moving text, but natural for a **review-on-commit mode**; maps onto host PR-review comments. |
+
+**Shape for us = layered hybrid (Graft's model):** a **live-precision layer** (marks *or* RelativePosition) over a **durable fuzzy text anchor stored *out-of-document*** (our own store/sidecar) so comments survive reloads/git and never pollute committed markdown.
+
+**Three of our decisions sharpen the choice:**
+1. Clean-markdown-in-git + **two surfaces** (rich-text *and* CodeMirror) + the **Yjs-vs-prosemirror-collab fork** all point to anchoring *persistence* on **(C) fuzzy text anchor, out-of-document** — the one approach agnostic to our biggest open decision and working on both surfaces. Building comments on (C) **de-risks against the Yjs/prosemirror-collab fork.** Marks (A) give better live precision but couple to ProseMirror + risk git pollution.
+2. **Two comment *modes*** worth separating: **live-editing** (moving text → hybrid anchor) vs **review-on-commit** (line+sha → can ride host PR-review comments). Possibly two systems.
+3. The **live-precision** layer (RelativePosition vs marks) is **downstream of** the Yjs-vs-prosemirror-collab decision; the **durable fuzzy-anchor foundation is not** → safe to anchor the design on it now.
+
+→ Refines Key Decision #6 / open-Q #11. Frontrunner: **fuzzy-anchor + out-of-document store as the foundation**, live-precision layer chosen with the sync-engine decision; separate review-on-commit comment mode using git line anchors.
+
 ### Build vs buy — pricing (2026-06-07)
 
 User flagged the managed offerings look expensive. Confirmed, but our architecture mostly sidesteps them.
@@ -296,6 +316,8 @@ User flagged the managed offerings look expensive. Confirmed, but our architectu
 - **Liveblocks** — usage-based: Free $0 (500 monthly-active rooms, 10 conns/room), **Pro $30/mo + $0.03/active room** over 500 + session-minutes ($0.002/min) + storage overage, **Team $600/mo**, Enterprise custom. Includes Comments, Yjs text, presence, AI, notifications. ([liveblocks.io/pricing](https://liveblocks.io/pricing))
 
 **Insight for us:** we decided **the store is git + server-managed worktrees**, so the vendors' **per-document / per-room pricing is an awkward fit — we're not storing in their cloud.** Natural path = **self-host Hocuspocus or y-sweet (MIT, $0)**; the real "buy" question narrows to *specific features* — **Comments, version-history UI, tracked-changes, AI** — which we'd otherwise build on Yjs primitives. So: managed tiers *are* expensive (Business $999/mo; on-prem Enterprise-only), but our model likely avoids them — **cost becomes engineering (build comments/history), not licenses.** Updates open-Q #4 / Key Decision #2.
+
+**Decision (user, 2026-06-07): BUILD, not buy.** Self-host the sync backend (Hocuspocus/y-sweet) and **build comments / version-history / tracked-changes on primitives** rather than adopting Tiptap Platform or Liveblocks as the backend. Resolves Key Decision #2 / open-Q #4.
 
 ### The "Why we don't use Yjs" critique (Moment) — and why it lands hard for us (2026-06-07)
 
