@@ -176,6 +176,16 @@ Findings in `.workflows/.cache/collaborate/research/ai-agents/deep-dive-001-yjs-
 
 **Honest caveats:** all prior art is small-N (25★ demo, 2★ MCP); no Hocuspocus-specific agent-peer example (ours to write); the cleanest example (Electric) is on a different transport; commercial internals (Tiptap patch path, self-host-Hocuspocus support) need first-hand testing.
 
+### N8. Auth/billing for the orchestrator — OPEN decision, both paths valid (user) — review F5
+
+The orchestrator's runtime/auth is **explicitly unresolved** (for discussion, not this pass):
+- **tools & Channels path** — orchestrator on the user's machine; needs **claude.ai subscription**, rejects API keys (BYO-Claude power-user feature).
+- **API-key path** — orchestrator in our cloud runtime/worktree (we host + bill; universal).
+
+The user: *"the decision re. tools & channels vs API keys has yet to be resolved for the main orchestrator agent. Attach-your-own-agent-session is still valid."* So **Mode 2 / attach-your-own-session stays a live option** regardless. Not forced; carried to discussion.
+
+> Contrast with the **Participant baseline**, which is *not* open: it runs as our server-side runtime, bills on API key, works for everyone (N7). The fork is the *orchestrator's* only.
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):

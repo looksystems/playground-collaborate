@@ -17296,3 +17296,64 @@ _**Agent (claude-opus-4-8 2026-06-07 15:37:14Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/ai-agents/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:37:23Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit N6, N7, deep-dive fold-in, cache state
+
+`git add -A && git commit -q -m "research(collaborate): N6 role axis (participant vs orchestrator) + N7 deep-dive on agent↔Yjs tooling (resolves mechanism feasibility / review F1/F2: proven pattern is intent→runtime→ops = R8; orchestrator→worktree+diff proven; VFS greenfield)" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 15:37:45Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:38:04Z)**_
+
+**Bottom line on your research question:** editing a live Yjs doc with an agent is a *real but young* pattern, and — crucially — **nobody lets the model write raw CRDT ops.** Every working implementation has the model emit *intent* (tool calls, or a full edited doc / patch) and a **deterministic runtime** translate that into Yjs operations. Two maturity tiers:
+
+- **Production**: Liveblocks AI Copilots and Tiptap's AI Toolkit both do *model → full-doc/patch → diff → read-only suggestion → Accept applies it as your edit*. That **is your R8 propose-approve model** — the industry independently converged on exactly the gate you'd already designed.
+- **Experimental**: Electric SQL's "agent as a server-side Yjs peer" (tools like `search_text`/`insert_text` translated to ops) is the closest to a live op-level participant — but it's a ~25-star demo on a different transport (not Hocuspocus), so the integration would be ours to write.
+- **VFS-over-Yjs (mechanism iii)**: essentially **greenfield** — only toys. The *pragmatic* version that ships is Moment.dev's: agent edits files natively, app watches → diffs → renders accept/reject. Which is just **mechanism (i) / the worktree + (b)→(a) seam you already have** — proven in production.
+
+So the mechanism question (N5) basically resolves, and it kills the review's feasibility worry (F1/F2):
+
+- **Participant (v1, edit-only)** → model-emits-intent → runtime-applies-as-ops, human-gated = **R8 propose-approve**. Proven. And it dissolves the "agent is files+shell vs CRDT" contradiction — the Participant *isn't a coding agent at all*, it's an LLM emitting edit-intent that a runtime applies.
+- **Orchestrator (later, execute)** → native file loop + watch→diff→suggestion = the **worktree seam**, also proven.
+- **VFS** → the elegant dream, but greenfield — **parked**, not the path.
+
+Now that the runtimes are concrete, one of the review's findings gets sharp and I think it's the most consequential thing left, so let me put it on the table — **the auth/billing fork (review F5)**, because it's not an implementation detail, it constrains *which users can even have which mode*:
+
+The Participant runs as **our server-side runtime → bills on an API key** (our SaaS billing, works for everyone). But the Orchestrator-on-the-user's-machine is **Mode 2 → Channels / Remote Control, which require a claude.ai subscription and *reject API keys outright*** (and Anthropic forbids reselling claude.ai login). So "which mode you get" collapses into "which Claude relationship you already have": a user with our SaaS seat but no claude.ai subscription **can't run Mode 2 at all**, and we can't paper over it by billing them through our API key.
+
+So my question: do you picture **Mode 2 / the on-your-machine orchestrator as explicitly a "bring your own Claude subscription" power-user feature**, sitting on top of a universal **Participant baseline that we run and bill** — or were you imagining we'd host the orchestrator too (which pushes it back to a cloud sandbox/worktree on *our* API key, and makes "runs on the developer's real machine" the exception rather than the rule)?
+
+(N6's other open thread — whether the orchestrator is *one central brain per project* or *any agent escalated to execute* — I'm parking, not dropping; this one gates more.)
+
+---
+
+_**User (2026-06-07 15:54:40Z)**_
+
+the decision re. tools & channels vs api keys has yet to be resolved for main orchestrator agent. attach your own agent session is still valid.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 15:55:42Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 15:55:43Z)**_
+
+Right — and that's the correct research-phase answer: it's a **genuine open decision, not one to force now.** Let me record it that way rather than pretend it's settled.
+
+_**Agent (claude-opus-4-8 2026-06-07 15:55:48Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
