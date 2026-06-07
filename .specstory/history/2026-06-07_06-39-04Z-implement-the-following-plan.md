@@ -6270,3 +6270,68 @@ _**Agent (claude-opus-4-8 2026-06-07 07:26:01Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:26:06Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit unifying-object convergence
+
+`git add -A && git commit -q -m "research(collaborate/chat): unifying object — channel=room=session=branch/worktree; chat is a facet of the editing room" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:26:13Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:26:14Z)**_
+
+Now let me engage with your idea — and yes, you're right, they're not mutually exclusive, and collapsing them is the stronger move.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:26:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:26:30Z)**_
+
+What you just described is a real simplifier, and worth naming: the chat conversation isn't a surface *next to* the editor — it's **another facet of the same room**. The document-editing research had already landed on "room = project/branch worktree"; you've now said the *conversation* lives in that same room. So one object — `{ branch/worktree } + { the Yjs docs/code } + { the conversation } + { participants } + { presence }` — and chat reuses the exact realtime/room/presence scaffolding that editing already needs. No parallel stack. That's the ACE "session," just built on your worktrees instead of their microVMs.
+
+It also quietly answers the @-mention question: **@-mentioning an agent is how it joins the room** — a mention and an "invite participant" are the same act, just initiated differently.
+
+But "invite participants, or they join" puts a load-bearing thing directly in the path, and the review flagged it as completely unexplored: **access**. If a room *is* a branch/worktree, then **who's allowed in the room is the same question as who's allowed on the branch** — chat membership = worktree access, governed by your per-project app-owned RBAC.
+
+So the question I'd put to you:
+
+**Is room access binary — you're a participant or you're not, and participation grants the full bundle (read the conversation + see the artefacts + edit + invite others)** — **or do you need finer tiers within a room**, e.g. someone who can read the conversation but not edit code, an agent that's a read-only participant (the document-editing research already posited "secondary agents are read-only / human-proxy"), or a guest who sees one artefact but not the whole worktree? Essentially: is access granted at the *room* grain, or per-*facet* within the room?
+
+---
+
+_**User (2026-06-07 07:28:34Z)**_
+
+for now you're a participant or not - we can follow slack style access - sharing to others is a separte topic / phase
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:29:13Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:29:14Z)**_
+
+Good — binary participation, Slack-style, sharing deferred. Let me record the scope line.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:29:18Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
