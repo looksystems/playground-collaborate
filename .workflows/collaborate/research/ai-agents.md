@@ -111,6 +111,19 @@ The organizing distinction for the topic. **Two distinct modes**, cut by *how th
 
 **Open for Mode 2:** its relationship to the shared context — does the remote instance *see* the shared artefact/conversation as context, or is it an independent Claude you bridge manually? (exploring next)
 
+### N4. Mode 2 integration — progressive, independent → context-fed via URI-pull tools (user)
+
+Roadmap intuition (the user's recurring "start simple, grow" posture), not a fixed decision:
+- **Start: independent** — Mode 2 is a **Remote Control** pane; the human bridges context manually. Lightest to build (surface the local session in our UI).
+- **Grow: context-fed via a PULL model** — give the remote instance **tools that resolve URI references** to conversation/artefacts/comments. The agent *fetches* what it needs on demand, rather than us *pushing* full context in. Progressive path to deeper integration.
+
+**Mechanism connections:**
+- Maps onto **MCP resources** (URI-addressable resources read on demand). Progressive path = "expose more of the workspace as resolvable URIs + give the remote instance the tool to resolve them."
+- **Reuses addressability already committed:** `chat` research (F8) settled comments/messages are addressable via **permalink (Slack-style cross-linking)**; artefacts are addressable too. Those permalinks *are* the URIs the remote agent resolves — substrate partly built already.
+- **Additive, not re-architecture:** independent pane → +read-artefact-by-URI tool → +read-conversation → +write-back. Each step is a tool.
+
+**Parked observation (not resolving now):** at the deep end (pull context + write back), a Remote Instance acquires Participant-like capability — the two modes **converge on workspace integration**. A durable difference may persist: **Mode 2 = a full Claude on a real machine you converse with; Mode 1 = a scoped participant in our runtime.** Whether they stay distinct or collapse is a later question.
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):
