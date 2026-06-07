@@ -1,0 +1,8 @@
+{
+  "provider": "openai-compatible",
+  "model": "text-embedding-nomic-embed-text-v1.5@q8_0",
+  "dimensions": 768,
+  "last_indexed": "2026-06-07T06:27:48.929Z",
+  "pending": [],
+  "pending_removals": []
+}

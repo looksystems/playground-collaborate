@@ -106,6 +106,9 @@
         },
         "artefact-types-and-modes": {
           "status": "in-progress"
+        },
+        "chat": {
+          "status": "in-progress"
         }
       },
       "analysis_cache": {
