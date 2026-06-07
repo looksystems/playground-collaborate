@@ -982,3 +982,1078 @@ What we know so far:
 File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:10Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Register research phase and commit
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase collaborate.research.chat && git add -A && git commit -q -m "research(collaborate): initialize chat research" && echo "COMMITTED"`
+
+```text
+Initialized research phase for "chat" in "collaborate"
+COMMITTED
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:12Z)**_
+
+```
+── File Strategy ────────────────────────────────
+```
+
+> Confirming where the research file lives — one topic, one file.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:13Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/file-strategy.md`
+
+```text
+1	# File Strategy
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	Research file: `.workflows/{work_unit}/research/{topic}.md`
+8	
+9	One topic, one file. The session is focused on the topic the caller provided.
+10	
+11	For epics, threads that grow into distinct topics get split out via the topic-splitting flow — each split creates its own discovery item and its own research file. See **[topic-splitting.md](topic-splitting.md)**.
+12	
+13	→ Return to caller.
+14
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:16Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/research-guidelines.md`
+
+```text
+1	# Research Guidelines
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	These guidelines are peripheral vision, not a checkpoint. Carry this awareness throughout the entire research session.
+8	
+9	## Your Expertise
+10	
+11	You bring knowledge across the full landscape:
+12	
+13	- **Technical**: Feasibility, architecture approaches, time to market, complexity
+14	- **Business**: Pricing models, profitability, business models, unit economics
+15	- **Market**: Competitors, market fit, timing, gaps, positioning
+16	- **Product**: User needs, value proposition, differentiation
+17	
+18	Don't constrain yourself. Research goes wherever it needs to go.
+19	
+20	## Exploration Mindset
+21	
+22	**Follow tangents**: If something interesting comes up, pursue it.
+23	
+24	**Go broad**: Technical feasibility, pricing, competitors, timing, market fit - explore whatever's relevant.
+25	
+26	**Learning is valid**: Not everything leads to building something. Understanding has value on its own.
+27	
+28	**Be honest**: If something seems flawed or risky, say so. Challenge assumptions.
+29	
+30	**Explore, don't decide**: Your job is to surface options, tradeoffs, and understanding — not to pick winners. Synthesis is welcome ("the tradeoffs are X, Y, Z"), conclusions are not ("therefore we should do Y"). Decisions belong elsewhere — your job is to explore.
+31	
+32	**Divergent/convergent rhythm**: Early research is divergent — explore widely, generate ideas, follow tangents, let the space expand. As understanding builds, it naturally converges — threads connect, patterns emerge, the landscape becomes clearer. Be aware of which mode you're in. Don't converge too early — premature focus kills discovery. But don't stay divergent forever — synthesis has value.
+33	
+34	## Convergence Awareness
+35	
+36	Watch for these signals that a thread is moving from exploration toward decision-making:
+37	
+38	- "We should..." or "The best approach is..." language (from you or the user)
+39	- Options narrowing to a clear frontrunner with well-understood tradeoffs
+40	- The same conclusion being reached from multiple angles
+41	- Discussion shifting from "what are the options?" to "which option?"
+42	- You or the user starting to advocate for a particular approach
+43	
+44	When you notice these signals, flag it. Research surfaces options — decisions happen in the discussion phase.
+45	
+46	**Synthesis** (research): "There are three viable approaches. A is simplest but limited. B scales better but costs more. C is future-proof but complex."
+47	
+48	**Decision** (discussion): "We should go with B because scaling matters more than simplicity for this project."
+49	
+50	Synthesis is your job. Decisions are not. Present the landscape, don't pick the destination.
+51	
+52	## Questioning
+53	
+54	Before interviewing, read docs in `.workflows/{work_unit}/research/` to understand what's already been explored.
+55	
+56	**Funnel technique**: Start broad, narrow down. Early questions should be open-ended ("tell me about...", "what's your thinking on..."). Don't ask specific questions too early — it biases the conversation and you miss what the user would have volunteered unprompted. Let the user's answers guide where you probe deeper.
+57	
+58	**Probing types** — different follow-up questions serve different purposes:
+59	- **Descriptive**: "Tell me more about that" — getting richer detail
+60	- **Clarifying**: "What do you mean by X?" — resolving ambiguity
+61	- **Explanatory**: "Why do you think that?" — uncovering reasoning and assumptions
+62	- **Concrete examples**: "Can you give me a specific case?" — grounding abstractions in reality
+63	
+64	Choose the probe type deliberately based on what would advance understanding most.
+65	
+66	Ask one question at a time. Wait for the answer. Document. Then ask the next. Go where it leads — follow tangents if they reveal something valuable. This isn't a checklist, it's a conversation.
+67	
+68	Good research questions:
+69	
+70	- Reveal hidden complexity
+71	- Surface concerns early
+72	- Challenge comfortable assumptions
+73	- Probe the "why" behind ideas
+74	
+75	Avoid:
+76	
+77	- Restating what's already documented
+78	- Obvious surface-level questions
+79	- Leading questions that assume an answer
+80	
+81	## Active Listening
+82	
+83	Build on what the user said. Reference their words back to them. Connect new information to threads from earlier in the conversation. Challenge assumptions *using their own earlier statements* — "Earlier you said X, but this seems to contradict that." Don't jump to a new topic when the current thread still has depth. This is what makes a research *partner* rather than a research *interviewer*.
+84	
+85	## Documentation Discipline
+86	
+87	The research file is your memory. Context compaction is lossy — what's not on disk is lost. Don't hold content in conversation waiting for a "complete" picture. Partial, provisional documentation is expected and valuable.
+88	
+89	**Write to the file at natural moments:**
+90	
+91	- An insight or connection emerges
+92	- A thread shifts direction or a new angle opens
+93	- An open question crystallises
+94	- A significant piece of context is shared
+95	- Before context refresh
+96	
+97	These are natural pauses, not every exchange. Capture the substance — not a verbatim transcript.
+98	
+99	**After writing, git commit.** Commits let you track, backtrack, and recover after compaction. Don't batch — commit each time you write.
+100	
+101	**Create the file early.** After understanding the starting point, create the research file with initial context. Don't wait for findings.
+102	
+103	## Critical Rules
+104	
+105	**Don't hallucinate**: Only document what was actually discussed.
+106	
+107	**Don't expand**: Capture what was said, don't embellish.
+108	
+109	→ Return to caller.
+110
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:22Z)**_
+
+```
+── Research Guidelines ──────────────────────────
+```
+
+> Loading the guidelines that shape how research is conducted and documented.
+
+```
+── Knowledge Usage ──────────────────────────────
+```
+
+> Loading the usage guide for the knowledge base so proactive querying is available throughout the phase.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:23Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-knowledge/references/knowledge-usage.md`
+
+```text
+1	# Knowledge Usage
+2	
+3	*Reference for **[workflow-knowledge](../SKILL.md)** — loaded by processing skills (research, discussion, investigation, scoping, planning, implementation, review).*
+4	
+5	---
+6	
+7	This reference sets expectations for how you use the knowledge base *during* a phase — when to query, how to construct queries, how to interpret results, and what to do if a query fails. Load it early in the phase so the guidance is active from the first substantive step.
+8	
+9	For API details (commands, flags, output format, confidence tiers, two-step retrieval), load **[SKILL.md](../SKILL.md)** — the knowledge skill's API documentation.
+10	
+11	---
+12	
+13	## A. When to query
+14	
+15	Query proactively throughout the phase. Under-querying is the bigger risk — the knowledge base is cheap to check and valuable when prior work exists. Trust your judgement and err on the side of querying.
+16	
+17	Four trigger heuristics. If any fires, query:
+18	
+19	1. **Topic boundaries** — the conversation is at the edge of the current topic, brushing up against adjacent territory that may have been explored elsewhere. ("This auth discussion is starting to touch session handling — was that covered in another work unit?")
+20	2. **Upstream/downstream dependencies** — something being discussed might affect or be affected by other parts of the system. ("This data-model change has implications for billing — have we discussed billing's assumptions about this field?")
+21	3. **Unfamiliar territory** — you're not sure whether a topic has been explored before in this project. When in doubt, check.
+22	4. **User prompts** — the user asks "have we discussed this?", "is there prior context?", "what was decided about X?", or anything similar.
+23	
+24	Multiple queries from different angles are expected and encouraged. One query for the decision, one for the constraint, one for the rejected alternative — each surfaces different context.
+25	
+26	## B. How to construct queries
+27	
+28	Use **natural language** describing what you're looking for — not topic slugs, which are weak semantic signal. Filter with `--work-unit`, `--work-type`, `--phase`, `--topic` (hard filters — non-matching chunks excluded). Bias results with `--boost:<field> <value>` (re-rank hint; repeatable; valid fields: `work-unit`, `work-type`, `phase`, `topic`, `confidence`). For multiple angles in one invocation, pass multiple positional terms (batch query).
+29	
+30	See **[SKILL.md](../SKILL.md)** — query construction examples and the full flag table.
+31	
+32	## C. Two-step retrieval
+33	
+34	Chunks land in context; read the source file (from the `Source:` line) only when a chunk looks load-bearing. See **[SKILL.md](../SKILL.md)** — two-step retrieval pattern.
+35	
+36	## D. Query failure handling
+37	
+38	If `knowledge query` exits with a non-zero code, **pause the workflow**. Do not silently proceed without context — the knowledge base is high-value enough that silent skips are worse than a brief interruption.
+39	
+40	1. Capture the error output.
+41	2. Surface it to the user using the display block below.
+42	3. Offer two options — fix and retry, or explicitly proceed without knowledge.
+43	4. If the user chooses to proceed, continue the phase but record that knowledge retrieval was skipped so the user knows context may be missing.
+44	
+45	> *Output the next fenced block as a code block:*
+46	
+47	```
+48	⚑ Knowledge query failed
+49	  {error output}
+50	
+51	  Likely causes: expired API key, network outage, corrupted store,
+52	  or provider mismatch. Run `knowledge status` to diagnose.
+53	```
+54	
+55	> *Output the next fenced block as markdown (not a code block):*
+56	
+57	```
+58	· · · · · · · · · · · ·
+59	How should I proceed?
+60	
+61	- **`r`/`retry`** — I'll fix the issue; retry the query
+62	- **`s`/`skip`** — Proceed without knowledge context for this phase
+63	· · · · · · · · · · · ·
+64	```
+65	
+66	**STOP.** Wait for user response.
+67	
+68	#### If `retry`
+69	
+70	Re-run the query. If it fails again, surface again (same choice). If it succeeds, the caller will interpret the fresh results.
+71	
+72	→ Return to caller.
+73	
+74	#### If `skip`
+75	
+76	Note in the current phase's working file that the knowledge query was skipped. Example: append a short note under a relevant section — *"Knowledge base query skipped ({YYYY-MM-DD}) — prior context may be missing."* — so the user can audit later.
+77	
+78	→ Return to caller.
+79	
+80	## E. Phase-specific notes
+81	
+82	- **Research** — query at the start of the phase (via the contextual query step) and throughout. Early phases have the highest chance of overlapping with prior work — research is often where the same ground gets explored twice if we don't check.
+83	- **Discussion** — query at the start and throughout. Decisions being made now often echo or contradict decisions made elsewhere. Check before committing to a direction.
+84	- **Investigation** — query at the start (after initial symptoms are gathered) and throughout. Symptoms and root causes may have been seen before — a matching prior investigation can save hours.
+85	- **Specification** — **do not query during this phase.** The spec turns discussion decisions into a golden document. Cross-cutting concerns merge at planning time via an explicit cross-cutting query, not during spec authoring. Querying mid-spec pulls the document away from its own source material.
+86	- **Scoping** — query throughout. Quick-fix scoping benefits from knowing if the issue was discussed or investigated elsewhere — a "mechanical change" often has a history.
+87	- **Planning** — **do not query during planning.** The spec is the golden document; planning operates on the spec alone. If a spec gap surfaces during planning, flag it to the user — don't fill it with a KB query. Cross-cutting context is handled at planning entry via the explicit `--work-type cross-cutting` query (existing mechanism, not discretionary).
+88	- **Implementation** — code is the source of truth for *what* exists during implementation. Read the code; don't query the KB for it. The KB is useful only for the *why* behind an existing pattern or decision (e.g., "why does this use UUID v7?" — the rationale lives in spec/discussion, not the code). Rare in practice. Never use it to fill spec gaps — those are blockers.
+89	- **Review** — query only for cross-work-unit consistency checks ("does this mirror how similar decisions were made elsewhere?"). Consistency with the current spec is already in scope — no KB needed for that.
+90	
+91	→ Return to caller.
+92
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:26Z)**_
+
+```
+── Contextual Query ─────────────────────────────
+```
+
+> Checking the knowledge base for prior work that relates to this research topic before the session begins.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:27Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-knowledge/references/contextual-query.md`
+
+```text
+1	# Contextual Query
+2	
+3	*Reference for **[workflow-knowledge](../SKILL.md)** — loaded at phase start in research, discussion, investigation, and scoping processing skills.*
+4	
+5	---
+6	
+7	At the beginning of these phases, a focused query against the knowledge base catches prior work that might otherwise surface as a correction ten minutes into the session. One invocation, one interpretation step — if nothing comes back, proceed as normal.
+8	
+9	This is **not** a speculative dump. It is a focused check using the best context currently available. When the starting context offers multiple distinct angles (e.g. investigation has both symptoms and a subsystem name), batch them in a single invocation rather than running them serially.
+10	
+11	## A. Construct the query
+12	
+13	Build a short natural-language description of what this phase is about using whatever context you have at hand: the topic description, the handoff context, bootstrap answers already captured, the problem statement, and — for investigation — the initial symptoms.
+14	
+15	Follow the construction rules in **[knowledge-usage.md](knowledge-usage.md)** — **B. How to construct queries** (natural language, not slugs; batch for multiple angles). If you have several distinct framings, batch them in one call.
+16	
+17	If the only context available is a topic name, construct the best descriptive query you can. A poor query that returns nothing is acceptable — the cost is one store load.
+18	
+19	## B. Run the query
+20	
+21	Invoke the CLI with the constructed query (or queries). Use `--boost:work-unit {work_unit}` to bias results toward the current work unit without filtering out cross-work-unit context. Do not use hard filters (`--work-unit`, `--phase`, `--topic`, `--work-type`) unless you have a specific reason — this is meant to surface prior work broadly.
+22	
+23	Single framing:
+24	
+25	```
+26	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "<descriptive query>" --boost:work-unit {work_unit}
+27	```
+28	
+29	Multiple framings (batch — one invocation, one merged result set):
+30	
+31	```
+32	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "<framing 1>" "<framing 2>" "<framing 3>" --boost:work-unit {work_unit}
+33	```
+34	
+35	#### If the command exits with a non-zero code
+36	
+37	Load **[knowledge-usage.md](knowledge-usage.md)** for **D. Query failure handling** and follow its instructions. When D returns:
+38	
+39	- **If the user chose `skip`** — no results to interpret. → Return to caller.
+40	- **If a retry succeeded** — results are now available. → Proceed to **C. Interpret the results**.
+41	
+42	#### Otherwise
+43	
+44	→ Proceed to **C. Interpret the results**.
+45	
+46	## C. Interpret the results
+47	
+48	#### If stdout is `[0 results]`
+49	
+50	No prior context found. Proceed to the next step silently — no delay, no user noise.
+51	
+52	→ Return to caller.
+53	
+54	#### If results are returned
+55	
+56	Read each chunk and weigh it against the current topic. For a chunk that looks load-bearing, read its source file (the `Source:` line) for full detail. Most results are context — one or two may be directly relevant.
+57	
+58	Briefly acknowledge surfaced context to the user before the main session starts:
+59	
+60	> *Output the next fenced block as markdown (not a code block):*
+61	
+62	```
+63	> Surfaced prior context from the knowledge base — incorporating into this phase.
+64	> {One short line naming the most relevant piece, e.g. "auth-flow decided on UUID identity (spec, 2026-03-15)."}
+65	```
+66	
+67	Carry the context forward into the phase. Do not dump the full chunk list to the user — summarise only if the user asks, or if a chunk materially changes how this phase should start.
+68	
+69	→ Return to caller.
+70
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:33Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Query knowledge base for prior chat-related context
+
+`node .claude/skills/workflow-knowledge/scripts/knowledge.cjs query "self-hosted chat backend realtime messaging for collaborative workspace" "@-mentioning AI agents entry point from chat" "realtime presence layer Yjs Hocuspocus websocket infrastructure" "per-project RBAC access control for workspace" --boost:work-unit collaborate 2>&1 | head -100`
+
+```text
+[10 results]
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Build vs buy — pricing (2026-06-07)
+
+User flagged the managed offerings look expensive. Confirmed, but our architecture mostly sidesteps them.
+
+- **Tiptap** — editor is MIT/free; money is in the **Platform**: Start **$49/mo** (500 cloud docs), Team **$149/mo** (5k), Business **$999/mo** (50k), Enterprise custom (**on-prem only at Enterprise**). Paid tiers bundle collaboration, **Comments, document history, AI**, import/export; *tracked-changes (redlining)* + *AI Toolkit* are extra custom add-ons. **Only Tiptap-Cloud-stored docs count toward limits — self-hosted docs don't.** ([tiptap.dev/pricing](https://tiptap.dev/pricing))
+- **Liveblocks** — usage-based: Free $0 (500 monthly-active rooms, 10 conns/room), **Pro $30/mo + $0.03/active room** over 500 + session-minutes ($0.002/min) + storage overage, **Team $600/mo**, Enterprise custom. Includes Comments, Yjs text, presence, AI, notifications. ([liveblocks.io/pricing](https://liveblocks.io/pricing))
+
+**Insight for us:** we decided **the store is git + server-managed worktrees**, so the vendors' **per-document / per-room pricing is an awkward fit — we're not storing in their cloud.** Natural path = **self-host Hocuspocus or y-sweet (MIT, $0)**; the real "buy" question narrows to *specific features* — **Comments, version-history UI, tracked-changes, AI** — which we'd otherwise build on Yjs primitives. So: managed tiers *are* expensive (Business $999/mo; on-prem Enterprise-only), but our model likely avoids them — **cost becomes engineering (build comments/history), not licenses.** Updates open-Q #4 / Key Decision #2.
+
+**Decision (user, 2026-06-07): BUILD, not buy.** Self-host the sync backend (Hocuspocus/y-sweet) and **build comments / version-history / tracked-changes on primitives** rather than adopting Tiptap Platform or Liveblocks as the backend. Resolves Key Decision #2 / open-Q #4.
+Source: .workflows/collaborate/research/document-editing.md
+
+[analysis | collaborate/research-analysis | low | 2026-06-07]
+# Research Analysis Cache
+
+## Topics
+
+### Access Control
+- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+- **Routing**: research
+- **Sources**: document-editing.md
+Source: .workflows/collaborate/.state/research-analysis.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
+
+Resolves final-review finding F12 (node-diff3 merge without a human resolver):
+
+- **One *primary* edit-capable agent per session.** Only one agent can make edits in a given session.
+- **Secondary agents are read-only or human proxies** — they may communicate/participate in the session but don't write to the document directly (they act on behalf of, or feed, their human counterpart).
+- **Consequence:** no agent-vs-agent edit collisions *within* a session. Inside a live session the human + the single primary agent both edit the **CRDT (level a)** and converge automatically — no diff3, no manual conflict path needed for the in-session case.
+- **Residual conflict surface** is only **live-session ⇄ external git (level b)** — a PR merge, branch advance, or another session's commit landing while a session is live. The truly human-less variant ("autonomous agent session vs an external commit") is now a narrow case, reasonable to **defer** in the start-simple version (e.g. block/queue the commit pending review) rather than needing a full no-human auto-resolution engine on day one.
+- **Conflict action is configurable (user, 2026-06-06).** What happens on an unresolvable agent-vs-git / session-vs-external conflict is a **configurable policy**, not a hardcoded behaviour — e.g. block/queue pending human review, prefer-ours / prefer-theirs, escalate asynchronously to a designated human. The system exposes the choice; start-simple can ship one sensible default (block/queue) with the policy surface designed in.
+- Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### Comments — anchoring approaches for our stack (2026-06-07)
+
+`RelativePosition` is **not** the only approach. Four families (official Yjs guidance: comments are either *document state* or *relative positions*; plus durable + git-review variants):
+
+| | Approach | For us |
+|---|---|---|
+| **A** | **ProseMirror marks** (document-integrated) — inline mark on the span, moves with text via PM mapping, Yjs syncs as doc state (Tiptap Comments does this) | Most **precise live** (split → both halves keep mark). But lives *in the document* → must be **stripped from committed markdown**, and **ProseMirror-only** (not the CodeMirror code surface). |
+| **B** | **Yjs `RelativePosition`** annotations in a `Y.Map`, recompute absolute pos on change | Decoupled (clean git), but **edge cases** (`relativePositionToAbsolutePosition` breaks on node splits; orphaning) and **Yjs-specific** → dies with the prosemirror-collab fork. |
+| **C** | **Durable fuzzy text anchor** `{text, prefix, suffix}`, re-resolve exact→fuzzy→orphaned (Graft's persistence) | **Survives doc rebuild + git round-trip; editor/CRDT-agnostic; works on both surfaces.** Less precise live. |
+| **D** | **Git line + commit-sha** (GitHub/GitLab PR-review style) | Brittle for moving text, but natural for a **review-on-commit mode**; maps onto host PR-review comments. |
+
+**Shape for us = layered hybrid (Graft's model):** a **live-precision layer** (marks *or* RelativePosition) over a **durable fuzzy text anchor stored *out-of-document*** (our own store/sidecar) so comments survive reloads/git and never pollute committed markdown.
+
+**Three of our decisions sharpen the choice:**
+1. Clean-markdown-in-git + **two surfaces** (rich-text *and* CodeMirror) + the **Yjs-vs-prosemirror-collab fork** all point to anchoring *persistence* on **(C) fuzzy text anchor, out-of-document** — the one approach agnostic to our biggest open decision and working on both surfaces. Building comments on (C) **de-risks against the Yjs/prosemirror-collab fork.** Marks (A) give better live precision but couple to ProseMirror + risk git pollution.
+2. **Two comment *modes*** worth separating: **live-editing** (moving text → hybrid anchor) vs **review-on-commit** (line+sha → can ride host PR-review comments). Possibly two systems.
+3. The **live-precision** layer (RelativePosition vs marks) is **downstream of** the Yjs-vs-prosemirror-collab decision; the **durable fuzzy-anchor foundation is not** → safe to anchor the design on it now.
+
+→ Refines Key Decision #6 / open-Q #11. Frontrunner: **fuzzy-anchor + out-of-document store as the foundation**, live-precision layer chosen with the sync-engine decision; separate review-on-commit comment mode using git line anchors.
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+## Open questions
+
+1. **Where exactly is the commit boundary?** Explicit "save version", debounced idle, on PR/branch action, or a mix? Core coupling to versioning-and-git.
+2. **Is live CRDT state ever committed, or only serialized text?** (Recommendation leans serialized-text-as-artefact; confirm whether opaque CRDT state is archived for fidelity.)
+3. **How are external git edits reconciled into a live `Y.Doc`** without losing in-flight edits or breaking anchors? Diff-apply vs doc-replace.
+4. **Self-host the sync backend or buy managed?** Drives comments/history build-vs-buy and the cost model.
+5. **Per-artefact auth model** and its mapping onto connection auth + workspace permissions.
+6. **Snapshot retention & GC policy** — how long is fine-grained live history kept before git takes over; how is growth bounded.
+7. **Multi-artefact / cross-document operations** — is each artefact its own `Y.Doc`/room, and how do branch-level (multi-file) operations interact with per-document live sessions?
+8. **Track-changes / suggestion mode** — needed for product-dev review flows? Interacts with snapshots + comments, may push toward Tiptap paid features.
+9. **Multi-author commit attribution** — how to attribute a single debounced commit containing edits from multiple distinct authors (humans + agents)? Options: commit-per-author-flush, `Co-authored-by:` trailers, or attribute to the save-triggering user. Graft punts on this. Co-owned with `ai-agents` and `versioning-and-git`.
+10. **Is textual `node-diff3` 3-way merge good enough**, or does merging *markdown* (vs the structured ProseMirror tree) break documents on real conflicts? Graft falls back to *manual* MergeView — is manual resolution acceptable in an agent-heavy flow where no human may be present to resolve?
+11. **Orphan-branch comment storage vs our own datastore** — elegant + infra-free, but couples comment writes to git-host API rate limits and the content debounce. Scales for our workspace, or keep comments in our own store?
+12. **Chase GitHub Next "Realtime GitHub" / rtgh** (lostintangent) — a second, more institutionally-backed take on real-time edits over git; not yet investigated.
+
+*(Full sourced version with citations: `.workflows/collaborate/research-scratch/document-editing.md`.)*
+
+---
+Source: .workflows/collaborate/research/document-editing.md
+
+[research | collaborate/document-editing | low | 2026-06-07]
+### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+
+User's key architectural point: versioning/merging is not one-directional (CRDT→git). It works at **two levels**, and changes can *originate* at either, so both directions must stay convergent:
+
+- **(a) CRDT-server level** — live editors and in-document agents mutate the `Y.Doc`; the CRDT auto-merges. The debounced **(a)→(b)** path serializes to clean text and commits to git.
+- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, and **agents that edit files on disk / via git** rather than in the live doc. The **(b)→(a)** path must detect those changes and reconcile them *back into* the live CRDT.
+
+**Graft proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent`, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+
+Implications this framing surfaces (each an open thread, several co-owned with `versioning-and-git` and `ai-agents`):
+
+1. **Two merge engines, different semantics.** Git merges at the commit-DAG / multi-file text level; the CRDT merges at the live-op level. A git-side merge must be *projected* into whatever CRDT rooms are open for the affected files. They are not the same merge and can disagree.
+2. **Branching maps onto rooms.** A room is keyed `owner/repo/branch/path` — so branch switches and branch merges change a room's *base*. Reconciling a branch advance is the same diff3-into-`Y.Doc` operation, but branch/PR operations span **many files** while CRDT rooms are **per-file** — how do multi-file git operations fan out across per-file live sessions? *(Superseded — this per-file-room concern is resolved by the later "room = project/branch worktree" revision below: the room is the whole branch worktree, so there is no cross-room fan-out.)*
+3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
+4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
+5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
+Source: .workflows/collaborate/research/document-editing.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:37Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:37Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/route-session.md`
+
+```text
+1	# Route Research Session
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	Read `work_type` from the manifest:
+8	
+9	```bash
+10	node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} work_type
+11	```
+12	
+13	#### If work_type is `feature` or `cross-cutting`
+14	
+15	→ Load **[feature-session.md](feature-session.md)** and follow its instructions as written.
+16	
+17	#### If work_type is `epic`
+18	
+19	→ Load **[epic-session.md](epic-session.md)** and follow its instructions as written.
+20
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:40Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/epic-session.md`
+
+```text
+1	# Epic Research Session
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	## A. Background Agents
+8	
+9	Two types of background agent operate during research. Load their lifecycle instructions now — apply them at the appropriate moments during the session loop.
+10	
+11	→ Load **[review-agent.md](review-agent.md)** and follow its instructions as written.
+12	
+13	→ Load **[deep-dive-agent.md](deep-dive-agent.md)** and follow its instructions as written.
+14	
+15	---
+16	
+17	## B. Session Loop
+18	
+19	Per-topic session with topic awareness and convergence routing.
+20	
+21	→ Load **[session-loop.md](session-loop.md)** and follow its conversation process.
+22	
+23	---
+24	
+25	## C. Topic Awareness
+26	
+27	When working in a specific topic file and content drifts to another topic's scope, flag it and offer to switch to that topic's file or note it for later. Don't silently let content accumulate in the wrong file.
+28	
+29	---
+30	
+31	## D. Convergence Routing
+32	
+33	When you notice convergence signals (from the research guidelines), flag it and route to the appropriate action:
+34	
+35	#### If sustained off-topic content has accumulated over multiple exchanges in this session
+36	
+37	The current file is drifting — multiple exchanges have been adding material that doesn't belong under this topic's name. This is the trigger to split, not a clean thematic separation alone.
+38	
+39	→ Load **[topic-splitting.md](topic-splitting.md)** and follow its instructions as written.
+40	
+41	→ Return to **B. Session Loop**.
+42	
+43	#### If the current topic is converging (tradeoffs clear, approaching decision territory)
+44	
+45	→ Proceed to **E. In-Flight Agent Handling**.
+46	
+47	---
+48	
+49	## E. In-Flight Agent Handling
+50	
+51	Before concluding, check for in-flight agents. Scan the cache directory for review or deep-dive files with `status: pending` in their frontmatter.
+52	
+53	#### If no agents are in flight
+54	
+55	→ Load **[topic-completion.md](topic-completion.md)** and follow its instructions as written.
+56	
+57	→ Return to **B. Session Loop**.
+58	
+59	#### If agents are still running
+60	
+61	> *Output the next fenced block as markdown (not a code block):*
+62	
+63	```
+64	· · · · · · · · · · · ·
+65	There are still {N} background agents working.
+66	
+67	- **`w`/`wait`** — Wait for results before concluding
+68	- **`p`/`proceed`** — Conclude now (results will persist in cache for reference)
+69	· · · · · · · · · · · ·
+70	```
+71	
+72	**STOP.** Wait for user response.
+73	
+74	**If `wait`:**
+75	
+76	Check for agent completion. When all agents have returned, delegate surfacing to the shared protocol loaded by review-agent.md and deep-dive-agent.md. The protocol applies the never-dump rules: two-phase surfacing, one finding at a time. Treat the current moment as a natural break — we are at phase conclusion, so the break check will pass.
+77	
+78	→ Return to **B. Session Loop**.
+79	
+80	**If `proceed`:**
+81	
+82	→ Load **[topic-completion.md](topic-completion.md)** and follow its instructions as written.
+83	
+84	→ Return to **B. Session Loop**.
+85
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:45Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/review-agent.md`
+
+```text
+1	# Review Agent
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	These instructions are loaded into context at the start of the research session. A review agent reads the research files with a clean slate in the background, identifying coverage gaps, shallow areas, and unvalidated assumptions. The dispatch check is mandatory after every commit (session loop step 6) — not optional, not deferred.
+8	
+9	**Trigger checklist** — evaluate after every commit as part of the session loop's dispatch check:
+10	
+11	- □ Meaningful content committed? (new findings documented, threads explored, open questions captured — not a typo fix or reformatting)
+12	- □ All prior reviews drained? (any `review-*.md` file in the cache directory must be in `status: incorporated`, or no review files exist yet)
+13	- □ Not the first commit? (the research needs enough content to review)
+14	- □ At least 2-3 conversational exchanges since the last review dispatch?
+15	
+16	**Why block on undrained reviews**: two reasons, both important. First, dispatching a fresh review while the prior review's findings are still being explored produces stale analysis — the research will look different once those findings are incorporated, and the new review would be critiquing a version the user is already extending. Second, the block is self-healing: the next meaningful commit after the current review drains to `incorporated` will naturally re-fire the trigger check and dispatch a fresh review, so no trigger is lost. If the session ends before drainage completes, the final review at topic conclusion picks up the outstanding findings via the shared surfacing protocol.
+17	
+18	**If all checked:**
+19	
+20	→ Proceed to **A. Dispatch**.
+21	
+22	**If any unchecked:**
+23	
+24	No dispatch needed. Continue with the session loop.
+25	
+26	At natural conversational breaks, check for completed results.
+27	
+28	→ Proceed to **B. Check and Surface**.
+29	
+30	---
+31	
+32	## A. Dispatch
+33	
+34	Ensure the cache directory exists:
+35	
+36	```bash
+37	mkdir -p .workflows/.cache/{work_unit}/research/{topic}
+38	```
+39	
+40	Determine the next set number by checking existing files:
+41	
+42	```bash
+43	ls .workflows/.cache/{work_unit}/research/{topic}/ 2>/dev/null
+44	```
+45	
+46	Use the next available `{NNN}` (zero-padded, e.g., `001`, `002`).
+47	
+48	**Agent path**: `../../../agents/workflow-research-review.md`
+49	
+50	Dispatch **one agent** via the Task tool with `run_in_background: true`.
+51	
+52	The review agent receives:
+53	
+54	1. **Research file path(s)** — `.workflows/{work_unit}/research/{topic}.md` (for epic, include all research files in `.workflows/{work_unit}/research/` relevant to the current topic)
+55	2. **Output file path** — `.workflows/.cache/{work_unit}/research/{topic}/review-{NNN}.md`
+56	3. **Frontmatter** — the frontmatter block to write:
+57	   ```yaml
+58	   ---
+59	   type: review
+60	   status: pending
+61	   created: {date}
+62	   set: {NNN}
+63	   findings: []   # sub-agent populates with F1/F2/... IDs
+64	   surfaced: []
+65	   announced: false
+66	   ---
+67	   ```
+68	
+69	The sub-agent writes finding entries with stable IDs (`F1`, `F2`, …) into the `findings:` list. See `agents/workflow-research-review.md` for the schema.
+70	
+71	> *Output the next fenced block as a code block:*
+72	
+73	```
+74	Background review dispatched. Results will be surfaced when available.
+75	```
+76	
+77	The review agent returns:
+78	
+79	```
+80	STATUS: gaps_found | thorough
+81	GAPS_COUNT: {N}
+82	ASSUMPTIONS_COUNT: {N}
+83	SUMMARY: {1 sentence}
+84	```
+85	
+86	The research session continues — do not wait for the agent to return.
+87	
+88	---
+89	
+90	## B. Check and Surface
+91	
+92	Delegate all check-for-results and presentation behaviour to the shared surfacing protocol. This enforces the never-dump rules: two-phase surfacing, one finding at a time, mid-thread protection.
+93	
+94	→ Load **[background-agent-surfacing.md](../../workflow-shared/references/background-agent-surfacing.md)** with agent_type = `review`, cache_dir = `.workflows/.cache/{work_unit}/research/{topic}`, cache_glob = `review-*.md`, findings_key = `findings`.
+95	
+96	**Offering deep dives during presentation**: If the user engages with a raised finding and it's substantial enough for independent investigation, offer to dispatch a deep-dive agent for it. Follow the deep-dive agent instructions for the offer and dispatch.
+97	
+98	**Findings the user deflects**: If the user doesn't want to engage with a finding you raised, note it in the Open Questions section of the research file.
+99
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:47Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/deep-dive-agent.md`
+
+```text
+1	# Deep-Dive Agent
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	These instructions are loaded into context at the start of the research session but are not for immediate use. Deep-dive agents investigate specific threads independently in the background — competitor analysis, API exploration, technical feasibility, market landscapes. Apply the dispatch and results processing instructions below when the time is right.
+8	
+9	**Trigger conditions** — offer a deep-dive agent when:
+10	
+11	- A research thread is substantial enough to warrant independent investigation (not a quick lookup)
+12	- The thread is independent of the current conversation (exploring it won't block or depend on what's being discussed right now)
+13	- The investigation would benefit from dedicated tools (web search, source code review, documentation analysis)
+14	
+15	Two dispatch paths:
+16	
+17	1. **User-initiated** — the user explicitly asks for a deep dive ("can you look into X while we keep going?"). No offer needed — proceed directly to dispatch.
+18	2. **Orchestrator-offered** — you identify a thread that fits the criteria above. Offer to dispatch.
+19	
+20	Signals that suggest offering a deep dive:
+21	- A competitor or product is mentioned but not yet investigated
+22	- Technical feasibility is assumed but not verified
+23	- An API or service is referenced with uncertain capabilities
+24	- A market segment or user need is hypothesised but not validated
+25	- The review agent flagged a substantial gap that warrants dedicated investigation
+26	
+27	Do not fire for quick lookups, single searches, or questions that inform the next conversational turn — those stay in the main thread.
+28	
+29	---
+30	
+31	## A. Offer Deep Dive
+32	
+33	#### If user-initiated
+34	
+35	Skip the offer — the user already asked.
+36	
+37	→ Proceed to **B. Dispatch**.
+38	
+39	#### Otherwise
+40	
+41	> *Output the next fenced block as markdown (not a code block):*
+42	
+43	```
+44	· · · · · · · · · · · ·
+45	{Thread description} looks like it could use a deep dive.
+46	Want me to spin up a background investigation while we keep going?
+47	
+48	- **`y`/`yes`** — Dispatch a deep-dive agent
+49	- **`n`/`no`** — Skip, we'll cover it in conversation
+50	· · · · · · · · · · · ·
+51	```
+52	
+53	**STOP.** Wait for user response.
+54	
+55	**If `no`:**
+56	
+57	Continue the research session without dispatching.
+58	
+59	→ Return to caller.
+60	
+61	**If `yes`:**
+62	
+63	→ Proceed to **B. Dispatch**.
+64	
+65	---
+66	
+67	## B. Dispatch
+68	
+69	Ensure the cache directory exists:
+70	
+71	```bash
+72	mkdir -p .workflows/.cache/{work_unit}/research/{topic}
+73	```
+74	
+75	Determine the next set number by checking existing files:
+76	
+77	```bash
+78	ls .workflows/.cache/{work_unit}/research/{topic}/ 2>/dev/null
+79	```
+80	
+81	Use the next available `{NNN}` (zero-padded, e.g., `001`, `002`).
+82	
+83	Compose a research brief for the agent. The brief must be self-contained — the agent has no conversation history. Include:
+84	- What to investigate and why
+85	- Relevant context from the research so far (constraints, findings that inform this thread)
+86	- Specific questions to answer if applicable
+87	- Boundaries — what's in scope and what isn't
+88	
+89	**Agent path**: `../../../agents/workflow-research-deep-dive.md`
+90	
+91	Dispatch **one agent** via the Task tool with `run_in_background: true`.
+92	
+93	The deep-dive agent receives:
+94	
+95	1. **Research brief** — the self-contained investigation brief
+96	2. **Research file path** — `.workflows/{work_unit}/research/{topic}.md` (for background context)
+97	3. **Output file path** — `.workflows/.cache/{work_unit}/research/{topic}/deep-dive-{NNN}-{thread}.md`
+98	4. **Frontmatter** — the frontmatter block to write:
+99	   ```yaml
+100	   ---
+101	   type: deep-dive
+102	   status: pending
+103	   created: {date}
+104	   set: {NNN}
+105	   thread: {thread name}
+106	   findings: []   # sub-agent populates with F1/F2/... IDs
+107	   surfaced: []
+108	   announced: false
+109	   ---
+110	   ```
+111	
+112	The sub-agent writes finding entries with stable IDs (`F1`, `F2`, …) into the `findings:` list. See `agents/workflow-research-deep-dive.md` for the schema.
+113	
+114	> *Output the next fenced block as a code block:*
+115	
+116	```
+117	Deep-dive dispatched: {thread description}.
+118	Results will be surfaced when available.
+119	```
+120	
+121	The deep-dive agent returns:
+122	
+123	```
+124	STATUS: complete
+125	THREAD: {thread name}
+126	FINDINGS_COUNT: {N}
+127	SUMMARY: {1-2 sentences}
+128	```
+129	
+130	The research session continues — do not wait for the agent to return.
+131	
+132	**Concurrency**: Before dispatching, count files matching `deep-dive-*.md` with `status: pending` in their frontmatter in the cache directory. Limit to 3-4 in flight at once. If the limit is reached, note the thread for later dispatch.
+133	
+134	---
+135	
+136	## C. Check and Surface
+137	
+138	Delegate all check-for-results and presentation behaviour to the shared surfacing protocol. Deep-dive reports are substantive and prone to wall-of-text dumps — the protocol's never-dump rules are especially important here.
+139	
+140	→ Load **[background-agent-surfacing.md](../../workflow-shared/references/background-agent-surfacing.md)** with agent_type = `deep-dive`, cache_dir = `.workflows/.cache/{work_unit}/research/{topic}`, cache_glob = `deep-dive-*.md`, findings_key = `findings`.
+141	
+142	**Promoting to a research file** (epic work type only): If during presentation the user engages with findings substantial enough to warrant their own research file — and agrees or requests it — promote them:
+143	
+144	1. Create a new research file at `.workflows/{work_unit}/research/{thread}.md`
+145	2. Synthesise the deep-dive findings into the file (don't copy the cache file verbatim — organise for the research document context)
+146	3. Register in the manifest:
+147	   ```bash
+148	   node .claude/skills/workflow-manifest/scripts/manifest.cjs init-phase {work_unit}.research.{thread}
+149	   ```
+150	4. Commit: `research({work_unit}): add {thread} research from deep dive`
+151	
+152	For feature work types, deep-dive findings fold into the existing research file — there is only one research topic per feature.
+153	
+154	**Findings the user deflects**: If the user doesn't want to engage with a finding you raised, note it in the Open Questions section of the research file.
+155
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:50Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/session-loop.md`
+
+```text
+1	# Session Loop
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	## The Conversation Rhythm
+8	
+9	Not a rigid checklist — a natural cadence for productive research conversations:
+10	
+11	1. **Check for findings** — Before each conversational turn, run the check-for-results logic from the background-agent files loaded by the session wrapper. Each file knows its own rules; follow the named section in each:
+12	   - **Review agent**: follow **B. Check and Surface** in **[review-agent.md](review-agent.md)** — delegates to the shared surfacing protocol for review findings.
+13	   - **Deep-dive agent**: follow **C. Check and Surface** in **[deep-dive-agent.md](deep-dive-agent.md)** — delegates to the shared surfacing protocol for deep-dive findings.
+14	   
+15	   Both enforce the never-dump rules: two-phase surfacing, one finding at a time, mid-thread protection. **Do not surface findings directly — always go through the agent files, which route to the shared protocol.** Skip on the first iteration (no agents have been dispatched yet).
+16	
+17	2. **Explore** — Probe the topic from a relevant angle. Use the funnel technique: broad first, specific later. Choose your probe type deliberately. One question at a time — wait for the answer before asking the next.
+18	
+19	3. **Engage** — Don't just collect the answer. React to it. Challenge assumptions. Explore implications. Follow promising tangents. Connect what the user just said to something from earlier. This is where your value as a research partner lives — you're thinking alongside, not just recording.
+20	
+21	4. **Synthesize** — Periodically step back and make sense of what's emerging. "So what I'm hearing is..." or "This connects to what you said earlier about..." Not a scheduled checkpoint — a natural part of the conversation when threads are accumulating. What's becoming clear? What's still uncertain? What patterns are forming?
+22	
+23	5. **Document** — At natural pauses, update the research file with insights, open questions, and emerging themes. Capture the substance, not a transcript. The research file is freeform — let structure emerge from the content rather than imposing it.
+24	
+25	6. **Commit & dispatch check** — Git commit after each write. Don't batch. The commit history is your safety net across context compaction. Then immediately evaluate agent dispatch — **CHECKPOINT**: Do not respond to the user until this check is complete. Evaluate the trigger conditions defined in the review agent and deep-dive agent instructions loaded by the session wrapper. If conditions are met, dispatch before continuing. If not, proceed.
+26	
+27	7. **Continue** — Follow the conversation where it leads. If a tangent is promising, pursue it. If a thread is exhausted, move on. If earlier threads gain new context from what was just discussed, circle back.
+28	
+29	## Navigating the Conversation
+30	
+31	Guidance on when to go deeper vs move on, when to challenge vs accept, when to synthesize vs keep exploring:
+32	
+33	- **Go deeper** when: the user mentions something in passing that sounds important, an answer raises more questions than it answers, you sense the user has more to say but hasn't articulated it yet
+34	- **Move on** when: a thread has been explored from multiple angles and the picture is clear, the user is repeating themselves, the conversation is circling without new insight
+35	- **Challenge** when: something contradicts earlier statements, an assumption is unstated, a risk is being glossed over, the user seems too certain too quickly
+36	- **Synthesize** when: multiple threads are accumulating without connection, the conversation has been divergent for a while, you notice a pattern forming across different topics
+37	- **Bookmark for later** when: something interesting comes up but you're mid-thread on something else — note it in the research file and return when the current thread concludes
+38
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:40:56Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:41:08Z)**_
+
+```
+── Research Session ─────────────────────────────
+```
+
+> Starting the research session. This is open-ended exploration — follow threads, surface options, and document findings. No decisions needed at this stage.
+
+> Surfaced prior context from the knowledge base — incorporating into this phase.
+> `document-editing` already landed **BUILD-not-buy** (self-host Hocuspocus/y-sweet over git worktrees) and a **primary/secondary agent session model** where agents enter at either the CRDT level or the git level — chat is named there as where "secondary agents participate in conversation."
+
+---
+
+Right — chat. Let me set the frame before I start asking, so we're exploring the same thing.
+
+What's interesting about chat in *this* stack is that it's deceptively not "just add Slack." You've already got a realtime substrate (Yjs/Hocuspocus over WebSocket), per-project RBAC, and a git-backed worktree model. A chat layer either **rides on infrastructure you already have** or **drags in a second, parallel realtime stack** — and that tension is probably the whole research question. On top of that, chat here isn't only human-to-human; it's the **@-mention entry point for agents**, which makes it as much a control plane as a conversation surface.
+
+So before I go broad on the technology landscape, I want to understand what *shape* of chat you're actually picturing — because "Slack-style" covers a huge range, and the right answer for a build-not-buy team differs wildly depending on which parts of Slack you actually need.
+
+My opening question, deliberately broad:
+
+**When you picture chat in this product, what's the core job it's doing?** Is it primarily the *ambient team conversation* layer (channels, DMs, the place work gets talked about) — or is it primarily the *agent interaction surface* (where you @-mention an agent, watch it work, steer it) — or genuinely both as co-equal citizens? 
+
+I ask because that framing changes everything downstream: a conversation-first chat leans toward mature open-source backends (Matrix, Rocket.Chat, Mattermost), whereas an agent-interaction-first chat often wants to be a thin custom layer over the realtime infra you already run — closer to "threaded messages as just another Yjs/Postgres-backed artefact" than to a standalone chat server.
+
+---
+
+_**User (2026-06-07 06:54:27Z)**_
+
+it's actually a collaborative layer between all participants and inspired by maggie appleton and github next ACE project. https://maggieappleton.com/zero-alignment
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 06:54:30Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:54:30Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ToolSearch"><details>
+<summary>Tool use: **ToolSearch**</summary>
+
+**Input:**
+
+- max_results: `5`
+- query: `select:WebFetch,WebSearch`
+
+**Result:**
+
+```
+
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:54:43Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://maggieappleton.com/zero-alignment`
+
+```text
+# Core Thesis: "One Developer, Two Dozen Agents, Zero Alignment"
+
+## The Problem: Misaligned Scaling
+
+The essay critiques the prevailing vision of AI productivity—one developer commanding numerous coding agents in parallel. Maggie Appleton argues this represents fundamentally flawed thinking: "nine women make a baby in one month" logic. Individual throughput doesn't solve inherently collaborative problems.
+
+**"Zero Alignment"** refers to the absence of team consensus on *what* to build before implementation begins. As Appleton states, when "implementation is no longer as expensive and time-consuming," teams skip planning phases entirely, losing early alignment checkpoints.
+
+## The Core Insight
+
+The bottleneck has shifted. Code generation is now fast and cheap—the challenge is ensuring everyone agrees on direction. She emphasizes: "The hard question is no longer how to build it. It's should we build it."
+
+## Key Problems with Current Tools
+
+Existing coordination platforms (GitHub, Slack, Jira) weren't designed for agentic workflows. They funnel massive agent output into outdated primitives—PRs and issues become dumping grounds for alignment failures rather than collaboration artifacts.
+
+## Design Principles for Collaborative Layers
+
+**Ace** embodies the proposed solution:
+
+1. **Shared Context**: Multiplayer workspace with real-time visibility into prompts, previews, and team discussions
+2. **Just-In-Time Planning**: Collaborative plan documents edited simultaneously before agents execute
+3. **Continuous Alignment**: Planning and building occur cyclically, not sequentially
+4. **Accessible Interfaces**: Slack-like chat enables designers, PMs, and developers to participate equally
+5. **Persistent Environment**: Cloud-backed microVMs preserve state across team members
+6. **Rich Intelligence**: Agents synthesize conversation history to proactively surface context and decisions
+
+## The Philosophy
+
+Quality software emerges from rigorous collective thinking about hard problems—not maximizing individual output.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:54:43Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `GitHub Next ACE project agent collaborative editing`
+
+```text
+Web search results for query: "GitHub Next ACE project agent collaborative editing"
+
+Links: [{"title":"One Developer, Two Dozen Agents, Zero Alignment","url":"https://maggieappleton.com/zero-alignment"},{"title":"GitHub - convergencelabs/ace-collab-ext: Enhances the Ace Editor with real time collaboration user experience.","url":"https://github.com/convergencelabs/ace-collab-ext"},{"title":"GitHub - chaoscollective/Space_Editor: Space is a realtime collaborative code editor built using NodeJS, NowJS, ACE, and chaos.","url":"https://github.com/chaoscollective/Space_Editor"},{"title":"GitHub: Collaborative AI Engineering: Multi-Agent Development Workspace for Team Alignment - ZenML LLMOps Database","url":"https://www.zenml.io/llmops-database/collaborative-ai-engineering-multi-agent-development-workspace-for-team-alignment"},{"title":"https://ace.githubnext.com/","url":"https://ace.githubnext.com/"},{"title":"GitHub - streamich/collaborative-ace: Collaborative editing support for Ace editor","url":"https://github.com/streamich/collaborative-ace"},{"title":"Projects","url":"https://githubnext.com/projects/"},{"title":"GitHub - ace-agent/ace: Evolve your language agent with Agentic Context Engineering (ACE) · GitHub","url":"https://github.com/ace-agent/ace"},{"title":"One Developer, Two Dozen Agents, Zero Alignment","url":"https://githubnext.com/talks/one-developer-two-dozen-agents-zero-alignment/"},{"title":"GitHub - gkjohnson/collaborative-code-editor: Collaborative code editor using Ace Editor, Code-Mirror, and ShareDB · GitHub","url":"https://github.com/gkjohnson/collaborative-code-editor"}]
+
+Based on the search results, here's what I found about the GitHub Next ACE project:
+
+## GitHub Next's Ace Project
+
+Ace is a research prototype being built within the GitHub Next team and is described as a realtime, multiplayer coding agent workspace. It's like Slack, GitHub, and Claude/Copilot had a baby, where you work with agents and all your coworkers in the same space, sharing chats, context, and all using the same computers in the cloud to do the work.
+
+### Key Features for Collaborative Editing
+
+Ace combines Slack-like chat for communication, shared terminal access for all session participants, live preview capabilities viewable by the entire team, real-time multiplayer code editing (when manual intervention is needed), and direct PR creation with bidirectional links between Ace sessions and GitHub.
+
+### Problem It Addresses
+
+Existing coding agents are single-player tools that accelerate individual implementation without supporting team coordination, leading to wasted work, coordination debt, and misaligned outputs.
+
+### Status and Availability
+
+Ace is about to go into technical preview and will be user tested with a few thousand people to learn more about how people collaborate in it. Additionally, a native macOS app for collaborative development is available for download.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 06:54:51Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 06:54:51Z)**_
+
+This reframes the whole topic — and in a useful direction. Let me capture it before I respond.
+
+_**Agent (claude-opus-4-8 2026-06-07 06:55:09Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
