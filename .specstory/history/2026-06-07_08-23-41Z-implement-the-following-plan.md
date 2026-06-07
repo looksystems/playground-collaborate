@@ -5421,3 +5421,63 @@ _**Agent (claude-opus-4-8 2026-06-07 09:45:49Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 09:45:54Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R3 and R4
+
+`git add -A && git commit -q -m "research(collaborate): resolve squash/preserve/reorganise (R3) and tiered accountability-not-authorship attribution (R4); closes review F4/F5" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 09:46:12Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 09:46:18Z)**_
+
+Two quick things and then I think retention/GC (decision #4) is the rock everything keeps rolling toward — both R3 and R4 just flagged "feeds #4."
+
+The convergence check on R4, because it's the one piece still loose: **is the session owner always a human?** My instinct from what you said ("accountable" being the useful frame) is that accountability has to roll up to a *person* — an agent can't be accountable, so even an agent-owned-looking session is really owned by the human who launched it, and that human is who the commit names. If that's right, F4 is fully closed and "session owner" is just "the responsible human." Is that the principle, or do you imagine sessions that are genuinely owned by a non-human (a scheduled/system agent) where accountability rolls up to a team or a service identity instead?
+
+(And flagging for the next beat, not now: the review's two load-bearing critiques are **F1** — what actually counts as a "structurally broken" artefact for error-gating markdown/Mermaid/HTML, since markdown is almost never "invalid" — and **F2** — whether the CRDT/worktree persistence is genuinely durable-and-restorable after idle eviction, which is what "publish not backup" rests on. Those two and retention/GC are really one knot.)
+
+---
+
+_**User (2026-06-07 10:50:42Z)**_
+
+agree - responsible human is the principle. also re. local git, thinking in a terms of checkpoints, as we have undo/redo from crdt
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 10:51:15Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 10:51:20Z)**_
+
+Good — **responsible human** as the principle closes F4 properly. And the checkpoint point is a clarification I'd been quietly muddling: I kept calling the local (a) commits "fine-grained recovery points," but you're right that **undo/redo is the CRDT's job, not git's.** Those are different affordances at different layers, and conflating them was a latent error.
+
+That actually sharpens the whole granularity stack into something clean:
+
+| Layer | Granularity | Purpose | Mechanism |
+|---|---|---|---|
+| CRDT ops | per-edit | live convergence + **undo/redo** + blow-by-blow attribution | Yjs + UndoManager |
+| CRDT snapshots | periodic | cross-session time-travel / "earlier states" scrub | Yjs snapshots |
+| Local git (a) | **checkpoint** (debounced) | durability + recovery checkpoints | worktree commits |
+| Remote git (b) | logical slice / version | published, accountable history | push / PR |
+
+So it also answers the version-history question I'd left hanging: **the continuous "scrub earlier states" experience is a CRDT affordance (undo + snapshots), not a git one.** Git isn't the scrub substrate — it's checkpoints and published versions. That's a relief, because git was never going to give you Google-Docs-style continuous history cheaply anyway.
+
+Let me capture that, then it drops us right into retention/GC.
+
+_**Agent (claude-opus-4-8 2026-06-07 10:51:28Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

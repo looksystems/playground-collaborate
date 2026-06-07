@@ -154,6 +154,21 @@ Attribution is genuinely harder in multiplayer, and git's single-author model is
 
 **Implication for retention (decision #4):** if the CRDT layer is the *system of record for authorship*, GC-ing it loses faithful attribution forever. There may be a reason to retain a serialized attribution log even after the live CRDT state is collected. — *feeds #4*.
 
+### R5. Layered granularity — undo is CRDT, git (a) is checkpoints (user)
+
+Closing clarification on R4's "session owner is always the responsible human" (agreed → F4 fully closed), plus a refinement of R2: **local git (a) commits are *checkpoints*, not the undo substrate.** Undo/redo comes from the CRDT (Yjs `UndoManager`), so the fine-grained "step back" affordance never touches git. This corrects R2's loose "fine-grained recovery points" wording — (a) is coarser than per-edit by design.
+
+The stack that falls out:
+
+| Layer | Granularity | Purpose | Mechanism |
+|---|---|---|---|
+| CRDT ops | per-edit | live convergence + **undo/redo** + blow-by-blow attribution | Yjs + `UndoManager` |
+| CRDT snapshots | periodic | cross-session time-travel / "earlier states" scrub | Yjs snapshots |
+| Local git (a) | **checkpoint** (debounced) | durability + recovery checkpoints | worktree commits |
+| Remote git (b) | logical slice / version | published, accountable history | push / PR |
+
+**Answers the version-history fork:** the continuous "scrub earlier states" UX is a **CRDT affordance** (undo + snapshots), *not* a git one. Git = checkpoints + published versions, not the scrub substrate. → fine-grained time-travel is a property of the CRDT layer's retention, which lands us in decision #4.
+
 ---
 
 ## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)
