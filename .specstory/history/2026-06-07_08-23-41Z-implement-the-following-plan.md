@@ -5334,3 +5334,90 @@ _**Agent (claude-opus-4-8 2026-06-07 09:14:54Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 09:15:02Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit deep-dive fold-in and cache state
+
+`git add -A && git commit -q -m "research(collaborate): fold rtgh/GitDoc deep-dive into file (fixes F8); record review-001 acknowledged" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 09:15:07Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 09:15:13Z)**_
+
+File's now honest. Back to you — and the review's findings line up almost exactly with the open agenda, so once we settle this they'll fold right in.
+
+*(Background review returned — flagged ~11 areas, mostly the still-open decisions plus two real critiques of what we just resolved. I'll walk them through at the next pause.)*
+
+The question still on the table, because it's the fork that decides whether the fine-grained trail is a product feature or disposable plumbing: **when you picture the user-facing "show me earlier states of this doc" history — are people scrubbing a continuous Google-Docs-style autosave trail, or just stepping between the purposeful published versions?**
+
+---
+
+_**User (2026-06-07 09:41:02Z)**_
+
+on squash/preserve at push - again configurable - but option to reorganise commits into logical slices
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 09:41:29Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 09:41:39Z)**_
+
+That's a better answer than the binary I posed — it adds a **third mode**, and it happens to be the one that dissolves a problem the review just flagged.
+
+So squash/preserve at (b) is configurable, but with a curation option: **reorganise the noisy (a)-trail into logical slices** before it crosses to the remote. That's exactly Ink & Switch's Patchwork "formality on demand" / edit-groups idea from the scratch material — capture everything liberally, *then* retroactively impose meaningful structure. Three modes, not two:
+
+- **squash** → one commit (clean, lossy)
+- **preserve** → raw trail (complete, noisy)
+- **reorganise** → curated logical commits (clean *and* meaningful)
+
+Two connections worth making explicit:
+
+**It rescues attribution (review finding F5).** The review's sharpest point about squash was that collapsing many (a)-commits into one *destroys* the per-diff `Co-authored-by` trail that R1 depends on — whose accepted edits survive? But if you're *reorganising into logical slices* rather than blindly squashing, each slice is reconstituted from the underlying accepted-diff record, so each slice carries its *own* correct co-author trailers. Attribution survives precisely because you're re-slicing from the fine-grained truth, not flattening it.
+
+**The slicer is itself an agent job, under the same propose-approve flow (R1).** "Group these 40 autosaves into 4 logical commits with good messages" is exactly the kind of thing an agent is good at — and it slots straight into your propose-approve model: the agent proposes the slicing, the human accepts/adjusts. AI-assisted commit curation, same permission flow as everything else.
+
+But this mode has a hard dependency that lands us right back on the retention question: **reorganising requires the fine-grained (a)-trail — with per-diff authorship — to still exist at publish time.** So the raw trail is load-bearing at least up to (b). The question is what happens to it *after*: 
+
+**Once the logical slices are published, does the raw autosave trail survive as a scrubbable "earlier states" history — or is the logical slice now the finest granularity anyone can ever see again?** (This is the version-history fork from before, now sharpened: it decides whether retention/GC keeps the fine-grained trail indefinitely as a product feature, or discards it once it's been curated into slices.)
+
+---
+
+_**User (2026-06-07 09:44:49Z)**_
+
+i'm thinking attribution is harder in a multi player world. we have real blow-by-blow attribution in server rendition. intermediate storage in local git. larger work product in remote commits / branches. in the last two, if feels like attribution is to the session not the user - or may be the owner of the session is accountable. that last one seems more useful.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 09:45:27Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 09:45:34Z)**_
+
+Now *that's* a reframe that resolves more than it asks. You're describing attribution as something that **degrades gracefully across the three tiers** — and that the git layer was never the right place to expect faithful authorship:
+
+- **CRDT server rendition** — real blow-by-blow attribution. Every op has an author; this is the complete, faithful record.
+- **Local git (a)** — intermediate; session-level.
+- **Remote commits/branches (b)** — the session owner is *accountable*.
+
+The key move is separating **accountability from authorship**. Git's single-author model was always going to be a lossy projection of a multiplayer session — so instead of fighting that, you let git record *who's responsible* (the session owner) and keep the faithful who-did-what in the CRDT layer, which can actually express it. "Accountable owner + everyone else as participants" is a more honest and more *useful* thing for a git commit to say than a fake single author.
+
+And I think you've just closed the review's sharpest open question without us aiming at it — **F4**. The review flagged that R1's "human always approves → human is the author" guarantee collapses in the autonomous / accept-all case: who authors when no human approved each diff? Your model answers it cleanly: **the session owner is accountable regardless of moment-to-moment approval.** An autonomous agent session still rolls up to whoever owns the session. The git commit says "owned by Alice, co-authored by agent-X" whether Alice hand-approved 40 diffs or let it run.
+
+Let me capture both this and the three-mode reorganise decision before I lose them.
+
+_**Agent (claude-opus-4-8 2026-06-07 09:45:49Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

@@ -127,6 +127,33 @@ The commit boundary isn't a single policy — there are **two distinct boundarie
 
 **Open at (b):** does the push *squash* the noisy (a) history into a clean semantic commit, or *preserve* the fine-grained trail on the remote? Ties directly to retention/GC (decision #4). — *in flight*
 
+### R3. Squash / preserve / reorganise at push (b) — configurable, three modes (user)
+
+Resolves R2's open sub-question. Not a binary — a **third, curation mode**:
+
+- **squash** → collapse the (a)-trail into one commit (clean, lossy).
+- **preserve** → push the raw error-gated (a)-trail as-is (complete, noisy).
+- **reorganise** → curate the (a)-trail into **logical slices** before it crosses to the remote. This is Ink & Switch Patchwork's **"formality on demand" / edit-groups** (scratch §3.2): capture liberally, impose meaning retroactively.
+
+**Why reorganise is the interesting default:**
+- **It rescues attribution (closes review F5).** Blind squash destroys the per-diff `Co-authored-by` trail; reorganising re-slices from the underlying accepted-diff record, so each logical slice carries its *own* correct co-author trailers. Attribution survives because you slice from the fine-grained truth rather than flattening it.
+- **The slicer is an agent job under R1.** "Group these 40 autosaves into 4 logical commits with messages" fits the propose-approve flow exactly: agent proposes the slicing, human accepts/adjusts. AI-assisted commit curation.
+- **Hard dependency → retention:** reorganising requires the fine-grained (a)-trail *with per-diff authorship* to exist at publish time. So the raw trail is load-bearing at least up to (b). What survives *after* publish is the open retention/GC question (decision #4). — *in flight*
+
+### R4. Attribution model — graceful degradation across tiers; git = accountability, not authorship (user)
+
+Attribution is genuinely harder in multiplayer, and git's single-author model is the wrong frame to force it into. Resolution: **let each tier express the attribution it can.**
+
+- **CRDT server rendition** — **real blow-by-blow attribution**. Every op carries its author (human or agent). This is the complete, faithful record — and the *only* place full multiplayer authorship lives.
+- **Local git (a)** — intermediate; session-level.
+- **Remote commits/branches (b)** — **the session owner is accountable.** The git commit records *who is responsible*, not a faithful authorship breakdown.
+
+**The key move: separate accountability from authorship.** A git commit from a multiplayer session names the **accountable session owner** as author/committer, with participants (humans + agents) as `Co-authored-by:` trailers; the faithful who-did-what stays in the CRDT layer, which can actually express it. More honest *and* more useful than a fabricated single author.
+
+**Closes review F4 (autonomous / no-human-approver attribution).** F4 flagged that R1's "human approves → human authors" collapses under accept-all / headless agent runs. R4 answers it: **the session owner is accountable regardless of moment-to-moment approval** — an autonomous agent session rolls up to whoever owns the session. (Open convergence check: is the session owner always a human, i.e. does accountability always roll up to a person? — *in flight*.)
+
+**Implication for retention (decision #4):** if the CRDT layer is the *system of record for authorship*, GC-ing it loses faithful attribution forever. There may be a reason to retain a serialized attribution log even after the live CRDT state is collected. — *feeds #4*.
+
 ---
 
 ## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)
