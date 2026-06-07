@@ -98,11 +98,12 @@
         }
       },
       "gap_analysis_cache": {
-        "checksum": "98afcc09dfe116b039e0748181d83da6",
-        "generated": "2026-06-07T00:00:00Z",
+        "checksum": "e740ce319b17e81c5d4f5fc7b70d7b6d",
+        "generated": "2026-06-07T00:00:01Z",
         "input_files": [
           "document-editing.md",
-          "chat.md"
+          "chat.md",
+          "versioning-and-git.md"
         ]
       }
     },
@@ -125,11 +126,12 @@
         }
       },
       "analysis_cache": {
-        "checksum": "98afcc09dfe116b039e0748181d83da6",
-        "generated": "2026-06-07T00:00:00Z",
+        "checksum": "e740ce319b17e81c5d4f5fc7b70d7b6d",
+        "generated": "2026-06-07T00:00:01Z",
         "files": [
           "document-editing.md",
-          "chat.md"
+          "chat.md",
+          "versioning-and-git.md"
         ]
       }
     }
