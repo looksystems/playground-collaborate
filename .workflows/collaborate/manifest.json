@@ -62,7 +62,8 @@
           "summary": "Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git",
           "description": "Safe handling of content authored by multiple humans and by AI agents, then rendered in other participants' browsers and committed to real git. Rendered HTML and Mermaid-generated SVG execute client-side, creating XSS / SVG-script / HTML-injection surface; agent-authored content is untrusted input committed to git; secondary/proxy agents add semi-trusted authors. Covers sanitisation libraries (e.g. DOMPurify), Content-Security-Policy, sandboxed/srcdoc iframes, SVG sanitisation, Trusted Types, markdown-render hardening, and Mermaid securityLevel, plus where the sanitisation boundary sits relative to the CRDT and the git commit (sanitise-on-render vs on-store). Split from document-editing (final-review finding F2).",
           "source": "research-split:artefact-generation",
-          "order": 4
+          "previous_status": "in-progress",
+          "merged_into": "artefacts"
         },
         "artefact-generation": {
           "status": "in-progress",
@@ -70,7 +71,8 @@
           "summary": "How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime",
           "description": "Production of artefacts (the documents, diagrams and static files the workspace edits): AI-driven generation and authoring from discussions, comments and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact. Distinct from document-editing (the real-time editing/CRDT/git substrate that operates on artefacts once they exist) and from ai-agents (the agent runtime: cloud sandbox vs local terminal-shared/channels). Parent of the content-security subtopic (safely sanitising and rendering generated/authored output). Surfaced during document-editing research.",
           "source": "research-split:document-editing",
-          "order": 7
+          "previous_status": "in-progress",
+          "merged_into": "artefacts"
         },
         "artefact-types-and-modes": {
           "status": "in-progress",
@@ -78,7 +80,8 @@
           "summary": "Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration",
           "description": "The workspace edits more than markdown: also code and live/interactive HTML artefacts (Claude-artifact-style self-contained HTML+CSS+JS apps, per Thariq's 'unreasonable effectiveness of HTML'). Covers the artefact taxonomy, the plan/develop 'modes' concept, the editing-surface-per-type mapping (rich-text for markdown vs CodeMirror for code/HTML), and live-artefact preview orchestration (sandboxed-iframe execution). Key framing: the collaboration/versioning substrate (CRDT-over-text + worktree + git) is artefact-agnostic, so only the editing surface and preview vary by type; live-HTML execution leans on content-security's sandboxed-iframe model. Split from document-editing (2026-06-07).",
           "source": "research-split:document-editing",
-          "order": 5
+          "previous_status": "in-progress",
+          "merged_into": "artefacts"
         },
         "access-control": {
           "status": "in-progress",
@@ -95,6 +98,14 @@
           "routing": "research",
           "source": "research-analysis:chat",
           "order": 8
+        },
+        "artefacts": {
+          "status": "in-progress",
+          "routing": "research",
+          "summary": "The artefact layer: how artefacts are produced (AI generation/templates), their types & modes (markdown/code/live-HTML, plan/develop, surface+preview per type), and safely rendering collaboratively- and agent-authored content (HTML/SVG/Mermaid)",
+          "description": "Merged artefact topic (2026-06-07) consolidating artefact-generation + artefact-types-and-modes + content-security — one cluster that fragmented out of document-editing. Part A types & modes: substrate is artefact-agnostic (CRDT-over-text syncs any text file); only editing surface (Tiptap vs CodeMirror) and preview (none/markdown-render/sandboxed-live-HTML) vary by type; plan/develop modes are the UX layer. Part B content security: rendered HTML/Mermaid-SVG execute in others' browsers and agent-authored content is untrusted-input-committed-to-git → sandboxed-srcdoc-iframe + CSP + DOMPurify + Trusted Types + Mermaid securityLevel, sanitise-on-render not on-store. Part C generation (not yet researched): AI authoring from discussions/comments, templates/scaffolding, generated-output→editable-artefact pipeline. In research.",
+          "source": "merge:artefact-generation,artefact-types-and-modes,content-security",
+          "order": 4
         }
       },
       "gap_analysis_cache": {
@@ -114,10 +125,12 @@
           "status": "completed"
         },
         "content-security": {
-          "status": "in-progress"
+          "status": "cancelled",
+          "merged_into": "artefacts"
         },
         "artefact-types-and-modes": {
-          "status": "in-progress"
+          "status": "cancelled",
+          "merged_into": "artefacts"
         },
         "chat": {
           "status": "completed"
@@ -127,6 +140,13 @@
         },
         "ai-agents": {
           "status": "completed"
+        },
+        "artefacts": {
+          "status": "in-progress"
+        },
+        "artefact-generation": {
+          "status": "cancelled",
+          "merged_into": "artefacts"
         }
       },
       "analysis_cache": {

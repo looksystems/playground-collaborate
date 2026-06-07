@@ -47445,11 +47445,6 @@ Want me to **save this as a retro doc** in the repo (e.g. `.workflows/collaborat
 
 _**User (2026-06-07 18:04:48Z)**_
 
-<command-message>insights</command-message>
-<command-name>/insights</command-name>
-
-_**User (2026-06-07 18:04:48Z)**_
-
 The user just ran /insights to generate a usage report analyzing their Claude Code sessions.
 
 Here is the full insights data:
@@ -47660,6 +47655,11 @@ file:///Users/adrian/.claude/usage-data/report-2026-06-07-190448.html
 
 Want to dig into any section or try one of the suggestions?
 </message>
+
+_**User (2026-06-07 18:04:48Z)**_
+
+<command-message>insights</command-message>
+<command-name>/insights</command-name>
 
 ---
 
@@ -48162,6 +48162,569 @@ echo "---done---"
 rchk=40e22e3df1d437df9c24ba779435cc3d gchk=40e22e3df1d437df9c24ba779435cc3d
 Indexed 1 chunks from .workflows/collaborate/.state/research-analysis.md
 Indexed 1 chunks from .workflows/collaborate/.state/discovery-gap-analysis.md
+---done---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:21:06Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit analysis cache updates
+
+`git add -A && git commit -q -m "discovery(collaborate): re-run research/gap analysis after ai-agents research; no new topics (ai-agents reinforces access-control + conversation-intelligence); stamp caches" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:21:35Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:21:45Z)**_
+
+Both analyses stamped — no new topics; the map is sequenced and the epic isn't all-done. Here's the updated state. **Three topics are now research-complete and ready for discussion.**
+
+```
+Research completed for "Collaborate".
+```
+
+```
+●───────────────────────────────────────────────●
+  Collaborate
+●───────────────────────────────────────────────●
+
+── DISCOVERY ────────────────────────────────────
+
+  RESEARCH & DISCUSSION (11 topics · 2 in flight · 3 ready · 5 fresh · 1 handled)
+  ├─ → Document Editing [research complete · ready for discussion]
+  │      Real-time collaborative editing of artefacts (markdown,
+  │      HTML, Mermaid) with comments and live version history
+  ├─ → Versioning And Git [research complete · ready for discussion]
+  │      Git-backed storage and version control via GitHub/GitLab:
+  │      diffs, branching, merging, and reconciling live edits with
+  │      commits
+  ├─ → Ai Agents [research complete · ready for discussion]
+  │      Cloud and local terminal-shared AI agents that edit
+  │      documents from discussions and comments, with visible agent
+  │      work
+  ├─ ◐ Content Security [researching]
+  │      Sanitising and safely rendering collaboratively- and
+  │      agent-authored content (HTML, SVG, Mermaid, markdown) shown
+  │      in other users' browsers and committed to git
+  │      from artefact-generation
+  ├─ ◐ Artefact Types And Modes [researching]
+  │      Artefact taxonomy (markdown, code, live interactive HTML),
+  │      plan/develop editor modes, editing-surface-per-type, and
+  │      live-artefact preview orchestration
+  │      from document-editing
+  ├─ ○ Access Control [fresh · routed to research]
+  │      Authentication and authorization across the workspace —
+  │      per-project RBAC, roles, agent permission tiers,
+  │      sync/WebSocket auth, and reconciliation with git-host
+  │      permissions
+  │      from document-editing
+  ├─ ○ Artefact Generation [fresh · routed to research]
+  │      How artefacts are produced — AI generation/authoring from
+  │      discussions and comments, templates and scaffolding —
+  │      distinct from the editing substrate and the agent runtime
+  │      from document-editing
+  ├─ ○ Conversation Intelligence [fresh · routed to research]
+  │      Archiving the conversation corpus and making it computable —
+  │      map/mine/query/analyse over chat, with dialogue-mapping/IBIS
+  │      structure and RAG-for-agents
+  │      from chat
+  ├─ ○ Knowledge Bases [fresh · routed to research]
+  │      Projects and knowledge bases with an AI agent researching
+  │      and co-curating them
+  ├─ ○ Client Surfaces [fresh · routed to discussion]
+  │      Delivery across web app, VS Code extension, possible mobile,
+  │      and channels like Slack/WhatsApp
+  └─ ⊙ Chat [handled · research fanned out]
+         Multi-user, Slack-style chat layered over the workspace,
+         tying discussion to artefacts and agents
+```
+
+```
+  Key:
+    Discovery tier:
+      →  ready for next phase   ◐  in flight
+      ✓  decided                ○  fresh
+      ⊙  handled                ⊘  cancelled
+```
+
+· · · · · · · · · · · ·
+What would you like to do?
+
+- **`1`** — Start discussion for "Document Editing" — research completed (recommended)
+- **`2`** — Start discussion for "Versioning And Git" — research completed
+- **`3`** — Start discussion for "Ai Agents" — research completed
+- **`4`** — Continue "Content Security" — research
+- **`5`** — Continue "Artefact Types And Modes" — research
+- **`6`** — Start research for "Access Control"
+- **`7`** — Start research for "Artefact Generation"
+- **`8`** — Start research for "Conversation Intelligence"
+- **`9`** — Start research for "Knowledge Bases"
+- **`10`** — Start discussion for "Client Surfaces"
+
+- **`d`/`discuss`** — Start a discussion on a new topic
+- **`r`/`research`** — Start research on a new topic
+- **`i`/`discovery`** — Continue discovery
+- **`c`/`completed`** — Resume a completed topic
+- **`a`/`cancel`** — Cancel a topic (phase work)
+- **`m`/`map`** — View pipeline map
+
+Select an option:
+· · · · · · · · · · · ·
+
+One thing worth flagging before you pick: discussion's grouping analysis works best with *all* research done, and two topics (`content-security`, `artefact-types-and-modes`) are still researching, plus three fresh research-routed ones remain. So you could **finish the research front** first (4–9) before opening discussions — but `document-editing`/`versioning-and-git`/`ai-agents` are a tightly-coupled cluster and discussing them now is also reasonable. Your call.
+
+---
+
+_**User (2026-06-07 18:22:32Z)**_
+
+5
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 18:22:51Z)**_
+
+_**Agent (<synthetic> 2026-06-07 18:22:52Z)**_
+
+You picked **5 — Continue "Artefact Types And Modes" — research** (it's mid-research, split off from `document-editing`). No soft gate applies to continuing research. Entering
+
+---
+
+_**User (2026-06-07 18:22:52Z)**_
+
+[Request interrupted by user]
+
+_**User (2026-06-07 18:23:15Z)**_
+
+lets merge 4, 5 + 7
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 18:24:50Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:24:53Z)**_
+
+Good instinct — those three (**Content Security**, **Artefact Types And Modes**, **Artefact Generation**) are really one cluster that fragmented out of `document-editing`: how artefacts are *produced*, their *types/modes*, and how their content is *safely rendered*. Merging them back into a single artefact topic is coherent.
+
+Two things to flag before I touch anything, since a merge is destructive:
+- **Content Security** and **Artefact Types And Modes** are *mid-research* (they have research files + scratch); **Artefact Generation** is fresh (nothing written). So the merge needs to **fold the existing research together** so none is lost, and the merged topic stays *in research*.
+- The three original map items get retired (the merged one carries their combined provenance), and I'll reconcile the knowledge-base chunks.
+
+Let me pin the two decisions, then I'll execute the merge surgically and report exactly what changed.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:29:47Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="AskUserQuestion"><details>
+<summary>Tool use: **AskUserQuestion**</summary>
+**What should the merged artefact topic be called / scoped as?**
+
+Options:
+- **artefacts** - Broad umbrella — production + types/modes + safe-rendering of all artefact content. Cleanest fit for the whole cluster.
+- **artefact-system** - Same scope, framed as the artefact subsystem (generation, taxonomy, preview, sanitisation).
+- **artefact-generation** - Reuse the production-led name as the anchor; types/modes + content-security fold under it.
+
+**Content Security and Artefact Types And Modes have in-progress research — how should it be handled in the merge?**
+
+Options:
+- **Fold both in (recommended)** - Consolidate both research files (and their scratch) into the merged topic so nothing is lost; merged topic continues as in-research.
+- **Keep, but flag for re-review** - Fold both in, but mark the merged research as needing a reconciliation pass (the two were researched separately).
+- **Start the merged topic fresh** - Retire the existing research and re-research the unified topic from scratch. Discards the in-progress work.
+
+
+**Answer:** artefacts, Fold both in (recommended)
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:30:27Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:30:28Z)**_
+
+Executing the merge into **`artefacts`**, folding both in-progress research files. First, gathering the exact state of the three topics.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:30:34Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Inspect the three topics' state
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+echo "=== research files present ==="
+ls -1 .workflows/collaborate/research/ | grep -E 'content-security|artefact' 
+echo "=== scratch present ==="
+ls -1 .workflows/collaborate/research-scratch/ | grep -E 'content-security|artefact'
+for t in content-security artefact-types-and-modes artefact-generation; do
+  echo "=== discovery.$t ==="; node .claude/skills/workflow-manifest/scripts/manifest.cjs get collaborate.discovery.$t
+  echo "=== research.$t exists? ==="; node .claude/skills/workflow-manifest/scripts/manifest.cjs exists collaborate.research.$t
+done
+```
+
+```text
+=== research files present ===
+artefact-types-and-modes.md
+content-security.md
+=== scratch present ===
+content-security.md
+=== discovery.content-security ===
+{
+  "status": "in-progress",
+  "routing": "research",
+  "summary": "Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git",
+  "description": "Safe handling of content authored by multiple humans and by AI agents, then rendered in other participants' browsers and committed to real git. Rendered HTML and Mermaid-generated SVG execute client-side, creating XSS / SVG-script / HTML-injection surface; agent-authored content is untrusted input committed to git; secondary/proxy agents add semi-trusted authors. Covers sanitisation libraries (e.g. DOMPurify), Content-Security-Policy, sandboxed/srcdoc iframes, SVG sanitisation, Trusted Types, markdown-render hardening, and Mermaid securityLevel, plus where the sanitisation boundary sits relative to the CRDT and the git commit (sanitise-on-render vs on-store). Split from document-editing (final-review finding F2).",
+  "source": "research-split:artefact-generation",
+  "order": 4
+}
+=== research.content-security exists? ===
+true
+=== discovery.artefact-types-and-modes ===
+{
+  "status": "in-progress",
+  "routing": "research",
+  "summary": "Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration",
+  "description": "The workspace edits more than markdown: also code and live/interactive HTML artefacts (Claude-artifact-style self-contained HTML+CSS+JS apps, per Thariq's 'unreasonable effectiveness of HTML'). Covers the artefact taxonomy, the plan/develop 'modes' concept, the editing-surface-per-type mapping (rich-text for markdown vs CodeMirror for code/HTML), and live-artefact preview orchestration (sandboxed-iframe execution). Key framing: the collaboration/versioning substrate (CRDT-over-text + worktree + git) is artefact-agnostic, so only the editing surface and preview vary by type; live-HTML execution leans on content-security's sandboxed-iframe model. Split from document-editing (2026-06-07).",
+  "source": "research-split:document-editing",
+  "order": 5
+}
+=== research.artefact-types-and-modes exists? ===
+true
+=== discovery.artefact-generation ===
+{
+  "status": "in-progress",
+  "routing": "research",
+  "summary": "How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime",
+  "description": "Production of artefacts (the documents, diagrams and static files the workspace edits): AI-driven generation and authoring from discussions, comments and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact. Distinct from document-editing (the real-time editing/CRDT/git substrate that operates on artefacts once they exist) and from ai-agents (the agent runtime: cloud sandbox vs local terminal-shared/channels). Parent of the content-security subtopic (safely sanitising and rendering generated/authored output). Surfaced during document-editing research.",
+  "source": "research-split:document-editing",
+  "order": 7
+}
+=== research.artefact-generation exists? ===
+false
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:09Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:09Z)**_
+
+Got the full picture. Reading the two in-progress research files to consolidate them into `artefacts.md`.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:10Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/artefact-types-and-modes.md`
+
+```text
+1	# Research: Artefact Types and Modes
+2	
+3	The workspace edits more than markdown. This topic covers the **artefact taxonomy** (markdown docs, code, and live/interactive HTML artefacts), the **plan/develop "modes"** concept, the **editing-surface-per-type** mapping, and **live-artefact preview orchestration**. Split from `document-editing` (2026-06-07), which owns the collaborative editing *substrate*; this topic owns *what gets edited and how the surface adapts*.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** the realisation (with [Thariq's "unreasonable effectiveness of HTML"](https://thariqs.github.io/html-effectiveness/) gallery as the concrete reference) that artefacts aren't only markdown. That gallery is 20 self-contained interactive HTML files Claude generates *instead of* markdown — draggable triage boards, editable prompt tuners, feature-flag toggles, slide decks, interactive reports, illustrations, and "custom editing interfaces."
+9	- **Artefact taxonomy (at least):**
+10	  1. **Markdown documents** — prose, planning, specs, ADRs/RFCs.
+11	  2. **Code** — actual source files being developed.
+12	  3. **Live / interactive HTML artefacts** — self-contained HTML+CSS+JS that render as interactive apps/visualisations (Claude-artifact style).
+13	- **"Modes" (user framing):** *plan mode* → mostly markdown; *develop / code mode* → code (and live artefacts). The editing surface adapts to artefact type and/or the user's current mode.
+14	
+15	---
+16	
+17	## The key insight — the substrate is artefact-agnostic
+18	
+19	Everything `document-editing` decided — **CRDT-over-text + project/branch worktree + real git** — **syncs text files**. Markdown, `.html`, `.css`, `.js`, `.py` are all text, so the **collaboration + versioning core is unchanged** across artefact types. Only two presentation-layer things vary by type:
+20	
+21	1. **Editing surface** — rich-text (Tiptap/Milkdown) for markdown; **CodeMirror 6** for code & HTML/CSS/JS source (collab via `y-codemirror.next`, the same substrate, so multiplayer is "free").
+22	2. **Preview** — none for plain code; **markdown render** for `.md`; **live execution** for a runnable HTML artefact.
+23	
+24	"Modes" (plan = markdown / develop = code) is the **UX layer** over that mapping — same documents, same git, different surface + preview.
+25	
+26	---
+27	
+28	## Supporting a live HTML artefact
+29	
+30	- **Edit:** CodeMirror 6 over the HTML/CSS/JS source, collaboratively via Yjs — identical to markdown source-mode. Multiplayer on the same substrate.
+31	- **Preview:** render in a **sandboxed iframe** (`<iframe sandbox srcdoc=…>`, **separate origin**, CSP), **debounced re-render** on edit (same idea as the Mermaid renderer, scaled to a whole app); **per-client render** (rendering is not shared state).
+32	- **Security is the crux — and it *is* the `content-security` topic.** A live HTML artefact is **untrusted, agent-generated code you *must execute*** to be useful. You can't sanitise it away (that breaks the app); you **isolate** it. The sandboxed-iframe-on-separate-origin + CSP pattern the `content-security` research already landed on **is** the mechanism — live HTML artefacts are its **strongest motivating case**.
+33	
+34	---
+35	
+36	## Genuinely new / harder
+37	
+38	- **Live execution + resource policy** — allowing/denying external resources (CDN scripts, data fetches), and how much the running artefact may do. Graduates content-security from "nice to have" to "core."
+39	- **"Custom editing interfaces"** (Thariq's spiciest category) — a *rendered artefact that is itself an editor*, whose interactions write back to data/files. This is **artefact ↔ workspace data binding** — the one piece that genuinely exceeds "edit text, preview it." Likely out of early scope, but named.
+40	- **Per-artefact-type config** — type detection (by extension/content), which surface/preview/mode applies, and how "modes" are modelled (explicit toggle? inferred from artefact? per-project default?).
+41	- **Self-contained vs external-resource artefacts** — Thariq's are single self-contained files (simplest: one file → one iframe). External-resource artefacts need a deliberate sandbox/CSP allow policy.
+42	
+43	---
+44	
+45	## Cross-topic ties
+46	
+47	- **`content-security`** — sandboxed live execution of untrusted/agent-authored HTML. Now a **core** driver, not just markdown sanitisation.
+48	- **`artefact-generation`** — these are *generated* artefacts; generating live HTML is a first-class output alongside markdown.
+49	- **`ai-agents`** — agents producing them.
+50	- **`document-editing`** — owns the shared substrate (CRDT/worktree/git) and the markdown/code editing surfaces this topic orchestrates between.
+51	
+52	---
+53	
+54	## Open questions
+55	
+56	1. How are **modes** modelled — explicit user toggle, inferred from artefact type, or a per-project default? Can a project mix modes?
+57	2. **Type detection** — by file extension, content sniffing, or explicit declaration?
+58	3. How far does **live-artefact interactivity** go in v1 — render-and-view only, or interactive (the artefact runs and the user clicks around)?
+59	4. **"Custom editing interfaces"** (artefact writes back to workspace data) — in scope at all, and if so what's the data-binding/permission model?
+60	5. **External resources** in artefacts — allowed, and under what sandbox/CSP policy?
+61	6. Does the **rich-text vs code surface** ever need to coexist for one artefact (e.g. markdown with embedded live HTML blocks)?
+62
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:10Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/content-security.md`
+
+```text
+1	# Research: Content Security
+2	
+3	Sanitising and safely rendering content that is authored collaboratively (by multiple humans) and by AI agents, then displayed in other participants' browsers and committed to real git. A **subtopic of `artefact-generation`** (the production of artefacts), surfaced during `document-editing` research (final-review finding F2).
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Why split off:** during `document-editing` research it became clear that rendered artefacts create a real trust boundary. **Mermaid and HTML artefacts render client-side** — so one participant's (or an agent's) content executes as **SVG/HTML in everyone else's browser** (XSS / SVG-script / HTML-injection surface). And **agent-authored content is untrusted input** that gets committed straight to real git.
+9	- **Threat surface to cover:**
+10	  - Rendered **HTML** artefacts (arbitrary markup/script in another user's session).
+11	  - **SVG** output from Mermaid (SVG can carry `<script>`, event handlers, `foreignObject`) and any other SVG.
+12	  - **Mermaid** source itself (Mermaid has a documented XSS history; `securityLevel` config matters).
+13	  - **Markdown** rendering (raw-HTML passthrough, `javascript:` links, image/onerror vectors).
+14	  - **Agent-authored** content as a first-class untrusted source — not just human input.
+15	  - **Secondary agents / proxies** from other people in a session, where the content author isn't fully trusted (ties to the session model in `document-editing` and to `ai-agents`).
+16	- **Question to answer (user):** what are the **current best practices and options** for this — sanitisation libraries, Content-Security-Policy, sandboxed/`srcdoc` iframes, SVG sanitisation, Trusted Types, markdown-render hardening, Mermaid `securityLevel`, server-side vs client-side sanitisation, and where the boundary should sit relative to the CRDT and the git commit.
+17	- **Constraints carried from the epic:** multiplayer + agents from day one; artefacts are real files committed to git (so sanitisation must not corrupt the stored source — likely sanitise on *render*, not on *store*); start-simple-grow-out.
+18	
+19	---
+20
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:46Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:46Z)**_
+
+Both fold cleanly (artefact-types-and-modes is the most developed; content-security's depth lives in its scratch file). Writing the consolidated `artefacts.md`.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:31:57Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Research: Artefacts
+
+The artefact layer of the `collaborate` workspace — **what gets produced and edited, in how many forms, and how its content is rendered safely.** Merges three topics that fragmented out of `document-editing` and were really one cluster:
+
+- **Generation** — how artefacts are *produced* (AI authoring from discussions/comments, templates, scaffolding).
+- **Types & modes** — the artefact *taxonomy* (markdown / code / live-interactive HTML), plan/develop modes, editing-surface-per-type, preview orchestration.
+- **Content security** — *safely rendering* collaboratively- and agent-authored content (HTML/SVG/Mermaid/markdown) in other users' browsers and committing it to git.
+
+> **Merge note (2026-06-07):** consolidated from `artefact-types-and-modes` (in-progress research, folded below), `content-security` (in-progress research + rich background pass in `research-scratch/content-security.md`, folded below), and `artefact-generation` (was fresh — its scope is carried as the un-researched **Part C** to cover). The collaboration/versioning substrate is owned by `document-editing` + `versioning-and-git`; this topic owns the artefacts that ride on it. Status: **in research** (types-and-modes + content-security partly explored; generation not yet).
+
+## Starting Point
+
+What we know so far:
+- The workspace edits **more than markdown** — also code and **live/interactive HTML** artefacts (Claude-artifact style; ref [Thariq's "unreasonable effectiveness of HTML"](https://thariqs.github.io/html-effectiveness/)).
+- Rendered artefacts (Mermaid SVG, live HTML) **execute client-side in other participants' browsers** → a real trust boundary; agent-authored content is **untrusted input committed to git**.
+- Multiplayer + agents from day one; artefacts are real files in git (sanitise on *render*, not *store*); start-simple-grow-out.
+
+---
+
+## Part A — Artefact types & modes (folded from `artefact-types-and-modes`)
+
+### The key insight — the substrate is artefact-agnostic
+
+Everything `document-editing` decided — **CRDT-over-text + project/branch worktree + real git** — **syncs text files**. Markdown, `.html`, `.css`, `.js`, `.py` are all text, so the **collaboration + versioning core is unchanged** across artefact types. Only two presentation-layer things vary by type:
+
+1. **Editing surface** — rich-text (Tiptap/Milkdown) for markdown; **CodeMirror 6** for code & HTML/CSS/JS source (collab via `y-codemirror.next`, same substrate → multiplayer is "free").
+2. **Preview** — none for plain code; **markdown render** for `.md`; **live execution** for a runnable HTML artefact.
+
+"**Modes**" (plan = markdown / develop = code) is the **UX layer** over that mapping — same documents, same git, different surface + preview.
+
+### Supporting a live HTML artefact
+
+- **Edit:** CodeMirror 6 over HTML/CSS/JS source, collaboratively via Yjs — identical to markdown source-mode.
+- **Preview:** render in a **sandboxed iframe** (`<iframe sandbox srcdoc=…>`, separate origin, CSP), **debounced re-render** on edit, **per-client** (rendering is not shared state).
+- **Security is the crux — and it's Part B.** A live HTML artefact is **untrusted, agent-generated code you must execute** to be useful. You can't sanitise it away (that breaks the app); you **isolate** it. Live HTML is content-security's strongest motivating case.
+
+### Genuinely new / harder
+
+- **Live execution + resource policy** — allow/deny external resources (CDN scripts, fetches); how much the running artefact may do.
+- **"Custom editing interfaces"** (Thariq's spiciest category) — a rendered artefact that *is itself an editor*, writing back to workspace data → **artefact ↔ workspace data binding**. Exceeds "edit text, preview it"; likely out of early scope.
+- **Per-artefact-type config** — type detection (extension/content), which surface/preview/mode applies, how modes are modelled.
+- **Self-contained vs external-resource artefacts** — single self-contained file is simplest (one file → one iframe); external resources need a deliberate sandbox/CSP allow policy.
+
+---
+
+## Part B — Content security (folded from `content-security`)
+
+> Rich background pass: `research-scratch/content-security.md` (~23KB, sources + options) — primary input for this part.
+
+Safe handling of content authored by multiple humans and by AI agents, rendered in other participants' browsers and committed to real git.
+
+**Threat surface:**
+- Rendered **HTML** artefacts (arbitrary markup/script in another user's session).
+- **SVG** output from Mermaid (SVG can carry `<script>`, event handlers, `foreignObject`).
+- **Mermaid** source itself (documented XSS history; `securityLevel` config matters).
+- **Markdown** rendering (raw-HTML passthrough, `javascript:` links, image/onerror).
+- **Agent-authored** content as a first-class untrusted source.
+- **Secondary agents / proxies** — semi-trusted authors (ties to the `document-editing` session model + `ai-agents`).
+
+**Options space to evaluate** (best-practices, partly in the scratch): sanitisation libraries (DOMPurify), Content-Security-Policy, sandboxed/`srcdoc` iframes, SVG sanitisation, Trusted Types, markdown-render hardening, Mermaid `securityLevel`, server- vs client-side sanitisation — and **where the boundary sits relative to the CRDT and the git commit** (sanitise-on-render vs on-store; carried decision leans **on render**, so stored source isn't corrupted).
+
+---
+
+## Part C — Artefact generation (NOT yet researched — to cover)
+
+Carried from the (fresh) `artefact-generation` topic; scope only, no findings yet.
+
+Production of artefacts: **AI-driven generation/authoring from discussions, comments, and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact.** Distinct from `document-editing` (the editing/CRDT/git substrate that operates on artefacts once they exist) and `ai-agents` (the agent *runtime*). This is the production *act* — how a discussion thread or a prompt becomes a first-class artefact (markdown doc, diagram, or live HTML) that then enters the edit/version substrate. **Open: templates/scaffolding model, generation triggers (@mention, command, inferred), and the generated-output → editable-artefact handoff.**
+
+---
+
+## Cross-topic ties
+
+- **`document-editing`** — owns the shared substrate (CRDT/worktree/git) + the markdown/code editing surfaces this topic orchestrates between.
+- **`ai-agents`** — agents *produce* artefacts (Part C) and their output is untrusted input (Part B); the orchestrator's "build a prototype" is a generated live-HTML artefact.
+- **`versioning-and-git`** — generated/edited artefacts are what gets committed; sanitise-on-render keeps stored source clean.
+- **`access-control`** — author trust tiers (human / agent / proxy) feed the content-security boundary.
+
+---
+
+## Open questions (consolidated)
+
+**Types & modes:**
+1. How are **modes** modelled — explicit toggle, inferred from type, or per-project default? Can a project mix modes?
+2. **Type detection** — extension, content sniffing, or explicit declaration?
+3. How far does **live-artefact interactivity** go in v1 — view-only render, or fully interactive?
+4. **"Custom editing interfaces"** (artefact writes back to workspace data) — in scope? data-binding/permission model?
+5. **External resources** in artefacts — allowed, under what sandbox/CSP policy?
+6. Can **rich-text and code surfaces coexist** for one artefact (markdown with embedded live-HTML blocks)?
+
+**Content security:**
+7. Sanitise-on-render vs on-store — confirm the boundary relative to CRDT and git commit.
+8. The concrete stack — DOMPurify + CSP + sandboxed-srcdoc-iframe + Trusted Types + Mermaid `securityLevel` — and which layers are v1.
+9. How does the trust tier of the author (human / agent / proxy) change the rendering/sanitisation policy?
+
+**Generation (un-researched):**
+10. Generation triggers and the templates/scaffolding model.
+11. The generated-output → editable-committable-artefact handoff pipeline.
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/artefacts.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:32:17Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:32:17Z)**_
+
+Now the manifest restructure — create `artefacts`, retire the three originals (marked cancelled + `merged_into`), reconcile the knowledge base, and preserve the old research files as pre-merge sources.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:32:26Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Create merged topic and retire originals in manifest
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+M=".claude/skills/workflow-manifest/scripts/manifest.cjs"
+# 1. create merged topic: discovery item + research phase item
+node $M init-phase collaborate.discovery.artefacts
+node $M set collaborate.discovery.artefacts status in-progress
+node $M set collaborate.discovery.artefacts routing research
+node $M set collaborate.discovery.artefacts summary "The artefact layer: how artefacts are produced (AI generation/templates), their types & modes (markdown/code/live-HTML, plan/develop, surface+preview per type), and safely rendering collaboratively- and agent-authored content (HTML/SVG/Mermaid)"
+node $M set collaborate.discovery.artefacts description "Merged artefact topic (2026-06-07) consolidating artefact-generation + artefact-types-and-modes + content-security — one cluster that fragmented out of document-editing. Part A types & modes: substrate is artefact-agnostic (CRDT-over-text syncs any text file); only editing surface (Tiptap vs CodeMirror) and preview (none/markdown-render/sandboxed-live-HTML) vary by type; plan/develop modes are the UX layer. Part B content security: rendered HTML/Mermaid-SVG execute in others' browsers and agent-authored content is untrusted-input-committed-to-git → sandboxed-srcdoc-iframe + CSP + DOMPurify + Trusted Types + Mermaid securityLevel, sanitise-on-render not on-store. Part C generation (not yet researched): AI authoring from discussions/comments, templates/scaffolding, generated-output→editable-artefact pipeline. In research."
+node $M set collaborate.discovery.artefacts source "merge:artefact-generation,artefact-types-and-modes,content-security"
+node $M set collaborate.discovery.artefacts order 4
+node $M init-phase collaborate.research.artefacts
+node $M set collaborate.research.artefacts status in-progress
+echo "merged topic created."
+# 2. retire the three originals (discovery + research), with traceability
+for t in content-security artefact-types-and-modes artefact-generation; do
+  node $M set collaborate.discovery.$t previous_status in-progress
+  node $M set collaborate.discovery.$t status cancelled
+  node $M set collaborate.discovery.$t merged_into artefacts
+  node $M delete collaborate.discovery.$t order
+done
+# research phase items exist for content-security + artefact-types-and-modes only
+for t in content-security artefact-types-and-modes; do
+  node $M set collaborate.research.$t status cancelled
+  node $M set collaborate.research.$t merged_into artefacts
+done
+echo "originals retired."
+```
+
+```text
+Initialized discovery phase for "artefacts" in "collaborate"
+Initialized research phase for "artefacts" in "collaborate"
+merged topic created.
+Error: Invalid status "cancelled" for phase "discovery". Must be one of: in-progress
+Error: Invalid status "cancelled" for phase "discovery". Must be one of: in-progress
+Error: Invalid status "cancelled" for phase "discovery". Must be one of: in-progress
+originals retired.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:33:19Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:33:20Z)**_
+
+The discovery-item `status` field only accepts `in-progress` — cancellation is tracked at the phase level (which is why the research items took `cancelled`). Fixing: give `artefact-generation` a cancelled research item too for uniform representation, verify, and move the files.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:33:30Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Finalize cancellations, move files, KB cleanup
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+M=".claude/skills/workflow-manifest/scripts/manifest.cjs"
+# artefact-generation had no research item — create one as cancelled for uniform ⊘ + traceability
+node $M init-phase collaborate.research.artefact-generation
+node $M set collaborate.research.artefact-generation status cancelled
+node $M set collaborate.research.artefact-generation merged_into artefacts
+echo "=== verify research statuses ==="
+for t in content-security artefact-types-and-modes artefact-generation artefacts; do
+  printf "%-26s " "$t:"; node $M get collaborate.research.$t status
+done
+# move the two old research files out of research/ (preserve as premerge sources)
+git mv .workflows/collaborate/research/content-security.md .workflows/collaborate/research-scratch/content-security-research-premerge.md
+git mv .workflows/collaborate/research/artefact-types-and-modes.md .workflows/collaborate/research-scratch/artefact-types-and-modes-premerge.md
+echo "=== KB: remove any chunks for the retired research topics (likely none — never concluded) ==="
+node .claude/skills/workflow-knowledge/scripts/knowledge.cjs remove --work-unit collaborate --phase research --topic content-security 2>&1 | tail -1
+node .claude/skills/workflow-knowledge/scripts/knowledge.cjs remove --work-unit collaborate --phase research --topic artefact-types-and-modes 2>&1 | tail -1
+echo "---done---"
+```
+
+```text
+Initialized research phase for "artefact-generation" in "collaborate"
+=== verify research statuses ===
+content-security:          cancelled
+artefact-types-and-modes:  cancelled
+artefact-generation:       cancelled
+artefacts:                 in-progress
+=== KB: remove any chunks for the retired research topics (likely none — never concluded) ===
+Removed 0 chunks for collaborate/research/content-security
+Removed 0 chunks for collaborate/research/artefact-types-and-modes
 ---done---
 ```
 </details></tool-use>
