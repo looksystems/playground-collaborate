@@ -93,6 +93,20 @@ Key takeaways:
 - **Primary consumer of the mining layer** — agents (RAG/context), humans (search/memory/archaeology), or co-equal? Shapes what map/mine/analyse optimises for.
 - **One primitive or two?** (carried) — is there a single messaging substrate under chat + comments?
 
+### Why the corpus is valuable — answers the "is it worth mining?" challenge (user, this session)
+
+Pressure-tested the internal tension (review F13): *if crystallisation happens in the artefacts, what justifies mining the raw conversation?* User's answer is two-part, and it's sharper than "the why behind the what":
+
+**Part 1 — human-facing: the how/why + a fidelity check.**
+- Anyone can go back to the **how/why**, not just the *what was produced*. Pull on **unexplored threads** (paths that were raised but not taken).
+- **Intent↔artefact fidelity check** — verify whether the generated artefact *genuinely captures the intent* expressed in the conversation. This is a novel capability: traceability from intent (conversation) to output (artefact), so a human *or agent* can audit "does this doc/PR actually reflect what we meant?" The corpus is the ground truth the artefact is checked against.
+
+**Part 2 — agent-facing: a richer queryable surface than linear/compacted history.**
+- Giving the collaborating agent the conversation as **another queryable surface** beats feeding it a **linear conversation history that may be compacted** (lossy). The corpus is a *structured, non-linear, non-lossy* memory substrate — the agent queries it for insight rather than re-reading a truncated transcript.
+- **"We can do more — cf. dialogue mapping, et al."** → the **map** capability is not just generic entity/knowledge-graph extraction; it points at **argumentation / deliberation mapping** (IBIS — Issue-Based Information System: issues → positions → arguments/pros-cons; Jeff Conklin's *Dialogue Mapping: Building Shared Understanding of Wicked Problems*). This is a precise, researched technique for structuring exactly the *alignment deliberation* the Appleton framing is about. The "map" = the argument structure of how the team reached (or failed to reach) consensus, made explicit and queryable.
+
+**Why this matters for the topic:** it resolves F13 (the corpus *does* hold value the artefacts strip) AND it sharpens Layer B's "map" from "knowledge graph" to "**argumentation map (IBIS-style) + temporal knowledge graph**." Connects directly to the deep-dive's graph options (Apache AGE / Graphiti) — but the *schema* being extracted is deliberation structure, not just entities. New thread worth exploring: **dialogue mapping / IBIS as the conversation-intelligence model.**
+
 ### Confirmed: hot/cold split (user, this session)
 
 - **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.

@@ -2796,3 +2796,2000 @@ _**Agent (claude-opus-4-8 2026-06-07 07:03:06Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:03:12Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit hot/cold confirmation
+
+`git add -A && git commit -q -m "research(collaborate/chat): confirm hot/cold split — git=cold archive, server=hot queryable store" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:03:16Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:03:20Z)**_
+
+The architecture is settled enough now that the actual technology landscape — your original question, "what's out there that fits" — is finally well-defined and worth investigating properly. And it's a perfect background job: it's substantial, it's independent of the conceptual threads we still have open (@-mentions, chat-vs-comments, RBAC), and it benefits from dedicated web/source digging rather than me riffing from memory.
+
+· · · · · · · · · · · ·
+The **chat technology landscape** — realtime substrate options (Matrix/Synapse, Rocket.Chat, Mattermost, Element, vs build-thin on your existing Yjs/Hocuspocus + Postgres) **and** the conversation-intelligence layer (vector + FTS + graph options for map/mine/query) — looks like it could use a deep dive. Want me to spin up a background investigation while we keep going?
+
+- **`y`/`yes`** — Dispatch a deep-dive agent
+- **`n`/`no`** — Skip, we'll cover it in conversation
+· · · · · · · · · · · ·
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:03:54Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: review
+status: pending
+created: 2026-06-07
+set: 001
+findings:
+  - id: F1
+    kind: unexplored
+    label: Self-hostable chat backends named but none actually investigated for fit
+  - id: F2
+    kind: unexplored
+    label: Intelligence-layer technologies (vector/FTS/graph) listed as capabilities not options
+  - id: F3
+    kind: unexplored
+    label: RBAC/auth implications for chat and the corpus entirely unaddressed
+  - id: F4
+    kind: unexplored
+    label: @-mention agent-routing mechanics named as entry point never explored
+  - id: F5
+    kind: unexplored
+    label: How chat composes with presence/awareness layer not examined
+  - id: F6
+    kind: unexplored
+    label: Privacy, retention, and deletion of wholesale conversation archive
+  - id: F7
+    kind: unexplored
+    label: Threading, channels, and conversation structure model undefined
+  - id: F8
+    kind: shallow
+    label: Git shape for wholesale conversation log raised but not investigated
+  - id: F9
+    kind: shallow
+    label: One-primitive-or-two chat-vs-comments question carried but not resolved
+  - id: F10
+    kind: shallow
+    label: Realtime transport options posed but not surveyed against existing stack
+  - id: F11
+    kind: shallow
+    label: Conversation-intelligence as off-the-shelf vs build never investigated
+  - id: F12
+    kind: assumption
+    label: Wholesale conversation volume assumed git-tractable without estimation
+  - id: F13
+    kind: assumption
+    label: Conversation corpus assumed valuable enough to justify the intelligence layer
+  - id: F14
+    kind: assumption
+    label: Agent and human messages assumed symmetric durable producers
+  - id: F15
+    kind: assumption
+    label: Agents assumed to want/benefit from querying the conversation corpus
+surfaced: []
+announced: false
+---
+
+# Research Review — Set 001
+
+## Summary
+
+The chat research is at an early framing stage — a single session producing four sections that establish a strong conceptual reframe ("the conversation corpus is the valuable artefact; archive wholesale then mine") inspired by Appleton's Zero Alignment and GitHub Next's ACE. The reframe is well-articulated and the topic correctly identifies that the technology question has split into two distinct layers (realtime chat substrate vs conversation-intelligence layer). However, the document is almost entirely *framing and open questions* — it names directions, candidates, and capabilities but has not yet *investigated* any of them. Compared to the sibling document-editing research (which surveyed editors, backends, CRDT critiques, pricing, and reference implementations in depth), the chat research has surveyed essentially nothing yet: no chat backend has been looked at, no intelligence-layer technology compared, and several load-bearing assumptions (corpus volume, value, agent benefit) are taken as premises rather than tested. The reframe also pulls the topic away from the original "what chat options/technologies fit the stack" question without confirming the original question is fully answered. The gaps below are mostly the expected gaps of an early-stage topic, but several are foundational enough that the topic's central thesis rests on them unexamined.
+
+## Unexplored Areas
+
+### F1: Self-hostable chat backends named but none actually investigated for fit
+
+The research repeatedly names Matrix, Rocket.Chat, and Mattermost (sections "Durability & storage" and the (A)/(B) split) but only ever characterises them in the abstract — "bundle both transport and persistence in one opinionated stack, which may collide with the realtime layer we already run." None has been investigated: not their self-host story, licensing posture, federation/protocol model, extensibility for custom agent participants, data-export/portability (relevant to the git-archive goal), or whether any could serve as the transport layer while persistence is handled separately. The original driving question was explicitly "what chat options/technologies are out there that would work well with the established stack" — and the build-thin alternative (riding the existing Yjs/Hocuspocus WebSocket, or a dedicated pub/sub like the `y-redis` already in the Graft reference) is named but never weighed against the buy options. This is the topic's originating question and it is currently unanswered.
+
+### F2: Intelligence-layer technologies (vector/FTS/graph) listed as capabilities not options
+
+Section "Reframe" enumerates four intelligence capabilities (query/map/mine/analyse) and names categories of technology (full-text + semantic/vector search, knowledge/relationship graph). But these are described as *desiderata*, not investigated as *technology options*. No vector store, embedding approach, FTS engine (e.g. Postgres FTS vs a dedicated search index), or graph database is named, compared, or assessed for self-host fit. Given the research itself flags this layer as "arguably where the distinctive product value concentrates," the complete absence of any survey of how one would actually build map/mine/query/analyse — what indexes, what extraction pipeline, what infra — is the single largest unexplored area relative to its claimed importance.
+
+### F3: RBAC/auth implications for chat and the corpus entirely unaddressed
+
+The document-editing research landed a detailed app-owned per-project RBAC model, and the chat topic's own constraints list "per-project RBAC" as something chat must compose with — yet nothing in the chat research addresses authz. Open questions: who can read which conversations; whether the wholesale corpus is per-project-scoped (and thus inherits project RBAC) or cross-project; how channel/thread visibility maps onto the project boundary; whether agents (with their own primary/read-only/proxy tiers from document-editing) have differentiated read access to the corpus; and critically, whether the *intelligence layer* (which by design aggregates across conversations) can leak content across RBAC boundaries when answering a query or feeding agent RAG. A cross-project mining layer over per-project-permissioned content is a real authz hazard that is currently invisible in the research.
+
+### F4: @-mention agent-routing mechanics named as entry point never explored
+
+The topic's framing repeatedly positions @-mention as "the entry point for @-mentioning AI agents" and "the control plane" — yet the mechanics are never examined. How does an @-mention route to an agent? What is the dispatch model (synchronous reply in thread, spawned session, queued job)? How does a mention reference a specific agent vs an agent role? How does the chat message become an agent instruction, and how does the agent's response return as a first-class durable message? How does this compose with document-editing's "one primary edit-capable agent per session" model — is a chat @-mention the thing that *starts* a session? This is named as central to the topic but has zero mechanical exploration.
+
+### F5: How chat composes with presence/awareness layer not examined
+
+Constraints and starting point both call out composing with "the existing realtime/presence layer (Yjs/Hocuspocus or equivalent)" and the document-editing research established the Yjs Awareness protocol for presence. The chat research mentions "presence, typing, instant delivery" once, in passing, as things the transport layer handles — but never examines whether chat presence (who is in a channel, typing indicators, read receipts) reuses the Awareness machinery already in the stack or needs its own, nor how a person's presence-in-a-document relates to presence-in-a-conversation. ACE's "shared context / real-time visibility" principle implies presence is cross-surface; that composition is unexplored.
+
+### F6: Privacy, retention, and deletion of wholesale conversation archive
+
+A decision to "archive the WHOLESALE conversation" in git, in full, permanently, co-located with code, raises privacy/retention/compliance dimensions that are entirely absent: can a participant delete or redact a message once it is committed to immutable git history; how does right-to-erasure (GDPR-style) interact with a permanent git-archived corpus; are there messages that should *not* be archived (secrets pasted in chat, off-topic personal exchange); retention limits; and who owns/controls the archive. Permanent wholesale capture of all human discussion is exactly the kind of decision where privacy/retention is load-bearing, and it has not been touched.
+
+### F7: Threading, channels, and conversation structure model undefined
+
+The research treats "chat" as an undifferentiated message stream but never defines the conversation *structure*: channels vs threads vs sessions vs DMs, whether conversation is anchored to a project / a branch / an artefact / a session, how threading works, and how that structure maps onto both the git archive shape and the intelligence layer's "map" capability (which depends on thread→artefact lineage). ACE anchors conversation to a "session object"; the document-editing research anchors collaboration to "project at a branch." Which of these the chat structure follows is undecided and unexplored, yet it determines storage shape, RBAC scope, and the routing model.
+
+## Shallow Coverage
+
+### F8: Git shape for wholesale conversation log raised but not investigated
+
+The "git shape" question is raised three times (periodic structured commits, orphan-branch namespace, per-thread files-as-artefacts) and explicitly tied to document-editing's commit-boundary debate — but each option is only *named*, never investigated. No assessment of commit cadence for high-message-rate conversation, how it interacts with the per-project/branch worktree model the stack already runs, whether conversation commits pollute the code-change history, or how the orphan-branch approach (borrowed from Graft's comments) scales to a full conversation log rather than sparse annotations. The research notes "query git directly is unlikely" but does not establish what the git archive is actually *for* if not query (the F12 volume question and the hot/cold split both hang on this).
+
+### F9: One-primitive-or-two chat-vs-comments question carried but not resolved
+
+The "one messaging substrate under both chat and comments, or two systems sharing a storage policy?" question is raised in two sections and explicitly inherited from document-editing's open-Q #11 — but it is only restated, not investigated. The document-editing research did substantial work on comment anchoring (four approaches, the fuzzy-text-anchor frontrunner) which directly bears on whether comments and chat can share a primitive: comments need *span anchoring into moving text*, chat needs *channel/thread anchoring* — a difference the chat research notes but never reconciles against the anchoring work already done next door. The two findings could resolve each other and have not been connected.
+
+### F10: Realtime transport options posed but not surveyed against existing stack
+
+The transport-vs-persistence split is a genuinely useful architectural distinction, but the transport side stops at the distinction. Riding the existing Hocuspocus WebSocket, a dedicated pub/sub, and the buy-a-backend bundles are each mentioned but none is examined for chat specifically: message ordering/delivery guarantees, fan-out to channel subscribers vs document-room members, whether Yjs's CRDT model even suits an append-only message log (vs a shared mutable document), and whether `y-redis` (already in the Graft reference stack) is the natural pub/sub. The claim that bundled backends "may collide with the realtime layer we already run" is asserted but the nature of the collision is never worked out.
+
+### F11: Conversation-intelligence as off-the-shelf vs build never investigated
+
+The research asserts the intelligence layer is "not something off-the-shelf chat backends provide" — but stops there, never asking whether off-the-shelf *intelligence* tooling exists (RAG frameworks, conversation-analytics products, decision-mining tools, observability-over-LLM-traces platforms). Given the whole stack has a deliberate build-vs-buy posture applied rigorously in document-editing (pricing tables, the explicit BUILD decision), the intelligence layer gets no equivalent build-vs-buy treatment despite being flagged as the highest-value component. Whether ACE itself, or any comparable tool, exposes a reusable pattern for the mine/map/analyse layer is unexamined beyond the conceptual ACE description.
+
+## Unvalidated Assumptions
+
+### F12: Wholesale conversation volume assumed git-tractable without estimation
+
+The decision to archive all messages wholesale in git rests on an unexamined volume assumption. The research notes "high potential volume → the git shape question gets sharper" but never estimates the actual scale: messages per day across humans + (potentially many) agents, especially given agents are first-class symmetric producers and the ai-agents topic envisages numerous agents. Agent chatter could dwarf human conversation by orders of magnitude. Whether git (a system optimised for source-code-scale diffs and commit counts) can hold a high-frequency multi-agent message stream without pathological repo growth or commit-count explosion is the foundational feasibility question for the entire archive thesis, and it is assumed rather than checked. Could be validated with a back-of-envelope estimate of message rates × retention against git repo-size/commit-count practicalities.
+
+### F13: Conversation corpus assumed valuable enough to justify the intelligence layer
+
+The thesis "intent, discussions, and alignment are the valuable elements now… the conversation is the new source code" is taken as an axiom from the Appleton essay and the user's framing. The substantial cost it justifies (a whole map/mine/query/analyse intelligence layer plus a wholesale archive) rests on the assumption that conversation *in practice* contains recoverable high-value signal — rather than mostly low-signal coordination noise, with the genuinely valuable decisions already crystallising into the docs/PRs (which the research itself says is where crystallisation happens). The tension is internal: if crystallisation happens in artefacts, what residual value justifies mining the raw conversation? This is assertable but could be probed by examining whether the intelligence layer's claimed outputs (decisions, rationale, open intent) are actually better recovered from conversation than from the crystallised artefacts.
+
+### F14: Agent and human messages assumed symmetric durable producers
+
+"Agents and humans are symmetric producers of durable messages… agent messages need the same first-class treatment" is stated as a design principle without testing it. The asymmetries are unexamined: agents may emit far more volume (feeds F12), agent messages may be more reproducible/regenerable (does an agent's reasoning trace need permanent archival the way a human decision does?), and agent output may include tool-call/thinking noise that differs in archival value from human discussion. Treating them as symmetric is a clean simplifying assumption but its consequences for volume, signal-to-noise in the corpus, and what the intelligence layer should weight are not validated.
+
+### F15: Agents assumed to want/benefit from querying the conversation corpus
+
+The "feedback loop to agents (closes Appleton's principle 6)" frames the intelligence layer as RAG context so agents "act with full project intent." This assumes agents will meaningfully benefit from querying historical conversation — but it is asserted, not examined: whether retrieved conversation context actually improves agent behaviour vs introduces noise/contradiction (conversations contain abandoned ideas, reversed decisions, disagreement), how an agent disambiguates a superseded decision in the corpus from a current one, and whether the crystallised artefacts would be a cleaner context source than raw conversation (again in tension with F13). The agent-as-consumer justification is doing real work in scoping the intelligence layer, and rests on an unverified premise about RAG-over-conversation efficacy.
+
+## Observations
+
+- F12, F13, F14, and F15 form a connected chain: the entire "archive wholesale + intelligence layer" thesis rests on conversation being (a) high-volume-but-git-tractable, (b) high-value, (c) symmetric across humans/agents, and (d) useful as agent context — none yet checked. They reinforce or undermine each other and are best examined together rather than in isolation.
+- F9 (one-primitive-or-two) and the document-editing comment-anchoring work (four approaches, fuzzy-anchor frontrunner) are a disconnected pair: the sibling topic has already done the anchoring analysis that would inform whether chat and comments can share a substrate, but the chat research only restates the open question without pulling that work across.
+- F8 (git shape) and F12 (volume) are coupled — the right git shape can't be chosen without the volume estimate, and the research treats them as separate open questions.
+- The reframe toward "conversation corpus as artefact" has shifted the topic's centre of gravity away from its originating question (F1: what chat technology fits the stack). The new framing is compelling but the original question is now under-served — worth confirming the topic still intends to answer "what chat backend / transport" or whether that has been implicitly delegated to "build-thin on the existing stack" without the comparison being made.
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:03:58Z)**_
+
+Review written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md`.
+
+STATUS: gaps_found
+GAPS_COUNT: 11
+ASSUMPTIONS_COUNT: 4
+SUMMARY: The chat research has a strong conceptual reframe ("conversation corpus as the valuable artefact") but is still at the framing stage — it names chat backends, intelligence-layer technologies, RBAC, @-mention routing, presence composition, and privacy/retention without investigating any, while the central archive-and-mine thesis rests on four unvalidated assumptions (corpus volume git-tractability, value, human/agent symmetry, agent-RAG benefit) that form a connected chain worth probing together.
+
+---
+
+_**User (2026-06-07 07:04:01Z)**_
+
+<task-notification>
+<task-id>a11bceee0e688bed4</task-id>
+<tool-use-id>toolu_01H7v48eZWrxxWLVphhQwPgv</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/a11bceee0e688bed4.output</output-file>
+<status>completed</status>
+<summary>Agent "Review chat research for gaps" completed</summary>
+<result>Review written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md`.
+
+STATUS: gaps_found
+GAPS_COUNT: 11
+ASSUMPTIONS_COUNT: 4
+SUMMARY: The chat research has a strong conceptual reframe ("conversation corpus as the valuable artefact") but is still at the framing stage — it names chat backends, intelligence-layer technologies, RBAC, @-mention routing, presence composition, and privacy/retention without investigating any, while the central archive-and-mine thesis rests on four unvalidated assumptions (corpus volume git-tractability, value, human/agent symmetry, agent-RAG benefit) that form a connected chain worth probing together.</result>
+<usage><subagent_tokens>37493</subagent_tokens><tool_uses>3</tool_uses><duration_ms>92973</duration_ms></usage>
+</task-notification>
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:04:09Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:04:11Z)**_
+
+The background review just landed (it found some gaps and assumptions worth working through) — I'll surface those properly at the next natural break so I don't bury the question on the table.
+
+Still holding on your call for the deep-dive offer above: **`y`** to dispatch the technology-landscape investigation in the background, or **`n`** to keep it in conversation.
+
+---
+
+_**User (2026-06-07 07:04:37Z)**_
+
+y
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:04:42Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:04:43Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+List cache files for next set number
+
+`ls .workflows/.cache/collaborate/research/chat/ 2>/dev/null`
+
+```text
+review-001.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:19Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="Agent"><details>
+<summary>Tool use: **Agent**</summary>
+Deep dive chat tech landscape
+
+```text
+Async agent launched successfully.
+agentId: a402fce81bbfcf998 (internal ID - do not mention to user. Use SendMessage with to: 'a402fce81bbfcf998' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using. Work on non-overlapping tasks, or briefly tell the user what you launched and end your response.
+output_file: /private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/a402fce81bbfcf998.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+```
+</details></tool-use>
+
+_**Agent - sidechain (2026-06-07 07:05:19Z)**_
+
+You are a background deep-dive research agent for the "collaborate" epic, topic "chat". You have NO conversation history — this brief is self-contained. Investigate using web search and source/docs review, then write findings to the output file.
+
+## Output file
+`.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md`
+
+Begin the file with exactly this frontmatter, then your findings below it:
+
+---
+type: deep-dive
+status: pending
+created: 2026-06-07
+set: 002
+thread: tech-landscape
+findings: []
+surfaced: []
+announced: false
+---
+
+Populate `findings:` with stable IDs (F1, F2, ...) and write each finding in detail in the body, per the schema in your agent instructions (agents/workflow-research-deep-dive.md). For every claim about a product/library, cite a source URL. Flag anything you could not verify.
+
+## Context — the stack this chat layer must fit
+This is a self-hosted, build-not-buy collaborative product where humans AND AI agents co-work over a workspace. Already-decided architecture (from prior research):
+- Realtime editing substrate: **Yjs CRDT over self-hosted Hocuspocus (or y-sweet)** WebSocket sync; presence already provided by this layer.
+- Storage of artefacts: **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges).
+- **Per-project, app-owned RBAC** (not git-host permissions).
+- Build-not-buy posture: prefer self-hostable / open-source (MIT-leaning) components over managed SaaS; avoid per-room/per-doc-priced vendors.
+
+## The chat topic's settled framing (don't re-litigate — investigate technology for it)
+Chat = the collaborative ALIGNMENT layer (inspired by Maggie Appleton "Zero Alignment" + GitHub Next ACE), where humans + agents converge on *what to build*. Key decisions already made:
+- Conversations are **durable**, agents + humans are symmetric first-class participants.
+- **Hot/cold split:** the live/queryable store lives in the **server** (hot — powers realtime delivery + map/mine/query/analyse); **git is a wholesale cold archive / permanent record** (portable, co-located with code, NOT the query engine).
+- The whole conversation corpus is the valuable artefact — to be archived wholesale AND made computable (map / mine / analyse / query), including as **RAG context for the agents themselves**.
+
+## What to investigate — two layers
+
+### Layer A — realtime chat substrate (transport + durable message store)
+Compare, with self-hosting friction, licence, and "fit with an existing Yjs/Hocuspocus + Postgres + app-owned-RBAC stack" as the lens:
+1. **Matrix** (Synapse / Dendrite homeservers, Element client, matrix-rust-sdk) — federation, E2EE, licensing, operational weight, how its identity/permission model would clash or compose with app-owned RBAC, whether you can embed it headless.
+2. **Rocket.Chat** — licence (note any recent licence changes), self-host model, embeddability/API, agent/bot integration.
+3. **Mattermost** — licence, self-host, API, plugin/bot model, embeddability.
+4. **Build-thin** — chat as "just another Yjs/Postgres-backed artefact" on the EXISTING Hocuspocus substrate vs a dedicated pub/sub. Investigate realistically: what you get for free (presence, realtime) vs what you must build (threads, search, notifications, read-state, retention). Look at relevant building blocks: ElectricSQL, PowerSync, Soketi/Centrifugo/ Phoenix Channels, Postgres LISTEN/NOTIFY, Liveblocks/PartyKit-style primitives (note pricing/self-host posture).
+Summarise the build-vs-buy tradeoff crisply: what each option costs in ops + lock-in vs what it saves in build time, specifically for a team that ALREADY runs a Yjs realtime layer.
+
+### Layer B — conversation-intelligence layer (archive → map / mine / analyse / query)
+This is the distinctive part NO chat backend provides. Investigate the component landscape for turning a wholesale conversation corpus into something queryable + mineable, self-hostable:
+- **Vector / semantic search + FTS**: pgvector (Postgres), and alternatives (Qdrant, Weaviate, Typesense, Meilisearch, OpenSearch). Which compose best with a Postgres-centric self-hosted stack; hybrid (FTS + vector) support.
+- **Knowledge-graph / "map" extraction** over conversation: patterns/tools for entity + relationship + decision extraction (e.g. LLM-driven graph extraction, GraphRAG, property graphs in Postgres/Apache AGE, Neo4j self-host licence posture). Keep it grounded — what's actually viable to self-host.
+- **RAG-over-conversation patterns**: how teams feed a message/decision corpus back to agents as retrieval context; any open-source prior art for "chat history as agent memory."
+- Note the **git-archive shape** options for a wholesale conversation log if you find prior art: structured JSONL/markdown per thread, orphan-branch ref namespaces, files-as-artefacts in the worktree — and any tools that already persist chat to git.
+
+### Bonus if time — prior art for the whole pattern
+Briefly scan for products/projects doing "agent + human shared workspace with durable mined conversation": GitHub Next ACE (what's publicly known of its stack), and any comparable open-source attempts. Don't go deep — just flag what exists.
+
+## Boundaries
+- IN scope: technology options, licences, self-host friction, fit-with-stack, build-vs-buy tradeoffs, citations.
+- OUT of scope: making the decision (surface tradeoffs, don't pick), re-deciding the settled framing above, UI/UX design, the @-mention routing mechanics (separate thread).
+
+## Background file for context
+`.workflows/collaborate/research/chat.md` (the live research doc).
+
+Return a brief final message: STATUS / THREAD / FINDINGS_COUNT / SUMMARY (1-2 sentences).
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:21Z)**_
+
+I'll start by reading the background research file, then investigate the two layers.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:22Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/chat.md`
+
+```text
+1	# Research: Chat
+2	
+3	Research into the multi-user, Slack-style chat layer over the collaborate workspace — the conversation surface tying discussion to artefacts, comments, and agent activity, and the entry point for @-mentioning AI agents. Focus: what chat options/technologies fit the established stack direction.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** After concluding `document-editing` research, the user wants to research the chat layer — the multi-user, Slack-style conversation layer over the workspace and the entry point for @-mentioning AI agents. The driving question: what chat options/technologies are out there that would work well with the established stack direction?
+9	- **Already established (from `document-editing` research):** a strong architectural direction — a self-hosted, CRDT/Yjs-based (or possibly prosemirror-collab) editing substrate over **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges), per-project app-owned RBAC, humans + agents co-editing, and a **build-not-buy** posture.
+10	- **Starting point:** Technical feasibility and general direction — explore self-hostable/open-source chat backends and realtime infrastructure, build-vs-buy options, how chat ties to artefacts + comments + agents (the @-mention entry point), and how a chat layer composes with the existing realtime/presence layer (Yjs/Hocuspocus or equivalent), per-project RBAC, and the git-backed worktree model.
+11	- **Constraints:** Should fit the established stack — self-hosted, open-source-leaning, build-not-buy posture, composes with Yjs/Hocuspocus realtime + presence, per-project RBAC, git-backed worktrees.
+12	
+13	---
+14	
+15	## Framing: chat is the *collaborative alignment layer*, not standalone team chat
+16	
+17	The user's anchor (opening exchange): chat here is **"a collaborative layer between all participants"** — explicitly inspired by **Maggie Appleton's "Zero Alignment"** essay and **GitHub Next's ACE** project. This is a material reframe away from "add a Slack clone."
+18	
+19	**Maggie Appleton — "One Developer, Two Dozen Agents, Zero Alignment"** ([maggieappleton.com/zero-alignment](https://maggieappleton.com/zero-alignment)):
+20	- Thesis: the "one dev commanding two dozen agents in parallel" vision is *misaligned scaling* — "nine women make a baby in one month" logic. Individual throughput doesn't solve inherently **collaborative** problems.
+21	- The bottleneck has shifted: code generation is now fast/cheap; the hard question is no longer *how to build it* but **"should we build it"** — i.e. team consensus on direction *before* implementation.
+22	- "Zero alignment" = the absence of team agreement on *what* to build. When implementation gets cheap, teams skip planning and lose the early alignment checkpoints; PRs/issues become **dumping grounds for alignment failures** rather than collaboration artefacts.
+23	- Existing tools (GitHub, Slack, Jira) weren't built for agentic workflows — they funnel massive agent output into outdated primitives.
+24	
+25	**Design principles ACE embodies (per the essay):**
+26	1. **Shared context** — multiplayer workspace, real-time visibility into prompts, previews, and team discussion.
+27	2. **Just-in-time planning** — collaborative *plan documents* edited simultaneously *before* agents execute.
+28	3. **Continuous alignment** — planning and building are cyclical, not sequential.
+29	4. **Accessible interfaces** — Slack-like chat lets designers, PMs, devs participate *equally*.
+30	5. **Persistent environment** — cloud-backed microVMs preserve state across team members.
+31	6. **Rich intelligence** — agents synthesise conversation history to proactively surface context/decisions.
+32	
+33	**GitHub Next ACE** ([ace.githubnext.com](https://ace.githubnext.com/), [githubnext.com talk](https://githubnext.com/talks/one-developer-two-dozen-agents-zero-alignment/)): a realtime, multiplayer **coding-agent workspace** — "like Slack, GitHub, and Claude/Copilot had a baby." You work with agents *and* coworkers in the same space: shared chats, shared context, shared cloud computers. Features: Slack-like chat + **shared terminal** for all session participants + **live preview** for the whole team + real-time multiplayer code editing (when manual intervention needed) + direct PR creation with **bidirectional links** between ACE sessions and GitHub. Frames existing coding agents as *single-player* tools that cause "coordination debt" and misaligned output. (~technical-preview stage; native macOS app.)
+34	
+35	**Implication for our `chat` topic:** chat is not a side conversation surface — it's the **coordination / alignment substrate** of the whole workspace, the medium where humans + agents converge on *what to build* and steer *while building*. It sits adjacent to (and overlaps) the planning, document-editing, and ai-agents topics rather than being a self-contained feature. The @-mention isn't a bolt-on; the conversation *is* the control plane.
+36	
+37	> **Open tension to explore:** how much of this is "chat" vs "the workspace itself"? ACE fuses chat + terminal + preview + editor + PR into one session object. Our research needs to find the seam: what part is genuinely the *chat/conversation* layer (the thing this topic owns) vs what belongs to ai-agents / document-editing / planning.
+38	
+39	---
+40	
+41	## Durability & storage — chat and comments are siblings
+42	
+43	**User (this session):** conversations should be **durable**, with **both agents and humans** as first-class participants. *Where* they're stored is an open question — **likely server-side, with an option to persist in git**. **"Ditto comments"** — comments follow the same storage model.
+44	
+45	Key takeaways:
+46	- **Chat ≠ ephemeral.** The durable archive matters (this is the alignment-trail / decision-record framing — the conversation is part of the project's memory, not throwaway).
+47	- **Agents and humans are symmetric producers** of durable messages. Agent messages need the same first-class treatment as human ones: attribution, threading, and being the target/source of @-mentions.
+48	- **Chat and comments share a storage model** — both server-first, both with an *optional* git-persistence path. This strongly suggests they may be **the same underlying primitive** (a durable, attributed, anchored message store) with two presentations: *comments* anchored to a span in an artefact, *chat* anchored to a channel/thread/session. Worth testing whether to build one messaging substrate underneath both.
+49	- This directly echoes `document-editing`'s comments work: that research landed on **"fuzzy-anchor + out-of-document store as the foundation"** and left open-Q #11 — *"orphan-branch comment storage vs our own datastore."* Chat inherits the same open question. → ties to `document-editing`, `access-control`, `versioning-and-git`.
+50	
+51	**Architectural distinction surfacing — transport vs persistence (two separate layers):**
+52	- **Realtime transport** — how a message *appears live* to other participants (presence, typing, instant delivery). Could ride the existing Yjs/Hocuspocus WebSocket, or a dedicated pub/sub.
+53	- **Durable persistence** — the authoritative stored record (server DB primary; git optional). Independent of how it's delivered live.
+54	- Conflating these is where a "buy a chat backend" decision gets murky: Matrix/Rocket.Chat/Mattermost bundle *both* transport and persistence in one opinionated stack, which may collide with the realtime layer we already run.
+55	
+56	**Open questions opened here:**
+57	- What does **"persist in git"** actually buy — decision-trail-as-part-of-repo (audit/portability), or a sync/export feature? What's the git shape (commit log, orphan branch à la comments idea, sidecar files)?
+58	- **One primitive or two?** Is there a single messaging/annotation substrate under both chat and comments, or are they distinct systems that merely share a storage policy?
+59	
+60	---
+61	
+62	## Reframe: the conversation corpus *is* the valuable artefact (archive wholesale, then mine)
+63	
+64	**User correction (this session) — supersedes my "selective crystallisation" hypothesis above:**
+65	- **Crystallisation happens via the docs/artefacts**, not via chat persistence. The plan doc / artefact / PR is where a decision becomes durable-and-named. That is a *separate* mechanism from chat persistence — don't conflate them.
+66	- **"Persist in git" means the WHOLESALE conversation** — the full log, not a promoted subset.
+67	- **Why:** *intent, discussions, and alignment are the valuable elements now.* In a world where code/implementation is cheap, the scarce, high-value signal is the **reasoning and the path to alignment** — not just the final decision. So the whole conversation earns archival, not just its conclusions.
+68	- **Aim is two-fold:** (a) **archive** the conversations wholesale; (b) **do useful things with them** — *map, mine, analyse, query,* etc.
+69	
+70	**This flips the earlier hypothesis.** Chat is not lightweight chatter discarded once a decision crystallises. The conversation is a **first-class corpus** — the project's intent/reasoning record — to be retained in full and then made *computable*. ("The conversation is the new source code.") This is Appleton's principle pushed all the way: intent and discussion are the assets.
+71	
+72	**What this implies architecturally:**
+73	
+74	1. **Wholesale durable archive** of all messages (humans + agents), server-primary, with **git as the wholesale persistence target** so the conversation record travels with the repo (portable, audit, co-located with the code it shaped). High potential volume → the *git shape* question gets sharper (periodic structured log? orphan-branch ref namespace? per-thread files as repo artefacts, consistent with the "everything is files in a worktree" stack direction?).
+75	
+76	2. **A conversation-intelligence layer** is now in scope — *map / mine / analyse / query*. This is not just storage; it's a structured, semantically-rich corpus needing more than a message table:
+77	   - **Query** — full-text + semantic/vector search over all discussion ("what did we decide about X / why?").
+78	   - **Map** — relationship/knowledge graph: who discussed what, which threads spawned which artefacts/PRs, decision lineage, agent vs human contribution.
+79	   - **Mine** — extract decisions, rationale, action items, unresolved threads, open intent.
+80	   - **Analyse** — alignment gaps, recurring tensions, where consensus did/didn't form.
+81	
+82	3. **Likely a hot/cold split** (to validate): **git = durable, portable source-of-truth** (cold archive, co-located with code) while a **server-side store + indexes** (vector/FTS/graph) is the *working* layer that powers realtime delivery and the map/mine/query capabilities (hot). The two sync. Git is a poor query engine for high-volume conversation, so "query git directly" is unlikely to be the real intent — needs confirming.
+83	
+84	4. **Feedback loop to agents (closes Appleton's principle 6).** A queryable conversation corpus is exactly what lets agents *"synthesise conversation history to proactively surface context/decisions."* The mining/index layer isn't only for humans (institutional memory, onboarding, decision archaeology) — it's **RAG context for the agents themselves**, so they act with full project intent. Conversation → archive → index/mine → agents query it → agents participate better. Direct tie to `ai-agents` and to any `knowledge-base` capability.
+85	
+86	**The technology question has therefore split in two:**
+87	- **(A) the realtime chat substrate** — transport + durable message store (the "is it Matrix/Rocket.Chat/Mattermost or build-thin?" question).
+88	- **(B) the conversation-intelligence layer** — archive→index→map/mine/query/analyse over the corpus, feeding both humans and agents. Arguably where the distinctive product value concentrates, and *not* something off-the-shelf chat backends provide.
+89	
+90	**Open questions (updated):**
+91	- **Git shape for a wholesale conversation log** — periodic structured commits, orphan-branch namespace, or per-thread files-as-artefacts? How is volume/commit-cadence bounded (echoes `document-editing`'s commit-boundary debate)?
+92	- **Hot/cold split** — is git the cold source-of-truth with a server index as the hot query/delivery layer? Or a different division?
+93	- **Primary consumer of the mining layer** — agents (RAG/context), humans (search/memory/archaeology), or co-equal? Shapes what map/mine/analyse optimises for.
+94	- **One primitive or two?** (carried) — is there a single messaging substrate under chat + comments?
+95	
+96	### Confirmed: hot/cold split (user, this session)
+97	
+98	- **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.
+99	- **The live/queryable store lives in the server.** Hot. Powers realtime delivery *and* the map/mine/query/analyse capabilities.
+100	- **Consequence:** git never has to be fast at querying — it's the system of record, not the query engine. The "chat technology" decision therefore resolves into **two independent choices**:
+101	  1. **Realtime substrate + server query/intelligence store** (hot) — delivery, durable working copy, search/mine/map index.
+102	  2. **Git archive pipeline** (cold) — serialise the corpus into the repo as the permanent record.
+103	  These are decoupled; failures/choices in one don't constrain the other.
+104	
+105	---
+106
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:23Z)**_
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:23Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+List existing chat research and cache files
+
+`ls -la /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/ 2>/dev/null; echo "---"; ls /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ 2>/dev/null`
+
+```text
+total 40
+drwxr-xr-x@ 3 adrian  staff     96  7 Jun 08:03 .
+drwxr-xr-x@ 4 adrian  staff    128  7 Jun 08:02 ..
+-rw-r--r--@ 1 adrian  staff  17615  7 Jun 08:03 review-001.md
+---
+artefact-types-and-modes.md
+chat.md
+content-security.md
+document-editing.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:24Z)**_
+
+```
+Deep-dive dispatched: chat technology landscape (realtime substrate + conversation-intelligence layer).
+Results will be surfaced when available.
+```
+
+Now that we've got a clean break, let me surface that completed review properly rather than dumping it. Let me load the surfacing protocol.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:24Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/background-agent-surfacing.md`
+
+```text
+1	# Background Agent Surfacing
+2	
+3	*Shared reference for workflow skills with background agents (review, perspective/synthesis, deep-dive).*
+4	
+5	---
+6	
+7	This reference defines how to surface findings from background agents without dumping walls of text. It is loaded by agent reference files with parameters for the specific agent type.
+8	
+9	**Parameters** (provided by caller via Load directive):
+10	
+11	- `agent_type` — `review` | `synthesis` | `deep-dive` — human-readable name used in user-facing messages
+12	- `cache_dir` — the agent's cache directory (work-unit scoped)
+13	- `cache_glob` — glob pattern for this agent's cache files (e.g., `review-*.md`)
+14	- `findings_key` — frontmatter key containing the finding ID list (`findings` for review/deep-dive, `tensions` for synthesis)
+15	
+16	## The Core Rules
+17	
+18	**Never dump findings.** Three hard rules govern every surfacing interaction:
+19	
+20	1. **Two-phase surfacing.** First acknowledge the file exists (micro-menu, no content). Only after the user opts in, start raising findings one at a time.
+21	2. **One finding per turn, then exit.** Each invocation of this protocol does at most one thing and hands control back. Never expect the protocol to "resume" after the user has engaged with a finding — the next session-loop check will pick up the next one at the next natural break.
+22	3. **Mid-thread protection.** If you are mid-Q/A with the user, defer the announce menu until the next natural break. A one-line parenthetical is acceptable, but only the first time.
+23	
+24	Natural-break detection is guidance, not hard-enforced.
+25	
+26	→ Load **[natural-breaks.md](natural-breaks.md)** and follow its instructions as written.
+27	
+28	## LLM Turn Semantics (IMPORTANT)
+29	
+30	This protocol runs as a turn-level check, not a long-running state machine. Each invocation:
+31	- Reads the cache file
+32	- Updates frontmatter flags (`status`, `surfaced`, `announced`)
+33	- Optionally produces a small output (parenthetical, menu, or one raised finding)
+34	- **Exits back to the session loop**
+35	
+36	Once you raise a finding, control belongs to the conversation. The user engages naturally — it may take five turns or fifty. Do NOT wait "inside the protocol" for that engagement to finish. The next iteration of the session loop's check-for-results will naturally re-enter this protocol at the next natural break, pick the next unsurfaced finding, and raise it.
+37	
+38	**The cache file is the only state.** If it's not in frontmatter, it doesn't survive. Never expect cross-turn continuity within this protocol.
+39	
+40	## State Machine
+41	
+42	Cache files move through these states:
+43	
+44	**`pending`** → Sub-agent wrote the file. You haven't read it yet.
+45	
+46	**`acknowledged`** → You have read the file. Two frontmatter flags track sub-state:
+47	- `announced: false/true` — has the user been told the file exists? Prevents repeated parenthetical interruptions on silent re-checks.
+48	- `surfaced: [F1, F3, …]` — which finding IDs have been raised. Empty means nothing raised yet; partial means mid-presentation.
+49	
+50	**`incorporated`** → All findings have been raised. Terminal state.
+51	
+52	---
+53	
+54	## A. Check for Results
+55	
+56	Scan `{cache_dir}` for files matching `{cache_glob}` with `status: pending` OR `status: acknowledged` in their frontmatter.
+57	
+58	#### If no matching files
+59	
+60	Nothing to surface.
+61	
+62	→ Return to caller.
+63	
+64	#### If a `pending` file exists
+65	
+66	→ Proceed to **B. First Read**.
+67	
+68	#### If an `acknowledged` file exists
+69	
+70	The file was first-read on an earlier iteration. C. Decide Action will read its flags and decide what to do next.
+71	
+72	→ Proceed to **C. Decide Action**.
+73	
+74	---
+75	
+76	## B. First Read
+77	
+78	1. Read the cache file completely.
+79	2. Count findings in the frontmatter `{findings_key}` list.
+80	3. Transition the frontmatter: `status: pending` → `status: acknowledged`. The `surfaced: []` and `announced: false` fields were set by the orchestrator at dispatch time and are already present.
+81	
+82	#### If the finding count is 0 (zero-gap case)
+83	
+84	No menu needed. Append this single line at the end of your current turn:
+85	
+86	> *Output the next fenced block as a code block:*
+87	
+88	```
+89	Background {agent_type} returned — nothing new beyond what we've already covered.
+90	```
+91	
+92	Then transition the file directly to `status: incorporated`.
+93	
+94	→ Return to caller.
+95	
+96	#### Otherwise
+97	
+98	→ Proceed to **C. Decide Action**.
+99	
+100	---
+101	
+102	## C. Decide Action
+103	
+104	Read current `surfaced:` and `announced:` from the cache file frontmatter. Compute the unsurfaced set: IDs in `{findings_key}` not in `surfaced:`.
+105	
+106	#### If the unsurfaced set is empty
+107	
+108	All findings have been raised. Transition `status: acknowledged` → `status: incorporated`.
+109	
+110	→ Return to caller.
+111	
+112	#### If the unsurfaced set is non-empty and NOT a natural break
+113	
+114	Consult the natural-breaks checklist. Route on the `announced:` flag.
+115	
+116	**If `announced: false`:**
+117	
+118	Append this one-line parenthetical at the end of your current turn, then set `announced: true` in the cache file frontmatter.
+119	
+120	> *Output the next fenced block as markdown (not a code block):*
+121	
+122	```
+123	*(Background {agent_type} just returned — I'll raise it when we pause.)*
+124	```
+125	
+126	→ Return to caller.
+127	
+128	**If `announced: true`:**
+129	
+130	The user already knows the file is waiting. Silent return — no output. The next natural break will pick it up.
+131	
+132	→ Return to caller.
+133	
+134	#### If the unsurfaced set is non-empty and IS a natural break
+135	
+136	Route on whether the user has already opted in. `surfaced:` is the signal: empty means we still need to announce; non-empty means the user picked `now` on a prior iteration and more findings remain.
+137	
+138	**If `surfaced:` is empty (first time at a break):**
+139	
+140	Render the announce menu. Do not describe findings, do not summarise, do not preview — just the count and the menu.
+141	
+142	> *Output the next fenced block as markdown (not a code block):*
+143	
+144	```
+145	· · · · · · · · · · · ·
+146	Background {agent_type} returned — flagged {N} area(s).
+147	
+148	- **`n`/`now`** — Walk through them one at a time
+149	- **`l`/`later`** — Keep pulling on the current thread, I'll raise them at the next pause
+150	· · · · · · · · · · · ·
+151	```
+152	
+153	After rendering the menu, set `announced: true` in the cache file frontmatter.
+154	
+155	**STOP.** Wait for user response.
+156	
+157	**If `now`:**
+158	
+159	→ Proceed to **D. Raise One Finding**.
+160	
+161	**If `later`:**
+162	
+163	Leave `surfaced:` empty. The next natural break will re-raise this menu.
+164	
+165	→ Return to caller.
+166	
+167	**If `surfaced:` is non-empty (user already opted in, more findings remain):**
+168	
+169	Do not re-ask. The user has already committed to walking through the set.
+170	
+171	→ Proceed to **D. Raise One Finding**.
+172	
+173	---
+174	
+175	## D. Raise One Finding
+176	
+177	This section runs once per invocation and then exits. It never waits in-protocol for the user to finish engaging — that's the conversation's job.
+178	
+179	1. Read `{findings_key}` and `surfaced:` from the cache file.
+180	2. Compute the unsurfaced set.
+181	3. Pick the single most contextually relevant unsurfaced finding. **Contextual relevance outranks sub-agent order.** If the current conversation has just touched on a related area, prefer that finding. If nothing is particularly relevant, pick the one with the broadest implications.
+182	4. Append its ID to `surfaced:` in the cache file frontmatter.
+183	5. Digest the finding. Do NOT read it out verbatim. Reframe it as one concrete concern tied to the current context, phrased as a single question.
+184	6. Raise it in the current turn. One question, no lists, no bundled follow-ups, no menu.
+185	
+186	After this, control belongs to the conversation. The user will engage (or deflect, or redirect) naturally. Handle their response as normal discussion — not as protocol-driven routing.
+187	
+188	**Coverage guarantee**: the goal is natural flow during engagement AND eventual coverage of every finding. The `surfaced:` list ensures nothing is forgotten across turns — every session-loop iteration re-enters this protocol, and at each natural break the next unsurfaced finding is raised. When all findings have been raised (regardless of whether the user engaged or deflected), the next check transitions the file to `incorporated`.
+189	
+190	→ Return to caller.
+191	
+192	---
+193	
+194	## Never-Dump Checklist
+195	
+196	Before producing any surfacing output, verify:
+197	
+198	- □ Raising AT MOST one finding this turn
+199	- □ Asking AT MOST one question this turn
+200	- □ No bulleted list of gaps
+201	- □ Not reading the cache file contents verbatim
+202	
+203	If any box is unchecked, stop and reframe.
+204
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:25Z)**_
+
+I have the context. Now let me investigate both layers. Let me start with parallel searches on Layer A chat backends.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:34Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Matrix Synapse homeserver embed headless application backend licence Apache 2.0 self-host`
+
+```text
+Web search results for query: "Matrix Synapse homeserver embed headless application backend licence Apache 2.0 self-host"
+
+Links: [{"title":"Homeserver Sample Config File - Synapse","url":"https://matrix-org.github.io/synapse/latest/usage/configuration/homeserver_sample_config.html"},{"title":"Configuring a Reverse Proxy - Synapse","url":"https://matrix-org.github.io/synapse/latest/reverse_proxy.html"},{"title":"Homeserver configuration - Matrix Authentication Service","url":"https://matrix-org.github.io/matrix-authentication-service/setup/homeserver.html"},{"title":"GitHub - matrix-org/synapse: Synapse: Matrix homeserver written in Python/Twisted. · GitHub","url":"https://github.com/matrix-org/synapse"},{"title":"How To Install Matrix Synapse Home Server - UpCloud","url":"https://upcloud.com/resources/tutorials/install-matrix-synapse/"},{"title":"Your Chat, Your Rules: Running a Private Matrix Server on Debian 13 | by Levente Csikor | CodeX | Apr, 2026 | Medium","url":"https://medium.com/codex/your-chat-your-rules-running-a-private-matrix-server-on-debian-13-bb9765bafc06"},{"title":"Matrix.org - Servers","url":"https://matrix.org/ecosystem/servers/"}]
+
+Based on the search results, here's what I found about Matrix Synapse as a homeserver:
+
+## Overview
+
+Synapse is a Matrix homeserver written in Python/Twisted, and it serves as the reference implementation for Matrix homeservers. Synapse, the reference Matrix homeserver, is fully open source (Apache 2.0).
+
+## Licensing
+
+The licensing situation has evolved over time. The documentation site is for versions of Synapse maintained by the Matrix.org Foundation, available under the Apache 2.0 licence. However, since version 1.99, Synapse is now maintained by Element under a new licence.
+
+## Self-Hosting Capabilities
+
+Matrix is an open standard for communications on the internet, supporting federation, encryption and VoIP. Synapse can be self-hosted with various configurations - Docker images or Debian packages from Matrix.org are recommended for installation.
+
+## Architecture Recommendations
+
+It is recommended to put a reverse proxy such as nginx, Apache, Caddy, HAProxy or relayd in front of Synapse for production deployments.
+
+The search results indicate that while Synapse is an open-source backend for Matrix homeservers, the specific details about embedding it as a headless application backend would require additional documentation beyond what was found in these results.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:41Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Rocket.Chat license change 2024 2025 self-hosted community edition embeddable API`
+
+```text
+Web search results for query: "Rocket.Chat license change 2024 2025 self-hosted community edition embeddable API"
+
+Links: [{"title":"Rocket.Chat open source license","url":"https://desk.rocket.chat/portal/en/kb/articles/rocket-chat"},{"title":"Apply Rocket Chat Workspace Licence for Secure Use","url":"https://docs.rocket.chat/docs/apply-workspace-license"},{"title":"Installation does NOT ALLOW to SKIP \"Register Workspace\" with your CLOUD service and agree to your terms etc · RocketChat · Discussion #32797","url":"https://github.com/orgs/RocketChat/discussions/32797"},{"title":"Rocket.Chat/LICENSE at develop · RocketChat/Rocket.Chat","url":"https://github.com/RocketChat/Rocket.Chat/blob/develop/LICENSE"},{"title":"Does Rocket.Chat's license allow copyright removal? - Community Support - Rocket.Chat","url":"https://forums.rocket.chat/t/does-rocket-chats-license-allow-copyright-removal/22153"},{"title":"Apply License in an Air-Gapped Workspace","url":"https://docs.rocket.chat/docs/air-gapped-license"},{"title":"Rocket.Chat | Pricing for secure team collaboration","url":"https://www.rocket.chat/pricing"},{"title":"How to setup Community edition for Rocket Chat repository · RocketChat · Discussion #34053","url":"https://github.com/orgs/RocketChat/discussions/34053"},{"title":"Rocket.Chat: Is it really foss?","url":"https://isitreallyfoss.com/projects/rocket-chat/"}]
+
+Let me search for more specific information about recent license changes and the embeddable API:
+
+Links: [{"title":"Add License","url":"https://developer.rocket.chat/reference/api/rest-api/endpoints/miscellaneous/licenses/add-license"},{"title":"Apply Rocket Chat Workspace Licence for Secure Use","url":"https://docs.rocket.chat/docs/license-application"},{"title":"Rocket.Chat API","url":"https://developer.rocket.chat/reference/api/rest-api/endpoints/miscellaneous/licenses"},{"title":"Rocket.Chat AI App Setup Guide","url":"https://docs.rocket.chat/docs/rocketchat-ai-app-setup-guide"},{"title":"Rocket.Chat open source license","url":"https://desk.rocket.chat/portal/en/kb/articles/rocket-chat"},{"title":"Rocket Chat Server Release Notes","url":"https://docs.rocket.chat/docs/rocketchat-release-notes"},{"title":"Rocket.Chat.Go.SDK/LICENSE at master · RocketChat/Rocket.Chat.Go.SDK","url":"https://github.com/RocketChat/Rocket.Chat.Go.SDK/blob/master/LICENSE"},{"title":"License invalid after upgrading to 6.5.1 · Issue #31379 · RocketChat/Rocket.Chat","url":"https://github.com/RocketChat/Rocket.Chat/issues/31379"},{"title":"License FAQs","url":"https://docs.rocket.chat/docs/license-faqs"},{"title":"Rocket Chat Deprecated Features List","url":"https://docs.rocket.chat/docs/deprecated-and-phasing-out-features"}]
+
+Let me search for more specific information about the 2024-2025 license changes:
+
+Links: [{"title":"Community License server thinks it is air-gapped (but it's not) · Issue #33989 · RocketChat/Rocket.Chat","url":"https://github.com/RocketChat/Rocket.Chat/issues/33989"},{"title":"Apply License in an Air-Gapped Workspace","url":"https://docs.rocket.chat/docs/air-gapped-license"},{"title":"Apply Rocket Chat Workspace Licence for Secure Use","url":"https://docs.rocket.chat/docs/apply-workspace-license"},{"title":"Rocket Chat Deprecated Features List","url":"https://docs.rocket.chat/docs/deprecated-and-phasing-out-features"},{"title":"docs/setup-and-configure/rocket.chat-air-gapped-deployment/offline-license.md at main · RocketChat/docs","url":"https://github.com/RocketChat/docs/blob/main/setup-and-configure/rocket.chat-air-gapped-deployment/offline-license.md"},{"title":"Question about legal use of Rocket.Chat FOSS in an air-gapped company environment - Community Support - Rocket.Chat","url":"https://forums.rocket.chat/t/question-about-legal-use-of-rocket-chat-foss-in-an-air-gapped-company-environment/22509"},{"title":"Air-gapped Workspace Registration | Rocket.Chat Docs","url":"https://docs.rocket.chat/air-gapped-workspaces/offline-workspace-registration"},{"title":"Rocket.Chat 7.0 brings AI, integrated VoIP and an extended Starter plan | Rocket.Chat","url":"https://www.rocket.chat/blog/introducing-rocket-chat-7-0"},{"title":"Air-gapped workspace - Community Support - Rocket.Chat","url":"https://forums.rocket.chat/t/air-gapped-workspace/22317"}]
+
+Based on my search results, here's what I found about Rocket.Chat's license changes for 2024-2025:
+
+## Key License Changes
+
+### Air-Gapped Support Restrictions
+Starting with recent releases, Rocket.Chat Community Edition will no longer support air-gapped environments (environments without internet access), with only users on premium plans—including the free Starter plan—able to run Rocket.Chat in these air-gapped setups.
+
+Community users who need Rocket.Chat without commercial restrictions can use the fossify script, which removes all premium code, leaving a fully open-source version with no limitations (e.g., no user or MAC limits).
+
+### Private App Upload Restrictions
+The ability to upload private apps is now restricted to Starter and Premium plans, which helps maintain the integrity of Rocket.Chat's customization options while safeguarding the exclusive features of paid plans.
+
+### License Architecture
+The project uses MIT as a basis, with various parts of the codebase under a non-FOSS "Rocket.Chat Enterprise Edition (EE) license" which limits use and distribution.
+
+## Regarding Embeddable API
+I found references to embedding Rocket.Chat in web clients and iframe support, but did not find specific information about license changes affecting an "embeddable API" feature in the 2024-2025 timeframe. If you're looking for specific information about the embeddable API licensing, you may want to check the official Rocket.Chat documentation or contact their support team directly.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:28Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:29Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/chat/review-001.md`
+
+```text
+1	---
+2	type: review
+3	status: pending
+4	created: 2026-06-07
+5	set: 001
+6	findings:
+7	  - id: F1
+8	    kind: unexplored
+9	    label: Self-hostable chat backends named but none actually investigated for fit
+10	  - id: F2
+11	    kind: unexplored
+12	    label: Intelligence-layer technologies (vector/FTS/graph) listed as capabilities not options
+13	  - id: F3
+14	    kind: unexplored
+15	    label: RBAC/auth implications for chat and the corpus entirely unaddressed
+16	  - id: F4
+17	    kind: unexplored
+18	    label: @-mention agent-routing mechanics named as entry point never explored
+19	  - id: F5
+20	    kind: unexplored
+21	    label: How chat composes with presence/awareness layer not examined
+22	  - id: F6
+23	    kind: unexplored
+24	    label: Privacy, retention, and deletion of wholesale conversation archive
+25	  - id: F7
+26	    kind: unexplored
+27	    label: Threading, channels, and conversation structure model undefined
+28	  - id: F8
+29	    kind: shallow
+30	    label: Git shape for wholesale conversation log raised but not investigated
+31	  - id: F9
+32	    kind: shallow
+33	    label: One-primitive-or-two chat-vs-comments question carried but not resolved
+34	  - id: F10
+35	    kind: shallow
+36	    label: Realtime transport options posed but not surveyed against existing stack
+37	  - id: F11
+38	    kind: shallow
+39	    label: Conversation-intelligence as off-the-shelf vs build never investigated
+40	  - id: F12
+41	    kind: assumption
+42	    label: Wholesale conversation volume assumed git-tractable without estimation
+43	  - id: F13
+44	    kind: assumption
+45	    label: Conversation corpus assumed valuable enough to justify the intelligence layer
+46	  - id: F14
+47	    kind: assumption
+48	    label: Agent and human messages assumed symmetric durable producers
+49	  - id: F15
+50	    kind: assumption
+51	    label: Agents assumed to want/benefit from querying the conversation corpus
+52	surfaced: []
+53	announced: false
+54	---
+55	
+56	# Research Review — Set 001
+57	
+58	## Summary
+59	
+60	The chat research is at an early framing stage — a single session producing four sections that establish a strong conceptual reframe ("the conversation corpus is the valuable artefact; archive wholesale then mine") inspired by Appleton's Zero Alignment and GitHub Next's ACE. The reframe is well-articulated and the topic correctly identifies that the technology question has split into two distinct layers (realtime chat substrate vs conversation-intelligence layer). However, the document is almost entirely *framing and open questions* — it names directions, candidates, and capabilities but has not yet *investigated* any of them. Compared to the sibling document-editing research (which surveyed editors, backends, CRDT critiques, pricing, and reference implementations in depth), the chat research has surveyed essentially nothing yet: no chat backend has been looked at, no intelligence-layer technology compared, and several load-bearing assumptions (corpus volume, value, agent benefit) are taken as premises rather than tested. The reframe also pulls the topic away from the original "what chat options/technologies fit the stack" question without confirming the original question is fully answered. The gaps below are mostly the expected gaps of an early-stage topic, but several are foundational enough that the topic's central thesis rests on them unexamined.
+61	
+62	## Unexplored Areas
+63	
+64	### F1: Self-hostable chat backends named but none actually investigated for fit
+65	
+66	The research repeatedly names Matrix, Rocket.Chat, and Mattermost (sections "Durability & storage" and the (A)/(B) split) but only ever characterises them in the abstract — "bundle both transport and persistence in one opinionated stack, which may collide with the realtime layer we already run." None has been investigated: not their self-host story, licensing posture, federation/protocol model, extensibility for custom agent participants, data-export/portability (relevant to the git-archive goal), or whether any could serve as the transport layer while persistence is handled separately. The original driving question was explicitly "what chat options/technologies are out there that would work well with the established stack" — and the build-thin alternative (riding the existing Yjs/Hocuspocus WebSocket, or a dedicated pub/sub like the `y-redis` already in the Graft reference) is named but never weighed against the buy options. This is the topic's originating question and it is currently unanswered.
+67	
+68	### F2: Intelligence-layer technologies (vector/FTS/graph) listed as capabilities not options
+69	
+70	Section "Reframe" enumerates four intelligence capabilities (query/map/mine/analyse) and names categories of technology (full-text + semantic/vector search, knowledge/relationship graph). But these are described as *desiderata*, not investigated as *technology options*. No vector store, embedding approach, FTS engine (e.g. Postgres FTS vs a dedicated search index), or graph database is named, compared, or assessed for self-host fit. Given the research itself flags this layer as "arguably where the distinctive product value concentrates," the complete absence of any survey of how one would actually build map/mine/query/analyse — what indexes, what extraction pipeline, what infra — is the single largest unexplored area relative to its claimed importance.
+71	
+72	### F3: RBAC/auth implications for chat and the corpus entirely unaddressed
+73	
+74	The document-editing research landed a detailed app-owned per-project RBAC model, and the chat topic's own constraints list "per-project RBAC" as something chat must compose with — yet nothing in the chat research addresses authz. Open questions: who can read which conversations; whether the wholesale corpus is per-project-scoped (and thus inherits project RBAC) or cross-project; how channel/thread visibility maps onto the project boundary; whether agents (with their own primary/read-only/proxy tiers from document-editing) have differentiated read access to the corpus; and critically, whether the *intelligence layer* (which by design aggregates across conversations) can leak content across RBAC boundaries when answering a query or feeding agent RAG. A cross-project mining layer over per-project-permissioned content is a real authz hazard that is currently invisible in the research.
+75	
+76	### F4: @-mention agent-routing mechanics named as entry point never explored
+77	
+78	The topic's framing repeatedly positions @-mention as "the entry point for @-mentioning AI agents" and "the control plane" — yet the mechanics are never examined. How does an @-mention route to an agent? What is the dispatch model (synchronous reply in thread, spawned session, queued job)? How does a mention reference a specific agent vs an agent role? How does the chat message become an agent instruction, and how does the agent's response return as a first-class durable message? How does this compose with document-editing's "one primary edit-capable agent per session" model — is a chat @-mention the thing that *starts* a session? This is named as central to the topic but has zero mechanical exploration.
+79	
+80	### F5: How chat composes with presence/awareness layer not examined
+81	
+82	Constraints and starting point both call out composing with "the existing realtime/presence layer (Yjs/Hocuspocus or equivalent)" and the document-editing research established the Yjs Awareness protocol for presence. The chat research mentions "presence, typing, instant delivery" once, in passing, as things the transport layer handles — but never examines whether chat presence (who is in a channel, typing indicators, read receipts) reuses the Awareness machinery already in the stack or needs its own, nor how a person's presence-in-a-document relates to presence-in-a-conversation. ACE's "shared context / real-time visibility" principle implies presence is cross-surface; that composition is unexplored.
+83	
+84	### F6: Privacy, retention, and deletion of wholesale conversation archive
+85	
+86	A decision to "archive the WHOLESALE conversation" in git, in full, permanently, co-located with code, raises privacy/retention/compliance dimensions that are entirely absent: can a participant delete or redact a message once it is committed to immutable git history; how does right-to-erasure (GDPR-style) interact with a permanent git-archived corpus; are there messages that should *not* be archived (secrets pasted in chat, off-topic personal exchange); retention limits; and who owns/controls the archive. Permanent wholesale capture of all human discussion is exactly the kind of decision where privacy/retention is load-bearing, and it has not been touched.
+87	
+88	### F7: Threading, channels, and conversation structure model undefined
+89	
+90	The research treats "chat" as an undifferentiated message stream but never defines the conversation *structure*: channels vs threads vs sessions vs DMs, whether conversation is anchored to a project / a branch / an artefact / a session, how threading works, and how that structure maps onto both the git archive shape and the intelligence layer's "map" capability (which depends on thread→artefact lineage). ACE anchors conversation to a "session object"; the document-editing research anchors collaboration to "project at a branch." Which of these the chat structure follows is undecided and unexplored, yet it determines storage shape, RBAC scope, and the routing model.
+91	
+92	## Shallow Coverage
+93	
+94	### F8: Git shape for wholesale conversation log raised but not investigated
+95	
+96	The "git shape" question is raised three times (periodic structured commits, orphan-branch namespace, per-thread files-as-artefacts) and explicitly tied to document-editing's commit-boundary debate — but each option is only *named*, never investigated. No assessment of commit cadence for high-message-rate conversation, how it interacts with the per-project/branch worktree model the stack already runs, whether conversation commits pollute the code-change history, or how the orphan-branch approach (borrowed from Graft's comments) scales to a full conversation log rather than sparse annotations. The research notes "query git directly is unlikely" but does not establish what the git archive is actually *for* if not query (the F12 volume question and the hot/cold split both hang on this).
+97	
+98	### F9: One-primitive-or-two chat-vs-comments question carried but not resolved
+99	
+100	The "one messaging substrate under both chat and comments, or two systems sharing a storage policy?" question is raised in two sections and explicitly inherited from document-editing's open-Q #11 — but it is only restated, not investigated. The document-editing research did substantial work on comment anchoring (four approaches, the fuzzy-text-anchor frontrunner) which directly bears on whether comments and chat can share a primitive: comments need *span anchoring into moving text*, chat needs *channel/thread anchoring* — a difference the chat research notes but never reconciles against the anchoring work already done next door. The two findings could resolve each other and have not been connected.
+101	
+102	### F10: Realtime transport options posed but not surveyed against existing stack
+103	
+104	The transport-vs-persistence split is a genuinely useful architectural distinction, but the transport side stops at the distinction. Riding the existing Hocuspocus WebSocket, a dedicated pub/sub, and the buy-a-backend bundles are each mentioned but none is examined for chat specifically: message ordering/delivery guarantees, fan-out to channel subscribers vs document-room members, whether Yjs's CRDT model even suits an append-only message log (vs a shared mutable document), and whether `y-redis` (already in the Graft reference stack) is the natural pub/sub. The claim that bundled backends "may collide with the realtime layer we already run" is asserted but the nature of the collision is never worked out.
+105	
+106	### F11: Conversation-intelligence as off-the-shelf vs build never investigated
+107	
+108	The research asserts the intelligence layer is "not something off-the-shelf chat backends provide" — but stops there, never asking whether off-the-shelf *intelligence* tooling exists (RAG frameworks, conversation-analytics products, decision-mining tools, observability-over-LLM-traces platforms). Given the whole stack has a deliberate build-vs-buy posture applied rigorously in document-editing (pricing tables, the explicit BUILD decision), the intelligence layer gets no equivalent build-vs-buy treatment despite being flagged as the highest-value component. Whether ACE itself, or any comparable tool, exposes a reusable pattern for the mine/map/analyse layer is unexamined beyond the conceptual ACE description.
+109	
+110	## Unvalidated Assumptions
+111	
+112	### F12: Wholesale conversation volume assumed git-tractable without estimation
+113	
+114	The decision to archive all messages wholesale in git rests on an unexamined volume assumption. The research notes "high potential volume → the git shape question gets sharper" but never estimates the actual scale: messages per day across humans + (potentially many) agents, especially given agents are first-class symmetric producers and the ai-agents topic envisages numerous agents. Agent chatter could dwarf human conversation by orders of magnitude. Whether git (a system optimised for source-code-scale diffs and commit counts) can hold a high-frequency multi-agent message stream without pathological repo growth or commit-count explosion is the foundational feasibility question for the entire archive thesis, and it is assumed rather than checked. Could be validated with a back-of-envelope estimate of message rates × retention against git repo-size/commit-count practicalities.
+115	
+116	### F13: Conversation corpus assumed valuable enough to justify the intelligence layer
+117	
+118	The thesis "intent, discussions, and alignment are the valuable elements now… the conversation is the new source code" is taken as an axiom from the Appleton essay and the user's framing. The substantial cost it justifies (a whole map/mine/query/analyse intelligence layer plus a wholesale archive) rests on the assumption that conversation *in practice* contains recoverable high-value signal — rather than mostly low-signal coordination noise, with the genuinely valuable decisions already crystallising into the docs/PRs (which the research itself says is where crystallisation happens). The tension is internal: if crystallisation happens in artefacts, what residual value justifies mining the raw conversation? This is assertable but could be probed by examining whether the intelligence layer's claimed outputs (decisions, rationale, open intent) are actually better recovered from conversation than from the crystallised artefacts.
+119	
+120	### F14: Agent and human messages assumed symmetric durable producers
+121	
+122	"Agents and humans are symmetric producers of durable messages… agent messages need the same first-class treatment" is stated as a design principle without testing it. The asymmetries are unexamined: agents may emit far more volume (feeds F12), agent messages may be more reproducible/regenerable (does an agent's reasoning trace need permanent archival the way a human decision does?), and agent output may include tool-call/thinking noise that differs in archival value from human discussion. Treating them as symmetric is a clean simplifying assumption but its consequences for volume, signal-to-noise in the corpus, and what the intelligence layer should weight are not validated.
+123	
+124	### F15: Agents assumed to want/benefit from querying the conversation corpus
+125	
+126	The "feedback loop to agents (closes Appleton's principle 6)" frames the intelligence layer as RAG context so agents "act with full project intent." This assumes agents will meaningfully benefit from querying historical conversation — but it is asserted, not examined: whether retrieved conversation context actually improves agent behaviour vs introduces noise/contradiction (conversations contain abandoned ideas, reversed decisions, disagreement), how an agent disambiguates a superseded decision in the corpus from a current one, and whether the crystallised artefacts would be a cleaner context source than raw conversation (again in tension with F13). The agent-as-consumer justification is doing real work in scoping the intelligence layer, and rests on an unverified premise about RAG-over-conversation efficacy.
+127	
+128	## Observations
+129	
+130	- F12, F13, F14, and F15 form a connected chain: the entire "archive wholesale + intelligence layer" thesis rests on conversation being (a) high-volume-but-git-tractable, (b) high-value, (c) symmetric across humans/agents, and (d) useful as agent context — none yet checked. They reinforce or undermine each other and are best examined together rather than in isolation.
+131	- F9 (one-primitive-or-two) and the document-editing comment-anchoring work (four approaches, fuzzy-anchor frontrunner) are a disconnected pair: the sibling topic has already done the anchoring analysis that would inform whether chat and comments can share a substrate, but the chat research only restates the open question without pulling that work across.
+132	- F8 (git shape) and F12 (volume) are coupled — the right git shape can't be chosen without the volume estimate, and the research treats them as separate open questions.
+133	- The reframe toward "conversation corpus as artefact" has shifted the topic's centre of gravity away from its originating question (F1: what chat technology fits the stack). The new framing is compelling but the original question is now under-served — worth confirming the topic still intends to answer "what chat backend / transport" or whether that has been implicitly delegated to "build-thin on the existing stack" without the comparison being made.
+134
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:35Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:36Z)**_
+
+The review flagged a solid set. Let me transition its state and surface it the right way — acknowledge first, then walk through one at a time.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:37Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:41Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:44Z)**_
+
+Let me dig into the Synapse licence change (AGPL via Element) and Mattermost.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:54Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Synapse AGPL relicense Element 2023 dual license Matrix homeserver version 1.99`
+
+```text
+Web search results for query: "Synapse AGPL relicense Element 2023 dual license Matrix homeserver version 1.99"
+
+Links: [{"title":"A new home and license (AGPL) for Synapse and friends","url":"https://element.io/blog/element-to-adopt-agplv3/"},{"title":"Sustainable licensing at Element with AGPL","url":"https://element.io/blog/sustainable-licensing-at-element-with-agpl/"},{"title":"Matrix-based Element plots move from Apache 2.0 to AGPLv3 • The Register","url":"https://www.theregister.com/2023/11/06/element_moves_to_agplv3/"},{"title":"synapse/LICENSE-AGPL-3.0 at develop · element-hq/synapse","url":"https://github.com/element-hq/synapse/blob/develop/LICENSE-AGPL-3.0"},{"title":"Releases · matrix-org/synapse","url":"https://github.com/matrix-org/synapse/releases"},{"title":"Running outdated versions of Synapse is a problem","url":"https://element.io/blog/running-outdated-versions-of-synapse-is-a-problem/"},{"title":"Element: \"📣⚠️📣 Announcing a new home and license (AGPLv3) f…\" - Matrix.org's Mastodon","url":"https://mastodon.matrix.org/@element/111363777085053561"},{"title":"Decentralized communication protocol Matrix shifts to less-permissive AGPL open source license | TechCrunch","url":"https://techcrunch.com/2023/11/06/decentralized-communication-protocol-matrix-shifts-to-less-permissive-agpl-open-source-license/"},{"title":"synapse/CHANGES.md at develop · matrix-org/synapse","url":"https://github.com/matrix-org/synapse/blob/develop/CHANGES.md"}]
+
+Based on the search results, here's what I found about the Synapse AGPL relicense, Element, Matrix homeserver, and version 1.99:
+
+## AGPL License Change
+
+Element is switching to use the Affero General Public License (AGPLv3) for its future contributions to Synapse and related backend Matrix projects. Synapse is now AGPL as of December 13th 2023.
+
+## Dual Licensing Strategy
+
+The benefit of switching to AGPLv3 is that it obliges downstream developers to contribute back to the core project - either by releasing their modifications as open source for the benefit of the whole Matrix ecosystem, or by contacting Element for an alternative license. Future code contributors to Synapse will need to sign a contributor license agreement (CLA) based on the Apache Software Foundation's CLA, giving Element the right to license the contribution commercially to third party proprietary forks.
+
+## Version Information
+
+Synapse 1.98.0 will be the last Synapse release in 2023; the regular release cadence will resume in January 2024. The search results do not contain specific information about version 1.99 of the Matrix homeserver, but based on the release timeline, version 1.99 would have been released under the new AGPL license after the fork to Element's repositories in December 2023.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:53Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Mattermost license source available AGPL self-hosted REST API plugin bot integration embeddable`
+
+```text
+Web search results for query: "Mattermost license source available AGPL self-hosted REST API plugin bot integration embeddable"
+
+Links: [{"title":"About AGPL License - Troubleshooting - Mattermost Discussion Forums","url":"https://forum.mattermost.com/t/about-agpl-license/6871"},{"title":"Business & Licensing - Mattermost documentation","url":"https://docs.mattermost.com/product-overview/faq-license.html"},{"title":"Open-source licensing","url":"https://docs.mattermost.com/about/faq-license.html"},{"title":"Editions and Offerings - Mattermost documentation","url":"https://docs.mattermost.com/product-overview/editions-and-offerings.html"},{"title":"Self-hosted workspace edition and license settings - Mattermost documentation","url":"https://docs.mattermost.com/administration-guide/configure/self-hosted-account-settings.html"},{"title":"Mattermost releases under MIT license, AGPL does not apply - Announcements - Mattermost Discussion Forums","url":"https://forum.mattermost.com/t/mattermost-releases-under-mit-license-agpl-does-not-apply/273"},{"title":"mattermost/LICENSE.txt at master · mattermost/mattermost","url":"https://github.com/mattermost/mattermost/blob/master/LICENSE.txt"},{"title":"RESTful API - Mattermost documentation","url":"https://docs.mattermost.com/integrations-guide/restful-api.html"}]
+
+Based on the search results, here's what I found about Mattermost's licensing and features:
+
+## License Information
+
+The Mattermost server source code is made available under the AGPLv2 license, though source code can be licensed under the Free Software Foundation's GNU AGPL v3.0 or under a commercial license from Mattermost, Inc. 
+
+Team Edition is a free-to-use, open source, self-hosted collaboration platform licensed under MIT, while Mattermost Enterprise Edition is commercial self-hosted software distributed as a compiled Linux binary under a commercial license.
+
+## Self-Hosted Capabilities
+
+Mattermost is an open core, self-hosted platform with on-prem and private cloud offerings.
+
+## Integration Features
+
+Mattermost provides extensive integration support via webhooks, APIs, drivers, and third-party extensions. The RESTful API can be used with bot accounts to authenticate and interact with Mattermost.
+
+The search results confirm Mattermost supports REST APIs, plugins, bot integration, and self-hosted deployments across both open-source and commercial editions.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:05:50Z)**_
+
+· · · · · · · · · · · ·
+Background review returned — flagged 15 area(s). Roughly a third of them (chat backends, intelligence-layer tech, git shape, transport survey, build-vs-buy) are exactly what the deep-dive I just dispatched is investigating, so I'd skip those and walk through the **conceptual gaps it won't cover** — RBAC over the corpus, @-mention routing mechanics, presence composition, privacy/retention, conversation structure, and a connected chain of assumptions under the whole archive thesis.
+
+- **`n`/`now`** — Walk through them one at a time
+- **`l`/`later`** — Keep pulling on the current thread, I'll raise them at the next pause
+· · · · · · · · · · · ·
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:05:59Z)**_
+
+Now let me investigate the build-thin building blocks and Layer B (conversation intelligence).
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:12Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Yjs chat messages array realtime build chat on Yjs Hocuspocus vs Centrifugo Soketi self-hosted pub sub`
+
+```text
+Web search results for query: "Yjs chat messages array realtime build chat on Yjs Hocuspocus vs Centrifugo Soketi self-hosted pub sub"
+
+Links: [{"title":"GitHub - ueberdosis/hocuspocus: The Yjs CRDT WebSocket backend for conflict-free real-time collaboration in your app. · GitHub","url":"https://github.com/ueberdosis/hocuspocus"},{"title":"GitHub - yjs/yjs: Shared data types for building collaborative software · GitHub","url":"https://github.com/yjs/yjs"},{"title":"GitHub - blep/hocuspocus_yjs: The CRDT Yjs WebSocket backend for conflict-free real-time collaboration in your app. · GitHub","url":"https://github.com/blep/hocuspocus_yjs"},{"title":"Centrifugo real-time messaging simple demo chat","url":"https://codepen.io/FZambia/pen/aOYoEw"},{"title":"Building a Real-Time Peer-to-Peer Group Chat in Next.js with WebRTC and Yjs | by Vaibhav Pathak | Medium","url":"https://medium.com/@vaibhav.pathak_65999/building-a-real-time-peer-to-peer-group-chat-in-next-js-with-webrtc-and-yjs-d9c1e5f3e396"},{"title":"GitHub - fkatada/js-hocuspocus: The CRDT Yjs WebSocket backend for conflict-free real-time collaboration in your app.","url":"https://github.com/fkatada/js-hocuspocus"},{"title":"GitHub - warkrismagic/hocuspocus-research: The CRDT Yjs WebSocket backend for conflict-free real-time collaboration in your app. · GitHub","url":"https://github.com/warkrismagic/hocuspocus-research"},{"title":"Hocus-pocus YJS Tiptap Chat - StackBlitz","url":"https://stackblitz.com/edit/github-aobomowh-qzg7gmrz"},{"title":"Building WebSocket chat (messenger) app from scratch | Centrifugo","url":"https://centrifugal.dev/docs/tutorial/intro"}]
+
+Based on the search results, here's what I found about building chat applications with these technologies:
+
+## Yjs for Chat Messages Arrays
+
+Yjs is a CRDT implementation that exposes its internal data structure as shared types, with common data types like Map or Array with superpowers where changes are automatically distributed to other peers and merged without merge conflicts. 
+
+For building a chat app with Yjs, you can create a shared messages array using `ydoc.getArray('messages')` and observe changes to update the chat state in real-time.
+
+## Hocuspocus vs Centrifugo
+
+**Hocuspocus** is specifically designed as an alternative backend to y-websocket for Yjs. It works directly with Yjs for collaborative applications.
+
+**Centrifugo** takes a different approach. Centrifugo handles WebSocket connections and provides a real-time transport layer, with the backend communicating with Centrifugo synchronously over its HTTP API or asynchronously using transactional outbox or CDC approaches. It includes features like history cache, missed message recovery, online presence, and serves as a universal real-time component that decouples the real-time transport layer from the application core.
+
+## Self-Hosted Pub/Sub
+
+Regarding Soketi - the search results don't contain specific information about Soketi in comparison with these other solutions. For self-hosted pub/sub options, y-redis and y-sweet are alternative backends to y-websocket for Yjs, though detailed comparisons weren't found in these results.
+
+If you need more specific information about Soketi or detailed comparisons between these platforms, I can search for that separately.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:09Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Liveblocks PartyKit self-host pricing per room open source license 2025`
+
+```text
+Web search results for query: "Liveblocks PartyKit self-host pricing per room open source license 2025"
+
+Links: [{"title":"Pricing | Liveblocks","url":"https://liveblocks.io/pricing"},{"title":"Open sourcing the Liveblocks sync engine and dev server | Liveblocks blog","url":"https://liveblocks.io/blog/open-sourcing-the-liveblocks-sync-engine-and-dev-server"},{"title":"GitHub - Partywork/partyworks: multiplayer framework inspired by liveblocks · GitHub","url":"https://github.com/Partywork/partyworks"},{"title":"Liveblocks vs PartyKit vs Hocuspocus 2026 — PkgPulse Guides","url":"https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026"},{"title":"Liveblocks Software Pricing & Plans 2025: See Your Cost","url":"https://www.vendr.com/marketplace/liveblocks"},{"title":"Plans | Pricing - Liveblocks","url":"https://liveblocks.io/docs/pricing/plans"},{"title":"Liveblocks Pricing - Collaboration Software","url":"https://www.saasworthy.com/product/liveblocks-io/pricing"},{"title":"Pricing | Liveblocks","url":"https://preview.liveblocks.io/pricing"},{"title":"Liveblocks Review (2026) - MakerStack","url":"https://makerstack.co/reviews/liveblocks-review/"},{"title":"Liveblocks Review and Alternatives for 2025","url":"https://www.linkedin.com/pulse/liveblocks-review-alternatives-2025-veltjs-xs3gc"}]
+
+Based on the search results, here's what I found about Liveblocks, PartyKit, and related options:
+
+## Liveblocks
+
+Liveblocks pricing starts at $29 per month for the Pro plan, and there's a Startup plan at $299 per month. Liveblocks uses a per-room pricing model, which means costs can spike if your app creates rooms dynamically. The free tier allows up to 500 rooms per month.
+
+Importantly for self-hosting: Liveblocks is a managed service only. However, Liveblocks has open sourced its server stack, and you can now run and test multiplayer applications with a Liveblocks server locally.
+
+## PartyKit
+
+PartyKit runs collaboration logic on Cloudflare Workers — you write the server logic, deploy globally, and it handles WebSocket connections at the edge. PartyKit has more generous free offerings without branding requirements compared to Liveblocks.
+
+## Open Source Alternatives
+
+Hocuspocus is a Yjs-native WebSocket server purpose-built for document collaboration with complete self-hosting, and Yjs is fully open source.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:13Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `pgvector Postgres hybrid search full text vector vs Qdrant Weaviate Typesense Meilisearch self-hosted comparison`
+
+```text
+Web search results for query: "pgvector Postgres hybrid search full text vector vs Qdrant Weaviate Typesense Meilisearch self-hosted comparison"
+
+Links: [{"title":"pgvector vs Qdrant: PostgreSQL Extension or Dedicated Vector Database – Encore","url":"https://encore.dev/articles/pgvector-vs-qdrant"},{"title":"Vector Database Performance Compared: pgvector vs Pinecone vs Qdrant vs Weaviate - DEV Community","url":"https://dev.to/kencho/vector-database-performance-compared-pgvector-vs-pinecone-vs-qdrant-vs-weaviate-2ne6"},{"title":"pgvector vs Pinecone vs Qdrant vs Weaviate","url":"https://vecstore.app/blog/vector-database-performance-compared"},{"title":"pgvector vs Qdrant vs Weaviate: Which Vector Database Holds Up at 100M Vectors?","url":"https://blog.elest.io/pgvector-vs-qdrant-vs-weaviate-which-vector-database-holds-up-at-100m-vectors/"},{"title":"Vector databases compared 2026: pgvector vs Qdrant vs ...","url":"https://layerbase.com/blog/vector-databases-compared-2026"},{"title":"Pinecone vs Weaviate vs Qdrant vs pgvector: Vector Database Showdown – Athenic Blog","url":"https://getathenic.com/blog/pinecone-vs-weaviate-vs-qdrant-vs-pgvector"},{"title":"Pgvector vs. Qdrant | Tiger Data","url":"https://www.tigerdata.com/blog/pgvector-vs-qdrant"},{"title":"Choosing the Right Vector Database: OpenSearch vs Pinecone vs Qdrant vs Weaviate vs Milvus vs Chroma vs pgvector | by Elisheba Builds | Medium","url":"https://medium.com/@elisheba.t.anderson/choosing-the-right-vector-database-opensearch-vs-pinecone-vs-qdrant-vs-weaviate-vs-milvus-vs-037343926d7e"}]
+
+I found comprehensive information about vector database comparisons. Here's what the search results reveal about pgvector, Qdrant, Weaviate, and other self-hosted options:
+
+## Architecture & Use Cases
+
+pgvector is a Postgres extension that adds vector search to your existing database with no separate service, sync layer, or new infrastructure. Weaviate offers built-in hybrid search (keyword + vector in one query) with a managed cloud option.
+
+## Performance Characteristics
+
+Both pgvector and Qdrant use HNSW indexes for approximate nearest-neighbor search with similar baseline query performance. Qdrant is about 10-25% faster than Weaviate or Milvus on common workloads, with P99 latency around 12ms for Qdrant versus 16ms for Weaviate at 10M vectors.
+
+Weaviate's per-query overhead is higher than Qdrant's because of the GraphQL layer and hybrid search machinery, so Qdrant wins on latency for pure vector workloads without filters or full-text search.
+
+## Hybrid Search Considerations
+
+Qdrant's limitation is that if you need full-text search alongside vector search, you'll need to bolt on Elasticsearch separately, as Qdrant's hybrid search is improving but not yet a replacement for Weaviate's BM25 integration. Weaviate's hybrid search adds 15-30ms depending on keyword component complexity.
+
+## Scale Recommendations
+
+Use pgvector if you're already running Postgres, want vectors alongside your application data, and your dataset is under 10M vectors. Use Qdrant when you need filtered queries at scale, have read-heavy workloads with tight latency budgets, or have outgrown pgvector—Qdrant is the default choice for graduating from pgvector in 2026.
+
+For vectors at the center of a new app at moderate scale, choose Qdrant if speed matters, or Weaviate if hybrid search matters.
+
+The search results don't provide specific information about Typesense or Meilisearch for vector database comparisons, as the results focus primarily on pgvector, Qdrant, Weaviate, and Milvus.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:16Z)**_
+
+Now let me investigate the knowledge-graph / GraphRAG side and git-archive prior art.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:26Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `GraphRAG knowledge graph extraction from conversation LLM entity relationship Apache AGE Postgres Neo4j self-host license`
+
+```text
+Web search results for query: "GraphRAG knowledge graph extraction from conversation LLM entity relationship Apache AGE Postgres Neo4j self-host license"
+
+Links: [{"title":"GraphRAG Explained: Enhancing RAG with Knowledge Graphs | by Zilliz | Medium","url":"https://medium.com/@zilliz_learn/graphrag-explained-enhancing-rag-with-knowledge-graphs-3312065f99e1"},{"title":"GraphRAG: Using Knowledge in Unstructured Data to Build Apps with LLMs | Graphlit Blog","url":"https://www.graphlit.com/blog/graphrag-using-knowledge-in-unstructured-data-to-build-apps-with-llms"},{"title":"Knowledge Graph Extraction and Challenges - Graph Database & Analytics","url":"https://neo4j.com/blog/developer/knowledge-graph-extraction-challenges/"},{"title":"Knowledge Graph and LLM. Knowledge Meets Language | by Xin Cheng | Mar, 2026 | Medium","url":"https://billtcheng2013.medium.com/knowledge-graph-and-llm-19822c0c0477"},{"title":"LLM and Agent-Driven Data Analysis: A Systematic Approach for Enterprise Applications and System-level Deployment","url":"https://arxiv.org/pdf/2511.17676"},{"title":"Build and Query Knowledge Graphs with LLMs | Towards Data Science","url":"https://towardsdatascience.com/build-query-knowledge-graphs-with-llms/"},{"title":"Fusing Knowledge and Language: A Comparative Study of Knowledge Graph-Based Question Answering with LLMs","url":"https://arxiv.org/pdf/2509.09272"},{"title":"Using LLM to Extract Knowledge Graph Entities and Relationships","url":"https://www.pingcap.com/article/using-llm-extract-knowledge-graph-entities-and-relationships/"},{"title":"GraphRAG under Fire","url":"https://arxiv.org/pdf/2501.14050"}]
+
+Based on the web search results, here's what I found about GraphRAG knowledge graph extraction and the related technologies you mentioned:
+
+## GraphRAG Knowledge Graph Extraction
+
+GraphRAG is a structured method to extract a knowledge graph through four stages: entity-relationship extraction using LLMs to build consolidated knowledge graphs, community detection for multi-level semantic clustering, automated summarization of communities, and graph-aware retrieval combining community-level context with dynamic query routing.
+
+GraphRAG uses LLMs to identify and extract all entities (names of people, places, organizations, etc.), relationships between them, and key claims expressed in the text. The system takes user query and conversation history as the initial input, and if provided, uses conversation history to better understand the user's intent and context.
+
+## Knowledge Graph Databases
+
+Regarding the databases you mentioned:
+
+- **Neo4j**: You can build a GraphRAG application that can answer complex questions based on connected data, leveraging the LLMGraphTransformer library from LangChain which transforms chunk data into a structured representation called GraphDocument.
+
+- **Apache AGE and PostgreSQL**: The search results did not contain specific information about Apache AGE integration with GraphRAG or licensing details.
+
+## Entity-Relationship Extraction
+
+The indexing process uses LLMs to extract nodes (such as entities), edges (such as relationships), and covariates (such as claims), then uses community detection technology to partition the entire knowledge graph and further summarizes using LLMs.
+
+For detailed information about Apache AGE, Postgres-specific implementations, and self-hosting license considerations, you may need to search those topics separately or check the official documentation for those projects.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:28Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `chat history as agent memory RAG open source Mem0 Letta MemGPT conversation memory self-hosted`
+
+```text
+Web search results for query: "chat history as agent memory RAG open source Mem0 Letta MemGPT conversation memory self-hosted"
+
+Links: [{"title":"Mem0 vs Letta vs MemGPT 2026: AI Agent Memory Layer Comparison - TokenMix Blog","url":"https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026"},{"title":"AI Agents Forget: 8 Memory Tools That Fix It (2026) | TECHSY","url":"https://techsy.io/en/blog/best-ai-agent-memory-tools"},{"title":"Agent Memory Architectures Compared (2026): Provider, Letta, mem0, RAG, Custom | SurePrompts","url":"https://sureprompts.com/blog/agent-memory-architectures-compared-2026"},{"title":"Top 10 AI Memory Products 2026. The Emerging Memory Layer for Agents | by Bobur | Medium","url":"https://medium.com/@bumurzaqov2/top-10-ai-memory-products-2026-09d7900b5ab1"},{"title":"Mem0 vs Letta (MemGPT): AI Agent Memory Compared (2026)","url":"https://vectorize.io/articles/mem0-vs-letta"},{"title":"Benchmarking AI Agent Memory: Is a Filesystem All You Need? | Letta","url":"https://www.letta.com/blog/benchmarking-ai-agent-memory"},{"title":"GitHub - NirDiamant/Agent_Memory_Techniques: Agent memory for LLMs: 30 runnable Jupyter notebooks covering conversation buffers, vector stores, knowledge graphs, episodic and semantic memory, MemGPT, Mem0, Letta, Zep, Graphiti, LoCoMo benchmarks, and production patterns. · GitHub","url":"https://github.com/NirDiamant/Agent_Memory_Techniques"}]
+
+Here are the key findings from the search results about chat history, agent memory, RAG, and open-source tools:
+
+## Core Approaches
+
+Five architectures dominate agent memory in 2026: provider-managed (ChatGPT, Claude Projects), self-managing (Letta), CRUD memory layer (mem0), vector RAG, and custom in-app schema.
+
+## Mem0
+
+Mem0 is a smart cache between your app and the LLM — facts go in, context comes out. Mem0 is framework-agnostic. It doesn't care whether your agent runs in LangChain, CrewAI, AutoGen, or a custom loop. You import the SDK, point it at Mem0, and your agent has persistent memory. Mem0 puts memory outside as a CRUD API. The choice is about whether the agent should reason about its own memory or whether memory should be a service the agent calls.
+
+## Letta (formerly MemGPT)
+
+Letta started as MemGPT in 2023 and evolved into a commercial platform. The core idea: treat LLM context like virtual memory. The system actively manages what's in the context window (RAM), what's paged out to recall memory (disk cache), and what's archived (cold storage). Letta is an agent runtime. It manages memory as part of a full operating-system-inspired platform where your agents live and execute.
+
+## MemGPT
+
+MemGPT is the original open-source implementation from the UC Berkeley paper that kicked off this category. The MemGPT open source project is now part of Letta.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:32Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `persist chat conversations to git JSONL markdown orphan branch archive prior art tool`
+
+```text
+Web search results for query: "persist chat conversations to git JSONL markdown orphan branch archive prior art tool"
+
+Links: [{"title":"Building a Permanent Archive of Every AI Conversation","url":"https://www.cengizhan.com/p/building-a-permanent-archive-of-every"},{"title":"feat(cli): Add /export command to export chat history to markdown and jsonl by ssarangi · Pull Request #5342 · google-gemini/gemini-cli","url":"https://github.com/google-gemini/gemini-cli/pull/5342"},{"title":"ChatGPT to JSON – Export Conversations to Structured Data (2026)","url":"https://www.chatgptexporter.com/en/blog/how-to-export-chatgpt-to-json"},{"title":"GitHub - daugaard47/ChatGPT_Conversations_To_Markdown: ChatGPT Conversations to Markdown is a Python script that converts your exported ChatGPT conversations into readable and well-formatted Markdown files. · GitHub","url":"https://github.com/daugaard47/ChatGPT_Conversations_To_Markdown"},{"title":"GitHub - peckjon/copilot-chat-to-markdown: Tools for converting Copilot chat conversations to markdown format · GitHub","url":"https://github.com/peckjon/copilot-chat-to-markdown/"},{"title":"GitHub - kuchin/chatgpt-markdown: ChatGPT Conversations to Markdown is a Python script that converts your exported ChatGPT conversations into readable and well-formatted Markdown files. · GitHub","url":"https://github.com/kuchin/chatgpt-markdown"},{"title":"ChatGPT Conversation Exporter — export all your conversations as JSON + Markdown + ZIP. No dependencies beyond bash, curl, python3.","url":"https://gist.github.com/ocombe/1d7604bd29a91ceb716304ef8b5aa4b5"},{"title":"GitHub - jmstfv/chatgpt-markdown: Archive ChatGPT conversations in Markdown","url":"https://github.com/jmstfv/chatgpt-markdown"},{"title":"GitHub - DrustZ/GitChat: Branching your conversations with LLM · GitHub","url":"https://github.com/DrustZ/GitChat"}]
+
+Based on the search results, here are the most relevant tools and approaches for persisting chat conversations to git using JSONL and markdown formats:
+
+## Key Prior Art and Tools
+
+**1. Claude Code Logs Archive** - Exports Claude Code logs to markdown files and tracks them in a git repository, creating a permanent, version-controlled history of AI-assisted coding conversations. The tool appends only new sessions instead of regenerating the entire archive each time.
+
+**2. Gemini CLI Export Command** - The /export command supports /export jsonl and /export markdown subcommands, allowing users to export chat history in JSON Lines (jsonl) or Markdown format.
+
+**3. ChatGPT Conversation Converters** - Multiple tools handle conversion:
+   - ChatGPT Conversations to Markdown is a Python script that converts exported ChatGPT conversations into readable and well-formatted Markdown files, providing a convenient way to archive and share interactions
+   - Organized output includes separate directories for Starred, Archived, and Regular conversations with date-based folder structures
+
+**4. GitChat** - Applies git concepts to chat history, allowing users to merge, branch and modify chat history, offering flexibility in LLM interactions by creating branches, merging conversations, and rewiring chat histories.
+
+**5. Git-Based Archive Pattern** - A typical workflow involves creating a git repository, adding conversation exports, and committing with timestamps to give full history of exports with diffs, timestamps, and the ability to restore any version.
+
+The most comprehensive approach appears to be the Claude Code Logs implementation, which combines markdown format that is both human-readable and machine-parseable, allowing both direct reading in editors and script analysis across thousands of files.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:35Z)**_
+
+Let me get a couple more targeted facts: Apache AGE / pgvector hybrid specifics, Graphiti (temporal KG for agents), and Matrix's identity/permission model vs app-owned RBAC.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:45Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Graphiti Zep temporal knowledge graph agent memory open source Neo4j conversation self-hosted Apache license`
+
+```text
+Web search results for query: "Graphiti Zep temporal knowledge graph agent memory open source Neo4j conversation self-hosted Apache license"
+
+Links: [{"title":"Graphiti: Temporal Knowledge Graphs for Agent Memory — Should the Knowledge Flywheel Use It? | Codex Blog","url":"https://codex.danielvaughan.com/2026/03/30/graphiti-agent-memory-store/"},{"title":"Mem0 vs Zep (Graphiti): AI Agent Memory Compared (2026)","url":"https://vectorize.io/articles/mem0-vs-zep"},{"title":"Graphiti: Knowledge graph memory for an agentic world - Graph Database & Analytics","url":"https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/"},{"title":"GitHub - getzep/graphiti: Build Real-Time Knowledge Graphs for AI Agents · GitHub","url":"https://github.com/getzep/graphiti"},{"title":"Graphiti: Knowledge Graph Memory for an Agentic World | by Daniel Chalef | Neo4j Developer Blog | Medium","url":"https://medium.com/neo4j/graphiti-knowledge-graph-memory-for-a-post-rag-agentic-world-0fd2366ba27d"},{"title":"GitHub - aexy-io/graphzep: GraphZep: A temporal knowledge graph memory system for AI agents in Typescript based on the Zep paper · GitHub","url":"https://github.com/aexy-io/graphzep"},{"title":"Zep Documentation — agent memory at enterprise scale","url":"https://help.getzep.com/graphiti/getting-started/overview"},{"title":"ElephantBroker: A Knowledge-Grounded Cognitive Runtime for Trustworthy AI Agents","url":"https://arxiv.org/pdf/2603.25097"}]
+
+Based on the search results, here's what I found about Graphiti, Zep, temporal knowledge graphs, and agent memory:
+
+## Overview
+
+Graphiti is the open-source temporal context graph engine at the core of Zep's context infrastructure for AI agents. Graphiti is the open-source engine under Zep Cloud, a managed memory platform.
+
+## Licensing
+
+Graphiti library is Apache 2.0 licensed, making it open-source. Zep Cloud is proprietary but not required.
+
+## Self-Hosted Options
+
+You can use Graphiti directly against your own Neo4j (or FalkorDB, Kuzu) instance without subscribing to Zep Cloud. Graphiti's primary and default backend is Neo4j version 5.26 or higher.
+
+## Key Features
+
+Graphiti builds a temporal knowledge graph where every fact carries explicit time metadata. When your agent records an episode — a conversation, event, or observation — Graphiti decomposes it into entities (nodes), relationships (edges), and temporal attributes. Every edge gets a validity window: when the fact became true, when it was superseded, and the confidence level of the assessment.
+
+Graphiti combines vector similarity, BM25 full-text, and graph traversal into a single ranked answer, with no LLM-in-the-loop reranking.
+
+## GitHub Repository
+
+GitHub: github.com/getzep/graphiti — actively maintained, backed by Zep.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:49Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Matrix application service appservice puppet bridge virtual users headless embed control identity permissions power levels`
+
+```text
+Web search results for query: "Matrix application service appservice puppet bridge virtual users headless embed control identity permissions power levels"
+
+Links: [{"title":"Matrix.org - Types of Bridging","url":"https://matrix.org/docs/older/types-of-bridging/"},{"title":"Matrix to RCS & iMessage: Secure Bridging 2026","url":"https://selfhosting.cloud/make-your-self-hosted-messaging-future-proof-matrix-bridges-"},{"title":"Matrix.org - Application Services","url":"https://matrix.org/docs/older/application-services/"},{"title":"GitHub - wechaty/matrix-appservice: Wechaty [Matrix] Application Services Bridge · GitHub","url":"https://github.com/wechaty/matrix-appservice"},{"title":"GitHub - matrix-org/matrix-appservice-bridge: Bridging infrastructure for Application Services · GitHub","url":"https://github.com/matrix-org/matrix-appservice-bridge"},{"title":"Puppeting - Matrix Appservice Slack","url":"https://matrix-appservice-slack.readthedocs.io/en/stable/puppeting/"},{"title":"Double puppeting - mautrix-bridges","url":"https://docs.mau.fi/bridges/general/double-puppeting.html"},{"title":"matrix-appservice-wechaty - npm","url":"https://www.npmjs.com/package/matrix-appservice-wechaty?activeTab=readme"},{"title":"Application Service API","url":"https://matrix.org/docs/spec/application_service/latest"},{"title":"matrix-appservice-bridge","url":"https://matrix-org.github.io/matrix-appservice-bridge/3.0.0/index.html"}]
+
+Based on the search results, here's comprehensive information about Matrix application services, appservice, puppet bridges, virtual users, and related concepts:
+
+## Application Services (AppServices)
+
+One of the main use cases for application services is protocol bridges. The bot could not reserve the virtual user IDs it wanted to create, and could not lazily bridge arbitrary IRC rooms on-the-fly - and this spurred the development of Application Services.
+
+## Types of Bridging
+
+Matrix supports several bridging patterns:
+
+### Puppeted Bridges
+A simple 'puppeted bridge' allows the Matrix user to control their account on their remote network. Ideally this puppeting should work in both directions, so if the user logs into (say) their native telegram client and starts conversations, sends messages etc, these should be reflected back into Matrix as if the user had done them there. This requires the bridge to be able to puppet the Matrix side of the bridge on behalf of the user.
+
+### Virtual Users
+Slack's inbound webhooks lets remote bots be created on demand, letting Matrix users be shown cosmetically correctly in the timeline as virtual users. However, the resulting virtual users aren't real users on the remote system, so don't have presence/profile and can't be tab-completed or direct-messaged etc.
+
+## Bridge Infrastructure
+
+The bridge manages state for virtual users and provides many useful helper functions bridges may desire. Provides storage for matrix and remote users. Provides CRUD operations and mapping between different types of users.
+
+## Operational Patterns
+
+Each user needs a device always reachable (or a headless device or a macOS relay for iMessage). A self‑hosted service (appservice) holds credentials for many phone identities and connects to carriers (SMPP) or vendor APIs. It translates messages between Matrix and SMS/RCS/iMessage and decrypts/re‑encrypts as required.
+
+## Authentication and Permissions
+
+To avoid the application service from having to keep track of each user's access token, the application service should identify itself to the Client-Server API by providing its as_token for the access_token alongside the user the application service would like to masquerade as.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:52Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `Postgres pgvector hybrid search reciprocal rank fusion tsvector ParadeDB BM25 pg_search self-hosted`
+
+```text
+Web search results for query: "Postgres pgvector hybrid search reciprocal rank fusion tsvector ParadeDB BM25 pg_search self-hosted"
+
+Links: [{"title":"Replacing Elasticsearch with Postgres Using BM25 Hybrid Search and RRF - SoftwareSeni","url":"https://www.softwareseni.com/replacing-elasticsearch-with-postgres-using-bm25-hybrid-search-and-rrf/"},{"title":"From ts_rank to BM25. Introducing pg_textsearch","url":"https://www.tigerdata.com/blog/introducing-pg_textsearch-true-bm25-ranking-hybrid-retrieval-postgres"},{"title":"Hybrid Search in PostgreSQL: The Missing Manual | ParadeDB","url":"https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual"},{"title":"Hybrid Search in 100 Lines: BM25 + pgvector with RRF Merge - DEV Community","url":"https://dev.to/gabrielanhaia/hybrid-search-in-100-lines-bm25-pgvector-with-rrf-merge-58cn"},{"title":"BM25 Search in PostgreSQL: The Missing Piece for Hybrid Search - Pedro Alonso","url":"https://www.pedroalonso.net/blog/postgres-bm25-search/"},{"title":"pg_trgm + pgvector Hybrid Retrieval: Build Better RAG in Postgres (2026) | CallSphere Blog","url":"https://callsphere.ai/blog/vw7h-pg-trgm-pgvector-hybrid-retrieval-2026"},{"title":"Elasticsearch's Hybrid Search, Now in Postgres (BM25 + Vector + RRF) | Tiger Data","url":"https://www.tigerdata.com/blog/elasticsearchs-hybrid-search-now-in-postgres-bm25-vector-rrf"},{"title":"Hybrid search with PostgreSQL and pgvector | Jonathan Katz","url":"https://jkatz05.com/post/postgres/hybrid-search-postgres-pgvector/"}]
+
+Based on the search results, here's comprehensive information about Postgres hybrid search with pgvector, BM25, reciprocal rank fusion, and related tools:
+
+## Core Components
+
+**pgvector & Vector Search:**
+pgvector delivers vector similarity for semantic understanding, enabling semantic search capabilities alongside traditional text search.
+
+**BM25 & Lexical Search:**
+ParadeDB brings production-ready full text search with BM25 scoring for lexical relevance. BM25 combines three intelligent signals: Term Frequency, Inverse Document Frequency, and Document Length Normalization.
+
+**Reciprocal Rank Fusion (RRF):**
+Reciprocal Rank Fusion scores each document as 1/(k+rank) summed across result lists. k=60 is an empirical default from the original RRF research paper.
+
+## PostgreSQL Extensions
+
+**ParadeDB's pg_search:**
+pg_search is ParadeDB's BM25 extension for Postgres, using @@@ operator syntax and available on Neon.
+
+**TigerData's pg_textsearch:**
+pg_textsearch is TigerData's BM25 extension using to_bm25query() syntax, better suited to teams already in the TimescaleDB ecosystem.
+
+**Built-in Options:**
+PostgreSQL's native full-text search with tsvector and tsquery is functional for basic text matching, but it has a fundamental limitation that becomes apparent as soon as you order results.
+
+## Hybrid Search Pattern
+
+The hybrid search pattern (BM25 + pgvector with Reciprocal Rank Fusion) is particularly useful for retrieval pipelines. Postgres with BM25 via pg_search or pg_textsearch, combined with pgvector and RRF, matches Elasticsearch relevance quality while eliminating the sync pipeline and JVM overhead.
+
+## Self-Hosted Advantages
+
+No Elasticsearch cluster to manage, no Redis to sync, no external search service to pay for. That's not just simpler—it's a better architecture for most teams.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:06:55Z)**_
+
+I have strong coverage. Let me do two final checks: ParadeDB licence, and a quick scan of GitHub Next ACE's known stack plus any open-source agent+human workspace prior art.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:07:05Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `ParadeDB pg_search license AGPL postgres extension self-hosted; Apache AGE license Postgres graph`
+
+```text
+Web search results for query: "ParadeDB pg_search license AGPL postgres extension self-hosted; Apache AGE license Postgres graph"
+
+Links: [{"title":"pg_search 0.22.5: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.22.5/"},{"title":"pg_search: Elastic-Quality Full Text Search Inside Postgres | ParadeDB","url":"https://www.paradedb.com/blog/introducing-search"},{"title":"pg_search 0.15.18: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.15.18/"},{"title":"ParadeDB: The Postgres Extension That Turns Your Database Into a Real-Time Search & Analytics Engine - BrightCoding","url":"https://www.blog.brightcoding.dev/2025/09/25/paradedb-the-postgres-extension-that-turns-your-database-into-a-real-time-search-analytics-engine/"},{"title":"pg_search 0.21.2: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.21.2/"},{"title":"pg_search 0.15.26: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.15.26/"},{"title":"pg_search 0.18.3: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.18.3/"},{"title":"pg_search 0.19.11: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.19.11/"},{"title":"pg_search 0.15.19: Full text search for PostgreSQL using BM25 / PostgreSQL Extension Network","url":"https://pgxn.org/dist/pg_search/0.15.19/"},{"title":"paradedb/pg_search/README.md at main · paradedb/paradedb","url":"https://github.com/paradedb/paradedb/blob/main/pg_search/README.md"}]
+
+Links: [{"title":"Apache AGE, Graph database optimized for fast analysis and real-time data processing. It is provided as an extension to PostgreSQL.","url":"https://age.apache.org/"},{"title":"GitHub - apache/age: Graph database optimized for fast analysis and real-time data processing. It is provided as an extension to PostgreSQL. · GitHub","url":"https://github.com/apache/age"},{"title":"Apache AGE: Bridging Relational Databases and Graphs","url":"https://www.linkedin.com/pulse/apache-age-bridging-relational-databases-graphs-frank-wk5he"},{"title":"GitHub - apache/age-viewer: Graph database optimized for fast analysis and real-time data processing. It is provided as an extension to PostgreSQL. · GitHub","url":"https://github.com/apache/age-viewer"},{"title":"ApacheAGE: Apache AGE is a PostgreSQL Extension that provides graph database functionality / PostgreSQL Extension Network","url":"https://pgxn.org/dist/apacheage/"},{"title":"apache-age-python · PyPI","url":"https://pypi.org/project/apache-age-python/"},{"title":"Postgres Pro Enterprise : Documentation: 18: H.1. apache_age — graph database functionality : Postgres Professional","url":"https://postgrespro.com/docs/enterprise/current/apache-age"},{"title":"Apache AGE Extension - Azure Database for PostgreSQL | Microsoft Learn","url":"https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/generative-ai-age-overview"}]
+
+Based on the search results, here's what I found about the licensing for both projects:
+
+## ParadeDB pg_search License
+
+pg_search is open-source and licensed under AGPL. More specifically, ParadeDB is licensed under the GNU Affero General Public License v3.0 and as commercial software. ParadeDB pg_search is a Postgres extension that enables fast full-text, faceted and hybrid search over Postgres tables using the BM25 algorithm.
+
+The AGPL licensing has implications for self-hosted deployments, as the AGPL requires that any modifications or derivative works using the software must also be released under the AGPL license if distributed over a network.
+
+## Apache AGE License
+
+AGE is licensed under the Apache License 2.0, emphasizing openness and community collaboration. Apache AGE™ is a PostgreSQL that provides graph database functionality. The goal of Apache AGE™ is to provide graph data processing and analytics capability to all relational databases.
+
+The Apache License 2.0 is a more permissive open-source license compared to AGPL, allowing broader commercial use without the same copyleft requirements.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:07:07Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="WebSearch"><details>
+<summary>Tool use: **WebSearch**</summary>
+ `GitHub Next ACE agentic collaborative environment tech stack microVM how built multiplayer`
+
+```text
+Web search results for query: "GitHub Next ACE agentic collaborative environment tech stack microVM how built multiplayer"
+
+Links: [{"title":"Maggie Appleton: AI Coding Agents Deliver Five Features a Day — and a Team Alignment Crisis — BigGo Finance","url":"https://finance.biggo.com/news/b670d7ecfd6b0029"},{"title":"One Developer, Two Dozen Agents, Zero Alignment","url":"https://maggieappleton.com/zero-alignment"},{"title":"GitHub: Collaborative AI Engineering: Multi-Agent Development Workspace for Team Alignment - ZenML LLMOps Database","url":"https://www.zenml.io/llmops-database/collaborative-ai-engineering-multi-agent-development-workspace-for-team-alignment"},{"title":"GitHub Next's Ace Aims to Align Humans in Software ...","url":"https://www.linkedin.com/posts/philipholleran_one-developer-two-dozen-agents-zero-alignment-activity-7450370885141667840-P1Rh"},{"title":"GitHub - DannyMac180/ace-platform: ACE Platform for Agentic Context Engineering · GitHub","url":"https://github.com/DannyMac180/ace-platform"},{"title":"https://ace.githubnext.com/","url":"https://ace.githubnext.com/"},{"title":"Best of Both Worlds for Agentic Refactoring: GitHub Copilot + MicroVMs via Docker Sandbox | All things Azure","url":"https://devblogs.microsoft.com/all-things-azure/best-of-both-worlds-for-agentic-refactoring-github-copilot-microvms-via-docker-sandbox/"},{"title":"GitHub - cs3b/ace: ACE — modular CLI toolkit for building agentic development environments (ADE). Same tools for developers and AI agents — installable Ruby gems with consistent, predictable interfaces.","url":"https://github.com/cs3b/ace"},{"title":"Collaborative AI Engineering: One Dev, Two Dozen Agents, Zero Alignment — Maggie Appleton, GitHub - YouTube","url":"https://www.youtube.com/watch?v=ClWD8OEYgp8"},{"title":"Agentic Workflows","url":"https://githubnext.com/projects/agentic-workflows/"}]
+
+Based on the search results, here's comprehensive information about GitHub Next's ACE (Agent Collaboration Environment):
+
+## Overview
+
+ACE (Agent Collaboration Environment) is a research prototype that combines multiplayer chat, cloud microVMs, and shared agent workspaces to reclaim alignment in software development teams.
+
+## Tech Stack & Architecture
+
+The interface combines elements of Slack, GitHub, Copilot, and cloud computers. The core architecture centers on:
+
+**Session-Based MicroVM Infrastructure:**
+The core unit is the session, a multiplayer chat channel backed by a microVM — a sandboxed cloud computer running on its own git branch. Changes in each session live on their own branch, and switching between sessions is instant — no stashing, no pulling down branches, no wrestling with local work trees.
+
+## Key Multiplayer Features
+
+For complex features, the agent writes a plan the entire team can see, edit collaboratively with visible cursors, and revise before the agent executes. Once aligned, a simple "@ace do this" triggers implementation.
+
+The microVM architecture means a session survives a laptop closing. A teammate can continue prompting the agent while the original developer is offline.
+
+A "team pulse" section summarizes what coworkers have shipped in recent days — directly addressing the problem that agents now ship five features a day, making it extremely hard to keep up.
+
+## Status
+
+ACE is a research prototype currently entering technical preview with a few thousand users.
+
+
+REMINDER: You MUST include the sources above in your response to the user using markdown hyperlinks.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:07:10Z)**_
+
+I have comprehensive coverage across both layers. Let me verify one specific detail about Mattermost's recent license consolidation since the search returned conflicting info (AGPL v3 vs MIT).
+
+---
+
+_**User (2026-06-07 07:07:10Z)**_
+
+n
+
+---
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:07:20Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="WebFetch"><details>
+<summary>Tool use: **WebFetch**</summary>
+ `https://docs.mattermost.com/product-overview/faq-license.html`
+
+```text
+# Mattermost Licensing Summary
+
+Based on the documentation provided, here's the current licensing status:
+
+## Server Source Code License
+
+The Mattermost server source code is released under the **AGPLv2 license**. The documentation explicitly states: "the Mattermost server source code is and always has been made available under the AGPLv2 license."
+
+## Current Editions and Licenses
+
+**Mattermost Team Edition (Open Source)**
+- License: "Open Source **MIT License**"
+- Additional open source add-ons available under Apache v2 and other licenses
+
+**Mattermost Enterprise Edition (no subscription)**
+- License: Commercial Enterprise Edition License
+- Can be used free of charge without enabling subscription features
+
+**Mattermost Enterprise Edition (with subscription)**
+- License: Commercial Enterprise Edition License
+- Requires paid subscription for premium features
+
+## Key Clarification
+
+There's an important distinction: while the *source code* uses AGPLv2, Mattermost as copyright holder has compiled versions available under different licenses including MIT and commercial licenses. The documentation notes that "third parties...may not be made available under any license other than those under which the applicable source code is made available," but Mattermost itself maintains this licensing flexibility for its official distributions.
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:07:21Z)**_
+
+I have everything needed. Writing the findings file.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:07:24Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:07:25Z)**_
+
+Good — let me start with the one that most directly pressure-tests what we just built, because it's a research-partner's job to poke the thesis hardest where it's load-bearing.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:07:26Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:07:35Z)**_
+
+There's a tension sitting inside our own framing that I want to put to you directly.
+
+You said crystallisation happens in the docs and artefacts — that's where a decision becomes durable and named. But we're also justifying a whole wholesale-archive-plus-mining layer on the premise that the raw conversation is itself high-value. If the *decisions* already crystallise into the artefacts, then what exactly is the residual value in the raw conversation that justifies keeping and mining all of it?
+
+My instinct is that the answer is real but specific: the artefact captures *what we decided*, but the conversation is the only place that holds *the paths we rejected, the why, the disagreement, and the intent that never made it into the clean doc* — and that's precisely the stuff a future human (or agent) needs to avoid relitigating settled ground.
+
+So: **is that the value you're reaching for — the corpus as the record of rejected paths and reasoning that artefacts deliberately strip out — or are you picturing something more, where the conversation holds value the artefacts genuinely can't, beyond just "the why behind the what"?**
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:10:00Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: deep-dive
+status: pending
+created: 2026-06-07
+set: 002
+thread: tech-landscape
+findings:
+  - id: F1
+    label: Matrix is heavyweight and AGPL-relicensed; identity model fights app-owned RBAC
+  - id: F2
+    label: Rocket.Chat and Mattermost are open-core AGPL with non-FOSS premium tiers
+  - id: F3
+    label: Build-thin on existing Yjs/Hocuspocus gives realtime free but you build the rest
+  - id: F4
+    label: Liveblocks and PartyKit are managed-first; only Hocuspocus is truly self-host-native
+  - id: F5
+    label: pgvector plus pg_search gives self-hosted hybrid search inside existing Postgres
+  - id: F6
+    label: Knowledge-graph map layer viable via Apache AGE (Apache-2.0) or Graphiti on Neo4j
+  - id: F7
+    label: Conversation-as-agent-memory has open-source prior art (Mem0, Letta, Graphiti)
+  - id: F8
+    label: Git-archive-of-chat prior art exists but is all append-only JSONL/markdown export
+  - id: F9
+    label: GitHub Next ACE binds session to microVM on a git branch, not a chat backend
+---
+
+# Deep Dive: Chat Tech Landscape (Realtime Substrate + Conversation Intelligence)
+
+## Brief
+
+Investigated the technology landscape for a chat layer in a self-hosted, build-not-buy collaborative product where humans and AI agents co-work over a Yjs/Hocuspocus + Postgres + app-owned-RBAC stack, with git as a wholesale cold archive. Two layers were in scope: **(A)** the realtime chat substrate — comparing Matrix, Rocket.Chat, Mattermost, and a "build-thin on the existing Yjs layer" option, judged on self-host friction, licence, and fit-with-stack; and **(B)** the conversation-intelligence layer (archive → map / mine / analyse / query, including RAG-for-agents), which no chat backend provides. This report surfaces tradeoffs and citations; it does not pick a winner.
+
+## Key Findings
+
+### F1: Matrix is heavyweight and AGPL-relicensed; identity model fights app-owned RBAC
+
+**Licence shift (the headline).** The reference Matrix homeserver Synapse was relicensed from Apache-2.0 to **AGPLv3 on 13 December 2023**, with development moving from `matrix-org/synapse` to `element-hq/synapse` under Element's stewardship. New contributors must sign a CLA giving Element the right to relicense commercially. This is a material change for a build-not-buy product: AGPL's network-copyleft means modifications served over a network must be released, or you negotiate a commercial licence from Element ([element.io](https://element.io/blog/element-to-adopt-agplv3/), [theregister.com](https://www.theregister.com/2023/11/06/element_moves_to_agplv3/), [techcrunch.com](https://techcrunch.com/2023/11/06/decentralized-communication-protocol-matrix-shifts-to-less-permissive-agpl-open-source-license/)). Older Apache-2.0 versions remain under the Matrix.org Foundation but Element actively discourages running outdated Synapse ([element.io](https://element.io/blog/running-outdated-versions-of-synapse-is-a-problem/)).
+
+**Operational weight.** Synapse is a Python/Twisted homeserver that the docs themselves say should sit behind a reverse proxy (nginx/Caddy/HAProxy) for production, with its own Postgres. It carries federation, E2EE, VoIP, and the full Matrix client-server spec — most of which this product would not use ([github.com/matrix-org/synapse](https://github.com/matrix-org/synapse), [matrix.org servers](https://matrix.org/ecosystem/servers/)). Dendrite (Go) is a lighter alternative homeserver but less mature.
+
+**Identity/permission clash with app-owned RBAC.** Matrix has its own first-class identity and authorization model: users are `@user:homeserver`, rooms have **power levels** (numeric per-user authority), and membership/permissions live in room state inside the homeserver — *not* in your app's per-project RBAC. To embed Matrix "headless" and keep your RBAC authoritative you would run an **Application Service (appservice)**: it registers an `as_token`, reserves a virtual-user namespace, and can masquerade as / puppet users without per-user access tokens ([matrix.org appservices](https://matrix.org/docs/older/application-services/), [appservice API spec](https://matrix.org/docs/spec/application_service/latest)). That gives a path to mirror agents and humans as Matrix virtual users and drive rooms programmatically, but it means **two permission systems run in parallel** (your RBAC + Matrix power levels) and must be kept in sync — Matrix becomes a message transport/store you puppet, not the authority. The appservice/puppeting tooling (`matrix-appservice-bridge`, mautrix double-puppeting) is mature but built for *bridging external networks*, so you would be repurposing bridge infrastructure ([matrix-appservice-bridge](https://github.com/matrix-org/matrix-appservice-bridge), [mau.fi double puppeting](https://docs.mau.fi/bridges/general/double-puppeting.html)).
+
+**Net:** Matrix gives durable messages, threads, presence, E2EE, and federation out of the box, but at the cost of (a) AGPL exposure, (b) a second heavyweight server + DB alongside Hocuspocus/Postgres, and (c) a parallel identity/authz model you must puppet and reconcile with app-owned RBAC. Federation and E2EE are largely irrelevant to a single-tenant self-hosted workspace, so much of what you take on is unused weight.
+
+### F2: Rocket.Chat and Mattermost are open-core AGPL with non-FOSS premium tiers
+
+Both are "open core": a copyleft-licensed core plus a proprietary enterprise tier, and both have tightened the free tier recently.
+
+**Rocket.Chat.** The codebase uses **MIT as a base but ships substantial parts under a non-FOSS "Rocket.Chat Enterprise Edition (EE)" licence** that restricts use and distribution ([isitreallyfoss.com](https://isitreallyfoss.com/projects/rocket-chat/), [LICENSE](https://github.com/RocketChat/Rocket.Chat/blob/develop/LICENSE)). Recent friction for self-hosters: **Community Edition increasingly requires cloud workspace registration** and has restricted air-gapped operation and private-app upload to paid plans (including the free "Starter" plan); a community "fossify" script exists to strip premium code ([rocket.chat 7.0 blog](https://www.rocket.chat/blog/introducing-rocket-chat-7-0), air-gapped discussions: [#32797](https://github.com/orgs/RocketChat/discussions/32797), [#33989](https://github.com/RocketChat/Rocket.Chat/issues/33989)). It exposes a REST API and supports iframe embedding, but the registration/licence gating runs counter to a clean self-hosted posture.
+
+**Mattermost.** The **server source code is AGPLv2** (and "always has been"), while the official **Team Edition is distributed under MIT** and add-ons under Apache-2.0; Enterprise Edition is a commercial-licensed compiled binary ([mattermost license FAQ](https://docs.mattermost.com/product-overview/faq-license.html), [editions](https://docs.mattermost.com/product-overview/editions-and-offerings.html), [LICENSE.txt](https://github.com/mattermost/mattermost/blob/master/LICENSE.txt)). Mattermost is a Go server, fully self-hostable on-prem, with a **mature REST API, a plugin framework, webhooks, and bot accounts** that authenticate against the REST API ([RESTful API docs](https://docs.mattermost.com/integrations-guide/restful-api.html)). Of the three full backends, Mattermost is the most operationally conventional self-host (single Go binary + Postgres) and the most bot-friendly out of the box.
+
+**Common caveat for all three full backends:** they bundle **both transport and persistence in one opinionated stack** with their own identity model and their own DB schema. Adopting one means running a second realtime/auth system next to Hocuspocus and reconciling its user/permission model with app-owned RBAC — the same parallel-authority problem as Matrix (F1), plus AGPL exposure on the core in every case. None of them provides Layer B (intelligence over the corpus); their search is conventional message search, not vector/graph mining.
+
+### F3: Build-thin on existing Yjs/Hocuspocus gives realtime free but you build the rest
+
+Because the stack already runs a Yjs CRDT layer over Hocuspocus, chat-as-an-artefact is a real option: messages are a shared `Y.Array` (`ydoc.getArray('messages')`) whose changes auto-merge and broadcast to peers; **presence and live delivery come from the layer you already operate** ([yjs](https://github.com/yjs/yjs), [hocuspocus](https://github.com/ueberdosis/hocuspocus)). Hocuspocus is MIT and Yjs-native, with server-side `onLoad`/`onStoreDocument` hooks that already persist Yjs docs to a database — so durable storage in Postgres is a built-in extension point, not new infrastructure.
+
+**What you get for free:** realtime fan-out, presence/typing, optimistic local-first updates, conflict-free merge, and a persistence hook — all on infra already running, with no second server, no second auth system, and no AGPL exposure.
+
+**What you must build yourself:** threading/reply model, full-text + semantic **search**, **notifications**, **read-state / unread counts**, retention/compaction, and message-level permissions (your app-owned RBAC, which is an *advantage* here — there's no foreign identity model to reconcile). A pure-CRDT chat log also has a scaling caveat: an unbounded `Y.Array` of every message grows without natural sharding, so high-volume chat usually needs the Yjs doc scoped per-thread/channel with messages flushed to a Postgres `messages` table as the authoritative store, using Yjs only as the live edge. That matches the settled hot/cold framing (server Postgres = hot store; Yjs = live transport).
+
+**Adjacent building blocks if a dedicated pub/sub is preferred over riding Hocuspocus for chat fan-out:**
+- **Centrifugo** (MIT, Go) — a standalone realtime server that *decouples transport from your app core*: your backend publishes over HTTP/outbox/CDC and Centrifugo handles WebSocket fan-out, **history cache, missed-message recovery, and presence** — notably the exact features (history, recovery, presence) you'd otherwise hand-build ([centrifugal.dev](https://centrifugal.dev/docs/tutorial/intro)). It is purpose-built for chat-style messaging and complements rather than replaces Yjs.
+- **Soketi** (MIT) — a self-hosted Pusher-protocol-compatible WebSocket server; simple pub/sub, no built-in persistence or history (you build durability).
+- **Phoenix Channels** (Elixir, MIT) — battle-tested channel/pub-sub but implies an Elixir runtime, a stack mismatch here.
+- **Postgres LISTEN/NOTIFY** — zero-extra-infra pub/sub already in your DB; fine for low-to-moderate fan-out and server-to-server signalling, but payload-size-limited (8 KB) and not a client-facing WebSocket transport on its own.
+- **ElectricSQL / PowerSync** — Postgres-to-client sync engines (sync a filtered subset of Postgres to clients in realtime). These are an alternative *durable-realtime* substrate: chat could be "rows in Postgres that sync." They overlap with what Yjs already gives you, so on this stack they're more relevant to Layer B delivery than to adding a second sync engine.
+
+**Net tradeoff:** build-thin minimises ops and lock-in and reuses RBAC, at the cost of building threads/search/notifications/read-state yourself — but several of those (search, mining) you must build *anyway* for Layer B, and none of the off-the-shelf backends provide them.
+
+### F4: Liveblocks and PartyKit are managed-first; only Hocuspocus is truly self-host-native
+
+For the "collaboration-primitives vendor" category often compared with Hocuspocus:
+- **Liveblocks** is a **managed service**, priced **per-room** (Pro from ~$29/mo, free tier ~500 rooms/mo, Startup ~$299/mo) — per-room pricing is exactly the cost model this product wants to avoid for dynamically-created conversations. Liveblocks has **open-sourced its sync engine + a local dev server**, but that is positioned for local development/testing, not as a supported self-host production deployment ([liveblocks pricing](https://liveblocks.io/pricing), [open-sourcing blog](https://liveblocks.io/blog/open-sourcing-the-liveblocks-sync-engine-and-dev-server)).
+- **PartyKit** runs collaboration logic on **Cloudflare Workers** — i.e. tied to Cloudflare's edge runtime, not a thing you self-host on your own infra ([pkgpulse comparison](https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026)).
+- **Hocuspocus** (already in the stack) is the one in this group that is **Yjs-native and fully self-hostable** with no per-room pricing ([pkgpulse comparison](https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026)).
+
+For a build-not-buy, self-hosted, no-per-room-pricing posture, Liveblocks and PartyKit are structurally a poor fit; the self-host-native option in their category is the Hocuspocus layer already running.
+
+### F5: pgvector plus pg_search gives self-hosted hybrid search inside existing Postgres
+
+For Layer B query (FTS + semantic), the Postgres-centric path is now credible without bolting on a separate search cluster:
+- **pgvector** adds vector similarity (HNSW index) directly to Postgres — no separate service, sync layer, or new infra; recommended when you already run Postgres and are under ~10M vectors ([encore.dev](https://encore.dev/articles/pgvector-vs-qdrant), [tigerdata](https://www.tigerdata.com/blog/pgvector-vs-qdrant)).
+- **BM25 lexical search in Postgres** is available via **ParadeDB `pg_search`** (the `@@@` operator) or TigerData's `pg_textsearch` (`to_bm25query()`), both giving Elasticsearch-quality ranking that native `tsvector` `ts_rank` cannot ([paradedb missing manual](https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual), [tigerdata pg_textsearch](https://www.tigerdata.com/blog/introducing-pg_textsearch-true-bm25-ranking-hybrid-retrieval-postgres)).
+- **Hybrid search** = combine BM25 + pgvector via **Reciprocal Rank Fusion** (`1/(k+rank)`, k≈60), which is reported to match Elasticsearch relevance while eliminating the sync pipeline and JVM overhead ([softwareseni](https://www.softwareseni.com/replacing-elasticsearch-with-postgres-using-bm25-hybrid-search-and-rrf/), [tigerdata RRF](https://www.tigerdata.com/blog/elasticsearchs-hybrid-search-now-in-postgres-bm25-vector-rrf)).
+
+**Licence caveat:** **pgvector is permissive (PostgreSQL licence)**, but **ParadeDB `pg_search` is AGPLv3 + commercial** — relevant to build-not-buy AGPL exposure. If AGPL on the search extension is unwanted, TigerData's `pg_textsearch` or native `tsvector` (weaker ranking) are alternatives; native `tsvector` + pgvector with hand-rolled RRF avoids AGPL entirely.
+
+**Dedicated alternatives (when you outgrow Postgres):** Qdrant (Apache-2.0, ~10-25% faster latency, the common "graduate from pgvector" choice, but needs a separate FTS engine bolted on for hybrid); Weaviate (built-in BM25 hybrid in one query, higher per-query overhead via GraphQL); Typesense/Meilisearch (search-first, lighter, less vector-mature); OpenSearch (Apache-2.0, heavyweight JVM cluster) ([encore.dev](https://encore.dev/articles/pgvector-vs-qdrant), [elest.io 100M](https://blog.elest.io/pgvector-vs-qdrant-vs-weaviate-which-vector-database-holds-up-at-100m-vectors/)). For a Postgres-centric self-hosted stack at conversation scale, pgvector (+ optional BM25 extension) composes best with the fewest moving parts.
+
+### F6: Knowledge-graph "map" layer viable via Apache AGE (Apache-2.0) or Graphiti on Neo4j
+
+For the **map** capability (entities, relationships, decision lineage), two self-hostable, grounded options:
+- **Apache AGE** — a graph extension *inside PostgreSQL* (openCypher queries on Postgres tables), **Apache-2.0 licensed** ([age.apache.org](https://age.apache.org/), [github.com/apache/age](https://github.com/apache/age)). This keeps the property graph in the same Postgres you already run — best fit-with-stack and a permissive licence, though AGE is less battle-tested than Neo4j and its tooling/ecosystem is thinner.
+- **Graphiti** (getzep) — a **temporal knowledge-graph engine built specifically for agent memory over conversations**, **Apache-2.0**, runnable against **your own Neo4j (or FalkorDB/Kuzu)** without Zep Cloud. It decomposes each "episode" (a conversation/event) into entities + relationships with **temporal validity windows** (when a fact became true / was superseded) and combines vector + BM25 + graph traversal into one ranked result with no LLM reranking ([github.com/getzep/graphiti](https://github.com/getzep/graphiti), [neo4j blog](https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/)). Default backend Neo4j 5.26+; **Neo4j Community Edition is GPLv3** (self-hostable, single-instance; clustering/HA is enterprise-only/commercial) — an extra datastore and a copyleft licence to weigh.
+
+**Extraction technique (vendor-neutral):** the "mine/map" step is **LLM-driven graph extraction** — feed message/thread text to an LLM that emits entities, relationships, and claims (the GraphRAG pattern: entity-relationship extraction → community detection → summarization → graph-aware retrieval) ([medium GraphRAG explained](https://medium.com/@zilliz_learn/graphrag-explained-enhancing-rag-with-knowledge-graphs-3312065f99e1), [neo4j extraction challenges](https://neo4j.com/blog/developer/knowledge-graph-extraction-challenges/)). Microsoft's GraphRAG is the reference implementation of this pipeline. This is a *pattern you implement*, not a turnkey product — grounded reality: viable to self-host, but it's an LLM-cost + extraction-quality engineering effort, not a drop-in.
+
+### F7: Conversation-as-agent-memory has open-source prior art (Mem0, Letta, Graphiti)
+
+Closing Appleton's principle 6 (agents synthesise conversation history) has direct open-source prior art for "chat history as agent memory":
+- **Mem0** — framework-agnostic memory as a **CRUD API / smart cache** between app and LLM (facts in, context out); self-hostable, integrates with LangChain/CrewAI/AutoGen/custom loops ([tokenmix](https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026), [vectorize](https://vectorize.io/articles/mem0-vs-letta)).
+- **Letta (formerly MemGPT)** — an agent *runtime* treating the context window like virtual memory (RAM = context, recall memory = disk cache, archive = cold storage); the original UC-Berkeley MemGPT open-source project folded into Letta ([tokenmix](https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026)).
+- **Graphiti/Zep** — the graph-memory option (see F6), purpose-built so agents query a temporal KG of past episodes.
+- A useful survey of the patterns (buffers, vector stores, KG, episodic/semantic memory, MemGPT/Mem0/Zep/Graphiti) with runnable notebooks: NirDiamant's **Agent_Memory_Techniques** ([github](https://github.com/NirDiamant/Agent_Memory_Techniques)).
+
+These differ on a key axis relevant here: **memory-as-a-service the agent calls (Mem0)** vs **agent reasons about its own memory (Letta)** vs **structured temporal graph (Graphiti)**. For a corpus that is *already* being archived and indexed (F5/F6), the lightest fit is to expose the existing hybrid index + graph as a retrieval tool the agents call — i.e. Mem0/Graphiti-shaped patterns over your own store rather than adopting a whole agent runtime.
+
+### F8: Git-archive-of-chat prior art exists but is all append-only JSONL/markdown export
+
+For the cold git-archive shape, prior art is consistent but shallow — all of it is **one-directional export of conversation logs into a repo**, not a queryable system (which matches the settled "git = cold archive, not query engine" framing):
+- **Claude Code logs → git** patterns export sessions to markdown and **append only new sessions** (incremental, not full regeneration) into a version-controlled repo ([cengizhan.com](https://www.cengizhan.com/p/building-a-permanent-archive-of-every)).
+- **Gemini CLI** shipped an `/export` command with **`jsonl` and `markdown`** subcommands ([PR #5342](https://github.com/google-gemini/gemini-cli/pull/5342)).
+- Numerous ChatGPT/Copilot exporters convert conversations to date-organised markdown/JSON directories ([ChatGPT_Conversations_To_Markdown](https://github.com/daugaard47/ChatGPT_Conversations_To_Markdown), [copilot-chat-to-markdown](https://github.com/peckjon/copilot-chat-to-markdown/)).
+- **GitChat** applies git *concepts* (branch/merge) *to conversation structure* itself — interesting as a conceptual reference for branching conversations, but it is not a storage format ([github](https://github.com/DrustZ/GitChat)).
+
+**Observed shape consensus:** per-thread/per-session files (markdown for human-readability, JSONL for machine-parseability), append-only, committed with timestamps. No prior art was found for **orphan-branch ref namespaces** holding a conversation corpus specifically — that pattern appears in the comments-anchoring research (per the background doc) but I found no public tool persisting *chat* to an orphan-branch namespace. Files-as-artefacts-in-the-worktree (consistent with this stack's "everything is files in a worktree" direction) is the better-attested pattern.
+
+### F9: GitHub Next ACE binds session to microVM on a git branch, not a chat backend
+
+On the closest prior-art product to the whole pattern (agent + human shared workspace with conversation as the control plane): **ACE's core unit is the "session" — a multiplayer chat channel backed by a microVM (sandboxed cloud computer) running on its own git branch.** Switching sessions is instant (no stashing/branch-pulling) because each session's changes live on a branch; the microVM means a session **survives the originating laptop closing** — a teammate keeps prompting while the original dev is offline. A "team pulse" summarises what coworkers shipped recently ([ace.githubnext.com](https://ace.githubnext.com/), [zenml writeup](https://www.zenml.io/llmops-database/collaborative-ai-engineering-multi-agent-development-workspace-for-team-alignment), [maggieappleton.com](https://maggieappleton.com/zero-alignment)).
+
+**What's publicly knowable about the stack:** ACE is a **research prototype / technical preview** (a few thousand users); GitHub Next has *not* published a component-level architecture. What is documented is **architectural shape, not stack**: session = chat channel ⊗ microVM ⊗ git branch; collaborative plan docs with visible cursors edited before `@ace do this` triggers execution. The microVM-per-session model is a notably different choice from this product's server-managed-git-worktrees model (worktrees vs microVMs), and ACE does not publicly describe a conversation-intelligence/mining layer — the "team pulse" summary is the only mined-conversation feature surfaced. No open-source ACE-equivalent was found; `DannyMac180/ace-platform` and `cs3b/ace` are unrelated namesakes (a context-engineering platform and a Ruby CLI toolkit respectively), not reimplementations of GitHub Next ACE.
+
+## Limitations and Caveats
+
+- **ACE internals are not public.** All ACE findings are from GitHub Next's own marketing/talk material and third-party write-ups; there is no published architecture, source, or confirmation of which datastores/transports it uses. Treat F9 as "architectural shape, sourced from the vendor's framing," not verified engineering detail.
+- **Licence specifics move fast.** Rocket.Chat's free-tier/registration gating and Mattermost's edition boundaries change across releases; the cited Rocket.Chat air-gapped/registration restrictions are from issues/discussions and the 7.0 blog and should be re-verified against the current release before relying on them. Mattermost's "server source AGPLv2 but Team Edition binary MIT" distinction was confirmed against the current licence FAQ but is genuinely subtle.
+- **"pgvector hybrid matches Elasticsearch" is vendor-blog-sourced** (TigerData/ParadeDB have a commercial interest). The relevance-parity claim is plausible and widely repeated but I did not find an independent benchmark; performance at this product's eventual corpus scale is unverified.
+- **GraphRAG / LLM graph extraction is a pattern, not a benchmarked solution here.** Extraction quality, LLM cost at corpus scale, and graph-maintenance overhead are real unknowns I could not quantify.
+- **Matrix-as-puppeted-transport is technically possible but I found no public example of someone running Matrix purely as a headless, app-RBAC-authoritative message store** for a non-bridging product. The appservice primitives support it; whether it's a sane fit vs build-thin is a judgement, not an established pattern.
+- **Volume/scaling thresholds are approximate.** The "~10M vectors, then graduate from pgvector" line is an industry rule-of-thumb from comparison blogs, not a measurement against this workload.
+- I did not benchmark or run any of these; all findings are from documentation, source repos, and secondary analysis.
+
+## Open Questions
+
+1. **Does AGPL exposure actually bite for a self-hosted single-tenant product?** If the product is shipped to customers who self-host (distribution/network-service), AGPL on Synapse/Mattermost-core/ParadeDB-pg_search matters; if it's only ever run as the vendor's own service, the calculus differs. This legal scoping wasn't in the brief but gates several component choices.
+2. **Is the graph "map" layer worth a second datastore (Neo4j) or should it stay in-Postgres (Apache AGE)?** Fit-with-stack favours AGE; maturity and the purpose-built temporal-memory ergonomics favour Graphiti-on-Neo4j. A small spike comparing extraction quality + query ergonomics on real conversation data would resolve it.
+3. **Where does message-level read-state/notifications live** — in the Yjs awareness layer, in Postgres, or in a Centrifugo-style channel server? This is the biggest "build-thin must-build" item and wasn't sized here.
+4. **Does the corpus ever exceed Postgres's comfortable hybrid-search envelope**, forcing a Qdrant/Weaviate split, and if so does the graph layer move with it? (Sizing question for Layer B longevity.)
+5. **Orphan-branch vs files-in-worktree for the git cold archive of chat specifically** — comments research leaned toward orphan-branch storage, but no chat prior art uses it; is there a reason to unify chat + comments on one git-archive mechanism, or do they diverge? (Ties to the "one primitive or two?" open question in the background doc.)
+
+## Sources
+
+- [element.io — A new home and license (AGPLv3) for Synapse](https://element.io/blog/element-to-adopt-agplv3/) — Synapse relicense to AGPLv3, Dec 2023
+- [theregister.com — Element moves Matrix to AGPLv3](https://www.theregister.com/2023/11/06/element_moves_to_agplv3/) — relicense coverage + CLA
+- [techcrunch.com — Matrix shifts to AGPL](https://techcrunch.com/2023/11/06/decentralized-communication-protocol-matrix-shifts-to-less-permissive-agpl-open-source-license/) — relicense context
+- [github.com/matrix-org/synapse](https://github.com/matrix-org/synapse) — Synapse homeserver, reverse-proxy/Postgres requirements
+- [matrix.org — Application Services](https://matrix.org/docs/older/application-services/) and [appservice API spec](https://matrix.org/docs/spec/application_service/latest) — appservice/puppeting, as_token masquerade
+- [matrix-org/matrix-appservice-bridge](https://github.com/matrix-org/matrix-appservice-bridge), [mau.fi double puppeting](https://docs.mau.fi/bridges/general/double-puppeting.html) — virtual-user / puppeting infra
+- [isitreallyfoss.com — Rocket.Chat](https://isitreallyfoss.com/projects/rocket-chat/) and [Rocket.Chat LICENSE](https://github.com/RocketChat/Rocket.Chat/blob/develop/LICENSE) — MIT base + EE non-FOSS parts
+- [rocket.chat 7.0 blog](https://www.rocket.chat/blog/introducing-rocket-chat-7-0), [discussion #32797](https://github.com/orgs/RocketChat/discussions/32797), [issue #33989](https://github.com/RocketChat/Rocket.Chat/issues/33989) — registration / air-gapped / private-app gating
+- [docs.mattermost.com — license FAQ](https://docs.mattermost.com/product-overview/faq-license.html), [editions](https://docs.mattermost.com/product-overview/editions-and-offerings.html), [LICENSE.txt](https://github.com/mattermost/mattermost/blob/master/LICENSE.txt) — server AGPLv2, Team Edition MIT, EE commercial
+- [docs.mattermost.com — RESTful API](https://docs.mattermost.com/integrations-guide/restful-api.html) — REST API + bot accounts
+- [github.com/yjs/yjs](https://github.com/yjs/yjs), [github.com/ueberdosis/hocuspocus](https://github.com/ueberdosis/hocuspocus) — shared arrays, MIT, persistence hooks
+- [centrifugal.dev — building a chat](https://centrifugal.dev/docs/tutorial/intro) — Centrifugo history cache / recovery / presence, transport decoupling
+- [liveblocks.io/pricing](https://liveblocks.io/pricing), [open-sourcing the sync engine](https://liveblocks.io/blog/open-sourcing-the-liveblocks-sync-engine-and-dev-server) — per-room pricing, managed-only, OSS dev server
+- [pkgpulse — Liveblocks vs PartyKit vs Hocuspocus](https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026) — self-host posture comparison
+- [encore.dev — pgvector vs Qdrant](https://encore.dev/articles/pgvector-vs-qdrant), [tigerdata pgvector vs Qdrant](https://www.tigerdata.com/blog/pgvector-vs-qdrant), [elest.io 100M vectors](https://blog.elest.io/pgvector-vs-qdrant-vs-weaviate-which-vector-database-holds-up-at-100m-vectors/) — vector DB tradeoffs/scale
+- [paradedb — hybrid search missing manual](https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual), [pgxn pg_search](https://pgxn.org/dist/pg_search/0.22.5/) — pg_search BM25, AGPLv3+commercial
+- [softwareseni — Postgres BM25 + RRF replacing Elasticsearch](https://www.softwareseni.com/replacing-elasticsearch-with-postgres-using-bm25-hybrid-search-and-rrf/), [tigerdata RRF](https://www.tigerdata.com/blog/elasticsearchs-hybrid-search-now-in-postgres-bm25-vector-rrf) — hybrid RRF pattern
+- [age.apache.org](https://age.apache.org/), [github.com/apache/age](https://github.com/apache/age) — Apache AGE, Apache-2.0, Postgres graph extension
+- [github.com/getzep/graphiti](https://github.com/getzep/graphiti), [neo4j — Graphiti agent memory](https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/) — temporal KG, Apache-2.0, self-host on Neo4j
+- [medium — GraphRAG explained](https://medium.com/@zilliz_learn/graphrag-explained-enhancing-rag-with-knowledge-graphs-3312065f99e1), [neo4j — KG extraction challenges](https://neo4j.com/blog/developer/knowledge-graph-extraction-challenges/) — LLM graph-extraction pipeline
+- [tokenmix — Mem0 vs Letta vs MemGPT](https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026), [vectorize — Mem0 vs Letta](https://vectorize.io/articles/mem0-vs-letta), [NirDiamant Agent_Memory_Techniques](https://github.com/NirDiamant/Agent_Memory_Techniques) — agent-memory landscape
+- [cengizhan.com — permanent archive of AI conversations](https://www.cengizhan.com/p/building-a-permanent-archive-of-every), [gemini-cli PR #5342](https://github.com/google-gemini/gemini-cli/pull/5342), [GitChat](https://github.com/DrustZ/GitChat) — chat→git export prior art
+- [ace.githubnext.com](https://ace.githubnext.com/), [maggieappleton.com/zero-alignment](https://maggieappleton.com/zero-alignment), [zenml — collaborative AI engineering writeup](https://www.zenml.io/llmops-database/collaborative-ai-engineering-multi-agent-development-workspace-for-team-alignment) — ACE session/microVM/branch model
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 07:10:07Z)**_
+
+STATUS: complete
+THREAD: tech-landscape
+FINDINGS_COUNT: 9
+SUMMARY: All three full chat backends (Matrix/Synapse, Rocket.Chat, Mattermost) carry AGPL/open-core licensing plus a parallel identity model that fights app-owned RBAC, making them heavy reuses of unused features; the build-thin path on the existing Yjs/Hocuspocus layer gets realtime+presence+RBAC free but requires building threads/search/notifications/read-state — much of which (search, mining) the distinctive Layer B conversation-intelligence stack needs anyway, and that intelligence layer is self-hostable today via pgvector+pg_search hybrid search plus Apache AGE or Graphiti for the knowledge-graph "map," with no off-the-shelf chat backend providing it.
+
+Output file: `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md`
+
+---
+
+_**User (2026-06-07 07:10:09Z)**_
+
+<task-notification>
+<task-id>a402fce81bbfcf998</task-id>
+<tool-use-id>toolu_01BFGfonLq5f1Wonvh6491D3</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-adrian-Work-playground-collaborate/14daf801-0669-4553-b041-4d95ffb53d2d/tasks/a402fce81bbfcf998.output</output-file>
+<status>completed</status>
+<summary>Agent "Deep dive chat tech landscape" completed</summary>
+<result>STATUS: complete
+THREAD: tech-landscape
+FINDINGS_COUNT: 9
+SUMMARY: All three full chat backends (Matrix/Synapse, Rocket.Chat, Mattermost) carry AGPL/open-core licensing plus a parallel identity model that fights app-owned RBAC, making them heavy reuses of unused features; the build-thin path on the existing Yjs/Hocuspocus layer gets realtime+presence+RBAC free but requires building threads/search/notifications/read-state — much of which (search, mining) the distinctive Layer B conversation-intelligence stack needs anyway, and that intelligence layer is self-hostable today via pgvector+pg_search hybrid search plus Apache AGE or Graphiti for the knowledge-graph "map," with no off-the-shelf chat backend providing it.
+
+Output file: `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md`</result>
+<usage><subagent_tokens>48639</subagent_tokens><tool_uses>19</tool_uses><duration_ms>287760</duration_ms></usage>
+</task-notification>
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:26Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:27Z)**_
+
+The deep-dive just landed too. I'm mid-question with you, so I won't unpack it now — let me just register it and keep our thread alive.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:28Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md`
+
+```text
+1	---
+2	type: deep-dive
+3	status: pending
+4	created: 2026-06-07
+5	set: 002
+6	thread: tech-landscape
+7	findings:
+8	  - id: F1
+9	    label: Matrix is heavyweight and AGPL-relicensed; identity model fights app-owned RBAC
+10	  - id: F2
+11	    label: Rocket.Chat and Mattermost are open-core AGPL with non-FOSS premium tiers
+12	  - id: F3
+13	    label: Build-thin on existing Yjs/Hocuspocus gives realtime free but you build the rest
+14	  - id: F4
+15	    label: Liveblocks and PartyKit are managed-first; only Hocuspocus is truly self-host-native
+16	  - id: F5
+17	    label: pgvector plus pg_search gives self-hosted hybrid search inside existing Postgres
+18	  - id: F6
+19	    label: Knowledge-graph map layer viable via Apache AGE (Apache-2.0) or Graphiti on Neo4j
+20	  - id: F7
+21	    label: Conversation-as-agent-memory has open-source prior art (Mem0, Letta, Graphiti)
+22	  - id: F8
+23	    label: Git-archive-of-chat prior art exists but is all append-only JSONL/markdown export
+24	  - id: F9
+25	    label: GitHub Next ACE binds session to microVM on a git branch, not a chat backend
+26	---
+27	
+28	# Deep Dive: Chat Tech Landscape (Realtime Substrate + Conversation Intelligence)
+29	
+30	## Brief
+31	
+32	Investigated the technology landscape for a chat layer in a self-hosted, build-not-buy collaborative product where humans and AI agents co-work over a Yjs/Hocuspocus + Postgres + app-owned-RBAC stack, with git as a wholesale cold archive. Two layers were in scope: **(A)** the realtime chat substrate — comparing Matrix, Rocket.Chat, Mattermost, and a "build-thin on the existing Yjs layer" option, judged on self-host friction, licence, and fit-with-stack; and **(B)** the conversation-intelligence layer (archive → map / mine / analyse / query, including RAG-for-agents), which no chat backend provides. This report surfaces tradeoffs and citations; it does not pick a winner.
+33	
+34	## Key Findings
+35	
+36	### F1: Matrix is heavyweight and AGPL-relicensed; identity model fights app-owned RBAC
+37	
+38	**Licence shift (the headline).** The reference Matrix homeserver Synapse was relicensed from Apache-2.0 to **AGPLv3 on 13 December 2023**, with development moving from `matrix-org/synapse` to `element-hq/synapse` under Element's stewardship. New contributors must sign a CLA giving Element the right to relicense commercially. This is a material change for a build-not-buy product: AGPL's network-copyleft means modifications served over a network must be released, or you negotiate a commercial licence from Element ([element.io](https://element.io/blog/element-to-adopt-agplv3/), [theregister.com](https://www.theregister.com/2023/11/06/element_moves_to_agplv3/), [techcrunch.com](https://techcrunch.com/2023/11/06/decentralized-communication-protocol-matrix-shifts-to-less-permissive-agpl-open-source-license/)). Older Apache-2.0 versions remain under the Matrix.org Foundation but Element actively discourages running outdated Synapse ([element.io](https://element.io/blog/running-outdated-versions-of-synapse-is-a-problem/)).
+39	
+40	**Operational weight.** Synapse is a Python/Twisted homeserver that the docs themselves say should sit behind a reverse proxy (nginx/Caddy/HAProxy) for production, with its own Postgres. It carries federation, E2EE, VoIP, and the full Matrix client-server spec — most of which this product would not use ([github.com/matrix-org/synapse](https://github.com/matrix-org/synapse), [matrix.org servers](https://matrix.org/ecosystem/servers/)). Dendrite (Go) is a lighter alternative homeserver but less mature.
+41	
+42	**Identity/permission clash with app-owned RBAC.** Matrix has its own first-class identity and authorization model: users are `@user:homeserver`, rooms have **power levels** (numeric per-user authority), and membership/permissions live in room state inside the homeserver — *not* in your app's per-project RBAC. To embed Matrix "headless" and keep your RBAC authoritative you would run an **Application Service (appservice)**: it registers an `as_token`, reserves a virtual-user namespace, and can masquerade as / puppet users without per-user access tokens ([matrix.org appservices](https://matrix.org/docs/older/application-services/), [appservice API spec](https://matrix.org/docs/spec/application_service/latest)). That gives a path to mirror agents and humans as Matrix virtual users and drive rooms programmatically, but it means **two permission systems run in parallel** (your RBAC + Matrix power levels) and must be kept in sync — Matrix becomes a message transport/store you puppet, not the authority. The appservice/puppeting tooling (`matrix-appservice-bridge`, mautrix double-puppeting) is mature but built for *bridging external networks*, so you would be repurposing bridge infrastructure ([matrix-appservice-bridge](https://github.com/matrix-org/matrix-appservice-bridge), [mau.fi double puppeting](https://docs.mau.fi/bridges/general/double-puppeting.html)).
+43	
+44	**Net:** Matrix gives durable messages, threads, presence, E2EE, and federation out of the box, but at the cost of (a) AGPL exposure, (b) a second heavyweight server + DB alongside Hocuspocus/Postgres, and (c) a parallel identity/authz model you must puppet and reconcile with app-owned RBAC. Federation and E2EE are largely irrelevant to a single-tenant self-hosted workspace, so much of what you take on is unused weight.
+45	
+46	### F2: Rocket.Chat and Mattermost are open-core AGPL with non-FOSS premium tiers
+47	
+48	Both are "open core": a copyleft-licensed core plus a proprietary enterprise tier, and both have tightened the free tier recently.
+49	
+50	**Rocket.Chat.** The codebase uses **MIT as a base but ships substantial parts under a non-FOSS "Rocket.Chat Enterprise Edition (EE)" licence** that restricts use and distribution ([isitreallyfoss.com](https://isitreallyfoss.com/projects/rocket-chat/), [LICENSE](https://github.com/RocketChat/Rocket.Chat/blob/develop/LICENSE)). Recent friction for self-hosters: **Community Edition increasingly requires cloud workspace registration** and has restricted air-gapped operation and private-app upload to paid plans (including the free "Starter" plan); a community "fossify" script exists to strip premium code ([rocket.chat 7.0 blog](https://www.rocket.chat/blog/introducing-rocket-chat-7-0), air-gapped discussions: [#32797](https://github.com/orgs/RocketChat/discussions/32797), [#33989](https://github.com/RocketChat/Rocket.Chat/issues/33989)). It exposes a REST API and supports iframe embedding, but the registration/licence gating runs counter to a clean self-hosted posture.
+51	
+52	**Mattermost.** The **server source code is AGPLv2** (and "always has been"), while the official **Team Edition is distributed under MIT** and add-ons under Apache-2.0; Enterprise Edition is a commercial-licensed compiled binary ([mattermost license FAQ](https://docs.mattermost.com/product-overview/faq-license.html), [editions](https://docs.mattermost.com/product-overview/editions-and-offerings.html), [LICENSE.txt](https://github.com/mattermost/mattermost/blob/master/LICENSE.txt)). Mattermost is a Go server, fully self-hostable on-prem, with a **mature REST API, a plugin framework, webhooks, and bot accounts** that authenticate against the REST API ([RESTful API docs](https://docs.mattermost.com/integrations-guide/restful-api.html)). Of the three full backends, Mattermost is the most operationally conventional self-host (single Go binary + Postgres) and the most bot-friendly out of the box.
+53	
+54	**Common caveat for all three full backends:** they bundle **both transport and persistence in one opinionated stack** with their own identity model and their own DB schema. Adopting one means running a second realtime/auth system next to Hocuspocus and reconciling its user/permission model with app-owned RBAC — the same parallel-authority problem as Matrix (F1), plus AGPL exposure on the core in every case. None of them provides Layer B (intelligence over the corpus); their search is conventional message search, not vector/graph mining.
+55	
+56	### F3: Build-thin on existing Yjs/Hocuspocus gives realtime free but you build the rest
+57	
+58	Because the stack already runs a Yjs CRDT layer over Hocuspocus, chat-as-an-artefact is a real option: messages are a shared `Y.Array` (`ydoc.getArray('messages')`) whose changes auto-merge and broadcast to peers; **presence and live delivery come from the layer you already operate** ([yjs](https://github.com/yjs/yjs), [hocuspocus](https://github.com/ueberdosis/hocuspocus)). Hocuspocus is MIT and Yjs-native, with server-side `onLoad`/`onStoreDocument` hooks that already persist Yjs docs to a database — so durable storage in Postgres is a built-in extension point, not new infrastructure.
+59	
+60	**What you get for free:** realtime fan-out, presence/typing, optimistic local-first updates, conflict-free merge, and a persistence hook — all on infra already running, with no second server, no second auth system, and no AGPL exposure.
+61	
+62	**What you must build yourself:** threading/reply model, full-text + semantic **search**, **notifications**, **read-state / unread counts**, retention/compaction, and message-level permissions (your app-owned RBAC, which is an *advantage* here — there's no foreign identity model to reconcile). A pure-CRDT chat log also has a scaling caveat: an unbounded `Y.Array` of every message grows without natural sharding, so high-volume chat usually needs the Yjs doc scoped per-thread/channel with messages flushed to a Postgres `messages` table as the authoritative store, using Yjs only as the live edge. That matches the settled hot/cold framing (server Postgres = hot store; Yjs = live transport).
+63	
+64	**Adjacent building blocks if a dedicated pub/sub is preferred over riding Hocuspocus for chat fan-out:**
+65	- **Centrifugo** (MIT, Go) — a standalone realtime server that *decouples transport from your app core*: your backend publishes over HTTP/outbox/CDC and Centrifugo handles WebSocket fan-out, **history cache, missed-message recovery, and presence** — notably the exact features (history, recovery, presence) you'd otherwise hand-build ([centrifugal.dev](https://centrifugal.dev/docs/tutorial/intro)). It is purpose-built for chat-style messaging and complements rather than replaces Yjs.
+66	- **Soketi** (MIT) — a self-hosted Pusher-protocol-compatible WebSocket server; simple pub/sub, no built-in persistence or history (you build durability).
+67	- **Phoenix Channels** (Elixir, MIT) — battle-tested channel/pub-sub but implies an Elixir runtime, a stack mismatch here.
+68	- **Postgres LISTEN/NOTIFY** — zero-extra-infra pub/sub already in your DB; fine for low-to-moderate fan-out and server-to-server signalling, but payload-size-limited (8 KB) and not a client-facing WebSocket transport on its own.
+69	- **ElectricSQL / PowerSync** — Postgres-to-client sync engines (sync a filtered subset of Postgres to clients in realtime). These are an alternative *durable-realtime* substrate: chat could be "rows in Postgres that sync." They overlap with what Yjs already gives you, so on this stack they're more relevant to Layer B delivery than to adding a second sync engine.
+70	
+71	**Net tradeoff:** build-thin minimises ops and lock-in and reuses RBAC, at the cost of building threads/search/notifications/read-state yourself — but several of those (search, mining) you must build *anyway* for Layer B, and none of the off-the-shelf backends provide them.
+72	
+73	### F4: Liveblocks and PartyKit are managed-first; only Hocuspocus is truly self-host-native
+74	
+75	For the "collaboration-primitives vendor" category often compared with Hocuspocus:
+76	- **Liveblocks** is a **managed service**, priced **per-room** (Pro from ~$29/mo, free tier ~500 rooms/mo, Startup ~$299/mo) — per-room pricing is exactly the cost model this product wants to avoid for dynamically-created conversations. Liveblocks has **open-sourced its sync engine + a local dev server**, but that is positioned for local development/testing, not as a supported self-host production deployment ([liveblocks pricing](https://liveblocks.io/pricing), [open-sourcing blog](https://liveblocks.io/blog/open-sourcing-the-liveblocks-sync-engine-and-dev-server)).
+77	- **PartyKit** runs collaboration logic on **Cloudflare Workers** — i.e. tied to Cloudflare's edge runtime, not a thing you self-host on your own infra ([pkgpulse comparison](https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026)).
+78	- **Hocuspocus** (already in the stack) is the one in this group that is **Yjs-native and fully self-hostable** with no per-room pricing ([pkgpulse comparison](https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026)).
+79	
+80	For a build-not-buy, self-hosted, no-per-room-pricing posture, Liveblocks and PartyKit are structurally a poor fit; the self-host-native option in their category is the Hocuspocus layer already running.
+81	
+82	### F5: pgvector plus pg_search gives self-hosted hybrid search inside existing Postgres
+83	
+84	For Layer B query (FTS + semantic), the Postgres-centric path is now credible without bolting on a separate search cluster:
+85	- **pgvector** adds vector similarity (HNSW index) directly to Postgres — no separate service, sync layer, or new infra; recommended when you already run Postgres and are under ~10M vectors ([encore.dev](https://encore.dev/articles/pgvector-vs-qdrant), [tigerdata](https://www.tigerdata.com/blog/pgvector-vs-qdrant)).
+86	- **BM25 lexical search in Postgres** is available via **ParadeDB `pg_search`** (the `@@@` operator) or TigerData's `pg_textsearch` (`to_bm25query()`), both giving Elasticsearch-quality ranking that native `tsvector` `ts_rank` cannot ([paradedb missing manual](https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual), [tigerdata pg_textsearch](https://www.tigerdata.com/blog/introducing-pg_textsearch-true-bm25-ranking-hybrid-retrieval-postgres)).
+87	- **Hybrid search** = combine BM25 + pgvector via **Reciprocal Rank Fusion** (`1/(k+rank)`, k≈60), which is reported to match Elasticsearch relevance while eliminating the sync pipeline and JVM overhead ([softwareseni](https://www.softwareseni.com/replacing-elasticsearch-with-postgres-using-bm25-hybrid-search-and-rrf/), [tigerdata RRF](https://www.tigerdata.com/blog/elasticsearchs-hybrid-search-now-in-postgres-bm25-vector-rrf)).
+88	
+89	**Licence caveat:** **pgvector is permissive (PostgreSQL licence)**, but **ParadeDB `pg_search` is AGPLv3 + commercial** — relevant to build-not-buy AGPL exposure. If AGPL on the search extension is unwanted, TigerData's `pg_textsearch` or native `tsvector` (weaker ranking) are alternatives; native `tsvector` + pgvector with hand-rolled RRF avoids AGPL entirely.
+90	
+91	**Dedicated alternatives (when you outgrow Postgres):** Qdrant (Apache-2.0, ~10-25% faster latency, the common "graduate from pgvector" choice, but needs a separate FTS engine bolted on for hybrid); Weaviate (built-in BM25 hybrid in one query, higher per-query overhead via GraphQL); Typesense/Meilisearch (search-first, lighter, less vector-mature); OpenSearch (Apache-2.0, heavyweight JVM cluster) ([encore.dev](https://encore.dev/articles/pgvector-vs-qdrant), [elest.io 100M](https://blog.elest.io/pgvector-vs-qdrant-vs-weaviate-which-vector-database-holds-up-at-100m-vectors/)). For a Postgres-centric self-hosted stack at conversation scale, pgvector (+ optional BM25 extension) composes best with the fewest moving parts.
+92	
+93	### F6: Knowledge-graph "map" layer viable via Apache AGE (Apache-2.0) or Graphiti on Neo4j
+94	
+95	For the **map** capability (entities, relationships, decision lineage), two self-hostable, grounded options:
+96	- **Apache AGE** — a graph extension *inside PostgreSQL* (openCypher queries on Postgres tables), **Apache-2.0 licensed** ([age.apache.org](https://age.apache.org/), [github.com/apache/age](https://github.com/apache/age)). This keeps the property graph in the same Postgres you already run — best fit-with-stack and a permissive licence, though AGE is less battle-tested than Neo4j and its tooling/ecosystem is thinner.
+97	- **Graphiti** (getzep) — a **temporal knowledge-graph engine built specifically for agent memory over conversations**, **Apache-2.0**, runnable against **your own Neo4j (or FalkorDB/Kuzu)** without Zep Cloud. It decomposes each "episode" (a conversation/event) into entities + relationships with **temporal validity windows** (when a fact became true / was superseded) and combines vector + BM25 + graph traversal into one ranked result with no LLM reranking ([github.com/getzep/graphiti](https://github.com/getzep/graphiti), [neo4j blog](https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/)). Default backend Neo4j 5.26+; **Neo4j Community Edition is GPLv3** (self-hostable, single-instance; clustering/HA is enterprise-only/commercial) — an extra datastore and a copyleft licence to weigh.
+98	
+99	**Extraction technique (vendor-neutral):** the "mine/map" step is **LLM-driven graph extraction** — feed message/thread text to an LLM that emits entities, relationships, and claims (the GraphRAG pattern: entity-relationship extraction → community detection → summarization → graph-aware retrieval) ([medium GraphRAG explained](https://medium.com/@zilliz_learn/graphrag-explained-enhancing-rag-with-knowledge-graphs-3312065f99e1), [neo4j extraction challenges](https://neo4j.com/blog/developer/knowledge-graph-extraction-challenges/)). Microsoft's GraphRAG is the reference implementation of this pipeline. This is a *pattern you implement*, not a turnkey product — grounded reality: viable to self-host, but it's an LLM-cost + extraction-quality engineering effort, not a drop-in.
+100	
+101	### F7: Conversation-as-agent-memory has open-source prior art (Mem0, Letta, Graphiti)
+102	
+103	Closing Appleton's principle 6 (agents synthesise conversation history) has direct open-source prior art for "chat history as agent memory":
+104	- **Mem0** — framework-agnostic memory as a **CRUD API / smart cache** between app and LLM (facts in, context out); self-hostable, integrates with LangChain/CrewAI/AutoGen/custom loops ([tokenmix](https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026), [vectorize](https://vectorize.io/articles/mem0-vs-letta)).
+105	- **Letta (formerly MemGPT)** — an agent *runtime* treating the context window like virtual memory (RAM = context, recall memory = disk cache, archive = cold storage); the original UC-Berkeley MemGPT open-source project folded into Letta ([tokenmix](https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026)).
+106	- **Graphiti/Zep** — the graph-memory option (see F6), purpose-built so agents query a temporal KG of past episodes.
+107	- A useful survey of the patterns (buffers, vector stores, KG, episodic/semantic memory, MemGPT/Mem0/Zep/Graphiti) with runnable notebooks: NirDiamant's **Agent_Memory_Techniques** ([github](https://github.com/NirDiamant/Agent_Memory_Techniques)).
+108	
+109	These differ on a key axis relevant here: **memory-as-a-service the agent calls (Mem0)** vs **agent reasons about its own memory (Letta)** vs **structured temporal graph (Graphiti)**. For a corpus that is *already* being archived and indexed (F5/F6), the lightest fit is to expose the existing hybrid index + graph as a retrieval tool the agents call — i.e. Mem0/Graphiti-shaped patterns over your own store rather than adopting a whole agent runtime.
+110	
+111	### F8: Git-archive-of-chat prior art exists but is all append-only JSONL/markdown export
+112	
+113	For the cold git-archive shape, prior art is consistent but shallow — all of it is **one-directional export of conversation logs into a repo**, not a queryable system (which matches the settled "git = cold archive, not query engine" framing):
+114	- **Claude Code logs → git** patterns export sessions to markdown and **append only new sessions** (incremental, not full regeneration) into a version-controlled repo ([cengizhan.com](https://www.cengizhan.com/p/building-a-permanent-archive-of-every)).
+115	- **Gemini CLI** shipped an `/export` command with **`jsonl` and `markdown`** subcommands ([PR #5342](https://github.com/google-gemini/gemini-cli/pull/5342)).
+116	- Numerous ChatGPT/Copilot exporters convert conversations to date-organised markdown/JSON directories ([ChatGPT_Conversations_To_Markdown](https://github.com/daugaard47/ChatGPT_Conversations_To_Markdown), [copilot-chat-to-markdown](https://github.com/peckjon/copilot-chat-to-markdown/)).
+117	- **GitChat** applies git *concepts* (branch/merge) *to conversation structure* itself — interesting as a conceptual reference for branching conversations, but it is not a storage format ([github](https://github.com/DrustZ/GitChat)).
+118	
+119	**Observed shape consensus:** per-thread/per-session files (markdown for human-readability, JSONL for machine-parseability), append-only, committed with timestamps. No prior art was found for **orphan-branch ref namespaces** holding a conversation corpus specifically — that pattern appears in the comments-anchoring research (per the background doc) but I found no public tool persisting *chat* to an orphan-branch namespace. Files-as-artefacts-in-the-worktree (consistent with this stack's "everything is files in a worktree" direction) is the better-attested pattern.
+120	
+121	### F9: GitHub Next ACE binds session to microVM on a git branch, not a chat backend
+122	
+123	On the closest prior-art product to the whole pattern (agent + human shared workspace with conversation as the control plane): **ACE's core unit is the "session" — a multiplayer chat channel backed by a microVM (sandboxed cloud computer) running on its own git branch.** Switching sessions is instant (no stashing/branch-pulling) because each session's changes live on a branch; the microVM means a session **survives the originating laptop closing** — a teammate keeps prompting while the original dev is offline. A "team pulse" summarises what coworkers shipped recently ([ace.githubnext.com](https://ace.githubnext.com/), [zenml writeup](https://www.zenml.io/llmops-database/collaborative-ai-engineering-multi-agent-development-workspace-for-team-alignment), [maggieappleton.com](https://maggieappleton.com/zero-alignment)).
+124	
+125	**What's publicly knowable about the stack:** ACE is a **research prototype / technical preview** (a few thousand users); GitHub Next has *not* published a component-level architecture. What is documented is **architectural shape, not stack**: session = chat channel ⊗ microVM ⊗ git branch; collaborative plan docs with visible cursors edited before `@ace do this` triggers execution. The microVM-per-session model is a notably different choice from this product's server-managed-git-worktrees model (worktrees vs microVMs), and ACE does not publicly describe a conversation-intelligence/mining layer — the "team pulse" summary is the only mined-conversation feature surfaced. No open-source ACE-equivalent was found; `DannyMac180/ace-platform` and `cs3b/ace` are unrelated namesakes (a context-engineering platform and a Ruby CLI toolkit respectively), not reimplementations of GitHub Next ACE.
+126	
+127	## Limitations and Caveats
+128	
+129	- **ACE internals are not public.** All ACE findings are from GitHub Next's own marketing/talk material and third-party write-ups; there is no published architecture, source, or confirmation of which datastores/transports it uses. Treat F9 as "architectural shape, sourced from the vendor's framing," not verified engineering detail.
+130	- **Licence specifics move fast.** Rocket.Chat's free-tier/registration gating and Mattermost's edition boundaries change across releases; the cited Rocket.Chat air-gapped/registration restrictions are from issues/discussions and the 7.0 blog and should be re-verified against the current release before relying on them. Mattermost's "server source AGPLv2 but Team Edition binary MIT" distinction was confirmed against the current licence FAQ but is genuinely subtle.
+131	- **"pgvector hybrid matches Elasticsearch" is vendor-blog-sourced** (TigerData/ParadeDB have a commercial interest). The relevance-parity claim is plausible and widely repeated but I did not find an independent benchmark; performance at this product's eventual corpus scale is unverified.
+132	- **GraphRAG / LLM graph extraction is a pattern, not a benchmarked solution here.** Extraction quality, LLM cost at corpus scale, and graph-maintenance overhead are real unknowns I could not quantify.
+133	- **Matrix-as-puppeted-transport is technically possible but I found no public example of someone running Matrix purely as a headless, app-RBAC-authoritative message store** for a non-bridging product. The appservice primitives support it; whether it's a sane fit vs build-thin is a judgement, not an established pattern.
+134	- **Volume/scaling thresholds are approximate.** The "~10M vectors, then graduate from pgvector" line is an industry rule-of-thumb from comparison blogs, not a measurement against this workload.
+135	- I did not benchmark or run any of these; all findings are from documentation, source repos, and secondary analysis.
+136	
+137	## Open Questions
+138	
+139	1. **Does AGPL exposure actually bite for a self-hosted single-tenant product?** If the product is shipped to customers who self-host (distribution/network-service), AGPL on Synapse/Mattermost-core/ParadeDB-pg_search matters; if it's only ever run as the vendor's own service, the calculus differs. This legal scoping wasn't in the brief but gates several component choices.
+140	2. **Is the graph "map" layer worth a second datastore (Neo4j) or should it stay in-Postgres (Apache AGE)?** Fit-with-stack favours AGE; maturity and the purpose-built temporal-memory ergonomics favour Graphiti-on-Neo4j. A small spike comparing extraction quality + query ergonomics on real conversation data would resolve it.
+141	3. **Where does message-level read-state/notifications live** — in the Yjs awareness layer, in Postgres, or in a Centrifugo-style channel server? This is the biggest "build-thin must-build" item and wasn't sized here.
+142	4. **Does the corpus ever exceed Postgres's comfortable hybrid-search envelope**, forcing a Qdrant/Weaviate split, and if so does the graph layer move with it? (Sizing question for Layer B longevity.)
+143	5. **Orphan-branch vs files-in-worktree for the git cold archive of chat specifically** — comments research leaned toward orphan-branch storage, but no chat prior art uses it; is there a reason to unify chat + comments on one git-archive mechanism, or do they diverge? (Ties to the "one primitive or two?" open question in the background doc.)
+144	
+145	## Sources
+146	
+147	- [element.io — A new home and license (AGPLv3) for Synapse](https://element.io/blog/element-to-adopt-agplv3/) — Synapse relicense to AGPLv3, Dec 2023
+148	- [theregister.com — Element moves Matrix to AGPLv3](https://www.theregister.com/2023/11/06/element_moves_to_agplv3/) — relicense coverage + CLA
+149	- [techcrunch.com — Matrix shifts to AGPL](https://techcrunch.com/2023/11/06/decentralized-communication-protocol-matrix-shifts-to-less-permissive-agpl-open-source-license/) — relicense context
+150	- [github.com/matrix-org/synapse](https://github.com/matrix-org/synapse) — Synapse homeserver, reverse-proxy/Postgres requirements
+151	- [matrix.org — Application Services](https://matrix.org/docs/older/application-services/) and [appservice API spec](https://matrix.org/docs/spec/application_service/latest) — appservice/puppeting, as_token masquerade
+152	- [matrix-org/matrix-appservice-bridge](https://github.com/matrix-org/matrix-appservice-bridge), [mau.fi double puppeting](https://docs.mau.fi/bridges/general/double-puppeting.html) — virtual-user / puppeting infra
+153	- [isitreallyfoss.com — Rocket.Chat](https://isitreallyfoss.com/projects/rocket-chat/) and [Rocket.Chat LICENSE](https://github.com/RocketChat/Rocket.Chat/blob/develop/LICENSE) — MIT base + EE non-FOSS parts
+154	- [rocket.chat 7.0 blog](https://www.rocket.chat/blog/introducing-rocket-chat-7-0), [discussion #32797](https://github.com/orgs/RocketChat/discussions/32797), [issue #33989](https://github.com/RocketChat/Rocket.Chat/issues/33989) — registration / air-gapped / private-app gating
+155	- [docs.mattermost.com — license FAQ](https://docs.mattermost.com/product-overview/faq-license.html), [editions](https://docs.mattermost.com/product-overview/editions-and-offerings.html), [LICENSE.txt](https://github.com/mattermost/mattermost/blob/master/LICENSE.txt) — server AGPLv2, Team Edition MIT, EE commercial
+156	- [docs.mattermost.com — RESTful API](https://docs.mattermost.com/integrations-guide/restful-api.html) — REST API + bot accounts
+157	- [github.com/yjs/yjs](https://github.com/yjs/yjs), [github.com/ueberdosis/hocuspocus](https://github.com/ueberdosis/hocuspocus) — shared arrays, MIT, persistence hooks
+158	- [centrifugal.dev — building a chat](https://centrifugal.dev/docs/tutorial/intro) — Centrifugo history cache / recovery / presence, transport decoupling
+159	- [liveblocks.io/pricing](https://liveblocks.io/pricing), [open-sourcing the sync engine](https://liveblocks.io/blog/open-sourcing-the-liveblocks-sync-engine-and-dev-server) — per-room pricing, managed-only, OSS dev server
+160	- [pkgpulse — Liveblocks vs PartyKit vs Hocuspocus](https://www.pkgpulse.com/guides/liveblocks-vs-partykit-vs-hocuspocus-realtime-2026) — self-host posture comparison
+161	- [encore.dev — pgvector vs Qdrant](https://encore.dev/articles/pgvector-vs-qdrant), [tigerdata pgvector vs Qdrant](https://www.tigerdata.com/blog/pgvector-vs-qdrant), [elest.io 100M vectors](https://blog.elest.io/pgvector-vs-qdrant-vs-weaviate-which-vector-database-holds-up-at-100m-vectors/) — vector DB tradeoffs/scale
+162	- [paradedb — hybrid search missing manual](https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual), [pgxn pg_search](https://pgxn.org/dist/pg_search/0.22.5/) — pg_search BM25, AGPLv3+commercial
+163	- [softwareseni — Postgres BM25 + RRF replacing Elasticsearch](https://www.softwareseni.com/replacing-elasticsearch-with-postgres-using-bm25-hybrid-search-and-rrf/), [tigerdata RRF](https://www.tigerdata.com/blog/elasticsearchs-hybrid-search-now-in-postgres-bm25-vector-rrf) — hybrid RRF pattern
+164	- [age.apache.org](https://age.apache.org/), [github.com/apache/age](https://github.com/apache/age) — Apache AGE, Apache-2.0, Postgres graph extension
+165	- [github.com/getzep/graphiti](https://github.com/getzep/graphiti), [neo4j — Graphiti agent memory](https://neo4j.com/blog/developer/graphiti-knowledge-graph-memory/) — temporal KG, Apache-2.0, self-host on Neo4j
+166	- [medium — GraphRAG explained](https://medium.com/@zilliz_learn/graphrag-explained-enhancing-rag-with-knowledge-graphs-3312065f99e1), [neo4j — KG extraction challenges](https://neo4j.com/blog/developer/knowledge-graph-extraction-challenges/) — LLM graph-extraction pipeline
+167	- [tokenmix — Mem0 vs Letta vs MemGPT](https://tokenmix.ai/blog/ai-agent-memory-mem0-vs-letta-vs-memgpt-2026), [vectorize — Mem0 vs Letta](https://vectorize.io/articles/mem0-vs-letta), [NirDiamant Agent_Memory_Techniques](https://github.com/NirDiamant/Agent_Memory_Techniques) — agent-memory landscape
+168	- [cengizhan.com — permanent archive of AI conversations](https://www.cengizhan.com/p/building-a-permanent-archive-of-every), [gemini-cli PR #5342](https://github.com/google-gemini/gemini-cli/pull/5342), [GitChat](https://github.com/DrustZ/GitChat) — chat→git export prior art
+169	- [ace.githubnext.com](https://ace.githubnext.com/), [maggieappleton.com/zero-alignment](https://maggieappleton.com/zero-alignment), [zenml — collaborative AI engineering writeup](https://www.zenml.io/llmops-database/collaborative-ai-engineering-multi-agent-development-workspace-for-team-alignment) — ACE session/microVM/branch model
+170
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:36Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:38Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:42Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+<tool_use_error>String to replace not found in file.
+String:   - id: F9
+    label: GitHub Next ACE binds session to microVM on a git branch, not a chat backend
+surfaced: []</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:47Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:47Z)**_
+
+The deep-dive agent omitted the `surfaced`/`announced` keys — let me add them.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:49Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/deep-dive-002-tech-landscape.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:10:56Z)**_
+
+*(Background deep-dive on the tech landscape just returned — it's substantial, and I'll walk it through properly once we've closed the current thread.)*
+
+Back to the question on the table, though — it's the more important one right now: we just justified a whole archive-and-mine layer on the conversation being valuable, so I want to nail *why* it's valuable before we shop for tech to do it.
+
+**Is the value you're reaching for the corpus as the record of rejected paths and reasoning that artefacts deliberately strip out** — the "why" and the "what we ruled out" — **or do you see the conversation holding value the artefacts genuinely can't capture at all, something beyond the reasoning trail?**
+
+---
+
+_**User (2026-06-07 07:12:22Z)**_
+
+i guess two parts. one anyone can go back and look at the how/why rather than the what of was produced. they can pull on unexplored threads or see if the generated artefact actually genuinely captures the intent. second part is that having the conversation available to the collborating agent gives it another surface to query and gain insights from, rather than just a linear conversaton history which may be compacted, we can do more cf. dialogue mapping, et al
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:12:42Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:12:43Z)**_
+
+This is a genuinely sharper answer than "the why behind the what," and the second part especially opens a real design direction. Let me capture it.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:12:55Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
