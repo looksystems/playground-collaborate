@@ -7462,3 +7462,84 @@ _**Agent (claude-opus-4-8 2026-06-07 11:35:48Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:35:53Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:35:57Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R9
+
+`git add -A && git commit -q -m "research(collaborate): R9 CRDT substrate (Postgres/object-storage) + attribution via git changesets (closes review-002 F2, resolves F1)" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:36:08Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:36:15Z)**_
+
+That closes F2 and F1 cleanly. Next in the cluster — and this one's a genuine ordering bug waiting to happen, **F3**:
+
+R3 says reorganise needs the fine-grained per-diff trail to exist *at publish*. R6 says warm-tier compaction collapses that trail "as sessions age." Those two are fine **as long as publish always happens before compaction** — but nothing guarantees it. Picture a long-lived branch: someone edits heavily for two weeks without a purposeful push, the session ages into the warm tier, compaction runs and collapses the op-log to snapshots — and now the per-diff authorship reorganise needed is *gone before it ever got distilled into git changesets*. R9 doesn't save you here, because with no publish yet there are no git commits holding the attribution; the CRDT was the only copy, and you just compacted it.
+
+The fix looks like a one-line invariant: **never compact an unpublished trail below changeset granularity** — compaction either skips an undistilled trail, or triggers a publish/flush-to-git *first*, so per-diff authorship is always projected into durable git changesets before the fine-grained record is collapsed. Q5 parked the compaction *thresholds*; this is a separate *safety property* that should be explicit.
+
+Does that invariant match how you'd want it — compaction gated on "has this been distilled to git yet" — or would you rather compaction just force a checkpoint-to-git as its first step, so there's no such thing as an undistilled-but-compacted trail?
+
+_**Agent (claude-opus-4-8 2026-06-07 11:36:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:36:21Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:36:22Z)**_
+
+(That commits the slice/marker state — your answer drives which way the invariant gets written.)
+
+---
+
+_**User (2026-06-07 11:39:57Z)**_
+
+again compaction options are the purview of the user. by default we don't compact below changeset granularity when archiving but will flatten when publishing to remote. these are two separate operations
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:40:40Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:40:45Z)**_
+
+That's a cleaner resolution than the invariant I proposed — and it's because you're separating two operations I'd been letting bleed together. **Archiving and publishing are different things with different compaction floors:**
+
+- **Archiving** (lifecycle/retention): default floor is **changeset granularity** — keep the per-changeset record (and its attribution), drop only the sub-changeset per-op CRDT detail.
+- **Publishing to remote**: **flatten** by default.
+- Both configurable — the user's purview.
+
+And that dissolves F3 entirely, because of something already in the model: boundary (a) is *continuously* producing local git checkpoint commits. So there's **always a changeset-level attributed record on the worktree, independent of whether anything was ever published to the remote.** Archiving preserves that floor; the only thing that decays is the per-op forensic layer below it. My feared hazard — "compact destroys attribution before it's distilled" — can't happen, because the distillation into git changesets is *continuous* (the (a) checkpoints), not deferred to publish time. The remote and the archive are just two different consumers of that same local changeset record, flattening or preserving to taste. Let me capture it.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:40:52Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

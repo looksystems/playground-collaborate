@@ -248,6 +248,18 @@ This **retires the under-specified "serialized attribution log"** referenced in 
 
 > Supersedes the "serialized attribution log" wording in R4 and R6 (cold tier): the durable record is git changeset metadata, not a separate artifact.
 
+### R10. Archiving ≠ publishing — two separate operations with different compaction floors (user) — resolves review-002 F3
+
+The retention/GC compaction (R6) and the remote push (R2/R3) are **two distinct operations**, not one:
+
+- **Archiving** (lifecycle/retention, R6): default **floor = changeset granularity** — preserve the per-changeset record and its attribution; drop only the sub-changeset per-op CRDT detail.
+- **Publishing to remote** (boundary b): **flatten** by default (squash).
+- Both **configurable — the user's purview** (consistent with R6's "keep durably + options" and R3's squash/preserve/reorganise).
+
+**Resolves F3 (the compaction-vs-publish ordering hazard) structurally, not by invariant:** boundary (a) *continuously* produces local git checkpoint commits, so there is **always a changeset-level, attributed record on the worktree — independent of whether anything was ever published to the remote.** Archiving preserves that floor by default; only the per-op forensic layer below it decays. The hazard "compaction strips attribution before it's distilled to git" cannot occur, because distillation into git changesets is *continuous* via (a), not deferred to publish time. The remote and the archive are two consumers of the same local changeset record — flatten or preserve to taste.
+
+> Refines R6: the cold-tier "handover to git" isn't a risky one-shot distillation — the changeset record already exists locally from (a) and is what archiving retains.
+
 ---
 
 ## Open questions — carry-forward (not research blockers)
