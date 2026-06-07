@@ -193,6 +193,18 @@ For now **git-native *or* translated are both acceptable.** The vocabulary/prese
 
 **Closes review F7** — parked as a correct deferral (low-cost, reversible, decoupled from architecture), not an unresolved gap.
 
+### R8. Propose-approve is a permission layer over the same CRDT merge (user) — closes review F3
+
+Reconciles R1 with `document-editing`'s "agent edits CRDT directly" model. They were never two competing merge mechanisms:
+
+- **The merge always happens via the CRDT**, exactly as before. Agent edits converge through the `Y.Doc` like any other op; a doc that moved between propose and approve is absorbed by the CRDT the same way it absorbs any concurrent edit.
+- **Propose-approve is a control/permission layer**, not a second reconciliation path. It governs *whether* the agent's CRDT writes are **staged pending approval** or **applied directly** — i.e. it's about **managing agent permissions** and giving the human control over the approval mode: **approve each change / auto-approve edits / etc.** This is exactly the Claude Code permission model (ask-every-time ↔ auto-accept), not a separate edit pathway.
+- **"Direct-write agent" and "propose-approve agent" are the same mechanism at two permission settings** — auto-approve *is* direct write; approve-each is the gated setting. An approved proposal is just a CRDT op.
+
+**Corrects R1's wording:** R1 said propose-approve "pulls the agent out of the CRDT as a direct writer" — more precisely, it **puts a permission gate in front of the agent's CRDT writes.** The agent never leaves the CRDT.
+
+**Closes review F3** — the unreconciled "separate direct-write mode" is a non-issue; it's the same mechanism with the gate open. The in-session CRDT-convergence guarantee from `document-editing` is intact. Attribution (R4) is unaffected — gated or auto, the accepted op carries the agent as a participant under the accountable session owner.
+
 ---
 
 ## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)

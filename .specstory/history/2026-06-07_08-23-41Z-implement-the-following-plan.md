@@ -5677,3 +5677,87 @@ _**Agent (claude-opus-4-8 2026-06-07 11:20:11Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:15Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:18Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R7
+
+`git add -A && git commit -q -m "research(collaborate): R7 park branch/PR/merge UX vocabulary as cheap/reversible (closes review F7)" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:36Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:20:46Z)**_
+
+That clears the deliberately-deferrable ones. What's left in the review are sharper, and one is architecturally load-bearing — the review's **F3**, which R1 itself flagged as unreconciled.
+
+Here's the tension concretely. `document-editing` earned its "no in-session conflicts" guarantee from a specific premise: *the agent edits the CRDT directly*, so human + agent both write the same `Y.Doc` and converge automatically — no merge needed. R1 changed that premise: the agent now sits in a propose-approve seat *outside* the CRDT. But that surfaces a problem the direct-write model didn't have:
+
+**The human owns a live, moving document. When does the agent's proposed diff get computed against, and what happens when the doc moves under it?**
+
+In Claude Code this is a non-issue — the human isn't simultaneously hand-editing the same file while the agent works. But here they are: the agent reads the doc, thinks, and proposes a diff — and by the time the human reviews it, the human (or another collaborator) may have edited the very lines the diff touches. So the agent's proposal is against a base that's already shifted. That's *the same 3-way-merge problem all over again*, just relocated — base = doc-when-agent-read-it, ours = current live doc, theirs = agent's proposal.
+
+So propose-approve doesn't *eliminate* the merge surface document-editing thought it had closed; it **moves** it from human-vs-agent-in-CRDT to agent-proposal-vs-live-doc. Which makes me think the direct-write agent mode and propose-approve aren't really alternatives — they might be the *same* mechanism viewed differently (an accepted proposal is just a CRDT write that happened to pass through a gate).
+
+How do you picture the agent's proposal behaving when the underlying doc has moved between propose and approve — does the proposal rebase onto the current state (auto, if it still applies cleanly), get re-presented, or just apply and let the CRDT absorb it?
+
+---
+
+_**User (2026-06-07 11:23:38Z)**_
+
+the merge happens via the crdt as before we're really talking about managing agent permissions and giving human control to decide: approve each change, auto approve edits, etc
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:24:14Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:24:19Z)**_
+
+That fully dissolves it — and it means F3 was a phantom. The merge mechanism never changed: **agent edits still converge through the CRDT exactly as before.** Propose-approve isn't a *second* reconciliation path — it's a **permission layer** on top of the same CRDT merge, governing *whether* the agent's writes are staged-pending-approval or applied straight through. Approve-each-change and auto-approve are just settings on that gate — precisely the Claude Code permission model (ask every time ↔ auto-accept), not a separate edit pathway.
+
+So "direct-write agent" and "propose-approve agent" were never two modes to reconcile — they're the *same* mechanism at two permission settings. The in-session convergence guarantee `document-editing` earned was never actually reopened, because an approved proposal is just a CRDT op like any other, and a doc that moved between propose and approve is handled by the CRDT the same way it handles any concurrent edit. The thing R1 framed as "pulling the agent out of the CRDT" is really "putting a permission gate in front of the agent's CRDT writes." Let me correct that and close F3.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:24:28Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:24:36Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:24:37Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit R8
+
+`git add -A && git commit -q -m "research(collaborate): R8 propose-approve is permission layer over CRDT merge (closes review F3, reconciles with document-editing)" && echo committed`
+</details></tool-use>
