@@ -7679,3 +7679,72 @@ _**Agent (claude-opus-4-8 2026-06-07 07:50:17Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:23Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit F3 resolution
+
+`git add -A && git commit -q -m "research(collaborate/chat): resolve F3 — abandoned session disposition is user-directed (archive/retain/discard); 'abandoned' is a lifecycle state" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:28Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:30Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:38Z)**_
+
+Next edge — the one that pokes at the elegant unification itself:
+
+We collapsed channel = room = session = branch/worktree, which is clean. But that means **every conversation is bound to a unit of work.** A Slack workspace almost always also has talk that *isn't* about a specific branch — a "general" channel, announcements, "has anyone seen this bug," water-cooler. Under the strict unification there's no home for that, and no archival boundary (there's no merge to trigger on).
+
+Two ways it could go: either the product is **deliberately work-bound** (no ambient channels — all conversation attaches to a session/branch, which is very on-thesis with the Appleton "alignment-around-work" framing), or there's a **project-level channel** that exists outside the session=branch model and archives on a different boundary (time/snapshot, or never).
+
+**Do you want ambient, non-session project chat to exist — a Slack-style "general" that isn't tied to any branch — or is conversation deliberately always work/session-bound in this product?**
+
+---
+
+_**User (2026-06-07 07:55:06Z)**_
+
+lets stick with session based rooms for now - worktrees/branches etc can be lazily created when discussion turns to work. that way a session is a topic in any event, without heavy weight branch everytime. but lets log the idea of a general watercooler style channel per project as its a good one that we might find we need and/or can easily add.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:55:23Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:55:24Z)**_
+
+That's a better model than the tight equivalence — and it's worth capturing precisely, because it changes what a "session" fundamentally *is*.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:55:30Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:55:43Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
