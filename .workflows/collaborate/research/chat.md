@@ -93,4 +93,13 @@ Key takeaways:
 - **Primary consumer of the mining layer** — agents (RAG/context), humans (search/memory/archaeology), or co-equal? Shapes what map/mine/analyse optimises for.
 - **One primitive or two?** (carried) — is there a single messaging substrate under chat + comments?
 
+### Confirmed: hot/cold split (user, this session)
+
+- **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.
+- **The live/queryable store lives in the server.** Hot. Powers realtime delivery *and* the map/mine/query/analyse capabilities.
+- **Consequence:** git never has to be fast at querying — it's the system of record, not the query engine. The "chat technology" decision therefore resolves into **two independent choices**:
+  1. **Realtime substrate + server query/intelligence store** (hot) — delivery, durable working copy, search/mine/map index.
+  2. **Git archive pipeline** (cold) — serialise the corpus into the repo as the permanent record.
+  These are decoupled; failures/choices in one don't constrain the other.
+
 ---
