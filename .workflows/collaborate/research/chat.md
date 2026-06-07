@@ -179,3 +179,58 @@ This decouples the two axes that the full chat backends bundle: **backend (trans
   These are decoupled; failures/choices in one don't constrain the other.
 
 ---
+
+## Technology landscape — substantiated (deep-dives 002 & 003)
+
+Folding the two background deep-dives into the document so the substantiation lives here, not only in cache. Both surface tradeoffs with sources; neither picks winners.
+
+### Realtime substrate — backend build-vs-buy (deep-dive-002)
+
+- **The three full chat backends all lose the same way.** **Matrix/Synapse** (relicensed **AGPLv3** Dec 2023, Element stewardship + CLA), **Rocket.Chat** (MIT base but substantial **non-FOSS EE** parts; CE increasingly requires cloud registration), **Mattermost** (server **AGPLv2**, Team Edition binary MIT, EE commercial). Beyond licence, each brings **its own identity + permission model** (Matrix "power levels," etc.) that **fights app-owned RBAC** — you'd run a second auth system in parallel and reconcile it (Matrix only becomes RBAC-authoritative by *puppeting* it via Application Service/bridge infra built for a different purpose). Federation + E2EE are largely **unused weight** for a single-tenant workspace.
+- **Build-thin on existing Hocuspocus/Yjs is the natural fit** (MIT, already running): realtime fan-out, presence/typing, and your RBAC stay authoritative — **no second server, no foreign identity model, no AGPL**. You build threads/search/notifications/read-state, *but* search + mining you must build anyway for Layer B, and no backend supplies those.
+- **Liveblocks / PartyKit** are managed-first (per-room pricing / Cloudflare-runtime) — structurally wrong for a self-host/no-per-room-pricing posture; Hocuspocus is the self-host-native option in that category.
+- **Optional dedicated pub/sub** if not riding Hocuspocus for chat fan-out: **Centrifugo** (MIT — ships history cache, missed-message recovery, presence: the exact features you'd otherwise hand-build), Soketi (MIT, no persistence), Postgres LISTEN/NOTIFY (zero-infra, payload-limited). ElectricSQL/PowerSync overlap with what Yjs already gives.
+
+### Message data model — resolves review-004 F1/F7 (the load-bearing gap)
+
+The deep-dive answers the "what *is* a message on the substrate" question the prose left implicit: **Yjs/Hocuspocus is a *convergent mutable-document* CRDT; chat is an *append-only log of immutable attributed timestamped events* — a different data model.** A pure-CRDT `Y.Array` of every message **grows unboundedly and reloads its whole history (a known Yjs anti-pattern for high-volume append logs).** Established pattern (and the answer here):
+
+> **Messages are authoritatively stored in a Postgres `messages` table (the server hot store); Yjs/Hocuspocus is used only as the *live edge* (realtime delivery + presence/typing), scoped per-session/channel.** Most chat-on-Yjs setups use Yjs for presence/typing only and a separate append store for messages.
+
+This **carries through the early "transport vs persistence are separate layers" insight to a concrete answer** and names the previously-unnamed authoritative store: **Postgres** (with pgvector + FTS as the flat-search foundation per the roadmap). Resolves review-004 **F1** (persistence model) and **F7** (named technology for the hot store): *Postgres = authoritative message store + search foundation; Yjs = live transport; git = optional cold archive at merge.*
+
+### UX components — vetted with licences (deep-dive-003) — resolves review-004 F4/F5
+
+A Slack-grade surface is assemblable from permissive, backend-agnostic parts; **GOOD vs TRAP**:
+
+| Component | Licence | Backend | Verdict |
+|---|---|---|---|
+| `@chatscope/chat-ui-kit-react` (+ separate `use-chat` state hook) | MIT | BYO (none bundled) | **GOOD** — strongest presentational kit; msg list, composer, conv list, typing |
+| `react-chat-elements` | MIT | BYO | GOOD (less maintained) |
+| shadcn chat blocks | MIT (copy-in) | BYO | GOOD (chatbot-shaped; styling source) |
+| **Tiptap `@tiptap/extension-mention`** | MIT (*already in stack*) | n/a | **GOOD** — the @-mention composer; multiple triggers → @human vs @agent; slash-commands ride same Suggestion API |
+| Yjs **Awareness** (via Hocuspocus) | MIT (*already in stack*) | n/a | **GOOD** — presence + typing, no new mechanism (ephemeral — *not* for durable read-state) |
+| `emoji-mart` | MIT | n/a | GOOD — reaction picker |
+| `react-virtuoso` / TanStack Virtual | MIT | n/a | GOOD — bottom-anchored virtualised message list (virtuoso = more turnkey for chat) |
+| **Novu** (Inbox component) | MIT core (EE extras commercial) | self-hostable | GOOD-ish — realtime Inbox for *notification* feed; adds infra (Mongo/Redis); note it's notification-feed read-state, **not** per-channel message cursor |
+| Stream / Sendbird / CometChat | Commercial SDK | vendor cloud | **TRAP** — front-end of a managed backend, per-MAU/room |
+| Liveblocks Comments / react-ui | OSS pkg, managed platform | Liveblocks cloud | **TRAP** — inert without the managed platform |
+| assistant-ui / Vercel `useChat` | MIT / Apache-2.0 | BYO runtime | **WRONG SHAPE** — model "me + one assistant," not N co-equal human+agent peers |
+
+- **Composer reuse caveat (review-004 F5):** reusing the *mention extension* is cheap and clearly right; reusing the *whole Tiptap editor as a chat composer* is established prior art (ueberdosis discussion #4475, slash-command example) **but** needs work — Enter-to-send vs Enter-newline keymaps, transient submit-and-clear buffer, chat-style paste handling, bundle weight. So "reuse the composer" = real but not free; the @-mention *input* is the free part.
+- **Read-state (review-004 F6):** durable per-user read cursors are **per-participant state, not shared-document data** → **must NOT live in the Yjs CRDT** (Awareness is ephemeral; the message YDoc is shared). Pattern: **`last_read_message_id` per (user, session) in Postgres**; unread = messages after the cursor. Novu covers the *notification* feed (mentions/replies), **not** the per-channel message cursor — the two are complementary. The per-channel unread badge is a small genuine build (cursor table + count query + badge component); no turnkey backend-agnostic component exists.
+- **The honest gap:** no library is purpose-built for *multi-human + multi-agent peer chat*; the MIT kits get ~80%, with **threads, reaction aggregation, and read-cursors** as small composed builds.
+
+### Conversation-intelligence (Layer B) — pointers only; OWNED BY A SEPARATE TOPIC
+
+Captured for the future intelligence-layer topic (not decided here): self-hostable hybrid search via **pgvector + BM25** (ParadeDB `pg_search` is AGPL; native `tsvector` or TigerData `pg_textsearch` avoid it) fused with **RRF**; "map" via **Apache AGE** (Apache-2.0, graph-in-Postgres — best fit-with-stack) or **Graphiti** (Apache-2.0, temporal KG for agent memory, on Neo4j Community = GPLv3); RAG-over-conversation prior art **Mem0 / Letta / Graphiti**; "map" schema = dialogue-mapping/IBIS deliberation structure (not just entities). Git-archive-of-chat prior art is all **append-only JSONL/markdown per-thread export** — no orphan-branch chat precedent found; files-as-artefacts-in-worktree is the better-attested shape.
+
+## Open edges for the discussion phase (lifecycle & navigation)
+
+Genuinely unresolved within chat's own scope (review-004 F2/F3/F8) — logged, not decided:
+
+1. **Ambient project-level (non-session) chat (F2).** The session=branch unification leaves "where do I talk to my team about something that isn't a specific branch?" unanswered. Does the product have a Slack-style "general"/water-cooler/announcements channel at all? If yes, it breaks the session=branch=worktree equivalence (a channel with no branch) and needs its own archival boundary (time/snapshot, not merge). The Appleton/ACE framing favours work-bound chat, but a Slack-model workspace usually has non-work channels.
+2. **Abandoned / never-merged session archival (F3) — internal tension.** Archival fires at *merge*; abandoned branches have no merge. **By the research's own "rejected paths are the valuable corpus" rationale, abandoned sessions hold the *most* mineable value — yet they're exactly what an archive-at-merge-only policy loses.** Needs an "archive on close/abandon" event + an explicit "abandoned" session state (a chat-lifecycle decision, even if git mechanics live in `versioning-and-git`). Sharpest internal inconsistency in the topic.
+3. **Chat ↔ comment cross-navigation (F8).** Chat (room-scoped) and comments (document-span-scoped) are settled as *two primitives* — but in a unified room can a comment-thread escalate into / link to session chat, or a chat message reference a comment anchor? The "one alignment fabric" framing implies connective tissue; whether it exists is undecided (UX/navigation, not storage).
+
+---
