@@ -128,6 +128,20 @@ This is a much more tractable shape (producer/consumer + a job in flight) than l
 
 **Bearing on `ai-agents` N6 (open: one central orchestrator vs per-agent escalation):** this leans toward **iteration being per-artefact**, not funnelled through one room brain — a data point for that still-open topic. (A single agent *runtime* could still service multiple artefacts; what's per-artefact is the *version line + lock*, not necessarily the process.)
 
+### The cross-sandbox comment bridge (review F1) — UNDER DEEP-DIVE (dispatched 2026-06-07)
+
+Everything in mode-3 commenting crosses the Part-B sandbox boundary: the clicked element lives *inside* the untrusted `srcdoc` iframe (separate origin); the comment layer is the trusted parent; they talk only via `postMessage`, and mode-3 *forces this bidirectional* (parent←iframe "clicked element X"; parent→iframe "highlight X"). That bidirectional channel into untrusted, agent-authored code is the threat surface.
+
+**Working posture (to be confirmed/replaced by deep-dive-002):** keep the **parent a thin controller**; everything from the iframe is **inert data**, never DOM-injected or eval'd:
+- parent validates `event.origin` (note: `allow-scripts` without `allow-same-origin` ⇒ opaque origin — deep-dive to confirm how origin-checking works there);
+- iframe may only send a **fixed tiny schema** (opaque element token + event kind);
+- element identity is a **token the parent mints and injects at render time** — the iframe only *echoes back* a value the parent already knows, rather than the parent trusting a selector the untrusted side invented;
+- rate-limit / size-cap inbound messages.
+
+**Deep-dive brief:** secure parent↔untrusted-iframe bridge best-practice + options; **what Claude artifacts (web + desktop) actually do** (sandbox flags, `*.claudeusercontent.com`-style origin, host↔artifact messaging, click-to-improve/selection); prior art — v0, bolt.new/WebContainers, Lovable, Onlook, Sandpack, and the element-anchored "comment on live preview" tools (Vercel Preview Comments, BugHerd, Pastel, Markup.io). Output: `.workflows/.cache/.../deep-dive-002-sandbox-comment-bridge.md`.
+
+**Open sub-question raised to user (pending):** parent-mints-the-token + iframe-echoes-it (less trust on untrusted side) vs the artefact itself *declaring* its commentable elements (more trust on untrusted side). — *carried into the deep-dive's element-identity comparison.*
+
 **Why this is the clean resolution:**
 - The earlier "two different comment models in one product" worry is **by design**, split on purpose: **ephemeral agent-direction** (DOM/version-pinned, single-version) vs **durable human-collaboration** (Tiptap-style, saved, flowing). Not an inconsistency — two jobs.
 - The hard DOM-anchoring/reproducible-render problem is confined to Mechanism 1, where "doesn't survive a re-render" is the *intended* behaviour. The robust live-following machinery (Mechanism 2) reuses solved prose-comment tech.
