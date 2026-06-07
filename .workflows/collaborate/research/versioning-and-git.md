@@ -233,6 +233,21 @@ Investigated decision #7. Findings in `.workflows/.cache/collaborate/research/ve
 
 **GitDoc (lostintangent) — the actual relevant artefact (deep-dive F6).** A single-user VS Code extension that auto-commits on save with a **debounce (default 30s)**, auto-push/pull, supports **squash**, and **refuses to commit files with pending errors**. No realtime/CRDT layer. It's independent corroboration of our **(a)-boundary** stance — *debounced, error-gated, coarse commits, never per-keystroke* — and the source of R2's "error-gated" framing. (Caveat the review flagged: GitDoc gates on language-server diagnostics for *code*; our validity oracle for markdown/Mermaid/HTML is not yet defined — open.)
 
+### R9. CRDT serialization substrate + attribution-via-git-changesets (user) — resolves review-002 F2/F1
+
+**CRDT serialization substrate (still an open impl choice, direction set):** the stack is Yjs + **Hocuspocus**, whose persistence is modular (SQLite / S3 / Redis adapters; the Database adapter can target **Postgres**). Established principle: CRDT binary updates persist to a **DB and/or object storage** for durability — *never* to git. Sensible shape: **Postgres** for the live update/document store (transactional, queryable, co-located with app data + RBAC); **object storage (S3/R2)** for large snapshots/binaries (keep-repo-lean). *Which* substrate is a real, still-open implementation decision (ties to `document-editing`'s self-host-vs-managed-backend open Q) — recorded, not pinned.
+
+**Attribution survives via git changesets — no bespoke "attribution log" needed (closes F2):** the durable attribution record is **git itself, at changeset granularity**. On export/reorganise into the archive, each logical commit is attributed to its author(s) via author line + `Co-authored-by:` trailers. Three honest tiers:
+- **Warm** — blow-by-blow per-op authorship, live in the CRDT / Postgres store.
+- **Archive (git)** — distilled to **per-changeset author + co-authors** in the commits (durable, standard — what `git blame`/`log` are for).
+- Per-op forensic detail is a **warm-session affordance** that decays to per-changeset on archival — acceptable, because per-changeset is the granularity downstream consumers actually use.
+
+This **retires the under-specified "serialized attribution log"** referenced in R4/R6: it collapses into git commit metadata. R4's "CRDT is the only place full multiplayer authorship lives" relaxes to "the only *live* place" — git holds the durable changeset-grained projection.
+
+**Bears on F1 (multi-author slice ownership):** prefer slicing changesets so each aligns to a clean author; where edits genuinely interleave in one slice, R4's rule applies — the **accountable session owner** is the commit author, the rest ride as `Co-authored-by:`. So a slice never needs a single "true" author beyond the accountable owner.
+
+> Supersedes the "serialized attribution log" wording in R4 and R6 (cold tier): the durable record is git changeset metadata, not a separate artifact.
+
 ---
 
 ## Open questions — carry-forward (not research blockers)

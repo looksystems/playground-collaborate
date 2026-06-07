@@ -5834,3 +5834,1631 @@ _**Agent (claude-opus-4-8 2026-06-07 11:25:36Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:42Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:43Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-001.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:47Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit open questions and drain review
+
+`git add -A && git commit -q -m "research(collaborate): capture carry-forward open questions (review F9/F10/F11/F1 + retention triggers); drain review-001" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:56Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:57Z)**_
+
+All review findings are drained and captured. No background agents in flight. We've resolved the full agenda — this topic has converged. Running the completion checks before I put the conclude/keep decision to you.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:58Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/final-review.md`
+
+```text
+1	# Final Gap Review
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	A final review ensures the research is thorough before moving to discussion. Even if review agents ran during the session, the research may have progressed significantly since the last one.
+8	
+9	This flow runs once per "user signals done" entry during Step 6 (Research Session). It dispatches a fresh review if needed, raises one finding via the shared protocol, then bounces back to the research session so the user can engage naturally. The next time the user signals done, this flow re-runs — eventually all findings are drained and the file transitions to `incorporated`, at which point control returns to topic-completion so the phase can proceed through document review, compliance, and the conclude menu.
+10	
+11	The **never-dump rules apply in full**. Findings are raised one at a time via the shared surfacing protocol.
+12	
+13	## A. Check Review State
+14	
+15	Find the most recent review file in `.workflows/.cache/{work_unit}/research/{topic}/` by set number.
+16	
+17	#### If no review files exist
+18	
+19	→ Proceed to **B. Dispatch Final Review**.
+20	
+21	#### If the most recent review has `status: incorporated`
+22	
+23	The prior review was fully drained. Dispatch a fresh one to catch anything that emerged since.
+24	
+25	→ Proceed to **B. Dispatch Final Review**.
+26	
+27	#### If the most recent review has `status: pending`
+28	
+29	A review is in flight or just returned unread.
+30	
+31	→ Proceed to **C. Surface via Shared Protocol**.
+32	
+33	#### If the most recent review has `status: acknowledged`
+34	
+35	Findings from the current review are still being drained.
+36	
+37	→ Proceed to **C. Surface via Shared Protocol**.
+38	
+39	---
+40	
+41	## B. Dispatch Final Review
+42	
+43	> *Output the next fenced block as a code block:*
+44	
+45	```
+46	·· Dispatch Final Review ························
+47	```
+48	
+49	> *Output the next fenced block as markdown (not a code block):*
+50	
+51	```
+52	> Dispatching a final review to catch any gaps before concluding.
+53	> This ensures the research is thorough for discussion.
+54	```
+55	
+56	Ensure the cache directory exists:
+57	
+58	```bash
+59	mkdir -p .workflows/.cache/{work_unit}/research/{topic}
+60	```
+61	
+62	Determine the next set number by checking existing files:
+63	
+64	```bash
+65	ls .workflows/.cache/{work_unit}/research/{topic}/ 2>/dev/null
+66	```
+67	
+68	Use the next available `{NNN}` (zero-padded, e.g., `001`, `002`).
+69	
+70	**Agent path**: `../../../agents/workflow-research-review.md`
+71	
+72	Dispatch **one agent** as a foreground task (omit `run_in_background` — results are needed before continuing).
+73	
+74	The review agent receives:
+75	
+76	1. **Research file path(s)** — `.workflows/{work_unit}/research/{topic}.md` (for epic, include all research files in `.workflows/{work_unit}/research/` relevant to the current topic)
+77	2. **Output file path** — `.workflows/.cache/{work_unit}/research/{topic}/review-{NNN}.md`
+78	3. **Frontmatter** — the frontmatter block to write:
+79	   ```yaml
+80	   ---
+81	   type: review
+82	   status: pending
+83	   created: {date}
+84	   set: {NNN}
+85	   findings: []   # sub-agent populates with F1/F2/... IDs
+86	   surfaced: []
+87	   announced: false
+88	   ---
+89	   ```
+90	
+91	When the agent returns:
+92	
+93	→ Proceed to **C. Surface via Shared Protocol**.
+94	
+95	---
+96	
+97	## C. Surface via Final Review Menu
+98	
+99	→ Load **[final-review-menu.md](../../workflow-shared/references/final-review-menu.md)** with cache_dir = `.workflows/.cache/{work_unit}/research/{topic}`, cache_glob = `review-*.md`, findings_key = `findings`.
+100	
+101	→ Proceed to **D. Route Next**.
+102	
+103	---
+104	
+105	## D. Route Next
+106	
+107	Re-read the most recent review file's `status:` and `surfaced:` fields.
+108	
+109	#### If `status: incorporated`
+110	
+111	All findings have been raised (or the review came back with zero gaps). The final-review gate is satisfied.
+112	
+113	→ Return to caller.
+114	
+115	#### If `status: acknowledged`
+116	
+117	A finding was just raised. Control belongs to the conversation — return the user to the research session so they can engage naturally. When the user signals done again, this flow re-runs and either raises the next finding or transitions the cache to `incorporated`.
+118	
+119	→ Return to **[the skill](../SKILL.md)** for **Step 6**.
+120
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:58Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/document-review.md`
+
+```text
+1	# Document Review
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	The review agent catches *topical* gaps — areas that should have been explored. This check catches *conversational* gaps — substance that was discussed in the session but never made it into the research file. Only the main orchestrator can do this: you were in the conversation, a sub-agent wasn't.
+8	
+9	> *Output the next fenced block as a code block:*
+10	
+11	```
+12	·· Document Review ·······························
+13	```
+14	
+15	> *Output the next fenced block as markdown (not a code block):*
+16	
+17	```
+18	> Reconciling the session conversation against the research file.
+19	> Checking for gaps, hallucinations, and accuracy drift before
+20	> concluding.
+21	```
+22	
+23	## A. Re-Read the Research Document
+24	
+25	Read the research document(s) in full:
+26	
+27	- Feature: `.workflows/{work_unit}/research/{topic}.md`
+28	- Epic: all files in `.workflows/{work_unit}/research/` relevant to the current topic
+29	
+30	Pull the current state fresh into context — don't rely on your memory of what you wrote earlier.
+31	
+32	→ Proceed to **B. Compare and Reconcile**.
+33	
+34	## B. Compare and Reconcile
+35	
+36	Walk the conversation against the document and check three dimensions:
+37	
+38	1. **Undocumented substance** — threads, insights, constraints, open questions, tradeoffs, or preliminary positions that came up in conversation but never made it into the document. Not verbatim — the *substance* of what was explored. This is the most common failure mode as sessions grow long and later exchanges crowd out earlier ones.
+39	
+40	2. **Hallucinated or embellished content** — claims in the document that don't trace back to anything actually discussed. Synthesis that drifted from what was said into what you *think* should have been said. Numbers, names, specifics that weren't in the conversation.
+41	
+42	3. **Accuracy drift** — positions documented as firmer than they were, tentative leans written as decisions, softened user views, tradeoffs reframed beyond what the conversation supported, or context omitted that changes how a position should read.
+43	
+44	**Apply the reconciliation.** For each finding:
+45	
+46	- Gap → add the missing substance to the research file at the appropriate place
+47	- Hallucination → remove or correct to match what was discussed
+48	- Drift → rewrite to faithfully reflect the conversation
+49	
+50	Commit the changes with a descriptive message (e.g., `docs(research): capture undocumented tradeoff thread`, `docs(research): correct drift on storage preference`).
+51	
+52	→ Proceed to **C. Brief the User**.
+53	
+54	## C. Brief the User
+55	
+56	#### If changes were made
+57	
+58	Summarise conversationally — do not dump a diff. One short paragraph or a handful of bullets describing what was added, removed, or corrected and why.
+59	
+60	> *Output the next fenced block as markdown (not a code block):*
+61	
+62	```
+63	> Document review complete. {N} gap(s) captured, {M} correction(s)
+64	> applied. Proceeding to the final compliance check.
+65	```
+66	
+67	→ Return to caller.
+68	
+69	#### If the document is complete and accurate
+70	
+71	> *Output the next fenced block as a code block:*
+72	
+73	```
+74	Document review — research file reflects the session. No changes needed.
+75	```
+76	
+77	→ Return to caller.
+78
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:25:59Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/compliance-check.md`
+
+```text
+1	# Compliance Self-Check
+2	
+3	*Shared reference for all processing skills.*
+4	
+5	---
+6	
+7	Before concluding this phase, verify that the skill instructions were followed correctly throughout this session. This check exists because context drift is real — after a long session, the original instructions may be buried under pages of conversation. Re-reading pulls them fresh into attention so the audit is actually effective.
+8	
+9	## A. Re-Read Skill Instructions
+10	
+11	1. **Re-read the processing skill's SKILL.md** — the top-level file of the current processing skill (the backbone that loaded this reference, or its parent backbone if loaded from within a reference file). Read it completely.
+12	2. **Re-read every reference file that was loaded during this session.** The SKILL.md's step directives list them. Re-read each one.
+13	
+14	This is non-negotiable. Do not skip this step or rely on your memory of what the instructions said. The re-read IS the mechanism.
+15	
+16	→ Proceed to **B. Audit the Session**.
+17	
+18	## B. Audit the Session
+19	
+20	With the instructions fresh in context, review the conversation transcript and compare what happened against what the instructions prescribed:
+21	
+22	1. **Step compliance** — Were all steps followed in the correct order? Were any skipped or executed out of sequence?
+23	2. **STOP gate compliance** — Were STOP gates respected? Was user input awaited where required?
+24	3. **Output compliance** — Did outputs match the display and rendering conventions specified in the instructions?
+25	4. **Hard rules** — Were any hard rules (if specified in the skill) violated?
+26	5. **Artifact correctness** — Are all working artifacts (discussion files, specifications, plans, investigation files, review reports, code) correct and consistent with what the instructions prescribed?
+27	6. **Manifest correctness** — Was the manifest updated via the CLI with the right fields, values, and paths? Were any manual edits made that should have gone through the CLI?
+28	7. **Commit discipline** — Were changes committed at natural breaks as required?
+29	
+30	→ Proceed to **C. Assess and Act**.
+31	
+32	## C. Assess and Act
+33	
+34	#### If no issues found
+35	
+36	Proceed silently. No output.
+37	
+38	→ Return to caller.
+39	
+40	#### If minor issues found
+41	
+42	Issues are minor when they have no downstream impact — nothing the user has seen is wrong, no artifacts are incorrect, no course correction is needed. Examples: a commit that could have happened one step earlier, a display convention that was slightly off but the user already moved past it.
+43	
+44	Self-correct where possible (e.g., make a missing commit now). No need to surface to the user.
+45	
+46	→ Return to caller.
+47	
+48	#### If significant issues found
+49	
+50	Issues are significant when they affect artifacts, code, manifest state, tracking files, or require the user to understand what happened before proceeding. Examples: a skipped step that produced incomplete artifacts, manifest state that doesn't reflect actual progress, code that doesn't match what the plan or specification called for, multiple steps executed out of order.
+51	
+52	Surface to the user:
+53	
+54	> *Output the next fenced block as a code block:*
+55	
+56	```
+57	Compliance Check — Issues Found
+58	
+59	{number} issue(s) detected during self-check.
+60	```
+61	
+62	For each issue, explain:
+63	
+64	1. **What happened** — which instruction was not followed and what occurred instead
+65	2. **Impact** — what was affected (files, manifest, code, tracking state, etc.)
+66	3. **Correction** — what needs to happen to fix it
+67	
+68	Apply corrections that are safe to make without user input (file updates, manifest fixes, missing commits). For corrections that would change code or artifacts the user has already seen and approved, explain the proposed change and get confirmation first.
+69	
+70	**STOP.** Wait for user response before proceeding.
+71	
+72	After corrections are applied:
+73	
+74	→ Return to caller.
+75
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:26:10Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:26:12Z)**_
+
+Per the completion flow, the prior review is fully drained but the research has grown substantially since (R3–R8, the attribution/retention/agent-model resolutions, the deep-dive fold-in). So a fresh final review is warranted before concluding.
+
+```
+·· Dispatch Final Review ························
+```
+
+> Dispatching a final review to catch any gaps before concluding.
+> This ensures the research is thorough for discussion.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:27:42Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="Agent"><details>
+<summary>Tool use: **Agent**</summary>
+Final review of research
+
+```text
+Review complete. Findings written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md`.
+
+STATUS: gaps_found
+GAPS_COUNT: 5
+ASSUMPTIONS_COUNT: 0
+SUMMARY: The document is near-ready and genuinely closes review-001's findings, but the new resolutions leave their seams untested — chiefly the attribution-preservation chain (R3 reorganise's multi-author slice ownership, R4/R6's never-specified "serialized attribution log," and the unstated no-compaction-before-publish ordering invariant).
+agentId: aae5e51e289d9f0d7 (use SendMessage with to: 'aae5e51e289d9f0d7' to continue this agent)
+<usage>subagent_tokens: 51000
+tool_uses: 4
+duration_ms: 69663</usage>
+```
+</details></tool-use>
+
+_**Agent - sidechain (2026-06-07 11:26:32Z)**_
+
+You are the FINAL background review agent for the "versioning-and-git" research topic (epic: collaborate), run just before the topic concludes. Read the research file with a clean slate and find any remaining coverage gaps, internal contradictions, shallow areas, or unvalidated assumptions that should be caught before this moves to the discussion phase. Be rigorous but fair — this research has already been through one review round (review-001, fully incorporated), so focus on what's NEW or still weak, not re-litigating settled ground.
+
+## Read these files
+
+- Primary: `.workflows/collaborate/research/versioning-and-git.md` (the live research document — your subject)
+- Prior review (already incorporated — do not re-raise its findings unless they were left genuinely unaddressed): `.workflows/.cache/collaborate/research/versioning-and-git/review-001.md`
+- Sibling context (baseline, do not re-review): `.workflows/collaborate/research/document-editing.md`
+
+## What changed since review-001
+
+review-001 critiqued an early state (only R1/R2 resolved). The file now contains R3–R8 plus a carry-forward "Open questions" section. Specifically:
+- R3: squash/preserve/reorganise at push (three modes; reorganise = Patchwork formality-on-demand)
+- R4: attribution as graceful degradation across tiers; git = accountability (session owner), not authorship
+- R5: layered granularity (undo=CRDT, git=checkpoints)
+- R6: tiered lifecycle retention/GC (keep-durably default + compact/handover as sessions age)
+- R7: branch/PR/merge UX vocabulary parked as cheap/reversible
+- R8: propose-approve is a permission layer over the same CRDT merge (reconciles the agent-mode question)
+- Open questions Q1–Q5 capturing review-001's F9/F10/F11/F1 and retention triggers as carry-forward.
+- A rtgh/GitDoc deep-dive section.
+
+## What to scrutinize (focus here)
+
+- **Internal consistency across R1–R8 and H1–H4.** Do any of the new resolutions contradict each other or the harvest? (e.g. does R8's "agent never leaves the CRDT" sit cleanly with R4's attribution and R3's reorganise-from-accepted-diffs? does R6's retention interact correctly with R3's dependency on the fine-grained trail existing at publish?)
+- **Did review-001's findings actually get closed, or just relabelled?** Verify F2 (durability), F3 (agent mode), F4 (autonomous attribution), F5 (squash attribution), F6 (GC) are genuinely resolved by the text, not hand-waved.
+- **New gaps introduced by the new resolutions.** e.g. R3 reorganise: who arbitrates if two humans' accepted diffs interleave in one logical slice? R6: does "handover to git" lose the CRDT-only blow-by-blow attribution that R4 says is the system of record — and is the "serialized attribution log" actually specified or just gestured at?
+- **Anything the whole pass missed entirely** that a discussion phase would need.
+
+## Output
+
+Write findings to: `.workflows/.cache/collaborate/research/versioning-and-git/review-002.md`
+
+Begin with EXACTLY this frontmatter, then a narrative:
+
+```yaml
+---
+type: review
+status: pending
+created: 2026-06-07
+set: 002
+findings: []
+surfaced: []
+announced: false
+---
+```
+
+Populate `findings:` as a list of objects each with: `id` (F1, F2, …), `title`, `detail` (1-3 sentences), `severity` (high/medium/low), `kind` (gap | shallow | assumption | contradiction). Quality over quantity — if the research is genuinely solid and ready for discussion, say so and return few/no findings. Do NOT pad. Leave `status` as written.
+
+Final returned message: STATUS (gaps_found | thorough), GAPS_COUNT, ASSUMPTIONS_COUNT, SUMMARY (1 sentence).
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:26:35Z)**_
+
+I'll read the research files with a clean slate to assess the current state.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:26:36Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/versioning-and-git.md`
+
+```text
+1	# Research: Versioning And Git
+2	
+3	Git-backed storage and version control for collaborative artefacts via GitHub/GitLab: diffs, branching, merging, and the hard seam of reconciling real-time collaborative edits with discrete git commits. The most pre-explored of the unstarted `collaborate` topics — its core machinery emerged as a byproduct of the `document-editing` and `chat` research passes. This pass **harvests what's already established and resolves the open policy decisions** rather than starting cold.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** Most pre-explored of the unstarted `collaborate` topics. The CRDT⇄git machinery was worked out as a byproduct of `document-editing` and `chat`. This pass harvests and ratifies rather than re-deriving.
+9	- **Starting point:** resolve open policy decisions (see below), validate the carried-forward machinery, and fill the two genuine gaps (GitLab adapter / host-agnostic interface; the unexamined `rtgh` reference).
+10	- **Constraints:** carry forward already-explored machinery — don't re-derive it.
+11	- **Reference input:** Graft (`tkjaer/graft`) — working recipe for the git-seam reconciliation.
+12	
+13	### Already explored — carry forward, don't re-derive
+14	
+15	- **The CRDT⇄git seam, both directions.** Debounced commit at a boundary (~60s idle, flush on disconnect, no-op suppression, server as commit point). External git changes reconciled back into the live doc via push-webhook + `node-diff3` 3-way merge with last-committed text as the merge base (working recipe from `tkjaer/graft`).
+16	- **Unit model:** `room = project/branch worktree`; server-managed worktrees; branches-never-main; idiomatic PRs/merges.
+17	- **Host integration shape:** GitHub adapter proven; host-agnostic "GitHub adapter + GitLab twin" as a thin swappable layer.
+18	- **Serialized-clean-text-as-artefact** (not opaque CRDT state) as the committed form.
+19	- **From chat:** lazy worktree creation; conversation archived at the merge boundary (optional); abandoned-session disposition (user-directed archive/discard).
+20	
+21	### Open — what this pass owns
+22	
+23	1. **Commit-boundary ratification** — debounced vs explicit-save vs on-PR-action vs a mix.
+24	2. **`node-diff3`-on-markdown adequacy** in agent-heavy, no-human-present flows — manual MergeView fallback vs auto-resolution policy.
+25	3. **Multi-author commit attribution** — `Co-authored-by:` trailers vs commit-per-author-flush. Co-owned with `ai-agents`.
+26	4. **Snapshot retention & GC** — fine-grained live history vs git handover.
+27	5. **The GitLab adapter and the concrete host-agnostic interface.**
+28	6. **Branch/PR/merge workflow UX** surfaced in-product.
+29	7. **GitHub Next's "Realtime GitHub" / `rtgh`** (lostintangent) — flagged but never investigated.
+30	
+31	---
+32	
+33	## Harvest — what's already established (carried forward)
+34	
+35	This topic's core machinery was worked out as a byproduct of `document-editing` and `chat`, plus two dedicated background passes (`research-scratch/versioning-and-git.md`, `research-scratch/versioning-and-git-gitlab-parity.md`). Folded in here as primary input so this file is self-contained; the open decisions follow.
+36	
+37	### H1. The two-layer model — CRDT working copy + git archive
+38	
+39	The foundational shape (from `document-editing`, confirmed by user): **the CRDT is the live working state; git commits are an explicit, coarse-grained checkpoint event — never a per-keystroke or per-op mapping.** Git is the durable, reviewable, interoperable *archive*; the CRDT is the *working copy*. The committed form is **serialized clean text** (markdown/HTML/Mermaid), not opaque CRDT state. CRDT binary updates persist to object storage / a DB for live durability — **not** to git.
+40	
+41	Prior art that proves the pattern: Ink & Switch's **Upwelling/Patchwork** ("named draft / edit-group = the commit-equivalent", "formality on demand", "keystroke granularity is wrong"); GitBook (change-request merge → one commit); Decap (draft → branch → PR → merge).
+42	
+43	### H2. The git seam operates in BOTH directions
+44	
+45	Versioning is not one-directional. Changes originate at either level and both must stay convergent (user framing, confirmed):
+46	
+47	- **(a) CRDT-server level** — live editors + in-doc agents mutate the `Y.Doc`; CRDT auto-merges. The **(a)→(b)** path debounce-serializes to clean text and commits to git.
+48	- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, filesystem/terminal agents. The **(b)→(a)** path must detect these and reconcile them back into the live CRDT.
+49	
+50	**Graft (`tkjaer/graft`) proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent` = last-committed text, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+51	
+52	> NB on naming: the *reference* tool is `tkjaer/graft` (the git-app + VSCode-client editor). It is **not** `orbitinghail/graft` (a SQLite-on-object-storage edge-replication engine) — that one is only loosely relevant, a possible persistence substrate, not the versioning mechanism.
+53	
+54	### H3. Unit model — room = project/branch worktree
+55	
+56	(From `document-editing`, supersedes Graft's per-file-room shape for our design.)
+57	
+58	- **Room = a project at a branch** you join or leave — the sync boundary, not a single file.
+59	- **Projects partition files** (no overlap) → no cross-project contention; aligns with per-project RBAC.
+60	- **Server manages real local worktrees and runs real git** — genuine git client doing `merge`/branch/PR against the remote, not REST file-writes.
+61	- **Within a room, per-document `Y.Doc`** for live editing (confirmed).
+62	- **Always on branches, never on `main`** — live editing happens on a branch worktree; integration to `main` is plain idiomatic git (rebase/merge/PR) as human-triggered actions. This **bounds the high-risk CRDT↔git seam to within a single branch**; branch→main is conventional git with normal conflict resolution. De-risks the whole topic.
+63	- **Lazy worktree creation** (from `chat`): a room's worktree is created on join, evicted on idle. Cost model = disk + git processes per *live* project/branch, not per-file room count.
+64	
+65	### H4. Host integration — host-agnostic interface is realistic (GitHub adapter + GitLab twin)
+66	
+67	From the dedicated GitLab-parity pass. A single `GitBackend` interface serving both hosts is realistic for the **data plane**; the **auth/identity plane leaks** and must be a per-adapter capability.
+68	
+69	**Clean / host-agnostic (6 of 7 operations):**
+70	- `resolveRef`, `createBranch`/`deleteBranch`, `compare` — direct ref/branch/compare endpoints both sides.
+71	- `commit(branch, message, author, fileActions[], baseSha?)` — **GitHub fans out** to blobs→tree(`base_tree`)→commit→PATCH-ref (~4 calls); **GitLab is one** `POST .../repository/commits` with an `actions[]` array (create/update/delete/move/chmod). GitLab's single-call multi-file commit is *simpler*.
+72	- `openMergeRequest` — GitHub "pull request" vs GitLab "merge request"; same shape, different nouns.
+73	- `verifyWebhook` / `parsePushEvent` — both HMAC-SHA256 push webhooks; differ in header names (`X-Hub-Signature-256` vs `webhook-signature: v1,…` over `id.timestamp.body`) and field names; GitLab truncates `commits[]` at 20 (fetch-the-rest fallback). Absorbable behind a parser.
+74	
+75	**Where it leaks:**
+76	- **(L1) Identity / token acquisition — the one genuine divergence.** GitHub App = install once, mint short-lived (~1h) installation tokens on demand, rate-limit scales with installation. **GitLab has no install-identity equivalent** — choose between (i) **OAuth-delegated** commits with each user's `write_repository` token (commits are literally the user's; simplest attribution; but hold/refresh per-user tokens) or (ii) **project/group access tokens** backed by an auto-created **bot user** (stable per-tenant service identity, doesn't consume a seat; but provisioned ahead of time, not minted on demand). Model as explicit capability `identityModel: "app-installation" | "oauth-user" | "resource-bot"`.
+77	- **(L2) Committer mutability.** GitHub: author+committer both settable. GitLab: **author settable, committer forced to the authenticated (bot/user) identity.** Expose `author` always; treat `committer` as best-effort (`committerSettable: boolean`).
+78	- **(L3) Atomicity failure modes.** GitLab single-call commit is atomic by construction; GitHub's multi-step sequence can partially fail (orphan blobs/trees) → adapter-internal compensation. Same contract, different internal robustness work.
+79	- **(L4) Base URL + capability detection.** Self-managed GitLab and GHES both need configurable base URL + feature-detection (webhook signing, action types, API version). `capabilities()` probe from day one; don't assume cloud parity per instance.
+80	- **(L5) REST suffices for the write path** on both — no GraphQL needed for commit/branch/webhook ops.
+81	
+82	**Rate limits** differ in shape (GitHub App scales with tenancy; GitLab.com flat 2,000 req/min per user, admin-tunable/often uncapped self-managed) but both demand the same defensive behaviour: **coarse/debounced commits + honour `RateLimit-*`/`Retry-After` headers**. Coarse-commit design (H1) makes GitLab's flat budget fine.
+83	
+84	**Attribution mechanism is at full parity:** `author_*` fields + `Co-authored-by:` trailers (a plain git message convention, host-agnostic; GitLab even exposes a `%{co_authored_by}` squash-template placeholder). Only the committer field is less malleable on GitLab (L2).
+85	
+86	---
+87	
+88	## Open decisions — what this pass owns
+89	
+90	The agenda for this session. Several are *partially* pre-answered by the harvest above; the job is to ratify, fill the gaps, and surface remaining tradeoffs.
+91	
+92	1. **Commit-boundary ratification** — debounced vs explicit-save vs on-PR-action vs mix. *(document-editing logged a steer: "configurable — explicit + debounce", never per-keystroke. Ratify the default and the configurability surface.)*
+93	2. **`node-diff3`-on-markdown adequacy** in agent-heavy, no-human-present flows — manual MergeView fallback vs auto-resolution policy. *(document-editing's session/agent-edit model narrowed this: one primary edit-capable agent per session → no agent-vs-agent collisions; residual surface is live-session ⇄ external git, configurable conflict policy, block/queue default. Confirm whether that fully closes it.)*
+94	3. **Multi-author commit attribution** — `Co-authored-by:` trailers vs commit-per-author-flush vs attribute-to-save-triggerer. Co-owned with `ai-agents`. Mechanism parity confirmed (H4); the *policy* is open.
+95	4. **Snapshot retention & GC** — fine-grained live history vs git handover. How long is CRDT/checkpoint history kept before git is the system of record; how is growth bounded.
+96	5. **The GitLab adapter and concrete host-agnostic interface** — largely answered by H4; ratify the `GitBackend` shape and the `identityModel` capability boundary.
+97	6. **Branch/PR/merge workflow UX** surfaced in-product — how branches, PRs, merges, and conflict resolution appear to users who aren't thinking in git terms.
+98	7. **GitHub Next's "Realtime GitHub" / `rtgh`** (lostintangent) — a second, institutionally-backed take on real-time edits over git; flagged in `document-editing` open-Q #12, never investigated. Candidate for a deep dive.
+99	
+100	---
+101	
+102	## Session resolutions (2026-06-07)
+103	
+104	### R1. Agent edit model — propose-approve, not direct co-write (user)
+105	
+106	Refines (and partly supersedes) `document-editing`'s "one primary edit-capable agent edits the CRDT directly" model:
+107	
+108	- **The human sees and owns the live document.** The agent does **not** co-write the CRDT as an equal author.
+109	- **The agent offers diffs and asks permission** — the **same permission flow as Claude Code** (propose an edit → human accepts / rejects / accept-all-in-session auto-accept toggle).
+110	- **Consequences:**
+111	  - **Multi-author attribution (open decision #3) falls out for free** — this is exactly Claude Code's model: the **human is the committing author**; the agent rides along as a **`Co-authored-by:` trailer** on the diffs the human accepted. No commit-per-author-flush, no "who really wrote this" ambiguity. Mechanism parity already confirmed (H4), so this works identically on GitHub and GitLab.
+112	  - **The scary "no-human-present auto-merge" case shrinks** (open decision #2) — agent edits are never unattended writes into the live doc; a human is in the loop approving. The hard conflict surface stays bounded to live-session ⇄ external-git (level b), as `document-editing` already narrowed.
+113	  - **Tension to stay deliberate about:** this pulls the agent *out* of the CRDT as a direct writer. The earlier "agent edits CRDT, converges automatically" framing is superseded for the approval-gated flow. (An always-in-doc agent that writes level-(a) ops directly may still exist as a separate mode — not yet reconciled.)
+114	
+115	### R2. Two commit boundaries, not one (user) — ratifies decision #1
+116	
+117	The commit boundary isn't a single policy — there are **two distinct boundaries** with different philosophies:
+118	
+119	- **(a) CRDT → server worktree (local commit).** *More freedom.* Free (local git — no API, no rate limit), so be liberal: **debounced auto-commit** (~60s idle, GitDoc-style), **error-gated** (never checkpoint a structurally-broken artefact — GitDoc refuses to commit files with pending errors; our analogue is invalid markdown/Mermaid/HTML). Provides durability + fine-grained recovery points on the branch worktree.
+120	- **(b) server worktree → remote (push).** *More purposeful.* This is where rate limits, outside-world visibility, and semantic meaning live. Triggered by a **deliberate action** — "save version" / publish / PR. Coarse and authored.
+121	
+122	**Why this matters:**
+123	- **Dissolves the rate-limit concern** (scratch §2.1 / §6): the costly thing was always frequent *remote* commits, but boundary (a) never touches the remote. Coarse pushes at (b) keep GitLab's flat per-user budget (and GitHub's) comfortable.
+124	- **Durability is decoupled from (b):** in-flight work is already durable via CRDT persistence to object storage (H1) + liberal (a) commits. So (b) is **publish, not backup** — it can be purely purposeful without risking data loss.
+125	- **Composes with "always on branches, never main" (H3):** (a) accumulates on the branch worktree; (b) publishes the branch; PR→main is the most purposeful, human-gated boundary of all.
+126	- **Corroboration:** GitDoc (lostintangent) independently validates the (a)-side stance — debounced, error-gated, coarse auto-commit-on-save, never per-keystroke (deep-dive F6).
+127	
+128	**Open at (b):** does the push *squash* the noisy (a) history into a clean semantic commit, or *preserve* the fine-grained trail on the remote? Ties directly to retention/GC (decision #4). — *in flight*
+129	
+130	### R3. Squash / preserve / reorganise at push (b) — configurable, three modes (user)
+131	
+132	Resolves R2's open sub-question. Not a binary — a **third, curation mode**:
+133	
+134	- **squash** → collapse the (a)-trail into one commit (clean, lossy).
+135	- **preserve** → push the raw error-gated (a)-trail as-is (complete, noisy).
+136	- **reorganise** → curate the (a)-trail into **logical slices** before it crosses to the remote. This is Ink & Switch Patchwork's **"formality on demand" / edit-groups** (scratch §3.2): capture liberally, impose meaning retroactively.
+137	
+138	**Why reorganise is the interesting default:**
+139	- **It rescues attribution (closes review F5).** Blind squash destroys the per-diff `Co-authored-by` trail; reorganising re-slices from the underlying accepted-diff record, so each logical slice carries its *own* correct co-author trailers. Attribution survives because you slice from the fine-grained truth rather than flattening it.
+140	- **The slicer is an agent job under R1.** "Group these 40 autosaves into 4 logical commits with messages" fits the propose-approve flow exactly: agent proposes the slicing, human accepts/adjusts. AI-assisted commit curation.
+141	- **Hard dependency → retention:** reorganising requires the fine-grained (a)-trail *with per-diff authorship* to exist at publish time. So the raw trail is load-bearing at least up to (b). What survives *after* publish is the open retention/GC question (decision #4). — *in flight*
+142	
+143	### R4. Attribution model — graceful degradation across tiers; git = accountability, not authorship (user)
+144	
+145	Attribution is genuinely harder in multiplayer, and git's single-author model is the wrong frame to force it into. Resolution: **let each tier express the attribution it can.**
+146	
+147	- **CRDT server rendition** — **real blow-by-blow attribution**. Every op carries its author (human or agent). This is the complete, faithful record — and the *only* place full multiplayer authorship lives.
+148	- **Local git (a)** — intermediate; session-level.
+149	- **Remote commits/branches (b)** — **the session owner is accountable.** The git commit records *who is responsible*, not a faithful authorship breakdown.
+150	
+151	**The key move: separate accountability from authorship.** A git commit from a multiplayer session names the **accountable session owner** as author/committer, with participants (humans + agents) as `Co-authored-by:` trailers; the faithful who-did-what stays in the CRDT layer, which can actually express it. More honest *and* more useful than a fabricated single author.
+152	
+153	**Closes review F4 (autonomous / no-human-approver attribution).** F4 flagged that R1's "human approves → human authors" collapses under accept-all / headless agent runs. R4 answers it: **the session owner is accountable regardless of moment-to-moment approval** — an autonomous agent session rolls up to whoever owns the session. (Open convergence check: is the session owner always a human, i.e. does accountability always roll up to a person? — *in flight*.)
+154	
+155	**Implication for retention (decision #4):** if the CRDT layer is the *system of record for authorship*, GC-ing it loses faithful attribution forever. There may be a reason to retain a serialized attribution log even after the live CRDT state is collected. — *feeds #4*.
+156	
+157	### R5. Layered granularity — undo is CRDT, git (a) is checkpoints (user)
+158	
+159	Closing clarification on R4's "session owner is always the responsible human" (agreed → F4 fully closed), plus a refinement of R2: **local git (a) commits are *checkpoints*, not the undo substrate.** Undo/redo comes from the CRDT (Yjs `UndoManager`), so the fine-grained "step back" affordance never touches git. This corrects R2's loose "fine-grained recovery points" wording — (a) is coarser than per-edit by design.
+160	
+161	The stack that falls out:
+162	
+163	| Layer | Granularity | Purpose | Mechanism |
+164	|---|---|---|---|
+165	| CRDT ops | per-edit | live convergence + **undo/redo** + blow-by-blow attribution | Yjs + `UndoManager` |
+166	| CRDT snapshots | periodic | cross-session time-travel / "earlier states" scrub | Yjs snapshots |
+167	| Local git (a) | **checkpoint** (debounced) | durability + recovery checkpoints | worktree commits |
+168	| Remote git (b) | logical slice / version | published, accountable history | push / PR |
+169	
+170	**Answers the version-history fork:** the continuous "scrub earlier states" UX is a **CRDT affordance** (undo + snapshots), *not* a git one. Git = checkpoints + published versions, not the scrub substrate. → fine-grained time-travel is a property of the CRDT layer's retention, which lands us in decision #4.
+171	
+172	### R6. Retention & GC — tiered, keyed off session lifecycle (user) — resolves decision #4
+173	
+174	**Default: keep the CRDT history durably**, with **compaction / handover as configurable options that trigger as sessions age or are archived.** A storage-tiering policy keyed off the room lifecycle (`chat` already established rooms have one: lazy creation, archive at merge boundary, user-directed abandoned-session disposition).
+175	
+176	- **Hot (live / recent):** full CRDT history retained → full undo, time-travel, blow-by-blow attribution.
+177	- **Warm (aging):** optional **compaction** — collapse the op-log to periodic snapshots (keeps coarse time-travel between snapshots; loses per-op undo below the interval).
+178	- **Cold (archived):** optional **handover** to git — checkpoints (a) + slices (b) become the system of record; optionally retain a **serialized attribution log** (per R4) so accountability survives even after the live CRDT is collected.
+179	
+180	**Symmetry worth noting:** attribution degrades across *space* (CRDT → local git → remote, R4); retention degrades across *time* (hot → warm → cold, R6). Same principle — full fidelity where cheap/useful, graceful degradation away from the hot path.
+181	
+182	**Closes review F6** (GC was a bare heading). **Resolves review F2 by promotion:** "keep durably" makes the CRDT persistence layer the history-of-record, so durable-and-restorable becomes a **stated requirement**, not an assumption. (Yjs cost constraint stands — snapshots need the full update log to reconstruct; tombstone growth — which is *why* compaction exists as the warm-tier tool.)
+183	
+184	**Still open:** the *trigger thresholds* (what age / what archival event flips hot→warm→cold) and whether compaction is automatic-policy or user-chosen at archival — likely both (system default + user override, mirroring chat's disposition fork). — *parked, not blocking*
+185	
+186	### R7. Branch/PR/merge UX vocabulary — cheap, reversible, deliberately parked (user) — decision #6
+187	
+188	For now **git-native *or* translated are both acceptable.** The vocabulary/presentation is a **cheap, easily-reversible decision** — *not* architecture.
+189	
+190	- **Why it's cheap:** the underlying model is **invariant to the choice** — real branches, real PRs, real git underneath regardless. Git-native vs translated only changes labels and affordances on top. Ship git-native, observe real users, re-skin to translated later at the cost of a presentation layer, not a re-architecture.
+191	- **The "hidden" posture** (git as pure implementation detail) is the one that *would* fight the model — "branches-never-main, idiomatic PRs" (H3) means branches/PRs are meant to be real workflow objects — so full hiding is the only posture with architectural friction; the other two are free.
+192	- **rtgh's "conflict-as-document-node"** (deep-dive F4) is the concrete pattern available if/when we move toward translated — real git underneath, conflict presented as a native in-editor interaction.
+193	
+194	**Closes review F7** — parked as a correct deferral (low-cost, reversible, decoupled from architecture), not an unresolved gap.
+195	
+196	### R8. Propose-approve is a permission layer over the same CRDT merge (user) — closes review F3
+197	
+198	Reconciles R1 with `document-editing`'s "agent edits CRDT directly" model. They were never two competing merge mechanisms:
+199	
+200	- **The merge always happens via the CRDT**, exactly as before. Agent edits converge through the `Y.Doc` like any other op; a doc that moved between propose and approve is absorbed by the CRDT the same way it absorbs any concurrent edit.
+201	- **Propose-approve is a control/permission layer**, not a second reconciliation path. It governs *whether* the agent's CRDT writes are **staged pending approval** or **applied directly** — i.e. it's about **managing agent permissions** and giving the human control over the approval mode: **approve each change / auto-approve edits / etc.** This is exactly the Claude Code permission model (ask-every-time ↔ auto-accept), not a separate edit pathway.
+202	- **"Direct-write agent" and "propose-approve agent" are the same mechanism at two permission settings** — auto-approve *is* direct write; approve-each is the gated setting. An approved proposal is just a CRDT op.
+203	
+204	**Corrects R1's wording:** R1 said propose-approve "pulls the agent out of the CRDT as a direct writer" — more precisely, it **puts a permission gate in front of the agent's CRDT writes.** The agent never leaves the CRDT.
+205	
+206	**Closes review F3** — the unreconciled "separate direct-write mode" is a non-issue; it's the same mechanism with the gate open. The in-session CRDT-convergence guarantee from `document-editing` is intact. Attribution (R4) is unaffected — gated or auto, the accepted op carries the agent as a participant under the accountable session owner.
+207	
+208	---
+209	
+210	## Deep dive — rtgh / "Realtime GitHub" (GitHub Next) + GitDoc (2026-06-07)
+211	
+212	Investigated decision #7. Findings in `.workflows/.cache/collaborate/research/versioning-and-git/deep-dive-001-rtgh.md`.
+213	
+214	**What rtgh is.** A real, **archived** (Nov 2023) GitHub Next research prototype — "multiplayer collaboration for your whole repo," Google-Docs-style editing where a **branch = a room** and you merge back to main when ready. Credited to **Jake Donham & Devon Rifkin** — *not* lostintangent (that was a conflation; lostintangent's relevant artefact is GitDoc, below). No public source; all architecture claims are from the project page.
+215	
+216	**rtgh made the opposite bet from us on the live layer** — a genuine "second institutionally-backed take," and the contrast is instructive:
+217	
+218	| Axis | Our design (graft-derived) | rtgh |
+219	|---|---|---|
+220	| Live working-copy | **Yjs CRDT** | **No CRDT** — OT-style ProseMirror-transaction rebasing against a server-held branch hash (prosemirror-collab) |
+221	| Live authority | CRDT merge | **Central server** holds authoritative branch hash |
+222	| Committed form | **clean serialized text** | **opaque ProseMirror/Tiptap JSON** |
+223	| (b)→(a) reconcile | `node-diff3` 3-way merge on *text* | git-style 3-way merge on *JSON structure* (conflicts as in-doc nodes) — *was unimplemented at archival* |
+224	| Host coupling | host-agnostic (GH+GL) | GitHub-specific |
+225	
+226	**Where they converge (validation):** branch = collaboration room; integrate via PR/merge; **a three-way merge is the right primitive** for reconciling branch divergence against a live doc; git-is-storage, not git-as-realtime-transport. Two independent teams landing on the same structural skeleton is a strong signal it's sound.
+227	
+228	**What rtgh surfaces that we should weigh:**
+229	- **Structured/semantic merge (deep-dive F4/F5).** rtgh merges the *document's JSON tree*, guaranteeing a structurally-valid document, and renders conflicts as **first-class in-editor nodes** two humans resolve live — *not* `<<<<<<<` text markers. Our `node-diff3`-on-text can in principle inject a conflict marker mid-Mermaid/HTML block and break the artefact. Tension: structured-JSON-in-git is *worse* for human PR review/grep — which is exactly why we chose clean text. rtgh's authors consider plain line-diff3 "fatal" for structured realtime edits; **we should confirm our debounced cadence keeps the text-merge surface small enough to stay safe** (feeds decision #2).
+230	- **"Conflict-as-document-node" UX (F4)** — a concrete pattern for decision #6 (branch/PR/merge in a realtime context).
+231	- **Hash-CAS concurrency (F3)** — "client submits change + last-seen branch hash; server accepts or tells you to rebase-and-retry." A clean compare-and-swap model for **our (a)→(b) commit step**: a debounced commit succeeds only if HEAD is unchanged, else rebase/merge then retry.
+232	- **Unlogged prior art (F-open):** rtgh cites **Irmin** (git-like DB with mergeable types) and **Replicache** (sync engine, server authority + client rebase) — adjacent to our seam, not yet logged.
+233	
+234	**GitDoc (lostintangent) — the actual relevant artefact (deep-dive F6).** A single-user VS Code extension that auto-commits on save with a **debounce (default 30s)**, auto-push/pull, supports **squash**, and **refuses to commit files with pending errors**. No realtime/CRDT layer. It's independent corroboration of our **(a)-boundary** stance — *debounced, error-gated, coarse commits, never per-keystroke* — and the source of R2's "error-gated" framing. (Caveat the review flagged: GitDoc gates on language-server diagnostics for *code*; our validity oracle for markdown/Mermaid/HTML is not yet defined — open.)
+235	
+236	---
+237	
+238	## Open questions — carry-forward (not research blockers)
+239	
+240	The seven agenda decisions are resolved or correctly parked (H1–H4, R1–R8, deep dive). These residuals are for discussion/spec or implementation, not research decisions:
+241	
+242	- **Q1 (review F9) — `node-diff3`-on-markdown semantic-merge residual.** The hard case decision #2 cares about: a (b)→(a) external-git 3-way merge that converges *syntactically* (no conflict markers) but is *semantically wrong* (the "frostysoft" class). `document-editing` already accepted the mitigation — **surface auto-merged regions for human review** (CRDT auto-merge ≠ semantic correctness). With R1/R8 the live doc is human-owned, so the merge result lands in front of a human; conflict policy is configurable (block/queue default). **Known accepted risk to carry, not an open decision** — but the "no human present + auto-accept" corner (R4's autonomous case) still routes to the configurable block/queue default rather than a no-human auto-resolver. Confirm acceptability in discussion.
+243	- **Q2 (review F10) — GitBackend operational edges.** Interface *shape* is sound (H4); these are the parity pass's leftover operational Qs to settle in spec: GitLab per-tenant token provisioning/rotation ownership; OAuth refresh-token storage burden; committer-fidelity acceptability (GitLab forces committer = bot/user); self-managed GitLab version floor + capability detection; >20-commit push-truncation handling in the reconciler; MR-vs-PR squash-template differences (incl. `%{co_authored_by}`).
+244	- **Q3 (review F11) — app-RBAC vs host-native-permissions divergence.** Inherited from `document-editing` (parked there for this topic). R1/R4 commit via the app's integration identity, so: an app-tier "editor" without host write access, or a commit whose author names a user lacking host permission. Reconciliation/surfacing is a discussion/spec concern.
+245	- **Q4 (review F1) — error-gating validity oracle.** R2(a)'s error-gated checkpoints need a concrete "structurally broken" definition per artefact type. Markdown is permissive (rarely "invalid"), so the oracle mostly bites for **Mermaid / HTML / code** (parseable → checkpoint; unparseable → skip). Define per type in spec; note the durability window while a doc sits unparseable.
+246	- **Q5 (R6 thresholds) — retention tier triggers.** What age / archival event flips hot→warm→cold, and automatic-policy vs user-choice at archival (likely both: system default + user override, mirroring `chat`'s disposition fork).
+247	
+248	---
+249	
+250	{Content follows}
+251
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:26:36Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/versioning-and-git/review-001.md`
+
+```text
+1	---
+2	type: review
+3	status: incorporated
+4	created: 2026-06-07
+5	set: 001
+6	announced: true
+7	findings:
+8	  - id: F1
+9	    title: "Error-gating local commits assumes a reliable validity check for HTML/Mermaid"
+10	    detail: "R2(a) says local auto-commits are 'error-gated' (never checkpoint a structurally-broken artefact), borrowing GitDoc's refuse-on-error stance. But GitDoc gates on language-server diagnostics for code; the research never establishes what the validity oracle is for markdown/HTML/Mermaid, nor what happens to durability when a doc sits in a perpetually-invalid state (mid-edit Mermaid, unclosed HTML tag) and is therefore never checkpointed."
+11	    severity: high
+12	    kind: assumption
+13	  - id: F2
+14	    title: "'Durability decoupled from push via object storage' assumes CRDT persistence is itself durable and recoverable"
+15	    detail: "R2 claims (b)/push is 'publish, not backup' because in-flight work is already durable via CRDT-to-object-storage (H1) plus liberal local commits. But the local worktree commits live on server-managed ephemeral disk (evicted on idle, H3), and the object-storage CRDT blob is opaque binary, not the serialized artefact. Neither is asserted to be backed up, geo-replicated, or restorable into a worktree after eviction — so the 'no data loss' guarantee underpinning a purely-purposeful push is unvalidated."
+16	    severity: high
+17	    kind: assumption
+18	  - id: F3
+19	    title: "Propose-approve (R1) versus 'agent edits CRDT directly' (document-editing) left explicitly unreconciled"
+20	    detail: "R1 itself flags that an 'always-in-doc agent that writes level-(a) ops directly may still exist as a separate mode — not yet reconciled.' document-editing's resolved session/agent-edit model is built on exactly that primary-agent-edits-CRDT premise (it is how F12 was closed). The two-mode coexistence, and which model governs the in-session conflict surface, is named but not resolved."
+21	    severity: high
+22	    kind: gap
+23	  - id: F4
+24	    title: "Autonomous agent runs with no human approver collapse R1's attribution and conflict guarantees"
+25	    detail: "R1 derives free attribution and a shrunken auto-merge surface from 'a human is always in the loop approving.' The autonomous/headless agent case (agent running a long task with no human present, or accept-all-in-session toggled on) is not examined: who is the committing author then, and does the 'no unattended writes into the live doc' guarantee still hold? This is the same no-human case decision #2 was meant to own, now reopened by R1's framing rather than closed by it."
+26	    severity: high
+27	    kind: gap
+28	  - id: F5
+29	    title: "Squash-vs-preserve at push (b) flagged in-flight but its consequences unexplored"
+30	    detail: "The one open sub-question on R2 is whether push squashes noisy (a) history or preserves it. Left as 'in flight' with no exploration of the consequences either choice forces: squash discards the per-(a)-commit Co-authored-by attribution that R1 relies on (multiple humans/agents across many local commits collapse into one); preserve pushes error-gated-but-semantically-noisy commits to the shared remote and interacts with branch/PR review. The tie to GC (decision #4) is asserted but not worked through."
+31	    severity: medium
+32	    kind: gap
+33	  - id: F6
+34	    title: "Snapshot retention & GC (decision #4) remains a bare heading with no exploration"
+35	    detail: "Decision #4 (how long CRDT/checkpoint history is kept before git is system-of-record; how growth is bounded) is listed but untouched in the resolutions. document-editing already surfaced the hard constraint that Yjs snapshots need the full update history retained to reconstruct older states, and the moment.dev critique flags tombstone growth — neither is connected here. The interplay between GC-ing CRDT history and GC-ing the liberal (a)-layer git commits on the evicted worktree is unaddressed."
+36	    severity: medium
+37	    kind: gap
+38	  - id: F7
+39	    title: "Branch/PR/merge UX for non-git-native users (decision #6) is unexplored"
+40	    detail: "Decision #6 — how branches, PRs, merges, and conflict resolution appear to users who aren't thinking in git terms — has no resolution and no notes. The 'always on branches, never main' model (H3) plus 'branch→main is ordinary human-triggered git' (R2) pushes real git conflict resolution onto users, yet the product premise is Google-Docs-style editing for people who may not hold a git mental model. The gap between 'idiomatic git' and 'non-git-native UX' is named in the agenda but never investigated."
+41	    severity: medium
+42	    kind: gap
+43	  - id: F8
+44	    title: "rtgh deep-dive (decision #7) referenced as done but absent from the file"
+45	    detail: "The orchestrator context says an rtgh deep-dive 'already completed' and R2 cites a 'deep-dive F6' for GitDoc corroboration, but the research file ends at a '{Content follows}' placeholder (line 132) — neither the rtgh investigation nor the GitDoc deep-dive content is actually present. Whatever rtgh surfaced (a second institutionally-backed real-time-over-git model that could confirm or challenge the harvested machinery) is not captured where the resolutions can build on it."
+46	    severity: medium
+47	    kind: gap
+48	  - id: F9
+49	    title: "node-diff3-on-markdown adequacy (decision #2) leans on R1 but the residual external-git surface is asserted closed, not shown"
+50	    detail: "Decision #2's residual surface is live-session ⇄ external git (level b). R1 argues this 'stays bounded' but the agenda asks to 'confirm whether that fully closes it' — that confirmation isn't made. The concrete failure mode (a clean node-diff3 merge on markdown that is syntactically successful but semantically wrong — the 'frostysoft' class from the scratch material) silently applied into the live CRDT with no human, under the configurable block/queue default, is not traced through."
+51	    severity: medium
+52	    kind: shallow
+53	  - id: F10
+54	    title: "GitBackend interface ratification (decision #5) carries unresolved open questions from the parity pass"
+55	    detail: "H4 folds in the parity findings cleanly, but the scratch parity pass left seven open questions (per-tenant GitLab token lifecycle and rotation, OAuth refresh-token storage burden, committer-identity UX acceptability, self-managed version floor, >20-commit push truncation handling, MR-vs-PR squash-template differences). Decision #5 is framed as 'ratify the shape' but none of these operational open questions are picked up — the ratification would be adopting an interface with known unresolved edges."
+56	    severity: low
+57	    kind: shallow
+58	  - id: F11
+59	    title: "App-RBAC vs host-native-permissions divergence is parked but load-bearing for committer identity"
+60	    detail: "document-editing parks 'app RBAC and host-native permissions can diverge' explicitly for versioning-and-git. R1/R2's attribution model commits via the app's integration identity (GitHub installation token / GitLab bot or OAuth token), so an app-editor without host write access, or commits attributed to a user who lacks host permissions, is a concrete reconciliation question this topic inherited but hasn't opened."
+61	    severity: low
+62	    kind: gap
+63	surfaced: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11]
+64	---
+65	
+66	# Research Review — Set 001
+67	
+68	## Summary
+69	
+70	The harvest section (H1–H4) is unusually solid: it is genuinely self-contained, the machinery is backed by a working reference (`tkjaer/graft`) and a dedicated parity pass, and the two-layer / bidirectional / room=worktree / host-agnostic shapes are internally consistent with each other. The two session resolutions (R1 propose-approve, R2 two-boundary) are elegant and mostly consistent with the harvest — R2 in particular composes cleanly with H1 and H3. The weaknesses are concentrated in two places: (1) a small number of load-bearing assumptions that the resolutions *derive their guarantees from* but never validate (error-gating viability for non-code artefacts, the durability claim behind "publish not backup"), and (2) the five still-open decisions, three of which (snapshot/GC #4, branch/PR/merge UX #6, the rtgh deep-dive #7) are effectively untouched in the live file despite being this pass's stated agenda. R1's own admitted non-reconciliation with the earlier "agent edits CRDT directly" model is the single highest-leverage open thread, because document-editing's conflict-surface resolution is built on the premise R1 supersedes.
+71	
+72	## Unexplored Areas
+73	
+74	### F3: Propose-approve (R1) versus "agent edits CRDT directly" (document-editing) left explicitly unreconciled
+75	
+76	R1 supersedes document-editing's model for the approval-gated flow but explicitly leaves an "always-in-doc agent that writes level-(a) ops directly" as a "separate mode — not yet reconciled." This matters because document-editing's *resolved* session/agent-edit model (the thing that closed its finding F12 — "one primary edit-capable agent per session → no agent-vs-agent collisions, in-session convergence is automatic CRDT") assumes the agent writes the CRDT directly. If R1 pulls the agent out of the CRDT into a propose-approve seat, the basis on which the in-session conflict surface was declared closed shifts. The two modes coexisting, and which one governs the conflict guarantees the harvest relies on, is named but unresolved.
+77	
+78	### F4: Autonomous agent runs with no human approver collapse R1's attribution and conflict guarantees
+79	
+80	R1's two headline benefits — attribution "falls out for free" (human is committing author, agent rides as Co-authored-by) and the "scary no-human auto-merge case shrinks" — both rest on the premise that "a human is in the loop approving." The accept-all-in-session auto-accept toggle (explicitly part of the Claude-Code model R1 imports) and genuinely headless/autonomous agent runs break that premise. Who authors the commit when no human approved any individual diff? Does the "agent edits are never unattended writes into the live doc" guarantee survive auto-accept? This is the same no-human-present case decision #2 was chartered to resolve; R1 narrows it for the supervised case but reopens it for the autonomous case without flagging that.
+81	
+82	### F5: Squash-vs-preserve at push (b) flagged in-flight but its consequences unexplored
+83	
+84	The lone open sub-question on R2 ("does the push squash the noisy (a) history or preserve it") is left as "in flight." Neither branch is traced. Squash collapses many (a) commits — potentially spanning several humans and the agent — into one remote commit, which directly threatens the per-commit Co-authored-by attribution R1 depends on (whose accepted-diffs survive the squash, and does the squash template aggregate all trailers?). Preserve pushes the fine-grained, error-gated-but-semantically-noisy (a) trail to the shared remote, interacting with the branch/PR review surface (#6) and with what reviewers see. The asserted tie to retention/GC (#4) is stated but not worked through.
+85	
+86	### F6: Snapshot retention & GC (decision #4) remains a bare heading with no exploration
+87	
+88	Decision #4 is listed in the agenda and referenced by R2's open sub-question, but no resolution or exploration exists. Two concrete constraints already surfaced in sibling research are not connected here: document-editing notes Yjs snapshots are *not standalone copies* — they need the full update history retained to reconstruct older states — and the moment.dev critique flags unbounded tombstone growth. There is also a new GC interplay this topic introduces: the liberal (a)-layer git commits accumulate on a *worktree that H3 says is evicted on idle* — so what happens to that fine-grained local history on eviction, and how does GC-ing CRDT history relate to GC-ing the local git trail, is entirely unaddressed.
+89	
+90	### F7: Branch/PR/merge UX for non-git-native users (decision #6) is unexplored
+91	
+92	Decision #6 (how branches/PRs/merges/conflict-resolution appear to users not thinking in git terms) has no resolution and no notes. The harvest deliberately pushes integration onto "ordinary human-triggered git — normal git conflicts, normal git flow" (H3, R2), which assumes users hold a git mental model. The product premise (Google-Docs-style editing) implies many won't. The whole gap between "idiomatic git, no bespoke abstraction" and "approachable to non-git-native users" — including what a merge conflict even looks like in-product — is named in the agenda but never investigated.
+93	
+94	### F8: rtgh deep-dive (decision #7) referenced as done but absent from the file
+95	
+96	The orchestrator context states an rtgh deep-dive is "already completed" and R2 cites "deep-dive F6" for GitDoc corroboration, but the file ends at a "{Content follows}" placeholder at line 132 — neither the rtgh content nor the GitDoc deep-dive is actually present in the research document. rtgh is positioned as a second, institutionally-backed (GitHub Next) take on real-time-over-git that could either confirm or challenge the harvested Graft-derived machinery. If that investigation happened, its findings aren't where the resolutions can reference them; if it's pending, decision #7 is open, not closed.
+97	
+98	### F11: App-RBAC vs host-native-permissions divergence is parked but load-bearing for committer identity
+99	
+100	document-editing explicitly parks "app RBAC and host-native permissions can diverge" *for this topic* to resolve. R1/R2 commit via the app's integration identity (GitHub installation token, or GitLab OAuth-user / bot token per L1). That makes the divergence concrete: an app-tier "editor" who lacks host write access, or a commit whose author line names a user who has no host permission, is a real case sitting under the attribution model. It's inherited but never opened here.
+101	
+102	## Shallow Coverage
+103	
+104	### F9: node-diff3-on-markdown adequacy (decision #2) leans on R1 but the residual surface is asserted closed, not shown
+105	
+106	The agenda asks to "confirm whether [document-editing's narrowing] fully closes" decision #2. R1 asserts the hard conflict surface "stays bounded to live-session ⇄ external-git" but does not trace the residual case to closure. The dangerous mode — a node-diff3 3-way merge on *markdown* that converges syntactically (no conflict markers) but is semantically wrong (the "frostysoft" class documented in the scratch and document-editing material) — applied into the live CRDT inside `doc.transact` with no human present, under the block/queue default, is exactly the case decision #2 cares about and it isn't walked through. The default is named (block/queue) but its adequacy for the silent-wrong-merge case isn't argued.
+107	
+108	### F10: GitBackend interface ratification (decision #5) carries unresolved open questions from the parity pass
+109	
+110	H4 folds the parity findings in cleanly and decision #5 is framed as "ratify the GitBackend shape and the identityModel capability." But the source parity pass closed with seven open questions that ratification would have to answer or consciously defer: per-tenant GitLab token provisioning/rotation ownership, OAuth refresh-token storage burden, whether "committer always reads as the bot, author carries the contributor" is acceptable for the attribution story, the self-managed GitLab version floor, >20-commit push-truncation handling in the reconciler, and MR-vs-PR squash-template differences. None are picked up in the live file. Ratifying the interface without addressing these adopts an interface with known unresolved edges, several of which (committer fidelity, token lifecycle) feed directly back into R1's attribution model.
+111	
+112	## Unvalidated Assumptions
+113	
+114	### F1: Error-gating local commits assumes a reliable validity check for HTML/Mermaid
+115	
+116	R2(a) states local auto-commits are "error-gated — never checkpoint a structurally-broken artefact," citing GitDoc's "refuses to commit files with pending errors." GitDoc's error signal is language-server diagnostics for code. The research asserts "our analogue is invalid markdown/Mermaid/HTML" without establishing what that oracle is. Markdown is famously permissive (almost nothing is "invalid"); Mermaid and HTML *can* be mid-edit-broken for long stretches. Two things go unexamined: (1) what concretely decides "structurally broken" for each artefact type, and (2) the durability consequence — if error-gating blocks the checkpoint, a doc parked in an invalid intermediate state gets *no* (a)-layer commits, which directly undercuts R2's claim that (a) provides "durability + fine-grained recovery points." The validity oracle and the gated-out durability window are both taken for granted.
+117	
+118	### F2: "Durability decoupled from push via object storage" assumes CRDT persistence is itself durable and recoverable
+119	
+120	R2's central de-risking claim is that push (b) can be "purely purposeful without risking data loss" because in-flight work is "already durable via CRDT persistence to object storage (H1) + liberal (a) commits." Two unvalidated steps sit under this. First, the (a)-layer commits live in the *server-managed worktree*, which H3 says is "evicted on idle" — so they are not a durable store unless eviction preserves and can restore them. Second, the object-storage CRDT persistence is opaque binary update state (H1 explicitly says clean text goes to git, *not* the CRDT binary), and nothing asserts that blob is backed up, replicated, or restorable into a fresh worktree after eviction. The "publish, not backup" stance is only safe if at least one of these is a genuine durable-and-recoverable store; that property is assumed, not checked.
+121	
+122	## Observations
+123	
+124	- F1 and F2 are the load-bearing pair: R2's elegance comes from *decoupling* durability from the purposeful push, but both the error-gating mechanism (F1) and the durability substrate (F2) that make that decoupling safe are assumed rather than shown. They're worth treating together because if either fails, "publish not backup" weakens.
+125	- F3, F4, F9 form a cluster around the agent model. R1 is internally clean for the supervised, single-primary-agent case, but the autonomous case (F4), the unreconciled direct-write mode (F3), and the silent-wrong-merge case (F9) are three different ways the "human always approves" premise leaks — and document-editing's conflict resolution was built on the very premise R1 changes.
+126	- F5 and F6 are genuinely coupled (the research says so) but neither is explored; resolving squash-vs-preserve essentially forces the retention/GC policy and vice versa, and both interact with R1's attribution (which commits survive a squash) — a three-way knot worth untangling together.
+127	- The harvest's host-agnostic claim (H4) is the most thoroughly evidenced part of the whole document; F10/F11 are about *operational* edges the ratification inherits, not about the core interface shape, which looks sound.
+128
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:26:37Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/document-editing.md`
+
+```text
+1	# Research: Document Editing
+2	
+3	Real-time collaborative editing of product-development artefacts (markdown, HTML, Mermaid) with inline comments and live version history. This is the foundational substrate the rest of the `collaborate` epic builds on. Research explores the CRDT/OT technical landscape and the high-risk seam where live collaborative edits become committed git history.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** Epic "collaborate" needs Google-Docs-style real-time co-editing of markdown/HTML/Mermaid artefacts with inline comments and live versioning — the foundational substrate other topics build on.
+9	- **Starting point:** technical feasibility and architecture — the CRDT/OT substrate choice, and the seam where live edits become git commits.
+10	- **Constraints:** multiplayer from day one; tightly coupled to the `versioning-and-git` topic at the live-edit→commit seam; artefacts are markdown/HTML/Mermaid static files.
+11	- **Prior input:** a background research pass produced detailed findings at `.workflows/collaborate/research-scratch/document-editing.md` — folded in below as primary input.
+12	
+13	---
+14	
+15	## The two hard sub-problems
+16	
+17	The product needs Google-Docs-style co-editing over artefacts that ultimately live as plain-text files (markdown, HTML, Mermaid `.mmd`). Everything decomposes into two hard problems plus four supporting concerns:
+18	
+19	1. **Real-time convergence** — multiple users editing concurrently must converge without clobbering each other, ideally with offline tolerance.
+20	2. **The git seam** — live edits must periodically crystallise into discrete, human-meaningful git commits. Live editing state (a CRDT/OT log) and git history (a DAG of immutable text snapshots with authorship + messages) are *fundamentally different data models*. Reconciling them is the highest-risk part of this topic and where most bespoke work lands. (Co-designed with the `versioning-and-git` topic.)
+21	
+22	Supporting concerns: rich-text mapping (WYSIWYG ↔ markdown/HTML/Mermaid), inline comments anchored to moving text, live version history/snapshots, and the sync backend's persistence/scaling/auth/presence story.
+23	
+24	---
+25	
+26	## Approach landscape
+27	
+28	### CRDT vs Operational Transform (OT)
+29	
+30	- **OT** puts conflict logic in the transport/transform layer and assumes a **central server that owns operation ordering**. Weakness: undo complexity (Google Docs models undo as a *new inverse operation*) and no clean offline/P2P story (needs an always-available authoritative server).
+31	- **CRDT** puts the logic in the data type — operations carry IDs/causal info/tombstones so they merge in **any order** (offline, P2P, multi-region). Cost: metadata + **tombstone growth** (deletes are marked, not removed → unbounded growth, needs compaction), and a pointed critique ("Why we don't use Yjs") argues rich-text CRDTs can't give true causal ordering without a central authority and produce surprising edge-case merges. That critique's alternative is **server-centric version-based rebasing** (closer to `prosemirror-collab`).
+32	- **Hybrid in the wild:** Notion reportedly uses CRDT for block *structure* + OT for text *within* blocks.
+33	
+34	**Tension (not yet decided):** server-side OT rebasing avoids tombstone/history-model pain, but the *ecosystem* (editor bindings, presence, providers, persistence adapters) is overwhelmingly built around the **Yjs CRDT**. Picking CRDT buys enormous off-the-shelf machinery; the central server can still be the authoritative persistence/snapshot point.
+35	
+36	### The named reference stack: Yjs + Tiptap + Hocuspocus (all MIT)
+37	
+38	- **Yjs** — the CRDT engine (~920K weekly downloads; production default). Fastest mainstream JS CRDT, ~18 kB, largest ecosystem. Provides `Y.Doc`/`Y.XmlFragment`/`Y.Text`, the **Awareness** presence protocol, **RelativePosition** stable anchors, and **snapshots**.
+39	- **Tiptap Collaboration extension** — wires a ProseMirror/Tiptap editor to a `Y.Doc` (`ySyncPlugin`), with collaborative undo/redo and presence cursors; solves ProseMirror position-mapping under remote changes.
+40	- **Hocuspocus** — official Yjs WebSocket backend (Ueberdosis), MIT, mature (v4.x in 2026). Modular persistence (SQLite/S3/Redis), Redis for horizontal scaling, auth hooks.
+41	
+42	**Commercial caveat (key budget decision):** Hocuspocus self-host is free, but several "Google-Docs-feel" features — **Comments**, **document history**, managed scaling — are positioned as Tiptap's **paid** Collaboration/Documents Platform (~$49–$999/mo public tiers). The OSS primitives exist (RelativePosition, snapshots), so comments/history *can* be built on raw Yjs + Hocuspocus — but that re-implements what Tiptap sells.
+43	
+44	### Alternatives
+45	
+46	- **Automerge** — standout for **git-like history** (change-based fork/branch/merge, built-in history + attribution). But large (~320 kB), slower, and only **alpha** Tiptap/ProseMirror support. History model is directly relevant to the git seam; rich-text ecosystem immaturity is the risk.
+47	- **Loro** — fastest in benchmarks (Fugue, 2–5× smaller encoded docs), snapshot versioning. Ecosystem early-stage; multiple sources call it not yet production-ready. Watch, don't bet.
+48	- **Sync backends:** **y-sweet** (Rust, built-in S3 persistence, horizontal scaling — simpler than Hocuspocus if you don't need Tiptap's commercial comments/history); **Liveblocks** (fully-managed, prebuilt comments/UI — fastest to polish, lock-in + per-seat cost); **ElectricSQL** (Postgres sync, frames Yjs as complementary — relevant only if the app already standardises on Electric).
+49	- **Editors:** ProseMirror (foundation) / Tiptap (friendlier wrapper) as primary; CodeMirror/Monaco "source mode" for raw markdown/HTML/Mermaid; Lexical and Slate also have Yjs bindings.
+50	
+51	### Mapping markdown / HTML / Mermaid
+52	
+53	- **Markdown** — Tiptap Markdown extension is bidirectional (parse → ProseMirror JSON, serialize back); custom serializers for nested lists/code-block indentation. On-disk artefact is markdown; *live* state is the `Y.Doc`.
+54	- **HTML** — ProseMirror JSON ↔ HTML is native (`@tiptap/static-renderer`).
+55	- **Mermaid** — no *first-party* Tiptap integration, but **community extensions exist and are drop-in** (e.g. `md2docx/tiptap-extension-mermaid`, `md2docx/prosemirror-mermaid`, `syfxlin/tiptap-starter-kit`). Notably they implement exactly the predicted pattern: extend `@tiptap/extension-code-block-lowlight` with a NodeView that **renders SVG client-side**, dual-mode (edit raw Mermaid when focused, render when blurred), debounced. So the **CRDT only ever holds the Mermaid source text** → diffable, git-friendly, and the plugin approach *aligns with* the architecture rather than fighting it. Caveat: third-party (maturity/maintenance to be checked), not official. Graphical co-editing (drag nodes) remains a much larger effort — out of v1 scope. ([md2docx/tiptap-extension-mermaid](https://github.com/md2docx/tiptap-extension-mermaid/), [syfxlin/tiptap-starter-kit mermaid](https://github.com/syfxlin/tiptap-starter-kit/blob/master/docs/nodes/mermaid.md))
+56	- **Design implication:** keep the CRDT representing **structured text with deterministic, stable serialization** so the git artefact is a clean, minimal-diff file. No binary/positional state in the document.
+57	
+58	### Inline comments anchored to moving text
+59	
+60	Canonical Yjs mechanism is **`Y.RelativePosition`** — a stable reference to the CRDT Item ID, not a numeric index, so it survives concurrent inserts/deletes. Store thread + start/end relative positions in a `Y.Map`; recompute absolute positions on change to re-render highlights. Edge cases: fully-deleted anchored range (orphaned comment UX), multi-line decorations, and re-anchoring after a git-driven document replacement. Tiptap sells a Comments product (REST API) — buy vs build on RelativePosition.
+61	
+62	### Live version history / snapshots
+63	
+64	Yjs **snapshots** capture point-in-time state as `{DeleteSet, StateVector}` (lightweight, not a full copy), and `ySyncPlugin` can render diffs between snapshots for track-changes. Caveat: a snapshot needs the **full update history still present** to reconstruct older states — it is not a standalone copy. Two kinds of history must not be conflated: (1) **live/fine-grained** (Yjs snapshots, ephemeral, GC-able) vs (2) **committed** (git commits, coarse, permanent — the versioning-and-git concern).
+65	
+66	---
+67	
+68	## Synthesis — leading candidate (to be decided in discussion, not here)
+69	
+70	The lowest-risk 2025–2026 shape that keeps surfacing: **Tiptap (ProseMirror) editor + CodeMirror source mode + Yjs CRDT + Hocuspocus (or y-sweet) backend**, with the **central server as the authoritative snapshot/commit point**, comments on `Y.RelativePosition` (or bought from Tiptap), and the git seam handled by **deterministically serializing the `Y.Doc` to clean text and committing at explicit/debounced boundaries — never per keystroke**, reconciling external git edits via **diff-apply** rather than wholesale doc replacement. This isolates the bespoke, highest-risk work to the serialization + diff-reconciliation seam while leveraging off-the-shelf machinery for everything else. *Framed as the frontrunner with understood tradeoffs — the actual decision belongs to the discussion phase.*
+71	
+72	---
+73	
+74	## Key decisions & risks
+75	
+76	| # | Decision / risk | Notes |
+77	|---|---|---|
+78	| 1 | **CRDT vs server-side OT rebasing** | Yjs/CRDT favoured for ecosystem; the "Why we don't use Yjs" critique (impedance mismatch, no causal ordering without central authority, surprising merges) is legitimate. Mitigation: central server is the authoritative snapshot/commit point. |
+79	| 2 | **Build vs buy the collab backend** | Hocuspocus/y-sweet (MIT self-host) vs Tiptap Platform / Liveblocks (managed, paid, includes comments+history). Affects cost, lock-in, time-to-market, and how much of comments/history is self-built. |
+80	| 3 | **The git seam (highest risk)** | Different data models. Must define commit boundary, serialization determinism, authorship, external-edit reconciliation. Bespoke. Co-design with versioning-and-git. |
+81	| 4 | **Deterministic serialization** | Markdown/HTML round-trip must be byte-stable or git diffs get noisy. Custom serializers + round-trip tests (lists, code blocks, Mermaid fences). |
+82	| 5 | **Tombstone / history growth** | CRDT docs accumulate tombstones + update history; snapshots need full history. Plan GC/compaction + snapshot-pruning; long-lived docs are the stress case. |
+83	| 6 | **Comment re-anchoring across commits** | RelativePositions are stable within a live `Y.Doc` but a git round-trip / rebuild can invalidate them. Need re-anchor / orphan strategy after external edits + restores. |
+84	| 7 | **Scaling & persistence** | Redis only *syncs* across instances; durable persistence is a separate extension. Writer affinity vs sticky sessions vs Redis fan-out affects ops complexity. |
+85	| 8 | **Auth / presence / awareness** | Per-artefact authorization tied to the workspace permission model via Hocuspocus auth hooks; ensure ephemeral presence isn't persisted/committed. |
+86	| 9 | **Mermaid & non-text artefacts** | Render-only (text in CRDT) is low-risk; graphical co-editing is a large separate effort — out of v1. |
+87	| 10 | **Vendor / licensing posture** | Core OSS (Yjs, Tiptap core, ProseMirror, Hocuspocus, y-sweet, Automerge, Loro) is MIT/permissive. Commercial line sits at Tiptap's hosted Comments/History/Documents and Liveblocks. |
+88	
+89	---
+90	
+91	## Open questions
+92	
+93	1. **Where exactly is the commit boundary?** Explicit "save version", debounced idle, on PR/branch action, or a mix? Core coupling to versioning-and-git.
+94	2. **Is live CRDT state ever committed, or only serialized text?** (Recommendation leans serialized-text-as-artefact; confirm whether opaque CRDT state is archived for fidelity.)
+95	3. **How are external git edits reconciled into a live `Y.Doc`** without losing in-flight edits or breaking anchors? Diff-apply vs doc-replace.
+96	4. **Self-host the sync backend or buy managed?** Drives comments/history build-vs-buy and the cost model.
+97	5. **Per-artefact auth model** and its mapping onto connection auth + workspace permissions.
+98	6. **Snapshot retention & GC policy** — how long is fine-grained live history kept before git takes over; how is growth bounded.
+99	7. **Multi-artefact / cross-document operations** — is each artefact its own `Y.Doc`/room, and how do branch-level (multi-file) operations interact with per-document live sessions?
+100	8. **Track-changes / suggestion mode** — needed for product-dev review flows? Interacts with snapshots + comments, may push toward Tiptap paid features.
+101	9. **Multi-author commit attribution** — how to attribute a single debounced commit containing edits from multiple distinct authors (humans + agents)? Options: commit-per-author-flush, `Co-authored-by:` trailers, or attribute to the save-triggering user. Graft punts on this. Co-owned with `ai-agents` and `versioning-and-git`.
+102	10. **Is textual `node-diff3` 3-way merge good enough**, or does merging *markdown* (vs the structured ProseMirror tree) break documents on real conflicts? Graft falls back to *manual* MergeView — is manual resolution acceptable in an agent-heavy flow where no human may be present to resolve?
+103	11. **Orphan-branch comment storage vs our own datastore** — elegant + infra-free, but couples comment writes to git-host API rate limits and the content debounce. Scales for our workspace, or keep comments in our own store?
+104	12. **Chase GitHub Next "Realtime GitHub" / rtgh** (lostintangent) — a second, more institutionally-backed take on real-time edits over git; not yet investigated.
+105	
+106	*(Full sourced version with citations: `.workflows/collaborate/research-scratch/document-editing.md`.)*
+107	
+108	---
+109	
+110	## Session notes — user input (2026-06-06)
+111	
+112	- **Concurrency scale:** small number of concurrent editors per artefact expected. Not a large-room problem — though Yjs is known to handle heavy loads, so scale is not the binding constraint here. → de-emphasises the managed-scaling driver in build-vs-buy; the decision is more about comments/history features than raw scale.
+113	- **Who edits:** **humans and agents edit together.** Working model the user has in mind: edits happen against the **CRDT**, then **sync from the CRDT doc → git**. This makes concurrent human+agent editing of one artefact a day-one assumption, and confirms the CRDT-as-working-copy / git-as-published-history direction. Reinforces the `ai-agents` topic's "document⇄filesystem diff-merge" risk as a shared seam.
+114	- **Feature scope:** **start simple and grow out** — not all of suggestion-mode / rich time-travel on day one. Lowers the immediate pull toward Tiptap's paid history/comments tier; basic presence + comments + commit-to-git is the starting bar.
+115	- **Git seam steer:** investigate the **Graft** project — user notes it has a **git app and a VSCode client**. (NB: the versioning-and-git background pass found `orbitinghail/graft` to be a SQLite-on-object-storage edge-replication engine, *not* a git tool — so either a different "Graft" is meant or it has a git-facing surface. Deep-dive dispatched to resolve.)
+116	
+117	### Reference implementation: `tkjaer/graft` (resolved 2026-06-06)
+118	
+119	User pointed to **https://github.com/tkjaer/graft** — confirmed a *different* project from `orbitinghail/graft`. It is a **collaborative markdown editor for GitHub** that is almost a one-to-one prototype of this topic. Highly informative as a reference (not a dependency — author calls it "a vibe-coded project… not battle-tested", 2 stars, no releases).
+120	
+121	**Why it matters:** it validates the entire frontrunner stack end-to-end and supplies concrete patterns for our two hardest seams.
+122	
+123	- **Stack = our frontrunner, proven to compose:** **Yjs CRDT + Tiptap (WYSIWYG) + CodeMirror 6 (live markdown source)** in a dual-pane UI, with **suggesting/track-changes mode** (green insert / red delete) and **inline comments**. Web app (Vue/Vite) **+ a VSCode extension** + optional Node.js sync server. TypeScript throughout.
+124	- **Git-seam pattern (directly relevant):** two modes —
+125	  - *Single-user, no sync server:* client talks **directly to GitHub's REST API**.
+126	  - *Multi-user:* browsers + VSCode extension connect over WebSocket to an optional **`y-websocket` + GitHub persistence-hooks** server that **debounces edits before persisting to GitHub** (commits to branches). This is exactly the "CRDT working copy → debounced commit at a boundary, central server as commit point" shape the research converged on — now with an existence proof.
+127	- **Comment-anchoring insight (answers risk #6 / open-Q about re-anchoring):** comments are stored on a **dedicated orphan branch `graft-comments` as JSON** (keeps annotation metadata out of content branches), and anchors use **contextual text matching — exact match first, then fuzzy prefix/suffix** — *not* pure Yjs `RelativePosition`. This is the pragmatic answer to "how do comments survive a git round-trip": persist a text-anchor that can be re-resolved against any version, rather than relying on CRDT-internal positions that don't survive a doc rebuild.
+128	- **GitHub-only today → ties straight to the open GitLab question:** Graft's "GitHub persistence hooks" / direct-REST-API approach is precisely the host adapter that would need a **GitLab twin**. It's evidence the per-host integration is a thin, swappable layer — reinforcing the host-agnostic git-backend interface idea (GitHub adapter + GitLab adapter).
+129	- Comments-as-orphan-branch and contextual anchoring are the two ideas most worth stealing.
+130	
+131	Source: https://github.com/tkjaer/graft
+132	
+133	**Source-level detail (from background deep-dive, read of actual server code):**
+134	
+135	- **Stack confirmed exactly:** `yjs ^13.6` + `y-websocket ^3` + `y-redis` pub/sub, Tiptap `extension-collaboration` + `collaboration-cursor`, CodeMirror 6, `tiptap-markdown ^0.8` with **explicit round-trip tests** (`test/roundtrip.test.ts`) — confirming markdown serialization determinism (our risk #4) is real and test-worthy. k8s HPA on WS connection count, sticky sessions on document ID.
+136	- **Commit seam mechanics (reusable pattern):** room ID = `owner/repo/branch/path` → one `Y.Doc` per file per branch. On load, fetch file via Octokit, seed the doc, and stash file `sha` + raw text as `savedContent` in a `Y.Map("meta")` — **`savedContent` is deliberately kept as the merge base**. Saves are **debounced on idle (default 60s)**, flushed on last-disconnect and SIGTERM; **no-op suppression** skips commits when content == `savedContent`; commits via `createOrUpdateFileContents` with the stored sha. This is our "debounced commit at a boundary, server as commit point" model in working code.
+137	- **External-edit reconciliation = answer to open-Q #3, implemented:** GitHub **push webhook** (HMAC-verified) detects changes to files with a live room; **skips the server's own commits** (loop-avoidance); resolves with **`node-diff3` 3-way merge** (base=`savedContent`, ours=live doc, theirs=HEAD). Clean merge → applied to the `Y.Doc` inside a `doc.transact` (all clients converge) + toast; conflict → **manual** client-side resolution via CodeMirror `@codemirror/merge` MergeView. Same path reused on a save-time HTTP 409. Validates "diff-apply, not doc-replace," with a concrete recipe: keep last-committed text as the CRDT merge base.
+138	- **Authorship gap (important for us):** commits use a **single server identity / bot token** with a fixed message — per-user identity is authenticated for presence/access but **not threaded into commit authorship**. Graft **does not solve multi-author attribution**, and a single debounced commit spanning several human+agent authors is unaddressed. Directly feeds `ai-agents` and open-Q #2.
+139	- **Comment anchoring is dual:** live source of truth is `Y.RelativePosition`; on persist it converts to a `TextAnchor` `{text, prefix, suffix}` (~50 chars context); on reload re-resolves **exact → fuzzy → orphaned**. (So RelativePosition *and* fuzzy text anchor, not one or the other.)
+140	- **Maturity / licensing caveat:** 2 stars, created + last-pushed Feb 2026 (single burst), no releases; `package.json` says MIT but **there is no LICENSE file** → grant is ambiguous, confirm before reusing code verbatim. Author's own "make it work" phase is mostly unchecked. Pattern source, not a dependency.
+141	
+142	New open questions raised by the deep-dive (added below): node-diff3-on-markdown adequacy in an agent-heavy flow with no human to resolve conflicts; orphan-branch comments vs our own store (couples to GitHub rate limits); and a second reference to chase — **GitHub Next's "Realtime GitHub" / rtgh** (lostintangent), a more institutionally-backed take on real-time edits over git.
+143	
+144	### The seam operates at two levels — bidirectional CRDT⇄git sync (user framing, 2026-06-06)
+145	
+146	User's key architectural point: versioning/merging is not one-directional (CRDT→git). It works at **two levels**, and changes can *originate* at either, so both directions must stay convergent:
+147	
+148	- **(a) CRDT-server level** — live editors and in-document agents mutate the `Y.Doc`; the CRDT auto-merges. The debounced **(a)→(b)** path serializes to clean text and commits to git.
+149	- **(b) git level** — external commits, PR merges, branch advances (`main` moving), manual file edits, and **agents that edit files on disk / via git** rather than in the live doc. The **(b)→(a)** path must detect those changes and reconcile them *back into* the live CRDT.
+150	
+151	**Graft proves (b)→(a):** a git **push webhook** watches the host; on an external change to a file with a live room it runs a **3-way merge** (base = stashed `savedContent`, ours = live doc, theirs = git HEAD) and applies the result inside a `doc.transact` so all clients converge — the exact mirror of the (a)→(b) debounced commit, with loop-avoidance skipping the server's own commits.
+152	
+153	Implications this framing surfaces (each an open thread, several co-owned with `versioning-and-git` and `ai-agents`):
+154	
+155	1. **Two merge engines, different semantics.** Git merges at the commit-DAG / multi-file text level; the CRDT merges at the live-op level. A git-side merge must be *projected* into whatever CRDT rooms are open for the affected files. They are not the same merge and can disagree.
+156	2. **Branching maps onto rooms.** A room is keyed `owner/repo/branch/path` — so branch switches and branch merges change a room's *base*. Reconciling a branch advance is the same diff3-into-`Y.Doc` operation, but branch/PR operations span **many files** while CRDT rooms are **per-file** — how do multi-file git operations fan out across per-file live sessions? *(Superseded — this per-file-room concern is resolved by the later "room = project/branch worktree" revision below: the room is the whole branch worktree, so there is no cross-room fan-out.)*
+157	3. **Lazy vs eager (b)→(a).** Does a watcher reconcile only rooms that are currently open (lazy — reconcile-on-next-open for closed docs), or does something track git state for all docs? Graft only merges files with a *live* room; closed docs just reload fresh next time.
+158	4. **Agents enter at either level.** An *in-doc* agent (@-mention, edits the `Y.Doc`) writes at level (a); a *terminal/filesystem* agent (the `ai-agents` local model) writes at level (b) and flows up through the same git→CRDT path as any external edit. So "agent edits" are not one mechanism — the entry level depends on agent type. Direct tie to `ai-agents`.
+159	5. **Authoritative-when.** During a live session the CRDT is the working copy; git is published history. But a git-side truth (merged PR, advanced base) is authoritative for *its* change and must win its way up. The `savedContent` merge base is what makes "both can change, reconcile via 3-way" tractable.
+160	
+161	### Unit of collaboration = project scope, on real git (user resolution, 2026-06-06)
+162	
+163	Resolves the per-file-room vs whole-repo tension:
+164	
+165	- **The collaborative unit is a *project*** — scopes several documents, plus *features* and *access to knowledge bases*. Not a single artefact, not the whole repo.
+166	- **Opening a workspace defines folder access / structure**, defaulting from **preexisting repo rules** but **overridable**. Explicit design goal: **flexibility of structure** — don't impose a rigid layout.
+167	- **Branches are real git branches; merges and PRs use idiomatic git patterns.** The product layers real-time editing *on top of* genuine git — it does not hide or replace the git model. A workspace is "at a branch"; branch switch / merge / PR are the real host operations.
+168	- **How the levels compose:** per-file CRDT rooms (level a) sit *under* a project/branch scope; multi-file git operations (level b — PR merge, branch advance, an agent's multi-file commit) are ordinary git, reconciled into the affected per-file rooms via the (b)→(a) 3-way-merge path. The project scope is the grouping/permission boundary; the file is the live-edit boundary; the branch is real git. *(Refined below: the sync/room boundary was later moved up from per-file to the project/branch worktree — see "Revised architecture". Per-document CRDTs still exist, but inside one project/branch room, not as independent rooms.)*
+169	- **Cross-topic wiring:** project→knowledge-base access ties to `knowledge-bases`; the *workspace* concept and folder-access UX tie to `client-surfaces`; "real branches / idiomatic PRs / merges" is the contract the `versioning-and-git` topic must honour (no bespoke branching abstraction).
+170	
+171	This is the convergence point for document-editing: the substrate (Yjs+Tiptap+CodeMirror), the two-level bidirectional seam (debounced commit ⇄ webhook+diff3 merge, `savedContent` base), and now the unit of collaboration (project scope over real git) are all framed with tradeoffs surfaced. Remaining unknowns are deliberately deferred to discussion or are cross-topic (multi-author attribution, GitLab adapter identity, lazy-vs-eager upstream notifications).
+172	
+173	### Revised architecture — room = project/branch worktree (F11, F6; user, 2026-06-06)
+174	
+175	Important revision to the room-granularity model (supersedes the per-file-room shape inherited from Graft, for *our* design):
+176	
+177	- **Room = a project/branch you join or leave** — the collaborative session/sync boundary is the **project at a branch**, *not* a single file.
+178	- **Projects partition files (no overlap):** every file belongs to exactly one project → no cross-project file contention; aligns cleanly with per-project RBAC.
+179	- **Server manages real local worktrees/clones and runs real git:** it holds working copies per active project/branch and performs `merge`, branch, and PR operations against the remote (GitHub/GitLab/…). "Real branches, idiomatic PRs/merges" taken literally — the server is a genuine git client, not just REST-API file writes.
+180	- **Within a room, per-document CRDTs:** individual documents each still have their own `Y.Doc`/CRDT for live editing, sharing the one room/worktree/session context (per-file editing, intra-room, worktree as the shared git surface). **Confirmed (user, 2026-06-07): yes — per-document `Y.Doc` *within* the project/branch room.**
+181	
+182	**Resolves F11 (fan-out):** a multi-file change (PR merge, agent's N-file commit) is a **single git op on one worktree, reconciled into one room** — no fan-out across N independent per-file rooms, and the lazy-vs-eager question largely evaporates (a room is joined or not; when joined it reflects the worktree).
+183	
+184	**Reframes F6 (cost envelope):** scaling shifts from "in-memory `Y.Doc` per file" to **server-managed worktrees per active project/branch** — the cost model is **disk + git processes per live project/branch**, not per-file room count. A real but tractable, more conventional commitment (worktree lifecycle: clone/checkout on join, evict on idle).
+185	
+186	**Reframes the (a)⇄(b) seam concretely:** (a)→(b) = CRDT state → write files into the worktree → `git commit` → push; (b)→(a) = remote change → worktree `pull`/`merge` → propagate into the live room's per-document CRDTs. The `node-diff3` reconciliation and `savedContent` base still apply per document, but inside a real worktree rather than via REST file fetches.
+187	
+188	**Commit boundary — configurable: explicit + debounce (user, 2026-06-07):** resolves open-Q #1. The boundary at which a live doc materialises into a git commit is a **configurable policy**, not a single hardcoded rule — support **explicit "save version"** (user-triggered commit) **and** **debounced idle auto-commit**, with the mix configurable (e.g. explicit-only, or explicit + idle backstop). Never per-keystroke. Pairs with the configurable conflict policy and the lightweight convergence check.
+189	
+190	**Key bounding principle — always on branches, never on `main` (user, 2026-06-06):** live collaborative editing always happens on a **branch** worktree; nothing edits `main` directly. Integration to `main` is **plain git — rebase / merge / PR — as human-triggered actions in the familiar patterns**. Consequences:
+191	- The high-risk CRDT↔git seam is **bounded to within a single branch**; reaching `main` goes through ordinary review/PR flow.
+192	- **No new sync inventions or novel interactions required** for integration — branch→main is idiomatic git, not bespoke real-time merging. The "fancy syncing" stays contained to the live branch worktree.
+193	- Merge conflicts at integration time are **normal git conflicts**, resolved via normal git flow (human-triggered) — consistent with the configurable in-session conflict policy, but most conflict-handling is just git's, where humans already have mental models and tooling.
+194	- De-risks the whole topic: the genuinely novel part is real-time editing *on a branch*; everything from branch to `main` is conventional.
+195	
+196	### Seam observability — lightweight convergence detection (F7, 2026-06-06)
+197	
+198	Resolves final-review finding F7. **Start simple with a lightweight convergence check, not full seam-observability:**
+199	
+200	- **Mechanism:** compare the **serialized `Y.Doc`** against the **last-committed git blob** per file (hash/`savedContent` comparison) to detect silent drift between live state and committed git state; log/alert on mismatch.
+201	- **Triggers (user, 2026-06-06):** run the check **(a) on a configured interval** (backstop — catches missed webhooks / drift not caused by an external push) **and/or (b) on the git-host webhook** (GitHub/GitLab push) — reusing the webhook already present for (b)→(a) external-edit reconciliation, so no new infra.
+202	- Defers heavy observability (full metrics/traces/alert surface, conflict-frequency dashboards) until the two-way sync is actually in use; the cheap hash-convergence check is the day-one guardrail protecting real repository integrity.
+203	
+204	### Offline / reconnection — what Yjs + Hocuspocus give us (F3, 2026-06-06)
+205	
+206	Resolves final-review finding F3. **The generic offline/reconnect problem is largely solved off-the-shelf:**
+207	
+208	- **`y-indexeddb` (`IndexeddbPersistence`)** persists the `Y.Doc` to browser IndexedDB → offline edits survive tab-close/offline/reload; doc reloads from IndexedDB on revisit. *Opt-in* — without it, unsynced offline edits are in-memory only and **lost on crash/tab-close**.
+209	- **`HocuspocusProvider` auto-reconnect + Yjs sync protocol** exchanges state vectors and syncs missing updates both ways on reconnect; CRDT merge means offline edits **re-merge cleanly with concurrent remote changes, no clobber, no manual step**, regardless of offline duration.
+210	- **Server-side persistence** (Hocuspocus Database/SQLite/S3 extension) → authoritative doc survives server restarts.
+211	- Documented offline-first pattern = `HocuspocusProvider` + `IndexeddbPersistence` together.
+212	
+213	**Residual risk (our architecture, not stock):**
+214	
+215	1. **Must wire `y-indexeddb`** or the in-memory data-loss window is real.
+216	2. **Git-seam-during-offline edge (the bespoke part):** vanilla Yjs reconnection assumes a *continuous shared CRDT history*, but our (b)→(a) path can rebuild/replace the server doc from a `node-diff3` git merge while a client is offline. Reconnecting a stale offline client against a git-altered doc is **not** stock Yjs sync — it's the same `savedContent`/diff3 reconciliation, now with an offline participant. Folds into the existing git-seam work, not a new workstream.
+217	3. **Operational gotcha:** known Hocuspocus issue — provider may not re-send its auth token on reconnect (`isAuthenticated` stays true) → post-reconnect auth failure. Fixable but real.
+218	4. Awareness/presence is ephemeral (cleared on disconnect) — correct by design.
+219	
+220	Sources: [Yjs offline editing](https://docs.yjs.dev/getting-started/allowing-offline-editing), [Hocuspocus collaborative-editing guide](https://tiptap.dev/docs/hocuspocus/guides/collaborative-editing), [Hocuspocus reconnect-auth issue #566](https://github.com/ueberdosis/hocuspocus/issues/566).
+221	
+222	### Access-control model — app-owned RBAC (user, 2026-06-06)
+223	
+224	Resolves final-review finding F1 (project access-control model):
+225	
+226	- **Start simple: the app/project has its own RBAC**, authoritative at the app layer and **scoped per project** (the project is itself an RBAC boundary, consistent with project-as-unit-of-collaboration). The product's role model (not the git host's native permissions) governs who can do what.
+227	- **Git is accessed *through* the app**, gated by that RBAC — the app's integration identity/tokens (per the `versioning-and-git` GitLab-parity finding: GitHub app-installation token; GitLab OAuth/bot tokens) do the commits; app RBAC decides who may trigger them.
+228	- **Not mirroring host permissions to start** — no bidirectional sync with GitHub/GitLab teams or branch protections in the simple version; the app RBAC is the gate.
+229	- Open note (not blocking): app RBAC and host-native permissions can diverge (app-editor without host write access, or vice-versa); reconciling/surfacing that divergence is a later concern, parked for `versioning-and-git`. The agent tiers (primary editor / read-only / proxy) are the agent-side slice of this same RBAC.
+230	
+231	> **F2 split-off:** the *content-trust* half of review finding F2 (sanitising rendered HTML/SVG/Mermaid and agent-authored content) was spun out into a new **`content-security`** topic, itself a subtopic of a new **`artefact-generation`** topic (how artefacts are produced). The RBAC/authz half is resolved above. Best-practices research on content-security is running separately.
+232	
+233	### Session & agent-edit model — resolves the agent-conflict risk (user, 2026-06-06)
+234	
+235	Resolves final-review finding F12 (node-diff3 merge without a human resolver):
+236	
+237	- **One *primary* edit-capable agent per session.** Only one agent can make edits in a given session.
+238	- **Secondary agents are read-only or human proxies** — they may communicate/participate in the session but don't write to the document directly (they act on behalf of, or feed, their human counterpart).
+239	- **Consequence:** no agent-vs-agent edit collisions *within* a session. Inside a live session the human + the single primary agent both edit the **CRDT (level a)** and converge automatically — no diff3, no manual conflict path needed for the in-session case.
+240	- **Residual conflict surface** is only **live-session ⇄ external git (level b)** — a PR merge, branch advance, or another session's commit landing while a session is live. The truly human-less variant ("autonomous agent session vs an external commit") is now a narrow case, reasonable to **defer** in the start-simple version (e.g. block/queue the commit pending review) rather than needing a full no-human auto-resolution engine on day one.
+241	- **Conflict action is configurable (user, 2026-06-06).** What happens on an unresolvable agent-vs-git / session-vs-external conflict is a **configurable policy**, not a hardcoded behaviour — e.g. block/queue pending human review, prefer-ours / prefer-theirs, escalate asynchronously to a designated human. The system exposes the choice; start-simple can ship one sensible default (block/queue) with the policy surface designed in.
+242	- Ties to `ai-agents` (the primary/secondary agent role model and what "a session" is) and `chat` (secondary agents participating in conversation).
+243	
+244	### Serialization-determinism — what it is and what breaks (2026-06-06)
+245	
+246	**Root mismatch:** Tiptap/ProseMirror store a **structured tree** (PM JSON), but the git artefact is a **markdown string**. Every commit runs `tree → serialize → markdown → git`, and load runs `markdown → parse → tree`. Determinism requires (1) the same logical doc always serializes to **byte-identical** markdown, and (2) `parse∘serialize` is a **stable fixed point**. Markdown is ambiguous (many byte-different spellings of the same content), so unpinned serialization makes equivalence and byte-equality diverge.
+247	
+248	**What breaks:**
+249	1. **Spurious git diffs (everyday):** `**bold**`↔`__bold__`, `-`/`*`/`+` bullets, ATX vs setext headings, inline vs reference links, list indentation, blank-line counts, trailing whitespace, fence style, escaping. A no-edit open+save can produce a diff → noisy PRs, broken `blame`, needless conflicts.
+250	2. **Round-trip drift (dangerous):** if `parse∘serialize ≠ identity`, the first open+save of an external file **reformats the whole file** (huge mis-attributed commit), and content can mutate (lists re-indented, hard breaks lost, tables/HTML mangled, frontmatter/footnotes dropped, worst case a semantic change).
+251	3. **The git seam amplifies it:** **no-op suppression breaks** (every debounce looks like a change → commit noise); **convergence check (F7) false-alarms** (`hash(serialized) ≠ blob`); **`node-diff3` 3-way merge corrupts** (spurious giant diffs vs base → constant conflicts/mis-merges); **comment anchors drift** (fuzzy text anchors re-resolve against shifted text → orphan).
+252	4. **Stress cases:** GFM tables, task lists, footnotes, YAML frontmatter, embedded HTML, **Mermaid fences (byte-exact)**, mixed/nested lists — each needs a serializer that is a faithful inverse of the parser.
+253	
+254	**Why it's the Tiptap-vs-Milkdown crux:** Tiptap converts a tree/HTML-centric model *to* markdown (lossy projection → hand-pinned serializers + round-trip tests; `tkjaer/graft` ships `roundtrip.test.ts` for exactly this). **Milkdown** *is* a markdown editor (remark/mdast + canonical stringifier) → `parse∘serialize` near-fixed-point out of the box; surface shrinks dramatically (doesn't vanish). **BlockNote** worst (block-JSON, markdown as export, no fidelity contract).
+255	
+256	**Why pinning the serializer isn't sufficient (the obvious objection):** pinning controls *your own output choices* only — it makes self-authored output *consistent*, not *identity-preserving*, and it can't fix a lossy parse. Four reasons:
+257	1. **Consistent ≠ identity-preserving.** Our model constantly ingests **external** markdown (human-authored elsewhere, agent-written to disk, `git merge` output). Parsing that and re-serializing with pinned style **renormalizes** it = a diff. Pinning makes the reformat consistent, not absent; first save of any external file restyles it.
+258	2. **Parse is lossy.** The schema doesn't model everything markdown expresses (raw HTML, footnotes, directives → dropped/escaped), and *presentational* facts (bullet char used, hard-wrap column, table whitespace, blank-line spacing, `<!--comments-->`) are gone after parse — the serializer can't emit what the tree no longer holds. **No serializer pinning fixes a lossy parser.**
+259	3. **"Pinned" = an ongoing correctness property of bespoke code.** The serializer must faithfully invert the parser for *every* construct (tables, task lists, Mermaid fences, info strings, nested lists); in Tiptap these are hand-written, buggy, and drift with features/library bumps. (Graft ships `roundtrip.test.ts` precisely because it isn't automatic.)
+260	4. **Library/version drift.** The underlying markdown lib's escaping/spacing defaults can change across versions → mass reformat on next save unless the lib is pinned + tested too.
+261	
+262	**Mitigations (any editor):** pin all serializer options; run output through a **canonical formatter (Prettier/remark) on commit** — the real fix for external input, but a **product decision** (it imposes our canonical style on everyone's files, restyling a repo the first time we touch it); **round-trip tests** in CI; treat repo **first-import as a one-time "normalize" commit**; optionally normalize *incoming* external edits before diffing. Markdown-native editors (Milkdown/remark) shrink the gap because parse is far less lossy and the stringifier is a tested canonical inverse.
+263	
+264	> **Artefact types beyond markdown → split to its own topic `artefact-types-and-modes` (2026-06-07).** Artefacts aren't only markdown — also code and **live/interactive HTML artefacts** (ref: Thariq's "unreasonable effectiveness of HTML"), plus the **plan/develop "modes"** idea. Key insight that keeps it from destabilising this topic: **our substrate is artefact-agnostic** — CRDT-over-text + worktree + git syncs *any* text file (markdown/code/HTML); only the **editing surface** (rich-text vs CodeMirror) and **preview** (none / markdown-render / live-sandboxed-execution) vary by type, and live-HTML execution leans entirely on `content-security`'s sandboxed-iframe model. Full thread lives in `artefact-types-and-modes`.
+265	
+266	### Does serialization risk lose Mermaid? No — it's the safest case (2026-06-06)
+267	
+268	Common worry: does the lossy-parse / serialization risk mean we lose Mermaid or other markdown diagrams? **No — diagrams-as-code are the *safest* construct, not a casualty.**
+269	
+270	- A Mermaid diagram is a **fenced code block** (` ```mermaid `). Fenced code blocks are treated as **opaque verbatim text** by every markdown parser/serializer — a parser does not reach inside a fence to reformat it. So the **source round-trips byte-for-byte**.
+271	- The **CRDT holds only the Mermaid source text**; render-to-SVG is a **client-side NodeView** (presentation), which never touches stored bytes. Same mechanism GitHub/GitLab use to render Mermaid in markdown → host-consistent.
+272	- Only discipline needed is the *easy* part of pinning: keep the **info string** (`mermaid`, the render trigger) and the **fence wrapper** (fence char/length, surrounding blank lines) stable. The fence *content* is never at risk.
+273	
+274	**What the lossy-parse risk actually threatens (the real boundary):**
+275	- **GFM/extension constructs** (tables, footnotes, definition lists) are the round-trip-fragile ones — Mermaid is *safer than a table*.
+276	- **Binary/embedded diagram forms** — a diagram as embedded `<svg>`, raw HTML, or a referenced binary image — are the **F4 non-text-assets** concern, not a serialization loss.
+277	- **Graphical diagram *editing*** (drag-node canvas) is a much larger feature, already out of v1 scope; editing Mermaid *as text* with live render is fully supported.
+278	
+279	→ Rule of thumb: **diagrams-as-code survive (Mermaid/PlantUML/Graphviz fences); diagrams-as-binary or graphical-canvas editing are the hard cases.**
+280	
+281	**What the Tiptap Mermaid plugins actually do (mechanics, from `md2docx/tiptap-extension-mermaid` + `prosemirror-mermaid`):**
+282	- **Extends `@tiptap/extension-code-block-lowlight`** — a Mermaid diagram *is* a code block with language `mermaid`/`mmd`/`mindmap`. No new schema node.
+283	- **Source stays as the code block's text content** — the only thing in the document model (and thus the CRDT and git).
+284	- **Rendering is view-layer only:** injects the `prosemirror-mermaid` plugin which calls `mermaid.render()` → **SVG** (optimized via `@svg-fns/layout`); the **SVG lives in the DOM view, never in the document model**.
+285	- **Dual-mode:** raw source when focused, rendered diagram when blurred; re-render **debounced (default 300 ms)**.
+286	- **`data-id` node attribute** for stable render/caching identity.
+287	- **Serialization untouched** — only the *display* of mermaid-language code blocks changes; markdown output is still a vanilla ` ```mermaid ` fence.
+288	
+289	**Why it's right for us:** the predicted architecture shipped — source-as-fence in the model + CRDT + git; SVG purely in the view. ⇒ **zero serialization-determinism risk from Mermaid**; composes with Yjs cleanly (CRDT syncs the code-block *text*; each client renders SVG independently — rendering is not shared state). Watch only that the `data-id` view attribute doesn't leak into the markdown artefact (markdown fences can't carry attributes, so it naturally drops — confirm the serializer agrees).
+290	
+291	### Comments — anchoring approaches for our stack (2026-06-07)
+292	
+293	`RelativePosition` is **not** the only approach. Four families (official Yjs guidance: comments are either *document state* or *relative positions*; plus durable + git-review variants):
+294	
+295	| | Approach | For us |
+296	|---|---|---|
+297	| **A** | **ProseMirror marks** (document-integrated) — inline mark on the span, moves with text via PM mapping, Yjs syncs as doc state (Tiptap Comments does this) | Most **precise live** (split → both halves keep mark). But lives *in the document* → must be **stripped from committed markdown**, and **ProseMirror-only** (not the CodeMirror code surface). |
+298	| **B** | **Yjs `RelativePosition`** annotations in a `Y.Map`, recompute absolute pos on change | Decoupled (clean git), but **edge cases** (`relativePositionToAbsolutePosition` breaks on node splits; orphaning) and **Yjs-specific** → dies with the prosemirror-collab fork. |
+299	| **C** | **Durable fuzzy text anchor** `{text, prefix, suffix}`, re-resolve exact→fuzzy→orphaned (Graft's persistence) | **Survives doc rebuild + git round-trip; editor/CRDT-agnostic; works on both surfaces.** Less precise live. |
+300	| **D** | **Git line + commit-sha** (GitHub/GitLab PR-review style) | Brittle for moving text, but natural for a **review-on-commit mode**; maps onto host PR-review comments. |
+301	
+302	**Shape for us = layered hybrid (Graft's model):** a **live-precision layer** (marks *or* RelativePosition) over a **durable fuzzy text anchor stored *out-of-document*** (our own store/sidecar) so comments survive reloads/git and never pollute committed markdown.
+303	
+304	**Three of our decisions sharpen the choice:**
+305	1. Clean-markdown-in-git + **two surfaces** (rich-text *and* CodeMirror) + the **Yjs-vs-prosemirror-collab fork** all point to anchoring *persistence* on **(C) fuzzy text anchor, out-of-document** — the one approach agnostic to our biggest open decision and working on both surfaces. Building comments on (C) **de-risks against the Yjs/prosemirror-collab fork.** Marks (A) give better live precision but couple to ProseMirror + risk git pollution.
+306	2. **Two comment *modes*** worth separating: **live-editing** (moving text → hybrid anchor) vs **review-on-commit** (line+sha → can ride host PR-review comments). Possibly two systems.
+307	3. The **live-precision** layer (RelativePosition vs marks) is **downstream of** the Yjs-vs-prosemirror-collab decision; the **durable fuzzy-anchor foundation is not** → safe to anchor the design on it now.
+308	
+309	→ Refines Key Decision #6 / open-Q #11. Frontrunner: **fuzzy-anchor + out-of-document store as the foundation**, live-precision layer chosen with the sync-engine decision; separate review-on-commit comment mode using git line anchors.
+310	
+311	### Build vs buy — pricing (2026-06-07)
+312	
+313	User flagged the managed offerings look expensive. Confirmed, but our architecture mostly sidesteps them.
+314	
+315	- **Tiptap** — editor is MIT/free; money is in the **Platform**: Start **$49/mo** (500 cloud docs), Team **$149/mo** (5k), Business **$999/mo** (50k), Enterprise custom (**on-prem only at Enterprise**). Paid tiers bundle collaboration, **Comments, document history, AI**, import/export; *tracked-changes (redlining)* + *AI Toolkit* are extra custom add-ons. **Only Tiptap-Cloud-stored docs count toward limits — self-hosted docs don't.** ([tiptap.dev/pricing](https://tiptap.dev/pricing))
+316	- **Liveblocks** — usage-based: Free $0 (500 monthly-active rooms, 10 conns/room), **Pro $30/mo + $0.03/active room** over 500 + session-minutes ($0.002/min) + storage overage, **Team $600/mo**, Enterprise custom. Includes Comments, Yjs text, presence, AI, notifications. ([liveblocks.io/pricing](https://liveblocks.io/pricing))
+317	
+318	**Insight for us:** we decided **the store is git + server-managed worktrees**, so the vendors' **per-document / per-room pricing is an awkward fit — we're not storing in their cloud.** Natural path = **self-host Hocuspocus or y-sweet (MIT, $0)**; the real "buy" question narrows to *specific features* — **Comments, version-history UI, tracked-changes, AI** — which we'd otherwise build on Yjs primitives. So: managed tiers *are* expensive (Business $999/mo; on-prem Enterprise-only), but our model likely avoids them — **cost becomes engineering (build comments/history), not licenses.** Updates open-Q #4 / Key Decision #2.
+319	
+320	**Decision (user, 2026-06-07): BUILD, not buy.** Self-host the sync backend (Hocuspocus/y-sweet) and **build comments / version-history / tracked-changes on primitives** rather than adopting Tiptap Platform or Liveblocks as the backend. Resolves Key Decision #2 / open-Q #4.
+321	
+322	### The "Why we don't use Yjs" critique (Moment) — and why it lands hard for us (2026-06-07)
+323	
+324	Faithful read of [moment.dev "Lies I was told… Pt 2"](https://www.moment.dev/blog/lies-i-was-told-pt-2). Eight objections to Yjs/CRDTs for live editing:
+325	1. **Delete/recreate the whole doc per keystroke** (y-prosemirror, *by design*) → breaks position-mapping (comments/presence), undo, widget state.
+326	2. **Rich-text impedance** — CRDTs can't natively model rich text (open research problem); Yjs round-trips ProseMirror transactions ↔ XML (lossy + costly).
+327	3. **Tombstone GC (YATA ~30s)** — pointless cost unless truly masterless P2P.
+328	4. **Schema-validation fragility** — a schema throw could *permanently delete* a node and propagate it; dangerous after offline edits across a version upgrade.
+329	5. **Permissions awkward** — must predict a CRDT op's materialized effect vs. just inspecting a transaction.
+330	6. **Availability claim hollow** — you depend on permissions/presence/durability services anyway, so "you're using the CRDT as a *networking protocol*, not an availability strategy."
+331	7. **~100× harder to debug.**
+332	8. **Their alternative:** server-authoritative **version-based rebasing** via `prosemirror-collab` (~40 LOC). **Concession:** CRDTs uniquely win only for *truly-masterless P2P*, which most apps don't need.
+333	
+334	**Balance:** one team's opinion, no benchmarks, Yjs is evolving finer-grained updates (y-prosemirror PR #216). **But it lands hard *for us*** because we've already chosen a **central authoritative server + server-managed worktrees + branches-never-main + per-project RBAC**, and we're explicitly *not* betting on masterless availability — i.e. **essentially their recommended model.** So `prosemirror-collab` (server rebasing) is a **real contender alongside Yjs**, not an edge case:
+335	
+336	- **Yjs** = huge off-the-shelf ecosystem (Hocuspocus, offline via `y-indexeddb`, presence providers, Graft reference, Tiptap/Milkdown collab bindings all assume Yjs) + easy offline re-merge — **but** real rich-text/CRDT pain (the 8 points).
+337	- **prosemirror-collab** = lean, server-authoritative (matches our other decisions), no tombstone GC / schema-fragility, easy permission checks + debugging — **but** you build more yourself and lose the Yjs ecosystem (incl. the markdown-native editor collab bindings).
+338	
+339	⇒ Sharpens **Key Decision #1** into a genuine discussion-phase fork. Note the coupling: choosing prosemirror-collab over Yjs also reshapes the editor decision (Milkdown/Tiptap *collab* bindings are Yjs-based) and the offline story (lose `y-indexeddb`, build reconnection on `changes(lastSeenVersion)`).
+340	
+341	### Editor options — survey for our use case (2026-06-06)
+342	
+343	Good options beyond Tiptap, sorted for *our* needs (collaborative markdown/HTML/Mermaid, Yjs binding, dual WYSIWYG+source, comments, clean-markdown→git).
+344	
+345	**ProseMirror family** (richest Yjs ecosystem — `y-prosemirror` is the most battle-tested binding):
+346	
+347	- **Tiptap** — safe frontrunner. Headless PM wrapper, largest extension ecosystem, official Yjs collab, community Mermaid extensions, `tkjaer/graft` end-to-end proof. Markdown via serializers → round-trip fidelity (risk #4) is *yours to test*. Commercial line at comments/history.
+348	- **Milkdown** — most interesting alternative *for us*: PM + Yjs + **Remark** = **markdown-native**, so its model is a real markdown AST → directly **reduces the serialization-determinism risk (#4)** that Tiptap leaves to you. Plugin-driven, headless. Has an **official first-party Mermaid plugin** (`@milkdown/plugin-diagram`, `mermaid.render()`→SVG, remark-based so the source is a standard ` ```mermaid ` fence). Trade-off: **much smaller community/ecosystem**, fewer ready-made features (comments etc.).
+349	  - *Mermaid, nuanced (two Milkdown levels):* the **Milkdown framework** has an **official** `@milkdown/plugin-diagram` (compose-your-own-plugins path). But **Milkdown Crepe** (the batteries-included editor most start from) does **not** support Mermaid natively — maintainer: *"I'll consider it after footnote and math blocks; blocker is no well-defined CodeMirror language support for mermaid."* Workaround = custom `renderPreview` calling `mermaid.render()`, or wire `plugin-diagram` manually. ([Milkdown discussion #1479](https://github.com/orgs/Milkdown/discussions/1479))
+350	  - **Net on Mermaid effort:** roughly a **wash** — neither editor is zero-config for Mermaid in a production collab setup. Tiptap's community extension is the most drop-in; Milkdown has an *official* plugin but Crepe needs manual wiring. So Mermaid is **not** a deciding factor either way; the decision rests on the bigger axes (markdown-native serialization safety vs general-ecosystem breadth).
+351	- **BlockNote** — Notion-style **block** editor on PM+Tiptap, built-in Yjs/Liveblocks collab, polished OOB UX. But **React-only** and a **block-JSON model that *exports* markdown** → weakest for clean minimal-diff git artefacts. Good only if Notion-blocks UX is a product goal.
+352	
+353	**Non-ProseMirror:**
+354	
+355	- **Lexical** (Meta) — fast, modern, lower-level. Caveats for us: more collab **infra is DIY**, and its Yjs binding **hardcodes the root node → ~one Lexical editor per Yjs doc** (a constraint given within-room multi-document). Pick only if performance-critical.
+356	- **Slate** — React-only, very customizable but build-a-lot; `slate-yjs` less battle-tested. Hard to justify over PM family here.
+357	
+358	**Source mode (dual-pane raw side):**
+359	
+360	- **CodeMirror 6** — clear pick: modular, strong markdown mode, `y-codemirror.next`, lightweight, good mobile; Graft pairs it with Tiptap exactly so.
+361	- **Monaco** — heavier, code-oriented; overkill for markdown source unless serious code editing is needed.
+362	
+363	**Sort against our priorities:** clean-markdown→git → **Milkdown** > Tiptap > BlockNote · Yjs maturity → PM family > Lexical > Slate · *general* ecosystem (comments/many nodes) → **Tiptap** · **Mermaid** → ~wash (both need integration; Tiptap community drop-in vs Milkdown official-plugin/Crepe-manual) · OOB polish → BlockNote · source pane → CodeMirror 6.
+364	
+365	**Synthesis (decision → discussion):** two-horse race — **Tiptap** (ecosystem + proven + Mermaid + Graft reference) vs **Milkdown** (markdown-native, structurally de-risks serialization). BlockNote trades markdown-cleanliness for block UX; Lexical/Slate hard to justify. CodeMirror 6 settled for the source pane regardless.
+366	
+367	Sources: [Lexical vs Tiptap vs BlockNote (PkgPulse 2026)](https://www.pkgpulse.com/guides/tiptap-vs-lexical-vs-slate-vs-quill-rich-text-editor-2026), [Liveblocks editor-framework guide](https://liveblocks.io/blog/which-rich-text-editor-framework-should-you-choose-in-2025), [Milkdown + Yjs (Yjs docs)](https://docs.yjs.dev/ecosystem/editor-bindings/milkdown), [Milkdown collaborative editing](https://milkdown.dev/docs/guide/collaborative-editing).
+368	
+369	### Preliminary lean — editor (user, 2026-06-06)
+370	
+371	User is **leaning toward Tiptap** as the editor, citing its **large plugin ecosystem (including Mermaid)** and extensibility. Consistent with the research's frontrunner. *Recorded as a preliminary position — the firm decision belongs to the discussion phase.* Supporting check: community Tiptap Mermaid extensions exist and implement Mermaid as a code-block→SVG NodeView, so the CRDT holds only source text — the plugin approach aligns with the git-friendly serialization requirement. Verify third-party extension maturity before committing in build.
+372
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:26:43Z)**_
+
+I've now read all three files thoroughly. Let me assess the current state of the versioning-and-git research, focusing on what's NEW since review-001 (R3-R8, the open questions, and the deep-dive section).
+
+Let me trace through the new resolutions for internal consistency and verify that review-001's findings were genuinely closed.
+
+Key observations from my analysis:
+
+1. **Review-001 closures verified:** F2 (durability via R6 "keep durably" + promotion), F3 (R8 permission-layer reconciliation), F4 (R4+R5 session-owner accountability), F5 (R3 reorganise rescues attribution), F6 (R6 tiered retention), F7 (R7 parked), F8 (deep-dive now present), F9/F10/F11 (carried to Q1/Q2/Q3). Most are genuinely closed, not relabelled.
+
+2. **New gaps in the new resolutions:** The most significant is R3's "reorganise" arbitration question (multi-human interleaved accepted diffs), the "serialized attribution log" being gestured at but never specified, and the R6↔R3 timing/durability interaction.
+
+Let me write the review.
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:27:37Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+---
+type: review
+status: pending
+created: 2026-06-07
+set: 002
+findings:
+  - id: F1
+    title: "Reorganise mode has no arbitration model when multiple humans' accepted diffs interleave in one logical slice"
+    detail: "R3's reorganise re-slices the (a)-trail into logical commits, and R3 claims each slice 'carries its own correct co-author trailers.' But when two humans' accepted diffs interleave within a single logical slice, who is named the slice's accountable author (R4 says one accountable session owner per commit), and can a slice legitimately span work the owner didn't personally accept? The single-owner-per-commit rule from R4 and the multi-participant reality of a slice are not reconciled."
+    severity: medium
+    kind: gap
+  - id: F2
+    title: "The 'serialized attribution log' is load-bearing across R4/R6 but never specified"
+    detail: "R4 and R6 both lean on retaining a 'serialized attribution log' so accountability survives after the live CRDT is collected (cold tier), yet its format, granularity, where it's stored, and whether it preserves R4's full blow-by-blow authorship or only a coarse roll-up are never defined. R4 explicitly calls the CRDT 'the only place full multiplayer authorship lives' — so if the log is coarser, handover to git permanently loses the system-of-record R4 establishes, which the text does not confront."
+    severity: medium
+    kind: gap
+  - id: F3
+    title: "R3 reorganise depends on the fine-grained trail at publish; R6 GC timing is not proven to never collide with it"
+    detail: "R3 states the raw (a)-trail with per-diff authorship must exist at publish (b) for reorganise to work. R6's compaction (warm tier) collapses the op-log to snapshots 'as sessions age' and loses per-op granularity. The two are asserted to be ordered safely (publish before GC) but nothing establishes that a long-lived branch cannot age into warm-tier compaction while still unpublished — which would silently strip reorganise's ability to re-slice with correct attribution."
+    severity: medium
+    kind: gap
+  - id: F4
+    title: "Q1's 'no-human + auto-accept' merge corner is acknowledged but routed to a default whose adequacy is explicitly left unconfirmed"
+    detail: "Q1 carries the semantically-wrong-but-syntactically-clean (b)->(a) merge case to discussion, and notes the autonomous/auto-accept corner 'still routes to the configurable block/queue default rather than a no-human auto-resolver.' The research never argues this is acceptable — it defers the judgement. With R4 now legitimising autonomous session-owner-accountable runs, this corner is more live than at review-001, not less, yet remains a carry-forward rather than a resolution."
+    severity: medium
+    kind: shallow
+  - id: F5
+    title: "Q4 validity-oracle durability window interacts with R6's 'keep durably' guarantee, uncombined"
+    detail: "Q4 notes a durability window while an error-gated doc sits unparseable and gets no (a)-checkpoint. R6 promotes 'keep CRDT history durably' to a stated requirement and rests durability on CRDT persistence to object storage, not on (a)-commits. These two threads answer the same durability concern from opposite layers but are never connected — whether CRDT persistence fully covers the error-gated gap (making the gap harmless) or not is left implicit."
+    severity: low
+    kind: gap
+surfaced: []
+announced: false
+---
+
+# Research Review — Set 002
+
+## Summary
+
+This is a strong, near-ready document. The five new resolutions (R3–R8) plus the deep-dive and the Q1–Q5 carry-forward genuinely close most of review-001's findings rather than relabelling them: R8 is a clean reconciliation of the agent-mode tension (F3), R4+R5 properly answer the autonomous-attribution case via the accountability/authorship split (F4), R6's tiered retention resolves the bare GC heading and promotes durability to a stated requirement (F2/F6), R3's reorganise mode rescues squash attribution (F5), R7 is a defensible park (F7), and the deep-dive section now exists with rtgh/GitDoc content (F8). The "symmetry" framing (attribution degrades across space, retention across time) is a genuinely useful unifying insight, and the consistency across R1–R8 and H1–H4 largely holds. The residual weaknesses are not in the headline architecture but in the *seams between the new resolutions* — specifically the attribution-preservation chain (R3 reorganise → R4 accountability → R6 retention → the never-specified "serialized attribution log"), where each link is asserted to compose but the joins are not worked through. None are blockers for discussion; they are the precise places a discussion phase should press.
+
+## Findings
+
+### F1: Reorganise arbitration when multiple humans' accepted diffs interleave (gap, medium)
+
+R3 says reorganise re-slices the (a)-trail so "each logical slice carries its own correct co-author trailers" because you slice from the fine-grained accepted-diff record rather than flattening. R4 says every remote commit (b) names exactly one **accountable session owner** as author/committer, with others as `Co-authored-by:`. These two rules collide in the multi-human case: if a single logical slice contains accepted diffs from human A and human B (and an agent), which human is the slice's author? Is the slice owner always the *session* owner regardless of who authored most of the slice's content? Can the slicing agent (R3 says the slicer is an agent job under R1) propose a slice boundary that crosses authorship in a way no single person can accountably own? The single-owner-per-commit invariant and the multi-author-per-slice reality are each stated clearly but never reconciled — and reorganise is positioned as the *interesting default*, so this is the common path, not an edge case.
+
+### F2: The "serialized attribution log" is load-bearing but unspecified (gap, medium)
+
+The phrase "serialized attribution log" appears in R4 (as the thing that might survive GC), R6 (cold-tier "optionally retain a serialized attribution log... so accountability survives"), and is implied by R3's dependency on per-diff authorship. It is doing real work across three resolutions, yet it is never specified: not its format, not its storage location (git? sidecar? object storage?), not its granularity. This matters acutely because R4 makes a strong claim — the CRDT layer is "the *only* place full multiplayer authorship lives" and "the system of record for authorship." If the serialized log is a faithful export of that blow-by-blow record, cold-tier handover is lossless; if it is a coarse roll-up (session owner + participant list), then GC-ing the CRDT *does* lose the system of record forever, contradicting R4's own framing. The document gestures at the log as the safety valve without resolving which of these it is — the single most important undefined object in the new material.
+
+### F3: R6 GC timing vs R3's publish-time dependency on the fine-grained trail (gap, medium)
+
+R3 establishes a hard dependency: reorganise requires "the fine-grained (a)-trail *with per-diff authorship* to exist at publish time," so "the raw trail is load-bearing at least up to (b)." R6's warm tier compacts the op-log to periodic snapshots "as sessions age," explicitly "los[ing] per-op undo below the interval" — which is the same granularity reorganise needs. The text assumes these never collide (publish happens while still hot), but nothing guarantees it: a long-lived feature branch could legitimately age into warm-tier compaction *before* its first purposeful push (b). If compaction runs first, reorganise silently degrades to squash/preserve over snapshots, losing the per-diff attribution R3 promised — without any signal that it has done so. Q5 parks the *trigger thresholds*, but the *ordering invariant* (no compaction of an unpublished trail) is a separate, unstated safety property the discussion should make explicit.
+
+### F4: Q1's no-human auto-accept merge corner deferred, not argued acceptable (shallow, medium)
+
+Q1 correctly identifies the residual hard case — a (b)→(a) external-git merge that is syntactically clean but semantically wrong, landing with no human present under auto-accept — and routes it to "the configurable block/queue default rather than a no-human auto-resolver." But it then says "Confirm acceptability in discussion" rather than making the argument. R4's introduction of *legitimate autonomous, session-owner-accountable runs* actually widens this corner relative to review-001: it is now an endorsed mode of operation, not an edge to be designed away. Whether block/queue is genuinely adequate when the accountable owner is offline and the agent is mid-task is exactly the kind of judgement that should be at least provisionally taken before discussion, rather than handed to it whole. This is shallow rather than a gap — the case is named and a default exists — but its adequacy is asserted-pending, not shown.
+
+### F5: Q4 error-gating durability window vs R6 "keep durably" not combined (gap, low)
+
+Q4 notes that R2(a)'s error-gating means a doc parked in an unparseable state (mid-edit Mermaid/HTML) gets no (a)-checkpoint, leaving a "durability window." R6 separately resolves durability by making CRDT-persistence-to-object-storage the history-of-record and promoting "keep durably" to a stated requirement. These two threads address the same worry from opposite layers and are never joined: if CRDT persistence (which is op-level and does not depend on artefact validity) fully covers the unparseable interval, then Q4's durability window is harmless and should say so; if there is still a gap (e.g. object-storage persistence cadence vs the error-gated stretch), it remains open. The pieces to resolve this are both present in the document — they just aren't connected, which is exactly the kind of disconnected-thread join worth flagging before discussion.
+
+## Observations
+
+- The high-leverage cluster is F1+F2+F3: they are three views of one underlying chain — *how does per-diff authorship survive from the CRDT, through reorganise-at-publish, into a retained log after GC?* Each resolution (R3, R4, R6) handles its own link and asserts the joins compose, but the joins (multi-author slice ownership, the log's fidelity, the compaction-before-publish ordering) are where the chain is untested. Untangling them together would likely resolve all three.
+- F4 and F5 are both "named-and-defaulted but not argued" — the document is admirably disciplined about *surfacing* its residuals as Q1–Q5, but a couple of them (the autonomous-merge corner, the error-gating durability window) are closer to resolvable-now than their carry-forward status implies, given other resolutions already in the file.
+- No internal contradictions found between R1–R8 and H1–H4. R8 in particular cleanly retires R1's "pulls the agent out of the CRDT" wording, and R5 cleanly corrects R2's loose "fine-grained recovery points." The self-correcting cross-references between resolutions are a sign of healthy convergence, not drift.
+
+```
+
+```text
+File created successfully at: /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent - sidechain (claude-opus-4-8 2026-06-07 11:27:41Z)**_
+
+Review complete. Findings written to `/Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md`.
+
+STATUS: gaps_found
+GAPS_COUNT: 5
+ASSUMPTIONS_COUNT: 0
+SUMMARY: The document is near-ready and genuinely closes review-001's findings, but the new resolutions leave their seams untested — chiefly the attribution-preservation chain (R3 reorganise's multi-author slice ownership, R4/R6's never-specified "serialized attribution log," and the unstated no-compaction-before-publish ordering invariant).
+
+_**Agent (claude-opus-4-8 2026-06-07 11:27:46Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:27:47Z)**_
+
+Final review returned 5 findings — and notably it confirms the document genuinely closes the prior round; the new gaps are about seams in the *new* resolutions. Let me surface them via the final-review menu.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:27:47Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/final-review-menu.md`
+
+```text
+1	# Final Review Menu
+2	
+3	*Shared reference for end-of-phase final reviews (research, discussion). Wraps the background-agent-surfacing protocol with phase-conclusion menu wording.*
+4	
+5	---
+6	
+7	This reference is loaded at phase conclusion when a final-review agent has produced a cache file. It renders a three-option menu (review / skip / back) and delegates the raise-one-finding loop to the shared surfacing protocol.
+8	
+9	**Parameters** (provided by caller via Load directive):
+10	
+11	- `cache_dir` — agent's cache directory (work-unit scoped)
+12	- `cache_glob` — glob pattern for cache files (e.g. `review-*.md`)
+13	- `findings_key` — frontmatter key containing the finding ID list (typically `findings`)
+14	
+15	The **never-dump rules apply in full**. Findings are raised one at a time.
+16	
+17	## A. Check Review State
+18	
+19	Find the most recent file in `{cache_dir}` matching `{cache_glob}` by set number.
+20	
+21	#### If status is `incorporated`
+22	
+23	→ Return to caller.
+24	
+25	#### If status is `pending`
+26	
+27	Read the file completely. Count findings in the frontmatter `{findings_key}` list. Transition the frontmatter: `status: pending` → `status: acknowledged`. The `surfaced: []` and `announced: false` fields were set by the orchestrator at dispatch time.
+28	
+29	**If the finding count is 0:**
+30	
+31	> *Output the next fenced block as a code block:*
+32	
+33	```
+34	Background review returned — nothing new beyond what we've already covered.
+35	```
+36	
+37	Transition the file directly to `status: incorporated`.
+38	
+39	→ Return to caller.
+40	
+41	**Otherwise:**
+42	
+43	→ Proceed to **B. Decide Action**.
+44	
+45	#### If status is `acknowledged`
+46	
+47	→ Proceed to **B. Decide Action**.
+48	
+49	## B. Decide Action
+50	
+51	Read `surfaced:` from the cache file frontmatter. Compute the unsurfaced set: IDs in `{findings_key}` not in `surfaced:`.
+52	
+53	#### If the unsurfaced set is empty
+54	
+55	Transition `status: acknowledged` → `status: incorporated`.
+56	
+57	→ Return to caller.
+58	
+59	#### If `surfaced:` is non-empty
+60	
+61	The user opted in via the `review` option on a prior iteration. Continue raising findings via the shared protocol — its state machine sees `surfaced:` non-empty and routes directly to its raise-one-finding step.
+62	
+63	→ Load **[background-agent-surfacing.md](background-agent-surfacing.md)** with agent_type = `review`, cache_dir = `{cache_dir}`, cache_glob = `{cache_glob}`, findings_key = `{findings_key}`.
+64	
+65	→ Return to caller.
+66	
+67	#### If `surfaced:` is empty
+68	
+69	→ Proceed to **C. Render Menu**.
+70	
+71	## C. Render Menu
+72	
+73	> *Output the next fenced block as markdown (not a code block):*
+74	
+75	```
+76	· · · · · · · · · · · ·
+77	Final review returned — flagged {N} area(s).
+78	
+79	- **`r`/`review`** — Walk through them one at a time
+80	- **`s`/`skip`** — Acknowledge and conclude the topic
+81	· · · · · · · · · · · ·
+82	```
+83	
+84	Set `announced: true` in the cache file frontmatter.
+85	
+86	**STOP.** Wait for user response.
+87	
+88	#### If `review`
+89	
+90	Apply the raise-one-finding step inline this turn (do not re-prompt):
+91	
+92	1. Read `{findings_key}` and `surfaced:` from the cache file.
+93	2. Compute the unsurfaced set.
+94	3. Pick the single most contextually relevant unsurfaced finding. Contextual relevance outranks sub-agent order. If nothing is particularly relevant, pick the one with the broadest implications.
+95	4. Append its ID to `surfaced:` in the cache file frontmatter.
+96	5. Reframe the finding as one concrete concern tied to the current context, phrased as a single question. Do not read it out verbatim.
+97	6. Raise it in the current turn. One question, no lists, no bundled follow-ups, no menu.
+98	
+99	→ Return to caller.
+100	
+101	#### If `skip`
+102	
+103	Transition `status: acknowledged` → `status: incorporated`. The cache file is preserved on disk for the record.
+104	
+105	→ Return to caller.
+106	
+107	## Never-Dump Checklist
+108	
+109	Before producing any surfacing output, verify:
+110	
+111	- □ Raising AT MOST one finding this turn
+112	- □ Asking AT MOST one question this turn
+113	- □ No bulleted list of gaps
+114	- □ Not reading the cache file contents verbatim
+115	
+116	If any box is unchecked, stop and reframe.
+117
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:27:47Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/.cache/collaborate/research/versioning-and-git/review-002.md`
+
+```text
+1	---
+2	type: review
+3	status: pending
+4	created: 2026-06-07
+5	set: 002
+6	findings:
+7	  - id: F1
+8	    title: "Reorganise mode has no arbitration model when multiple humans' accepted diffs interleave in one logical slice"
+9	    detail: "R3's reorganise re-slices the (a)-trail into logical commits, and R3 claims each slice 'carries its own correct co-author trailers.' But when two humans' accepted diffs interleave within a single logical slice, who is named the slice's accountable author (R4 says one accountable session owner per commit), and can a slice legitimately span work the owner didn't personally accept? The single-owner-per-commit rule from R4 and the multi-participant reality of a slice are not reconciled."
+10	    severity: medium
+11	    kind: gap
+12	  - id: F2
+13	    title: "The 'serialized attribution log' is load-bearing across R4/R6 but never specified"
+14	    detail: "R4 and R6 both lean on retaining a 'serialized attribution log' so accountability survives after the live CRDT is collected (cold tier), yet its format, granularity, where it's stored, and whether it preserves R4's full blow-by-blow authorship or only a coarse roll-up are never defined. R4 explicitly calls the CRDT 'the only place full multiplayer authorship lives' — so if the log is coarser, handover to git permanently loses the system-of-record R4 establishes, which the text does not confront."
+15	    severity: medium
+16	    kind: gap
+17	  - id: F3
+18	    title: "R3 reorganise depends on the fine-grained trail at publish; R6 GC timing is not proven to never collide with it"
+19	    detail: "R3 states the raw (a)-trail with per-diff authorship must exist at publish (b) for reorganise to work. R6's compaction (warm tier) collapses the op-log to snapshots 'as sessions age' and loses per-op granularity. The two are asserted to be ordered safely (publish before GC) but nothing establishes that a long-lived branch cannot age into warm-tier compaction while still unpublished — which would silently strip reorganise's ability to re-slice with correct attribution."
+20	    severity: medium
+21	    kind: gap
+22	  - id: F4
+23	    title: "Q1's 'no-human + auto-accept' merge corner is acknowledged but routed to a default whose adequacy is explicitly left unconfirmed"
+24	    detail: "Q1 carries the semantically-wrong-but-syntactically-clean (b)->(a) merge case to discussion, and notes the autonomous/auto-accept corner 'still routes to the configurable block/queue default rather than a no-human auto-resolver.' The research never argues this is acceptable — it defers the judgement. With R4 now legitimising autonomous session-owner-accountable runs, this corner is more live than at review-001, not less, yet remains a carry-forward rather than a resolution."
+25	    severity: medium
+26	    kind: shallow
+27	  - id: F5
+28	    title: "Q4 validity-oracle durability window interacts with R6's 'keep durably' guarantee, uncombined"
+29	    detail: "Q4 notes a durability window while an error-gated doc sits unparseable and gets no (a)-checkpoint. R6 promotes 'keep CRDT history durably' to a stated requirement and rests durability on CRDT persistence to object storage, not on (a)-commits. These two threads answer the same durability concern from opposite layers but are never connected — whether CRDT persistence fully covers the error-gated gap (making the gap harmless) or not is left implicit."
+30	    severity: low
+31	    kind: gap
+32	surfaced: []
+33	announced: false
+34	---
+35	
+36	# Research Review — Set 002
+37	
+38	## Summary
+39	
+40	This is a strong, near-ready document. The five new resolutions (R3–R8) plus the deep-dive and the Q1–Q5 carry-forward genuinely close most of review-001's findings rather than relabelling them: R8 is a clean reconciliation of the agent-mode tension (F3), R4+R5 properly answer the autonomous-attribution case via the accountability/authorship split (F4), R6's tiered retention resolves the bare GC heading and promotes durability to a stated requirement (F2/F6), R3's reorganise mode rescues squash attribution (F5), R7 is a defensible park (F7), and the deep-dive section now exists with rtgh/GitDoc content (F8). The "symmetry" framing (attribution degrades across space, retention across time) is a genuinely useful unifying insight, and the consistency across R1–R8 and H1–H4 largely holds. The residual weaknesses are not in the headline architecture but in the *seams between the new resolutions* — specifically the attribution-preservation chain (R3 reorganise → R4 accountability → R6 retention → the never-specified "serialized attribution log"), where each link is asserted to compose but the joins are not worked through. None are blockers for discussion; they are the precise places a discussion phase should press.
+41	
+42	## Findings
+43	
+44	### F1: Reorganise arbitration when multiple humans' accepted diffs interleave (gap, medium)
+45	
+46	R3 says reorganise re-slices the (a)-trail so "each logical slice carries its own correct co-author trailers" because you slice from the fine-grained accepted-diff record rather than flattening. R4 says every remote commit (b) names exactly one **accountable session owner** as author/committer, with others as `Co-authored-by:`. These two rules collide in the multi-human case: if a single logical slice contains accepted diffs from human A and human B (and an agent), which human is the slice's author? Is the slice owner always the *session* owner regardless of who authored most of the slice's content? Can the slicing agent (R3 says the slicer is an agent job under R1) propose a slice boundary that crosses authorship in a way no single person can accountably own? The single-owner-per-commit invariant and the multi-author-per-slice reality are each stated clearly but never reconciled — and reorganise is positioned as the *interesting default*, so this is the common path, not an edge case.
+47	
+48	### F2: The "serialized attribution log" is load-bearing but unspecified (gap, medium)
+49	
+50	The phrase "serialized attribution log" appears in R4 (as the thing that might survive GC), R6 (cold-tier "optionally retain a serialized attribution log... so accountability survives"), and is implied by R3's dependency on per-diff authorship. It is doing real work across three resolutions, yet it is never specified: not its format, not its storage location (git? sidecar? object storage?), not its granularity. This matters acutely because R4 makes a strong claim — the CRDT layer is "the *only* place full multiplayer authorship lives" and "the system of record for authorship." If the serialized log is a faithful export of that blow-by-blow record, cold-tier handover is lossless; if it is a coarse roll-up (session owner + participant list), then GC-ing the CRDT *does* lose the system of record forever, contradicting R4's own framing. The document gestures at the log as the safety valve without resolving which of these it is — the single most important undefined object in the new material.
+51	
+52	### F3: R6 GC timing vs R3's publish-time dependency on the fine-grained trail (gap, medium)
+53	
+54	R3 establishes a hard dependency: reorganise requires "the fine-grained (a)-trail *with per-diff authorship* to exist at publish time," so "the raw trail is load-bearing at least up to (b)." R6's warm tier compacts the op-log to periodic snapshots "as sessions age," explicitly "los[ing] per-op undo below the interval" — which is the same granularity reorganise needs. The text assumes these never collide (publish happens while still hot), but nothing guarantees it: a long-lived feature branch could legitimately age into warm-tier compaction *before* its first purposeful push (b). If compaction runs first, reorganise silently degrades to squash/preserve over snapshots, losing the per-diff attribution R3 promised — without any signal that it has done so. Q5 parks the *trigger thresholds*, but the *ordering invariant* (no compaction of an unpublished trail) is a separate, unstated safety property the discussion should make explicit.
+55	
+56	### F4: Q1's no-human auto-accept merge corner deferred, not argued acceptable (shallow, medium)
+57	
+58	Q1 correctly identifies the residual hard case — a (b)→(a) external-git merge that is syntactically clean but semantically wrong, landing with no human present under auto-accept — and routes it to "the configurable block/queue default rather than a no-human auto-resolver." But it then says "Confirm acceptability in discussion" rather than making the argument. R4's introduction of *legitimate autonomous, session-owner-accountable runs* actually widens this corner relative to review-001: it is now an endorsed mode of operation, not an edge to be designed away. Whether block/queue is genuinely adequate when the accountable owner is offline and the agent is mid-task is exactly the kind of judgement that should be at least provisionally taken before discussion, rather than handed to it whole. This is shallow rather than a gap — the case is named and a default exists — but its adequacy is asserted-pending, not shown.
+59	
+60	### F5: Q4 error-gating durability window vs R6 "keep durably" not combined (gap, low)
+61	
+62	Q4 notes that R2(a)'s error-gating means a doc parked in an unparseable state (mid-edit Mermaid/HTML) gets no (a)-checkpoint, leaving a "durability window." R6 separately resolves durability by making CRDT-persistence-to-object-storage the history-of-record and promoting "keep durably" to a stated requirement. These two threads address the same worry from opposite layers and are never joined: if CRDT persistence (which is op-level and does not depend on artefact validity) fully covers the unparseable interval, then Q4's durability window is harmless and should say so; if there is still a gap (e.g. object-storage persistence cadence vs the error-gated stretch), it remains open. The pieces to resolve this are both present in the document — they just aren't connected, which is exactly the kind of disconnected-thread join worth flagging before discussion.
+63	
+64	## Observations
+65	
+66	- The high-leverage cluster is F1+F2+F3: they are three views of one underlying chain — *how does per-diff authorship survive from the CRDT, through reorganise-at-publish, into a retained log after GC?* Each resolution (R3, R4, R6) handles its own link and asserts the joins compose, but the joins (multi-author slice ownership, the log's fidelity, the compaction-before-publish ordering) are where the chain is untested. Untangling them together would likely resolve all three.
+67	- F4 and F5 are both "named-and-defaulted but not argued" — the document is admirably disciplined about *surfacing* its residuals as Q1–Q5, but a couple of them (the autonomous-merge corner, the error-gating durability window) are closer to resolvable-now than their carry-forward status implies, given other resolutions already in the file.
+68	- No internal contradictions found between R1–R8 and H1–H4. R8 in particular cleanly retires R1's "pulls the agent out of the CRDT" wording, and R5 cleanly corrects R2's loose "fine-grained recovery points." The self-correcting cross-references between resolutions are a sign of healthy convergence, not drift.
+69
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:06Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:08Z)**_
+
+A high-quality final review: **no internal contradictions**, and it confirms R3–R8 genuinely close the prior round rather than relabelling it. The 5 new findings are all about *seams between the new resolutions* — especially one tight cluster (F1+F2+F3) around how per-diff authorship survives the chain from CRDT → reorganise-at-publish → retained log after GC. These are good catches.
+
+Recording the review state and putting the choice to you.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:10Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:15Z)**_
+
+· · · · · · · · · · · ·
+Final review returned — flagged 5 area(s).
+
+- **`r`/`review`** — Walk through them one at a time
+- **`s`/`skip`** — Acknowledge and conclude the topic
+· · · · · · · · · · · ·
+
+My read: F1–F3 are the cluster worth a look (the attribution-preservation chain has real seams the review pinpointed well), while F4/F5 are arguably resolvable-now nudges. But it's your call — these are all legitimately "press in discussion" material if you'd rather conclude here.
+
+---
+
+_**User (2026-06-07 11:28:37Z)**_
+
+r
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:48Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:49Z)**_
+
+Good call — that cluster's worth it. Raising the first one, since it underpins the other two.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:50Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/versioning-and-git/review-002.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 11:28:59Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:29:09Z)**_
+
+Here's the gap, and it's a real one. I've leaned on a "serialized attribution log" in three places now — R4 (the thing that might survive GC), R6 (cold-tier "optionally retain a log so accountability survives"), and implicitly R3 — but I never said what it actually *is*. And it can't stay vague, because R4 makes a strong claim right next to it: the CRDT is *"the only place full multiplayer authorship lives."* Those two statements are in tension until we pin the log down.
+
+The fork is binary and consequential:
+
+- **Faithful export** — when the CRDT is collected at cold tier, the log is a complete serialization of the blow-by-blow op authorship (just in a cheap, non-CRDT format — JSONL, a sidecar, whatever). Cold-tier handover is then *lossless*: the log simply *becomes* the new system-of-record for "who wrote what," and R4's "only place" claim relaxes to "the CRDT is the only *live* place." Costs: you're keeping a per-op authorship record forever, which is most of what made the CRDT history expensive in the first place — so it softens the storage win that GC was supposed to buy.
+- **Coarse roll-up** — the log keeps only owner + participant set per checkpoint/slice (essentially the git-trailer information, durably). Cheap and bounded, but it means we're *consciously accepting* that fine-grained "line 14 was the agent, line 15 was Bob" authorship is **genuinely ephemeral** — it exists while the room is warm and is gone forever once archived. The accountable owner survives; the forensic detail doesn't.
+
+So the question is really about what authorship fidelity you owe *past archival*: **is fine-grained, per-edit attribution a permanent record you must be able to reconstruct years later — or is it a live-session affordance that's allowed to decay to "who owned it + who participated" once the work is done and published?**
+
+---
+
+_**User (2026-06-07 11:34:32Z)**_
+
+what the plan for serialising crdt? in postgres or somewhere else. when exporting to git as archive, we can likely attribute changesets per author for the particular commit.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 11:35:28Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 11:35:38Z)**_
+
+Two good moves there — let me take the substrate question first, then the attribution one, because your second point actually resolves the gap.
+
+**CRDT serialization substrate.** This was left genuinely open in `document-editing` — the stack is Yjs + **Hocuspocus**, and Hocuspocus's persistence is modular (it ships SQLite / S3 / Redis adapters, and the Database adapter can target **Postgres**). The established principle is only directional: *CRDT binary updates persist to a DB and/or object storage for durability — never to git*. So Postgres is a clean default for the **live update/document store** (transactional, queryable, sits naturally next to the app's own data and RBAC), with **object storage (S3/R2)** for large snapshots and binaries per the "keep the repo lean" finding. But *which* substrate is a real, still-open implementation decision — worth recording as such rather than asserting.
+
+**Per-changeset attribution — this dissolves F2.** You've reframed it better than my binary fork did. The durable attribution record doesn't need to be a bespoke "log" at all — **git itself carries it, at changeset granularity.** When you export/reorganise into the archive, each logical commit is attributed to its author(s) — author line + `Co-authored-by:` trailers — so the git history *is* the durable attribution record. That gives three honest tiers:
+
+- **Warm** — blow-by-blow per-op authorship, live in the CRDT / Postgres store.
+- **Archive (git)** — distilled to **per-changeset author + co-authors** in the commits. Durable, standard, exactly what `git blame`/`log` are *for*.
+- The per-op forensic detail is a **warm-session affordance** that decays to per-changeset on archival — and that's fine, because per-changeset is the granularity anyone actually consumes downstream.
+
+No separate forever-log artifact; the "serialized attribution log" I kept gesturing at collapses into git commit metadata. And it quietly answers **F1** too: prefer slicing changesets so each aligns to a clean author; where edits genuinely interleave in one slice, R4 already gives the rule — accountable session owner authors, the rest ride as co-authors. Let me capture both.
+
+_**Agent (claude-opus-4-8 2026-06-07 11:35:48Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/versioning-and-git.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
