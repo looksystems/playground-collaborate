@@ -119,7 +119,14 @@ This is a much more tractable shape (producer/consumer + a job in flight) than l
 
 > **This is really a Part-C (generation-loop) finding surfaced via Part A.** The comment→agent→new-version loop *is* the generation loop; its multiplayer concurrency model belongs to Part C. Carried there.
 
-**Open (probing next):** what defines the **cutoff** (the point of no return), and do late comments **steer the current iteration** or **queue for the next version** by default? And is the agent session **per-artefact** (lock granularity = one artefact's version line) or **per-room/project** (one orchestrator)? — ties to `ai-agents` N6 open (one central orchestrator vs per-agent escalation).
+**Resolved (user, 2026-06-07): queue-by-default + explicit "add to current run", per artefact.**
+- **Queue-by-default:** the moment an iteration is in flight, the current version is frozen for agent-direction; new comments **target the next version** by default. Keeps the mental model clean — a version is a *closed unit you comment on* — and sidesteps the conflicting-simultaneous-steer problem.
+- **Explicit "add to current run" affordance:** a user can *consciously* fold a comment into the live iteration while it's still open. Joining a run is a deliberate act, not the default — so you don't get accidental multi-party steering of one turn. ("Add to current run" = the deliberate steer; substrate = `ai-agents` H5 steering/interrupt.)
+- **Per-artefact granularity:** each artefact has **its own iteration line and in-flight lock**, not a single room-wide orchestrator serializing everything. Several artefacts in a room can iterate **in parallel**, each independently queued/locked.
+
+**Consistency with the single-writer principle:** per-artefact means **one writer per artefact** (the agent iterating it) — the single-writer property holds at *artefact* granularity, and different artefacts iterate independently. This is consistent with `document-editing` F12 ("one primary edit-capable agent per session") read at artefact scope: F12 prevents agent-vs-agent collisions on the *same* artefact; parallel work on *different* artefacts is fine.
+
+**Bearing on `ai-agents` N6 (open: one central orchestrator vs per-agent escalation):** this leans toward **iteration being per-artefact**, not funnelled through one room brain — a data point for that still-open topic. (A single agent *runtime* could still service multiple artefacts; what's per-artefact is the *version line + lock*, not necessarily the process.)
 
 **Why this is the clean resolution:**
 - The earlier "two different comment models in one product" worry is **by design**, split on purpose: **ephemeral agent-direction** (DOM/version-pinned, single-version) vs **durable human-collaboration** (Tiptap-style, saved, flowing). Not an inconsistency — two jobs.
