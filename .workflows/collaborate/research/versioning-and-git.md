@@ -235,4 +235,16 @@ Investigated decision #7. Findings in `.workflows/.cache/collaborate/research/ve
 
 ---
 
+## Open questions — carry-forward (not research blockers)
+
+The seven agenda decisions are resolved or correctly parked (H1–H4, R1–R8, deep dive). These residuals are for discussion/spec or implementation, not research decisions:
+
+- **Q1 (review F9) — `node-diff3`-on-markdown semantic-merge residual.** The hard case decision #2 cares about: a (b)→(a) external-git 3-way merge that converges *syntactically* (no conflict markers) but is *semantically wrong* (the "frostysoft" class). `document-editing` already accepted the mitigation — **surface auto-merged regions for human review** (CRDT auto-merge ≠ semantic correctness). With R1/R8 the live doc is human-owned, so the merge result lands in front of a human; conflict policy is configurable (block/queue default). **Known accepted risk to carry, not an open decision** — but the "no human present + auto-accept" corner (R4's autonomous case) still routes to the configurable block/queue default rather than a no-human auto-resolver. Confirm acceptability in discussion.
+- **Q2 (review F10) — GitBackend operational edges.** Interface *shape* is sound (H4); these are the parity pass's leftover operational Qs to settle in spec: GitLab per-tenant token provisioning/rotation ownership; OAuth refresh-token storage burden; committer-fidelity acceptability (GitLab forces committer = bot/user); self-managed GitLab version floor + capability detection; >20-commit push-truncation handling in the reconciler; MR-vs-PR squash-template differences (incl. `%{co_authored_by}`).
+- **Q3 (review F11) — app-RBAC vs host-native-permissions divergence.** Inherited from `document-editing` (parked there for this topic). R1/R4 commit via the app's integration identity, so: an app-tier "editor" without host write access, or a commit whose author names a user lacking host permission. Reconciliation/surfacing is a discussion/spec concern.
+- **Q4 (review F1) — error-gating validity oracle.** R2(a)'s error-gated checkpoints need a concrete "structurally broken" definition per artefact type. Markdown is permissive (rarely "invalid"), so the oracle mostly bites for **Mermaid / HTML / code** (parseable → checkpoint; unparseable → skip). Define per type in spec; note the durability window while a doc sits unparseable.
+- **Q5 (R6 thresholds) — retention tier triggers.** What age / archival event flips hot→warm→cold, and automatic-policy vs user-choice at archival (likely both: system default + user override, mirroring `chat`'s disposition fork).
+
+---
+
 {Content follows}
