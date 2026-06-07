@@ -133,6 +133,32 @@
   #depgraph .gnode.hl,#depgraph .gnode.active{opacity:1}
   #depgraph .gedge.hl{opacity:1;stroke-width:2.2}
   .gkey{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px}
+  .keystar{color:var(--seam);font-size:11px;margin-right:1px}
+  .start{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#15171e,#171a21);padding:20px 22px}
+  .start .pitch{font-size:17px;line-height:1.5;color:var(--ink);margin:0 0 14px}
+  .start .pitch b{color:var(--seam)}
+  .start .prob{color:var(--muted);font-size:13.5px;margin:0 0 16px;max-width:84ch}
+  .start .prob b{color:var(--ink)}
+  .takeaways{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 14px}
+  .tk{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .tk .n{font:700 12px ui-monospace,monospace;color:var(--seam)}
+  .tk .th{font-weight:650;font-size:13px;margin:3px 0 4px}
+  .tk .tb{font-size:12.3px;color:var(--muted)}
+  .tk .tb b{color:var(--ink)}
+  .plain{margin:0 0 14px;font-size:12.4px;color:var(--muted);line-height:1.7}
+  .plain b{color:var(--ink);font-weight:600}
+  .howto{display:flex;flex-wrap:wrap;gap:18px;font-size:12.3px;color:var(--muted);border-top:1px solid var(--line);padding-top:13px}
+  .howto b{color:var(--ink)}
+  .intro{background:var(--panel2);border-left:3px solid #3a4150;border-radius:0 8px 8px 0;padding:9px 13px;margin:0 0 14px;font-size:12.9px;color:var(--muted)}
+  .intro b{color:var(--ink)}
+  .scheme{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;font-size:12.6px;color:var(--muted);max-width:80ch}
+  .scheme b{color:var(--ink);font:600 11.5px ui-monospace,monospace;margin-right:4px}
+  .idx{columns:2;column-gap:26px}
+  @media(max-width:680px){.idx{columns:1}}
+  .idx .grp{break-inside:avoid;margin-bottom:13px}
+  .idx .grp h5{margin:0 0 5px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .idx .row{display:flex;gap:9px;align-items:baseline;margin:3px 0;font-size:12.4px}
+  .idx .row .t{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -145,6 +171,7 @@
     <button class="fbtn" data-f="chat"><i style="background:var(--chat)"></i>chat</button>
     <button class="fbtn" data-f="vg"><i style="background:var(--vg)"></i>versioning-and-git</button>
     <button class="fbtn" data-f="agent"><i style="background:var(--agent)"></i>ai-agents</button>
+    <button class="fbtn" data-f="essentials"><i style="background:var(--seam)"></i>★ essentials</button>
     <button class="fbtn" data-f="open"><i style="background:var(--open)"></i>open only</button>
     <input id="search" type="search" placeholder="search decisions…" autocomplete="off">
     <span class="count" id="count"></span>
@@ -156,6 +183,7 @@
     <span><i style="background:var(--open)"></i>open · for discussion</span>
   </div>
   <nav>
+    <a href="#start">Start here</a>
     <a href="#stack">Stack</a>
     <a href="#flows">Key flows</a>
     <a href="#graph">Decision graph</a>
@@ -165,11 +193,37 @@
     <a href="#agent">AI agents</a>
     <a href="#open">Open</a>
     <a href="#inspirations">Inspirations</a>
+    <a href="#index">Index</a>
     <a href="#sources">Sources</a>
   </nav>
 </header>
 
 <main>
+
+<section id="start">
+  <h2>Start here <span class="caret">▾</span></h2>
+  <div class="body">
+  <div class="start">
+    <p class="pitch">Collaborate is a workspace where <b>people and AI agents co-write a project's documents together in real time</b> — and everything they write is version-controlled in git. Think <b>Google&nbsp;Docs × GitHub × Claude</b>, in one place. <span style="color:var(--faint)">(The closest existing thing is GitHub Next's ACE — see Inspirations.)</span></p>
+    <p class="prob"><b>The hard problem it's built around:</b> real-time editing and git rest on opposite assumptions — a continuous live stream everyone types into at once, versus discrete, authored snapshots with messages and history. Reconciling those two is what we call <b>"the seam,"</b> and almost every decision on this page hangs off it.</p>
+    <div class="takeaways">
+      <div class="tk"><div class="n">01</div><div class="th">Two records + a bridge</div><div class="tb">A live <b>CRDT</b> (the working copy everyone edits) and <b>git</b> (the durable archive), joined by a bidirectional seam.</div></div>
+      <div class="tk"><div class="n">02</div><div class="th">Agents are gated participants</div><div class="tb">An AI edits the doc the <i>same way a person does</i>, behind a permission gate — never magic, never raw access.</div></div>
+      <div class="tk"><div class="n">03</div><div class="th">The point is alignment</div><div class="tb">The shared doc is where humans and agents <b>agree what to build</b> before building it — the scarce resource once agents make building cheap.</div></div>
+    </div>
+    <div class="plain"><b>Plain words for the jargon:</b>
+      &nbsp;<b>CRDT</b> — the tech that lets many people edit one document at once without clobbering each other (we use Yjs).
+      &nbsp;<b>Worktree</b> — a real git checkout the server keeps for a project on a branch.
+      &nbsp;<b>The seam</b> — the bridge that turns live edits into commits, and external commits back into live edits.
+      &nbsp;<b>Propose-approve</b> — an agent suggests an edit; a human accepts it (exactly like Claude Code).</div>
+    <div class="howto">
+      <span><b>How to read this:</b> hit the <b>★ essentials</b> filter for the 6 load-bearing decisions, then explore the layer diagram &amp; decision graph below.</span>
+      <span><b>Who it's for:</b> anyone picking up Collaborate cold — joining the build, or running the discussion phase.</span>
+      <span><b>The codes</b> (R8, N7, H1…) are internal decision references — see the <a href="#index" style="color:var(--doc)">index</a>.</span>
+    </div>
+  </div>
+  </div>
+</section>
 
 <section id="stack">
   <h2>The architecture, in layers <span class="caret">▾</span></h2>
@@ -332,6 +386,7 @@
 <section id="doc">
   <h2><i class="dot" style="background:var(--doc)"></i>Document editing <span class="pill">research complete</span><span class="caret">▾</span></h2>
   <div class="body">
+  <p class="intro"><b>In plain terms:</b> the foundation — Google-Docs-style real-time co-editing of the actual files (markdown, diagrams, HTML). This layer picks the live-collaboration tech and owns the riskiest problem: turning continuous live edits into clean git commits.</p>
   <div class="meta"><span>The foundational substrate</span><span>·</span><span>real-time co-editing of markdown / HTML / Mermaid</span></div>
   <div class="grid">
     <div class="card b-doc" data-topic="doc"><div class="id">STACK <span class="firm s">settled</span></div><div class="h">Yjs + Tiptap + Hocuspocus</div><div class="b">CRDT over OT for the ecosystem; named reference stack, all MIT.</div><div class="alt"><b>✕ considered:</b> OT (no clean offline/P2P story); Automerge / Loro (richer native history, far smaller ecosystem).</div><div class="src"><a href="https://docs.yjs.dev/" target="_blank" rel="noopener">Yjs ↗</a> · <a href="https://tiptap.dev/docs/hocuspocus/guides/collaborative-editing" target="_blank" rel="noopener">Hocuspocus ↗</a></div></div>
@@ -348,6 +403,7 @@
 <section id="chat">
   <h2><i class="dot" style="background:var(--chat)"></i>Chat <span class="pill">research complete · fanned out</span><span class="caret">▾</span></h2>
   <div class="body">
+  <p class="intro"><b>In plain terms:</b> the conversation layer — where people talk, comment, and @-mention agents. It's where alignment happens and where an agent gets its instructions; the messages are kept rich now so a smarter "conversation-intelligence" layer can be built on them later.</p>
   <div class="meta"><span>Slack-style conversation over the workspace</span><span>·</span><span>entry point for @-mentioning agents</span></div>
   <div class="grid">
     <div class="card b-chat" data-topic="chat" id="card-F8"><div class="id">F8 <span class="firm s">settled</span></div><div class="h">Comments &amp; messages are addressable</div><div class="b">Permalinks, Slack-style cross-linking. These become the <b>URIs agents resolve</b> for context.</div><div class="rel"><span class="lbl">related</span><span class="refchip" data-to="card-N4">N4</span></div></div>
@@ -361,18 +417,19 @@
 <section id="vg">
   <h2><i class="dot" style="background:var(--vg)"></i>Versioning &amp; git <span class="pill">research complete</span><span class="caret">▾</span></h2>
   <div class="body">
+  <p class="intro"><b>In plain terms:</b> the seam, worked out in depth — how continuous live edits become clean git commits, and how external git changes flow back into the live doc. Eleven decisions: <b>H#</b> = machinery inherited from earlier work, <b>R#</b> = resolved in this session.</p>
   <div class="meta"><span>The git seam, both directions</span><span>·</span><span>11 resolutions · 2 review rounds</span></div>
   <div class="grid">
-    <div class="card b-vg" data-topic="vg" id="card-H1"><div class="id">H1 <span class="firm s">settled</span></div><div class="h">Two-layer model</div><div class="b">CRDT = working copy; git = coarse checkpoint archive. Committed form = serialized clean text.</div><div class="alt"><b>✕ considered:</b> committing opaque CRDT state for fidelity — rejected (clean text wins for review/interop).</div></div>
-    <div class="card b-vg" data-topic="vg" id="card-H2"><div class="id">H2 <span class="firm s">settled</span></div><div class="h">Bidirectional seam (Graft recipe)</div><div class="b">(b)→(a) via push-webhook + node-diff3 3-way merge (base = last-committed) into the live doc.</div><div class="src"><a href="https://github.com/tkjaer/graft" target="_blank" rel="noopener">tkjaer/graft ↗</a></div><div class="rel"><span class="lbl">feeds</span><span class="refchip" data-to="card-N7">N7</span></div></div>
+    <div class="card b-vg" data-topic="vg" data-key="1" id="card-H1"><div class="id"><span class="keystar" title="key decision">★</span> H1<span class="firm s">settled</span></div><div class="h">Two-layer model</div><div class="b">CRDT = working copy; git = coarse checkpoint archive. Committed form = serialized clean text.</div><div class="alt"><b>✕ considered:</b> committing opaque CRDT state for fidelity — rejected (clean text wins for review/interop).</div></div>
+    <div class="card b-vg" data-topic="vg" data-key="1" id="card-H2"><div class="id"><span class="keystar" title="key decision">★</span> H2<span class="firm s">settled</span></div><div class="h">Bidirectional seam (Graft recipe)</div><div class="b">(b)→(a) via push-webhook + node-diff3 3-way merge (base = last-committed) into the live doc.</div><div class="src"><a href="https://github.com/tkjaer/graft" target="_blank" rel="noopener">tkjaer/graft ↗</a></div><div class="rel"><span class="lbl">feeds</span><span class="refchip" data-to="card-N7">N7</span></div></div>
     <div class="card b-vg" data-topic="vg" id="card-H3"><div class="id">H3 <span class="firm s">settled</span></div><div class="h">Branches-never-main</div><div class="b">Live editing on a branch worktree; integration to main is ordinary human-triggered git.</div></div>
     <div class="card b-vg" data-topic="vg"><div class="id">H4 <span class="firm s">settled</span></div><div class="h">Host-agnostic GitBackend</div><div class="b">GitHub + GitLab; 6/7 ops uniform. Identity is the leak → <code>identityModel</code> capability.</div><div class="alt"><b>✕ considered:</b> GitHub-only — rejected for host-agnostic adapter.</div><div class="src"><a href="https://docs.gitlab.com/ee/api/commits.html" target="_blank" rel="noopener">GitLab ↗</a> · <a href="https://docs.github.com/en/rest/git/trees" target="_blank" rel="noopener">GitHub ↗</a></div></div>
     <div class="card b-vg" data-topic="vg" id="card-R2"><div class="id">R2 <span class="firm s">settled</span></div><div class="h">Two commit boundaries</div><div class="b">(a) CRDT→worktree: liberal, debounced, error-gated, free. (b) worktree→remote: purposeful, authored.</div><div class="alt"><b>✕ considered:</b> a single commit boundary — rejected (couldn't be both liberal and purposeful).</div><div class="rel"><span class="lbl">resolved by</span><span class="refchip" data-to="card-R3">R3</span></div></div>
     <div class="card b-vg" data-topic="vg" id="card-R3"><div class="id">R3 <span class="firm s">settled</span></div><div class="h">Squash / preserve / reorganise at push</div><div class="b">Configurable; reorganise = Patchwork "formality on demand". Re-slicing preserves attribution.</div><div class="alt"><b>✕ considered:</b> a squash-vs-preserve binary — superseded by adding reorganise.</div><div class="src"><a href="https://www.inkandswitch.com/patchwork/" target="_blank" rel="noopener">Patchwork ↗</a></div></div>
-    <div class="card b-vg" data-topic="vg" id="card-R4"><div class="id">R4 <span class="firm s">settled</span></div><div class="h">Attribution = accountability, not authorship</div><div class="b">Git names the accountable <b>session owner</b>; participants ride as <code>Co-authored-by</code>.</div><div class="alt"><b>✕ considered:</b> commit-per-author-flush; attribute-to-the-save-triggerer — rejected.</div><div class="rel"><span class="lbl">built on by</span><span class="refchip" data-to="card-R9">R9</span><span class="refchip" data-to="card-R6">R6</span></div></div>
+    <div class="card b-vg" data-topic="vg" data-key="1" id="card-R4"><div class="id"><span class="keystar" title="key decision">★</span> R4<span class="firm s">settled</span></div><div class="h">Attribution = accountability, not authorship</div><div class="b">Git names the accountable <b>session owner</b>; participants ride as <code>Co-authored-by</code>.</div><div class="alt"><b>✕ considered:</b> commit-per-author-flush; attribute-to-the-save-triggerer — rejected.</div><div class="rel"><span class="lbl">built on by</span><span class="refchip" data-to="card-R9">R9</span><span class="refchip" data-to="card-R6">R6</span></div></div>
     <div class="card b-vg" data-topic="vg"><div class="id">R5 <span class="firm s">settled</span></div><div class="h">Layered granularity</div><div class="b">Undo/redo = CRDT (UndoManager). Git (a) = checkpoints. "Scrub history" is a CRDT affordance.</div></div>
     <div class="card b-vg" data-topic="vg" id="card-R6"><div class="id">R6 <span class="firm s">settled</span></div><div class="h">Tiered retention / GC</div><div class="b">Keep durably by default; compact (warm) / hand to git (cold) as sessions age.</div><div class="rel"><span class="lbl">refined by</span><span class="refchip" data-to="card-R10">R10</span></div></div>
-    <div class="card b-vg" data-topic="vg" id="card-R8"><div class="id">R8 <span class="firm s">settled</span></div><div class="h">Propose-approve = permission layer over CRDT</div><div class="b">Agent edits are CRDT writes; the gate decides staged-vs-direct (approve-each ↔ auto-accept).</div><div class="alt"><b>✕ considered:</b> a separate "direct-write agent" mode — dissolved (same mechanism, gate open).</div><div class="rel"><span class="lbl">underpins</span><span class="refchip" data-to="card-N7">N7</span></div></div>
+    <div class="card b-vg" data-topic="vg" data-key="1" id="card-R8"><div class="id"><span class="keystar" title="key decision">★</span> R8<span class="firm s">settled</span></div><div class="h">Propose-approve = permission layer over CRDT</div><div class="b">Agent edits are CRDT writes; the gate decides staged-vs-direct (approve-each ↔ auto-accept).</div><div class="alt"><b>✕ considered:</b> a separate "direct-write agent" mode — dissolved (same mechanism, gate open).</div><div class="rel"><span class="lbl">underpins</span><span class="refchip" data-to="card-N7">N7</span></div></div>
     <div class="card b-vg" data-topic="vg" id="card-R9"><div class="id">R9 <span class="firm s">settled</span></div><div class="h">Substrate &amp; changeset attribution</div><div class="b">CRDT persists to Postgres / object storage. Durable attribution = git changeset metadata.</div><div class="alt"><b>✕ considered:</b> a bespoke "serialized attribution log" — retired in favour of git changesets.</div></div>
     <div class="card b-vg" data-topic="vg" id="card-R10"><div class="id">R10 <span class="firm s">settled</span></div><div class="h">Archiving ≠ publishing</div><div class="b">Two ops, two compaction floors: archiving keeps changeset granularity; publishing flattens.</div></div>
     <div class="card b-vg" data-topic="vg"><div class="id">R11 <span class="firm s">settled</span></div><div class="h">No-human merge corner is concurrency-gated</div><div class="b">A single autonomous writer can't conflict with itself; the scary auto-merge needs a concurrent writer.</div></div>
@@ -384,11 +441,12 @@
 <section id="agent">
   <h2><i class="dot" style="background:var(--agent)"></i>AI agents <span class="pill">research in progress</span><span class="caret">▾</span></h2>
   <div class="body">
+  <p class="intro"><b>In plain terms:</b> how AI agents fit — how they run, how you invoke them, how their work is shown, and how they're kept safe. The spine is two questions: <b>how is an agent present</b> (woven into the workspace vs. attached as a remote Claude on your machine), and <b>what can it do</b> (just edit, or also run/build). These are this session's decisions, so still research-tentative.</p>
   <div class="meta"><span>How agents run, are invoked, made visible, governed</span><span>·</span><span>current session</span></div>
   <div class="grid">
-    <div class="card b-agent" data-topic="agent" id="card-N3"><div class="id">N3 <span class="firm l">leaning</span></div><div class="h">Two modes (presence axis)</div><div class="b"><b>Participant</b> — in-workspace, CRDT, server-side or tools/MCP. <b>Remote Instance</b> — full Claude on the dev's machine, via pane / @-mention.</div><div class="alt"><b>✕ considered:</b> an edit-vs-execute axis; a presence-only taxonomy — both reframed past during the session.</div><div class="src"><a href="https://code.claude.com/docs/en/channels" target="_blank" rel="noopener">Channels ↗</a> · <a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Remote Control ↗</a></div><div class="rel"><span class="lbl">supersedes</span><span class="refchip" data-to="card-N1">N1–N2</span></div></div>
+    <div class="card b-agent" data-topic="agent" data-key="1" id="card-N3"><div class="id"><span class="keystar" title="key decision">★</span> N3<span class="firm l">leaning</span></div><div class="h">Two modes (presence axis)</div><div class="b"><b>Participant</b> — in-workspace, CRDT, server-side or tools/MCP. <b>Remote Instance</b> — full Claude on the dev's machine, via pane / @-mention.</div><div class="alt"><b>✕ considered:</b> an edit-vs-execute axis; a presence-only taxonomy — both reframed past during the session.</div><div class="src"><a href="https://code.claude.com/docs/en/channels" target="_blank" rel="noopener">Channels ↗</a> · <a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Remote Control ↗</a></div><div class="rel"><span class="lbl">supersedes</span><span class="refchip" data-to="card-N1">N1–N2</span></div></div>
     <div class="card b-agent" data-topic="agent" id="card-N6"><div class="id">N6 <span class="firm l">leaning</span></div><div class="h">Two roles (capability axis)</div><div class="b">Co-curate (edit-only) vs orchestrate/execute (run-loop, skills, builds). Orthogonal to presence.</div></div>
-    <div class="card b-agent" data-topic="agent" id="card-N7"><div class="id">N7 <span class="firm l">leaning</span></div><div class="h">Participant mechanism <span class="tag proven">proven prior-art</span></div><div class="b">Model emits <i>intent</i> → deterministic runtime applies as Yjs ops, human-gated = <b>R8</b>.</div><div class="alt"><b>✕ considered:</b> raw CRDT-op tools — rejected (models generate ops that fail to apply).</div><div class="src"><a href="https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor" target="_blank" rel="noopener">Liveblocks ↗</a> · <a href="https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs" target="_blank" rel="noopener">Electric ↗</a></div><div class="rel"><span class="lbl">depends on</span><span class="refchip" data-to="card-R8">R8</span><span class="refchip" data-to="card-H2">H2</span></div></div>
+    <div class="card b-agent" data-topic="agent" data-key="1" id="card-N7"><div class="id"><span class="keystar" title="key decision">★</span> N7<span class="firm l">leaning</span></div><div class="h">Participant mechanism <span class="tag proven">proven prior-art</span></div><div class="b">Model emits <i>intent</i> → deterministic runtime applies as Yjs ops, human-gated = <b>R8</b>.</div><div class="alt"><b>✕ considered:</b> raw CRDT-op tools — rejected (models generate ops that fail to apply).</div><div class="src"><a href="https://liveblocks.io/blog/building-an-ai-copilot-inside-your-tiptap-text-editor" target="_blank" rel="noopener">Liveblocks ↗</a> · <a href="https://electric.ax/blog/2026/04/08/ai-agents-as-crdt-peers-with-yjs" target="_blank" rel="noopener">Electric ↗</a></div><div class="rel"><span class="lbl">depends on</span><span class="refchip" data-to="card-R8">R8</span><span class="refchip" data-to="card-H2">H2</span></div></div>
     <div class="card b-agent" data-topic="agent"><div class="id">N7 <span class="firm l">leaning</span></div><div class="h">Orchestrator mechanism <span class="tag proven">proven prior-art</span></div><div class="b">Native file loop + watch→diff→suggestion = the worktree + (b)→(a) seam.</div><div class="alt"><b>✕ considered:</b> a CRDT-backed VFS — parked (greenfield; only toys exist).</div><div class="src"><a href="https://www.moment.dev/blog/collab-with-ai-is-hard" target="_blank" rel="noopener">Moment.dev ↗</a></div></div>
     <div class="card b-agent" data-topic="agent"><div class="id">N6 <span class="firm l">leaning</span></div><div class="h">Rollout defers the hard seam</div><div class="b">Edit-only Participant first (no worktree/merge). Execute-capable orchestrator later.</div></div>
     <div class="card b-agent" data-topic="agent" id="card-N4"><div class="id">N4 <span class="firm l">leaning</span></div><div class="h">Mode-2 integration is progressive</div><div class="b">Independent pane → context-fed via <b>URI-pull tools</b> (MCP resources; reuses chat permalinks) → write-back.</div><div class="alt"><b>✕ considered:</b> push full context in — rejected for a pull (URI-resolve) model.</div></div>
@@ -402,7 +460,7 @@
 <section id="open">
   <h2><i class="dot" style="background:var(--open)"></i>Open decisions — carried to discussion <span class="caret">▾</span></h2>
   <div class="body">
-  <p class="lead">Deliberately unresolved in research. Surfaced with tradeoffs, decided later — each tagged with where it resolves.</p>
+  <p class="intro"><b>In plain terms:</b> the questions we deliberately <i>didn't</i> answer yet. Research's job is to surface options and tradeoffs; these get decided in the later discussion and specification phases. Each is tagged with where it resolves.</p>
   <div class="grid">
     <div class="card b-open" data-topic="agent" data-open="1" id="card-N8"><div class="id">N8 · agents <span class="firm o">open</span></div><div class="h">Orchestrator auth / billing</div><div class="b">Tools &amp; Channels (BYO claude.ai subscription) vs API-key cloud runtime. Both valid. Participant baseline is <i>not</i> open.</div><div class="owner">→ resolves in: discussion</div></div>
     <div class="card b-open" data-topic="agent" data-open="1"><div class="id">F4 · agents <span class="firm o">open</span></div><div class="h">Governance / prompt-injection</div><div class="b">Untrusted conversation → agent with tools/shell. R8 gate protects doc edits but not tool-use/shell.</div><div class="owner">→ resolves in: discussion → spec</div></div>
@@ -549,6 +607,45 @@
   </div>
 </section>
 
+<section id="index">
+  <h2>Reference index <span class="caret">▾</span></h2>
+  <div class="body">
+  <p class="lead">What the codes mean. Click any to jump to its card.</p>
+  <div class="scheme">
+    <span><b>H#</b> harvested / inherited machinery — established before this session, carried forward.</span>
+    <span><b>R#</b> resolution — a decision settled in the <i>versioning-and-git</i> session (R1–R11).</span>
+    <span><b>N#</b> note / decision from the <i>ai-agents</i> session (N1–N8) — research-tentative.</span>
+    <span><b>F#</b> finding — surfaced by a background review agent, or an earlier research session.</span>
+  </div>
+  <div class="idx">
+    <div class="grp"><h5>Foundations &amp; versioning (H / R)</h5>
+      <div class="row"><span class="refchip" data-to="card-H1">H1</span><span class="t">Two-layer model — CRDT working copy + git archive</span></div>
+      <div class="row"><span class="refchip" data-to="card-H2">H2</span><span class="t">Bidirectional seam (Graft recipe)</span></div>
+      <div class="row"><span class="refchip" data-to="card-H3">H3</span><span class="t">Branches-never-main</span></div>
+      <div class="row"><span class="refchip" data-to="card-R2">R2</span><span class="t">Two commit boundaries</span></div>
+      <div class="row"><span class="refchip" data-to="card-R3">R3</span><span class="t">Squash / preserve / reorganise at push</span></div>
+      <div class="row"><span class="refchip" data-to="card-R4">R4</span><span class="t">Attribution = accountability, not authorship</span></div>
+      <div class="row"><span class="refchip" data-to="card-R6">R6</span><span class="t">Tiered retention / GC</span></div>
+      <div class="row"><span class="refchip" data-to="card-R8">R8</span><span class="t">Propose-approve = permission layer over CRDT</span></div>
+      <div class="row"><span class="refchip" data-to="card-R9">R9</span><span class="t">Substrate &amp; changeset attribution</span></div>
+      <div class="row"><span class="refchip" data-to="card-R10">R10</span><span class="t">Archiving ≠ publishing</span></div>
+    </div>
+    <div class="grp"><h5>AI agents (N) &amp; chat (F)</h5>
+      <div class="row"><span class="refchip" data-to="card-N1">N1–N2</span><span class="t">Doc agent = a CRDT client (superseded by N3)</span></div>
+      <div class="row"><span class="refchip" data-to="card-N3">N3</span><span class="t">Two modes — Participant vs Remote Instance</span></div>
+      <div class="row"><span class="refchip" data-to="card-N4">N4</span><span class="t">Mode-2 integration is progressive (URI-pull)</span></div>
+      <div class="row"><span class="refchip" data-to="card-N6">N6</span><span class="t">Two roles — co-curate vs orchestrate</span></div>
+      <div class="row"><span class="refchip" data-to="card-N7">N7</span><span class="t">Edit mechanisms — intent → runtime → ops</span></div>
+      <div class="row"><span class="refchip" data-to="card-N8">N8</span><span class="t">Orchestrator auth / billing (open)</span></div>
+      <div class="row"><span class="refchip" data-to="card-F8">F8</span><span class="t">Comments &amp; messages are addressable (chat)</span></div>
+    </div>
+    <div class="grp"><h5>Also referenced</h5>
+      <div class="row"><span class="t" style="color:var(--faint)">H4 host-agnostic GitBackend · R5 layered granularity · R11 concurrency-gated merge · F12 one-primary-agent (document-editing)</span></div>
+    </div>
+  </div>
+  </div>
+</section>
+
 </main>
 <footer>
   Collaborate epic · architecture &amp; decision map · generated 2026-06-07 ·
@@ -568,7 +665,7 @@
     cards.forEach(function(c){
       var topic=c.getAttribute('data-topic')||'';
       var isOpen=c.getAttribute('data-open')==='1';
-      var okTopic=(active==='all')||(active==='open'?isOpen:topic===active);
+      var okTopic=(active==='all')?true:(active==='open')?isOpen:(active==='essentials')?c.getAttribute('data-key')==='1':topic===active;
       var okSearch=!q||c.textContent.toLowerCase().indexOf(q)!==-1;
       var show=okTopic&&okSearch;
       c.classList.toggle('hide',!show);

@@ -19762,3 +19762,298 @@ _**Agent (claude-opus-4-8 2026-06-07 16:35:37Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:35:50Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Validate structure and commit enriched artefact
+
+```bash
+f=.workflows/collaborate/architecture-decisions.html
+echo "svg open/close: $(grep -c '<svg' $f)/$(grep -c '</svg>' $f)"
+echo "firm chips: $(grep -oc 'class=\"firm' $f)"
+echo "alt lines: $(grep -oc 'class=\"alt\"' $f)"
+echo "owner lines: $(grep -oc 'class=\"owner\"' $f)"
+echo "inspiration cards: $(grep -oc 'class=\"icard' $f)"
+echo "ACE present: $(grep -c 'Agent Collaboration Environment' $f)"
+git add -A && git commit -q -m "research(collaborate): enrich architecture-decisions.html — T1 filters/search/collapse/cross-links, T2 interactive dependency graph, firmness markers + rejected-alternatives + lineage + open→owner, and inspirations (ACE/Maggie Appleton/GitHub Next, Graft, Yjs, Hocuspocus, …)" && echo committed
+```
+
+```text
+svg open/close: 4/4
+firm chips: 42
+alt lines: 14
+owner lines: 8
+inspiration cards: 9
+ACE present: 2
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:35:57Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:36:00Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="SendUserFile"><details>
+<summary>Tool use: **SendUserFile**</summary>
+
+```text
+1 file delivered to user.
+  /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html → file_uuid: 84e7f16c-e46c-495b-93b1-4b868b4de64d
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:36:14Z)**_
+
+Done — everything's in:
+
+**Interactive (T1+T2):**
+- Filter chips (per session + "open only"), live search with a live count, collapsible sections, and a stack where clicking a layer filters to that session.
+- Clickable **cross-link chips** on cards (e.g. R8 → N7) that scroll-and-pulse the target.
+- An **interactive dependency graph** — hover a node to isolate its relationships, click to jump to the card. The spine reads left→right: foundations → versioning resolutions → agent decisions → open.
+
+**Content enrichment (42 firmness chips, 14 alternatives, 8 owners):**
+- **Firmness** on every card — `settled` (the v&g/doc/chat decisions), `leaning` (the agent N-decisions, honestly marked as research-tentative since they crystallised this session), `superseded` (N1–N2, struck through), `open`.
+- **Rejected alternatives** — "✕ considered:" on the cards that had real roads-not-taken (OT vs CRDT, single-boundary, raw CRDT-op tools, CRDT-VFS, commit-per-author, etc.).
+- **Open → owner** — each open decision tagged with where it resolves (discussion / spec).
+
+**Inspirations** now led by **ACE (Agent Collaboration Environment)** as the hero card — it's genuinely the closest existing analogue to the whole epic (Maggie Appleton / GitHub Next; session = microVM on a git branch; "alignment is the bottleneck" = your own framing), with Maggie Appleton and GitHub Next as their own cards, then Graft, Yjs, Hocuspocus, Upwelling/Patchwork, Channels, and the agent-CRDT prior art.
+
+We've put solid work into the artefact across the last few turns — and `ai-agents` research is still officially open with `governance (F4)` as the sharpest unfilled thread. Want to head back into the research (governance, or another open thread), or take stock and let me run the wrap so the topic's clean for discussion?
+
+---
+
+_**User (2026-06-07 16:39:55Z)**_
+
+how can we make this more digestable/understandable to someone who wasn't part of this conversation?
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 16:40:40Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:40:57Z)**_
+
+Honest diagnosis first: right now the artefact is a **reference map built by and for people who were in the room.** It assumes you already know what Collaborate *is*, what a CRDT or a "worktree" or "the seam" means, and that `R8`/`N7` are meaningful. A newcomer hits "The architecture, in layers" with no idea what the product even does. The fix isn't to rewrite the reference — it's to **add an explainer layer on top of it**, because an explainer and a reference are different documents serving different readers.
+
+Here's what I'd add, in priority order, with sample copy so you can see the shape.
+
+**1. A "Start here" overview at the very top — the single biggest win.** Four things a cold reader needs before anything else:
+- **One-sentence pitch** (steal the ACE framing that's currently buried at the bottom): *"Collaborate is a workspace where people and AI agents co-write a project's documents in real time — and everything is version-controlled in git. Google Docs × GitHub × Claude, in one place."*
+- **The core problem, in plain words:** *"Real-time editing and git rest on opposite assumptions — a continuous live stream everyone types into at once, vs. discrete authored snapshots. Reconciling those two is the hard seam everything else hangs on."*
+- **Three takeaways** so a skimmer leaves with the spine: (i) two systems of record + a bridge — a live CRDT working copy and a git archive; (ii) AI agents are just *gated participants* — they edit the doc the same way a person does, behind a permission gate, nothing magic; (iii) the point is *alignment* — agreeing what to build before building it.
+- **"How to read this / who it's for"** — one line.
+
+**2. A plain-language glossary** for the terms of art, and a one-line gloss on first use: *CRDT* ("the tech that lets many people edit the same doc at once without clobbering each other"), *the seam*, *worktree*, *node-diff3*, *propose-approve*, *MCP*, *Hocuspocus*, *IBIS*. Maybe as hover-tooltips so it doesn't clutter.
+
+**3. A guided path — "the 5 decisions that matter most."** The map has ~35 cards of equal visual weight; a newcomer can't tell the load-bearing spine from the detail. Tag ~5 as **key** and offer a "show only the essentials" view. (The dependency graph already implies the spine, but its `R8`/`R3` labels are cryptic cold — a plain-English caption would help.)
+
+**4. Plain-language section intros.** Each session section opens straight into cards. A one-paragraph "what this layer is and the problem it solves, in plain English" before each grid would carry a newcomer in. And reframe the key cards as *problem → answer* rather than just stating the answer.
+
+**5. De-jargon the entry points.** Lead with the pitch, not "layers." Mark the IDs explicitly as "internal references" so nobody trips on them.
+
+Heavier options if you want them: a **summary-vs-detail toggle** (progressive disclosure — newcomers see plain-English summaries, insiders expand to the full cards), or an **"explain like I'm new" mode** that swaps jargon for glosses globally.
+
+My recommendation: **1 + 2 + 4, plus the "essentials" view from 3** — that's what turns it from an insider artefact into something you could hand to a new teammate or a stakeholder cold, and it stays one self-contained file. The toggle (heavier) is worth it only if you expect both audiences using the same file a lot.
+
+Want me to build that — Start-here overview + glossary + plain-English section intros + an essentials view — or a different cut?
+
+---
+
+_**User (2026-06-07 16:43:02Z)**_
+
+i like 1, 3, 4, 5 and do we need an index of the various references like F1, R8, etc
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 16:45:34Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:45:38Z)**_
+
+Good picks. On your question — **yes, but a light one, and its real value is explaining the *scheme*, not duplicating the cards.** A cold reader's problem with `R8`/`N7`/`F12` isn't "I can't find them" (search/filter already do that) — it's "what do these letters even mean?" So the index should lead with: **H#** = inherited/harvested machinery, **R#** = a resolution from the versioning-and-git session, **N#** = an ai-agents decision, **F#** = a finding (from a review). Then a clickable list under it for quick lookup. I'll build that rather than a redundant full table.
+
+Building 1 (Start-here overview) + 3 (Essentials filter + ★ key decisions) + 4 (plain-English section intros) + 5 (de-jargoned entry + scheme legend) + the reference index. Targeted edits this time.
+
+_**Agent (claude-opus-4-8 2026-06-07 16:45:48Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:45:50Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:45:54Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:45:55Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:46:31Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:46:31Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:46:38Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:03Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:03Z)**_
+
+Now the plain-English section intros and the ★ key-decision markers.
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:03Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:03Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:03Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:05Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:08Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:30Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:30Z)**_
+
+Now marking the 6 essential decisions with ★ + `data-key`.
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:30Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:30Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:30Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:30Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:31Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 16:47:33Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/architecture-decisions.html has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
