@@ -68,6 +68,13 @@
           "summary": "How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime",
           "description": "Production of artefacts (the documents, diagrams and static files the workspace edits): AI-driven generation and authoring from discussions, comments and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact. Distinct from document-editing (the real-time editing/CRDT/git substrate that operates on artefacts once they exist) and from ai-agents (the agent runtime: cloud sandbox vs local terminal-shared/channels). Parent of the content-security subtopic (safely sanitising and rendering generated/authored output). Surfaced during document-editing research.",
           "source": "research-split:document-editing"
+        },
+        "artefact-types-and-modes": {
+          "status": "in-progress",
+          "routing": "research",
+          "summary": "Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration",
+          "description": "The workspace edits more than markdown: also code and live/interactive HTML artefacts (Claude-artifact-style self-contained HTML+CSS+JS apps, per Thariq's 'unreasonable effectiveness of HTML'). Covers the artefact taxonomy, the plan/develop 'modes' concept, the editing-surface-per-type mapping (rich-text for markdown vs CodeMirror for code/HTML), and live-artefact preview orchestration (sandboxed-iframe execution). Key framing: the collaboration/versioning substrate (CRDT-over-text + worktree + git) is artefact-agnostic, so only the editing surface and preview vary by type; live-HTML execution leans on content-security's sandboxed-iframe model. Split from document-editing (2026-06-07).",
+          "source": "research-split:document-editing"
         }
       }
     },
@@ -77,6 +84,9 @@
           "status": "in-progress"
         },
         "content-security": {
+          "status": "in-progress"
+        },
+        "artefact-types-and-modes": {
           "status": "in-progress"
         }
       }
