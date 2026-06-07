@@ -95,6 +95,32 @@ Review **F2** challenged the determinism of `(DOM element, version)` anchoring: 
 2. **Require/encourage stable authored `id`s** on commentable elements — agent-generated artefacts could be prompted to emit them; makes anchors robust but constrains the artefact.
 3. **Snapshot the rendered DOM at comment time**, stored with the version — clicking shows *exactly what the commenter saw* (no re-execution), fully sidestepping non-determinism. Heaviest (stores a render snapshot per commented version) but the only option immune to runtime DOM variance. *(→ probing.)*
 
+User accepted **version-commenting as the balanced solution**.
+
+### The real multiplayer hazard: a comment/iteration race on the generation loop (user, 2026-06-07)
+
+The sharpest concurrency problem in mode-3 isn't a CRDT merge — it's a **producer/consumer race on the agent iteration loop**. Scenario: user A is composing a comment against version N (the render on their screen) while user B has *already instructed the agent*, which is mid-iteration producing N+1. A's comment may strand on a version that's about to be superseded, or land in an agent session whose state has moved on.
+
+**Key reframe this exposes — HTML artefacts have a *single writer* (the agent), so there is no human↔human write race on the artefact itself.** Because mode-3 artefacts are not hand-edited (change = agent iteration), the artefact has exactly one mutator: the agent. That **removes the CRDT-conflict problem for HTML artefacts entirely** (unlike prose, where humans co-edit). The coordination problem **moves off the document and onto two other surfaces**:
+1. the **input queue** — multiple humans feeding one agent, and
+2. **version advancement** — the "current version" is a moving target while the agent runs.
+
+This is a much more tractable shape (producer/consumer + a job in flight) than live CRDT co-editing.
+
+**User's proposed mitigations (complementary, not either/or):**
+- **Track the agent session and feed new comments in.** Late-arriving agent-direction comments are routed into the *running* agent session as additional input rather than stranded on a frozen version. The **agent session becomes the serialization point** — all direction flows through it. Substrate already exists in `ai-agents` H5: *steering/interrupt supported on both runtimes*; SDK session resume/fork; Channels permission relay. "Feed in" = steering the running agent.
+- **Lock future comments after a specific point.** Once iteration from version N passes a cutoff, **freeze agent-direction commenting on N** ("version in flight"); new comments target N+1 once it lands. Prevents comments accreting on a superseded version.
+
+**The two compose into one model:** when the agent is iterating, a new agent-direction comment either (a) **makes the current turn** (fed in / steers, if before the cutoff) or (b) **queues for the next version** (if after it). The "specific point" is the **point of no return** for joining the in-flight iteration.
+
+**Scope note — only Mechanism 1 races.** Mechanism 2 (collaborative, saved annotations) does **not** race: a comment on version N is always a valid historical annotation of N regardless of what the agent does next. The race is specific to **Mechanism 1 (agent-direction)**, because that input drives a single iterating process.
+
+**Visibility requirement (ties `ai-agents` H5 + `chat` presence):** users must *see* the agent is iterating (N→N+1) so the comment UI can signal "your comment will join the current run" vs "version locked — targets next version." Agent-as-presence-participant + visible-agent-work, already a carried requirement, is what makes this legible.
+
+> **This is really a Part-C (generation-loop) finding surfaced via Part A.** The comment→agent→new-version loop *is* the generation loop; its multiplayer concurrency model belongs to Part C. Carried there.
+
+**Open (probing next):** what defines the **cutoff** (the point of no return), and do late comments **steer the current iteration** or **queue for the next version** by default? And is the agent session **per-artefact** (lock granularity = one artefact's version line) or **per-room/project** (one orchestrator)? — ties to `ai-agents` N6 open (one central orchestrator vs per-agent escalation).
+
 **Why this is the clean resolution:**
 - The earlier "two different comment models in one product" worry is **by design**, split on purpose: **ephemeral agent-direction** (DOM/version-pinned, single-version) vs **durable human-collaboration** (Tiptap-style, saved, flowing). Not an inconsistency — two jobs.
 - The hard DOM-anchoring/reproducible-render problem is confined to Mechanism 1, where "doesn't survive a re-render" is the *intended* behaviour. The robust live-following machinery (Mechanism 2) reuses solved prose-comment tech.
