@@ -315,6 +315,10 @@ Decomposing mode 3 into independent pieces, then offering viable cores. **The ir
 
 **Honest read (tradeoffs, not a pick — for discussion):** Tier A captures most epic-differentiating value for the least build and is the safest first ship; Tier B adds the headline gesture cheaply by exploiting that agent-direction pins can be ephemeral; Tier C is where *multiplayer element-anchored commenting* (genuinely ahead of Claude Design) lives, at the most cost. A natural sequence is **A → B → C**, but B and C can't reuse nothing-from-A — the bridge/token-mint (introduced at B) is the gate to C. So the real fork is **"is the spatial element gesture in v1 at all?"** (A vs B/C) — if yes, the bridge is in v1 and C becomes incremental; if no, v1 is markedly cheaper but feels like Artifacts, not Design.
 
+**Endorsed (user, 2026-06-07): the A → B → C sequence is the rollout shape**, **with ambition to start v1 at Tier B.** Start simple but include the **spatial element gesture** — so the key fork is answered *yes*: the **bridge + token-mint + element-click capture are in v1**. Because Tier B's agent-direction pins are **ephemeral**, v1 still **excludes** the snapshot store, comment persistence, version-filter sidebar, and old-version re-highlight — those are **Tier C, the fast-follow** (and become incremental once B's bridge exists). Net v1 ambition: *render + chat-iterate + click-element-to-direct-the-agent*, srcdoc mount, queue-only concurrency.
+
+**Consequence for research focus:** the parked **concrete bridge/CSP detail** (the srcdoc meta-CSP recipe + token-mint render-prep + element-capture protocol) is now **v1-relevant**, not fast-follow — worth the focused deep-dive when the user is ready (still parked per user, but its priority rose). The exact final cut remains a spec-phase confirmation, but the stated ambition is **B**.
+
 ---
 
 ## Part C — Artefact generation (NOT yet researched — to cover)
@@ -331,6 +335,7 @@ Production of artefacts: **AI-driven generation/authoring from discussions, comm
 - **`ai-agents`** — agents *produce* artefacts (Part C) and their output is untrusted input (Part B); the orchestrator's "build a prototype" is a generated live-HTML artefact.
 - **`versioning-and-git`** — generated/edited artefacts are what gets committed; sanitise-on-render keeps stored source clean.
 - **`access-control`** — author trust tiers (human / agent / proxy) feed the content-security boundary.
+- **Comment-subsystem reconciliation (review F3) — epic-integration open.** Three comment-anchoring families now exist across the epic: **prose live-follow** (CRDT fuzzy anchors, `document-editing`), **review-on-commit** (git line + commit-sha, `document-editing`), and **mode-3 `(version, DOM)` snapshot anchors** (this topic). Each is individually reasoned; they've **never been laid side-by-side as one comment subsystem**. Whether they share a store/model or stay three families is a **discussion/spec-phase integration question**, not artefacts-research's to settle alone. Flagged for cross-topic integration.
 
 ---
 
