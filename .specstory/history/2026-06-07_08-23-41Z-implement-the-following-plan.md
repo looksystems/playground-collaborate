@@ -47677,3 +47677,491 @@ Want to dig into any section or try one of the suggestions?
 _**User (2026-06-07 18:18:12Z)**_
 
 lets conclude the ai-agent gate
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:26Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:26Z)**_
+
+Concluding `ai-agents`.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:31Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Set ai-agents research completed and commit
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research.ai-agents status completed && git add -A && git commit -q -m "research(collaborate): complete ai-agents research" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:40Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Index ai-agents research into knowledge base
+
+`node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/collaborate/research/ai-agents.md 2>&1 | tail -5`
+
+```text
+Indexed 5 chunks from .workflows/collaborate/research/ai-agents.md
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:45Z)**_
+
+`ai-agents` research is concluded, committed, and indexed (5 chunks).
+
+> Research complete. The discussion phase will use these findings
+> to make decisions about architecture and approach.
+
+Invoking the pipeline bridge to return to the epic.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:45Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="Skill"><details>
+<summary>Tool use: **Skill**</summary>
+
+**Input:**
+
+- args: `Pipeline bridge for: collaborate
+Completed phase: research
+
+Invoke the workflow-bridge skill to enter plan mode with continuation instructions.`
+- skill: `workflow-bridge`
+
+</details></tool-use>
+
+---
+
+_**User (2026-06-07 18:18:51Z)**_
+
+Base directory for this skill: /Users/adrian/.claude/skills/workflow-bridge
+
+Enter plan mode with deterministic continuation instructions.
+
+This skill is invoked when a phase concludes — to create a plan-mode handoff that survives context compaction. For most phases it derives the next phase from state; for the discovery handoff the destination is supplied, because discovery is the first phase and the next phase isn't in state yet, so there's nothing to derive.
+
+> **⚠️ ZERO OUTPUT RULE**: Do not narrate your processing. Produce no output until a step or reference file explicitly specifies display content. No "proceeding with...", no discovery summaries, no routing decisions, no transition text. Your first output must be content explicitly called for by the instructions.
+
+## Instructions
+
+This skill receives context from the calling processing skill:
+- **Work unit**: The work unit name (directory under `.workflows/`) = `{work_unit}`
+- **Completed phase**: The phase that just completed — `discovery` or any later phase = `{completed_phase}`
+- **Next phase** (optional): supplied when the caller already knows the destination — discovery handing a single-phase work type to its first phase = `{next_phase}`. Other callers omit it and the continuation computes the next phase from discovery output.
+
+---
+
+## Step 1: Read Work Type and Run Discovery
+
+Read work type from the manifest:
+
+```bash
+node .claude/skills/workflow-manifest/scripts/manifest.cjs get {work_unit} work_type
+```
+
+#### If completed phase is `discovery`
+
+The discovery handoff needs no state computation. Discovery is the first phase, so the next phase isn't in pipeline state yet — the destination is *given*, not derived: an epic returns to its menu, and single-phase types use the `next_phase` the discovery endpoint decided and supplied. Skip the discovery script.
+
+→ Proceed to **Step 2**.
+
+#### If work type is `epic`
+
+→ Proceed to **Step 2** (epic continuation runs its own enriched discovery).
+
+#### Otherwise
+
+Run the discovery script with the work unit:
+
+```bash
+node .claude/skills/workflow-bridge/scripts/discovery.cjs {work_unit}
+```
+
+The output contains: `work_type`, `phases` (per-phase status), and `next_phase`.
+
+→ Proceed to **Step 2**.
+
+---
+
+## Step 2: Route to Continuation Reference
+
+Based on the completed phase and work type, load the appropriate continuation reference. The completed-phase check runs first so an epic concluding discovery routes to the deterministic discovery continuation; non-discovery epic completions fall through to the work-type branches below.
+
+#### If completed phase is `discovery`
+
+Load **[discovery-continuation.md](references/discovery-continuation.md)** and follow its instructions as written.
+
+#### If work type is `feature`
+
+Load **[feature-continuation.md](references/feature-continuation.md)** and follow its instructions as written.
+
+#### If work type is `bugfix`
+
+Load **[bugfix-continuation.md](references/bugfix-continuation.md)** and follow its instructions as written.
+
+#### If work type is `quick-fix`
+
+Load **[quickfix-continuation.md](references/quickfix-continuation.md)** and follow its instructions as written.
+
+#### If work type is `cross-cutting`
+
+Load **[cross-cutting-continuation.md](references/cross-cutting-continuation.md)** and follow its instructions as written.
+
+#### If work type is `epic`
+
+Load **[epic-continuation.md](references/epic-continuation.md)** and follow its instructions as written.
+
+---
+
+## Notes
+
+**Feature/bugfix** continuation references:
+1. Use discovery output to compute a single `next_phase`
+2. Call `EnterPlanMode` tool, write plan file with instructions to invoke `workflow-{next_phase}-entry` with work_unit + work_type
+3. Call `ExitPlanMode` tool for user approval
+
+The user will then clear context, and the fresh session will invoke the appropriate phase entry skill with the work_unit and work_type provided, causing it to skip discovery and proceed directly to validation/processing.
+
+**Epic** continuation is interactive — epic is phase-centric with multiple actionable items, so there is no single next phase. The reference displays state, presents a menu of choices, waits for user selection, then enters plan mode with that specific choice. The plan mode content is deterministic (same as feature/bugfix) once the user has chosen.
+
+
+ARGUMENTS: Pipeline bridge for: collaborate
+Completed phase: research
+
+Invoke the workflow-bridge skill to enter plan mode with continuation instructions.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 18:18:59Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:19:03Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Read work type and run enriched epic discovery
+
+`node .claude/skills/workflow-manifest/scripts/manifest.cjs get collaborate work_type; echo "---"; node .claude/skills/workflow-continue-epic/scripts/discovery.cjs collaborate`
+
+```text
+epic
+---
+=== EPICS (1) ===
+summary: 1 active epic(s)
+  collaborate: discovery, research
+    research:
+      - document-editing (completed)
+      - content-security (in-progress)
+      - artefact-types-and-modes (in-progress)
+      - chat (completed)
+      - versioning-and-git (completed)
+      - ai-agents (completed)
+    discovery_map (11 topics — 0 decided, 2 in-flight, 3 ready, 5 fresh, 1 handled, 0 cancelled, convergence: in-progress, needs_sequencing: false):
+      - → document-editing [ready_for_discussion] -> start_discussion_after_research [summary: present, description: present]
+             summary: Real-time collaborative editing of artefacts (markdown, HTML, Mermaid) with comments and live version history
+      - → versioning-and-git [ready_for_discussion] -> start_discussion_after_research [summary: present, description: present]
+             summary: Git-backed storage and version control via GitHub/GitLab: diffs, branching, merging, and reconciling live edits with commits
+      - → ai-agents [ready_for_discussion] -> start_discussion_after_research [summary: present, description: present]
+             summary: Cloud and local terminal-shared AI agents that edit documents from discussions and comments, with visible agent work
+      - ◐ content-security [researching] -> continue_research [summary: present, description: present] (from artefact-generation)
+             summary: Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git
+      - ◐ artefact-types-and-modes [researching] -> continue_research [summary: present, description: present] (from document-editing)
+             summary: Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration
+      - ○ access-control [fresh] -> start_research [summary: present, description: present] (from document-editing)
+             summary: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+      - ○ artefact-generation [fresh] -> start_research [summary: present, description: present] (from document-editing)
+             summary: How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime
+      - ○ conversation-intelligence [fresh] -> start_research [summary: present, description: present] (from chat)
+             summary: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+      - ○ knowledge-bases [fresh] -> start_research [summary: present, description: present]
+             summary: Projects and knowledge bases with an AI agent researching and co-curating them
+      - ○ client-surfaces [fresh] -> start_discussion [summary: present, description: present]
+             summary: Delivery across web app, VS Code extension, possible mobile, and channels like Slack/WhatsApp
+      - ⊙ chat [handled] [summary: present, description: present]
+             summary: Multi-user, Slack-style chat layered over the workspace, tying discussion to artefacts and agents
+    in-progress:
+      - content-security (research)
+      - artefact-types-and-modes (research)
+    analysis_caches: research_analysis=stale, gap_analysis=stale
+    completed:
+      - document-editing (research)
+      - chat (research)
+      - versioning-and-git (research)
+      - ai-agents (research)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:19:36Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:19:36Z)**_
+
+Both analysis caches are stale (ai-agents just completed) — running the topic-discovery dispatch. Let me read the current cache/staging state.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:19:39Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Read analysis state files
+
+`echo "=== research-analysis-candidates ==="; cat .workflows/collaborate/.state/research-analysis-candidates.md 2>/dev/null; echo "=== research-analysis cache ==="; cat .workflows/collaborate/.state/research-analysis.md 2>/dev/null; echo "=== gap-analysis cache ==="; cat .workflows/collaborate/.state/discovery-gap-analysis.md 2>/dev/null; echo "=== gap-candidates ==="; cat .workflows/collaborate/.state/discovery-gap-analysis-candidates.md 2>/dev/null`
+
+```text
+=== research-analysis-candidates ===
+---
+work_unit: collaborate
+analysis: research-analysis
+generated: 2026-06-07T00:00:01Z
+gate_mode: gated
+---
+=== research-analysis cache ===
+# Research Analysis Cache
+
+## Topics
+
+### Conversation Intelligence
+- **Summary**: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+- **Routing**: research
+- **Sources**: chat.md
+
+### Access Control
+- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+- **Routing**: research
+- **Sources**: document-editing.md, versioning-and-git.md
+
+_Note: versioning-and-git research (completed 2026-06-07) surfaced no new follow-up topics. Its themes fold into the topic itself (commit boundaries, host adapters, retention, attribution) or into existing map topics — agent attribution/permissions → ai-agents (co-owned); app-RBAC vs host-native-permissions reconciliation → access-control (recorded above); CRDT-persistence substrate → a spec-level detail of the editing/versioning substrate. Carry-forward open questions (Q1–Q5) are discussion/spec concerns within versioning-and-git, not new topics._
+=== gap-analysis cache ===
+# Discovery Gap Analysis Cache
+
+## Topics
+
+_No new gap topics identified._
+
+Analysed across completed research (document-editing, chat, versioning-and-git). Cross-cutting themes all map onto existing topics rather than warranting a new one:
+
+- **Unified session/room object model** (room = session = chat = branch/worktree, lazy worktree creation, lifecycle create → join → merge/abandon → archive) — an integration theme spanning document-editing, chat, ai-agents, versioning-and-git, access-control. versioning-and-git sharpened it further (archiving ≠ publishing as distinct operations; hot/warm/cold retention tiers keyed off room lifecycle). Still being defined within the constituent topics; remaining integration will surface when they are worked. Not staged (premature; key inputs — ai-agents, access-control — unresearched).
+- **Server runtime / CRDT-persistence substrate** — an emerging integration theme spanning document-editing (Hocuspocus sync backend, self-host vs managed) and versioning-and-git (server-managed worktrees running real git; CRDT serialization to Postgres/object storage; rate-limit handling; disk+git-process cost model). Recurs across artifacts, focus of none — worth watching — but premature as a standalone topic while it reads as a spec/infrastructure detail of the editing/versioning substrate rather than its own research question. Not staged.
+- **Presence / awareness** — covered: reuses Yjs Awareness (document-editing, chat).
+- **Notifications / inbox / read-state** — a chat build sub-feature, not a top-level topic.
+- **Conversation corpus intelligence** — staged separately by research-analysis as `conversation-intelligence`.
+- Remaining emergent/integration items map onto existing topics (client-surfaces, versioning-and-git, ai-agents, content-security, access-control) or are research leads rather than topics.
+=== gap-candidates ===
+---
+work_unit: collaborate
+analysis: discovery-gap-analysis
+generated: 2026-06-07T00:00:00Z
+gate_mode: gated
+---
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:19:59Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:01Z)**_
+
+ai-agents adds no new topic either — its themes fold into existing map items (governance/permission-tiers → `access-control`; orchestrator-as-consumer → `conversation-intelligence`; sandbox runtime → the already-noted premature infra theme). Recording that and re-stamping. Reading the cache files to update them.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:02Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/research-analysis.md`
+
+```text
+1	# Research Analysis Cache
+2	
+3	## Topics
+4	
+5	### Conversation Intelligence
+6	- **Summary**: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+7	- **Routing**: research
+8	- **Sources**: chat.md
+9	
+10	### Access Control
+11	- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+12	- **Routing**: research
+13	- **Sources**: document-editing.md, versioning-and-git.md
+14	
+15	_Note: versioning-and-git research (completed 2026-06-07) surfaced no new follow-up topics. Its themes fold into the topic itself (commit boundaries, host adapters, retention, attribution) or into existing map topics — agent attribution/permissions → ai-agents (co-owned); app-RBAC vs host-native-permissions reconciliation → access-control (recorded above); CRDT-persistence substrate → a spec-level detail of the editing/versioning substrate. Carry-forward open questions (Q1–Q5) are discussion/spec concerns within versioning-and-git, not new topics._
+16
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:03Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/discovery-gap-analysis.md`
+
+```text
+1	# Discovery Gap Analysis Cache
+2	
+3	## Topics
+4	
+5	_No new gap topics identified._
+6	
+7	Analysed across completed research (document-editing, chat, versioning-and-git). Cross-cutting themes all map onto existing topics rather than warranting a new one:
+8	
+9	- **Unified session/room object model** (room = session = chat = branch/worktree, lazy worktree creation, lifecycle create → join → merge/abandon → archive) — an integration theme spanning document-editing, chat, ai-agents, versioning-and-git, access-control. versioning-and-git sharpened it further (archiving ≠ publishing as distinct operations; hot/warm/cold retention tiers keyed off room lifecycle). Still being defined within the constituent topics; remaining integration will surface when they are worked. Not staged (premature; key inputs — ai-agents, access-control — unresearched).
+10	- **Server runtime / CRDT-persistence substrate** — an emerging integration theme spanning document-editing (Hocuspocus sync backend, self-host vs managed) and versioning-and-git (server-managed worktrees running real git; CRDT serialization to Postgres/object storage; rate-limit handling; disk+git-process cost model). Recurs across artifacts, focus of none — worth watching — but premature as a standalone topic while it reads as a spec/infrastructure detail of the editing/versioning substrate rather than its own research question. Not staged.
+11	- **Presence / awareness** — covered: reuses Yjs Awareness (document-editing, chat).
+12	- **Notifications / inbox / read-state** — a chat build sub-feature, not a top-level topic.
+13	- **Conversation corpus intelligence** — staged separately by research-analysis as `conversation-intelligence`.
+14	- Remaining emergent/integration items map onto existing topics (client-surfaces, versioning-and-git, ai-agents, content-security, access-control) or are research leads rather than topics.
+15
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:03Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/research-analysis-candidates.md`
+
+```text
+1	---
+2	work_unit: collaborate
+3	analysis: research-analysis
+4	generated: 2026-06-07T00:00:01Z
+5	gate_mode: gated
+6	---
+7
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:03Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/.state/discovery-gap-analysis-candidates.md`
+
+```text
+1	---
+2	work_unit: collaborate
+3	analysis: discovery-gap-analysis
+4	generated: 2026-06-07T00:00:00Z
+5	gate_mode: gated
+6	---
+7
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:23Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:23Z)**_
+
+Updating the research-analysis cache — ai-agents reinforces two existing topics, adds none.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:23Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Research Analysis Cache
+
+## Topics
+
+### Conversation Intelligence
+- **Summary**: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
+- **Routing**: research
+- **Sources**: chat.md, ai-agents.md
+
+### Access Control
+- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
+- **Routing**: research
+- **Sources**: document-editing.md, versioning-and-git.md, ai-agents.md
+
+_Note: versioning-and-git research surfaced no new topics (folds into itself, or into access-control / ai-agents). ai-agents research (completed 2026-06-07) also surfaced no new follow-up topics — its themes fold into the topic itself (modes, runtimes, edit mechanism, multi-agent) or reinforce existing map topics: governance / prompt-injection / agent permission tiers → **access-control** (source added); orchestrator-as-consumer of dialogue-mapping + agent-as-active-participant → **conversation-intelligence** (source added); agent sandbox/runtime → the premature "server runtime / persistence substrate" infra theme (a spec-level detail of the editing/versioning substrate, not its own research question). Carry-forward open questions (governance depth, multi-agent topology, Mode-2 auth) are discussion/spec concerns within ai-agents._
+
+```
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/research-analysis.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:29Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```md
+# Discovery Gap Analysis Cache
+
+## Topics
+
+_No new gap topics identified._
+
+Analysed across completed research (document-editing, chat, versioning-and-git, ai-agents). Cross-cutting themes all map onto existing topics rather than warranting a new one:
+
+- **Unified session/room object model** (room = session = chat = branch/worktree, lazy worktree creation, lifecycle create → join → merge/abandon → archive) — an integration theme spanning document-editing, chat, ai-agents, versioning-and-git, access-control. versioning-and-git sharpened it (archiving ≠ publishing; hot/warm/cold retention tiers); ai-agents added the agent-as-participant-in-the-room angle. Now that 4 of its constituent topics are researched, this is the **strongest candidate for an integration/discussion thread** — but it is still being defined within the constituents, and `access-control` (a key input) is unresearched. Not staged (resolves at discussion/spec integration time, not as new research).
+- **Server runtime / agent-sandbox / CRDT-persistence substrate** — an emerging integration theme spanning document-editing (Hocuspocus sync backend), versioning-and-git (server-managed worktrees, CRDT→Postgres/object-storage), and now ai-agents (Agent SDK in an E2B/Firecracker sandbox, runtime/lifecycle/cost). Recurs across artifacts, focus of none — worth watching — but premature as a standalone topic while it reads as a spec/infrastructure detail rather than its own research question. Not staged.
+- **Agent governance / prompt-injection** (from ai-agents N9–N11) — untrusted conversation → tool/shell-capable agent. Could constrain the architecture, but folds into **access-control** (agent permission tiers) + **content-security** (sanitising agent-authored content), both on the map. Not a new topic.
+- **Presence / awareness** — covered: reuses Yjs Awareness (document-editing, chat).
+- **Notifications / inbox / read-state** — a chat build sub-feature, not a top-level topic.
+- **Conversation corpus intelligence** — staged separately by research-analysis as `conversation-intelligence`.
+- Remaining emergent/integration items map onto existing topics or are discussion/spec concerns rather than new research topics.
+
+```
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/.state/discovery-gap-analysis.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:46Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:46Z)**_
+
+Stamping both caches and indexing them.
+
+_**Agent (claude-opus-4-8 2026-06-07 18:20:57Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Stamp both analysis caches and index
+
+```bash
+cd /Users/adrian/Work/playground-collaborate
+# research-analysis checksum (completed research only)
+RCHK=$(node -e "
+const fs=require('fs'),crypto=require('crypto'),path=require('path');
+const m=JSON.parse(fs.readFileSync('.workflows/collaborate/manifest.json','utf8'));
+const items=((m.phases||{}).research||{}).items||{};const dir='.workflows/collaborate/research';
+const files=Object.entries(items).filter(([_,v])=>v&&v.status==='completed').map(([k])=>k+'.md').filter(f=>fs.existsSync(path.join(dir,f))).sort();
+const h=crypto.createHash('md5');for(const f of files)h.update(fs.readFileSync(path.join(dir,f)));console.log(h.digest('hex'));")
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research analysis_cache.checksum "$RCHK"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research analysis_cache.generated "2026-06-07T00:00:02Z"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.research analysis_cache.files '[]'
+for f in document-editing.md chat.md versioning-and-git.md ai-agents.md; do node .claude/skills/workflow-manifest/scripts/manifest.cjs push collaborate.research analysis_cache.files "$f"; done
+# gap-analysis checksum (completed research + discussion)
+GCHK=$(node -e "
+const fs=require('fs'),crypto=require('crypto'),path=require('path');
+const m=JSON.parse(fs.readFileSync('.workflows/collaborate/manifest.json','utf8'));
+const r=((m.phases||{}).research||{}).items||{},d=((m.phases||{}).discussion||{}).items||{};
+const inputs=[];
+for(const[k,v]of Object.entries(r))if(v&&v.status==='completed'){const p='.workflows/collaborate/research/'+k+'.md';if(fs.existsSync(p))inputs.push(p);}
+for(const[k,v]of Object.entries(d))if(v&&v.status==='completed'){const p='.workflows/collaborate/discussion/'+k+'.md';if(fs.existsSync(p))inputs.push(p);}
+inputs.sort();const h=crypto.createHash('md5');for(const f of inputs)h.update(fs.readFileSync(f));console.log(h.digest('hex'));")
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery gap_analysis_cache.checksum "$GCHK"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery gap_analysis_cache.generated "2026-06-07T00:00:02Z"
+node .claude/skills/workflow-manifest/scripts/manifest.cjs set collaborate.discovery gap_analysis_cache.input_files '[]'
+for f in document-editing.md chat.md versioning-and-git.md ai-agents.md; do node .claude/skills/workflow-manifest/scripts/manifest.cjs push collaborate.discovery gap_analysis_cache.input_files "$f"; done
+echo "rchk=$RCHK gchk=$GCHK"
+node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/collaborate/.state/research-analysis.md 2>&1 | tail -1
+node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/collaborate/.state/discovery-gap-analysis.md 2>&1 | tail -1
+echo "---done---"
+```
+
+```text
+rchk=40e22e3df1d437df9c24ba779435cc3d gchk=40e22e3df1d437df9c24ba779435cc3d
+Indexed 1 chunks from .workflows/collaborate/.state/research-analysis.md
+Indexed 1 chunks from .workflows/collaborate/.state/discovery-gap-analysis.md
+---done---
+```
+</details></tool-use>

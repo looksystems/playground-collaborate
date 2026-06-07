@@ -2,7 +2,7 @@
   "provider": "openai-compatible",
   "model": "text-embedding-nomic-embed-text-v1.5@q8_0",
   "dimensions": 768,
-  "last_indexed": "2026-06-07T12:10:46.503Z",
+  "last_indexed": "2026-06-07T18:20:57.613Z",
   "pending": [],
   "pending_removals": []
 }
