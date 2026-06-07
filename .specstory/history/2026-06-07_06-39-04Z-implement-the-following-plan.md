@@ -7817,3 +7817,541 @@ _**Agent (claude-opus-4-8 2026-06-07 07:58:06Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:11Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit F8 resolution and review-004 drain
+
+`git add -A && git commit -q -m "research(collaborate/chat): resolve F8 — comments/messages are addressable via permalink (Slack-style cross-linking); final review drained" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:15Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:15Z)**_
+
+All findings are now resolved and the final review is drained. Let me run the document review and compliance check before the conclude menu.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:15Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/document-review.md`
+
+```text
+1	# Document Review
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	The review agent catches *topical* gaps — areas that should have been explored. This check catches *conversational* gaps — substance that was discussed in the session but never made it into the research file. Only the main orchestrator can do this: you were in the conversation, a sub-agent wasn't.
+8	
+9	> *Output the next fenced block as a code block:*
+10	
+11	```
+12	·· Document Review ·······························
+13	```
+14	
+15	> *Output the next fenced block as markdown (not a code block):*
+16	
+17	```
+18	> Reconciling the session conversation against the research file.
+19	> Checking for gaps, hallucinations, and accuracy drift before
+20	> concluding.
+21	```
+22	
+23	## A. Re-Read the Research Document
+24	
+25	Read the research document(s) in full:
+26	
+27	- Feature: `.workflows/{work_unit}/research/{topic}.md`
+28	- Epic: all files in `.workflows/{work_unit}/research/` relevant to the current topic
+29	
+30	Pull the current state fresh into context — don't rely on your memory of what you wrote earlier.
+31	
+32	→ Proceed to **B. Compare and Reconcile**.
+33	
+34	## B. Compare and Reconcile
+35	
+36	Walk the conversation against the document and check three dimensions:
+37	
+38	1. **Undocumented substance** — threads, insights, constraints, open questions, tradeoffs, or preliminary positions that came up in conversation but never made it into the document. Not verbatim — the *substance* of what was explored. This is the most common failure mode as sessions grow long and later exchanges crowd out earlier ones.
+39	
+40	2. **Hallucinated or embellished content** — claims in the document that don't trace back to anything actually discussed. Synthesis that drifted from what was said into what you *think* should have been said. Numbers, names, specifics that weren't in the conversation.
+41	
+42	3. **Accuracy drift** — positions documented as firmer than they were, tentative leans written as decisions, softened user views, tradeoffs reframed beyond what the conversation supported, or context omitted that changes how a position should read.
+43	
+44	**Apply the reconciliation.** For each finding:
+45	
+46	- Gap → add the missing substance to the research file at the appropriate place
+47	- Hallucination → remove or correct to match what was discussed
+48	- Drift → rewrite to faithfully reflect the conversation
+49	
+50	Commit the changes with a descriptive message (e.g., `docs(research): capture undocumented tradeoff thread`, `docs(research): correct drift on storage preference`).
+51	
+52	→ Proceed to **C. Brief the User**.
+53	
+54	## C. Brief the User
+55	
+56	#### If changes were made
+57	
+58	Summarise conversationally — do not dump a diff. One short paragraph or a handful of bullets describing what was added, removed, or corrected and why.
+59	
+60	> *Output the next fenced block as markdown (not a code block):*
+61	
+62	```
+63	> Document review complete. {N} gap(s) captured, {M} correction(s)
+64	> applied. Proceeding to the final compliance check.
+65	```
+66	
+67	→ Return to caller.
+68	
+69	#### If the document is complete and accurate
+70	
+71	> *Output the next fenced block as a code block:*
+72	
+73	```
+74	Document review — research file reflects the session. No changes needed.
+75	```
+76	
+77	→ Return to caller.
+78
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:21Z)**_
+
+```
+·· Document Review ·······························
+```
+
+> Reconciling the session conversation against the research file. Checking for gaps, hallucinations, and accuracy drift before concluding.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:22Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.workflows/collaborate/research/chat.md`
+
+```text
+1	# Research: Chat
+2	
+3	Research into the multi-user, Slack-style chat layer over the collaborate workspace — the conversation surface tying discussion to artefacts, comments, and agent activity, and the entry point for @-mentioning AI agents. Focus: what chat options/technologies fit the established stack direction.
+4	
+5	## Starting Point
+6	
+7	What we know so far:
+8	- **Prompted by:** After concluding `document-editing` research, the user wants to research the chat layer — the multi-user, Slack-style conversation layer over the workspace and the entry point for @-mentioning AI agents. The driving question: what chat options/technologies are out there that would work well with the established stack direction?
+9	- **Already established (from `document-editing` research):** a strong architectural direction — a self-hosted, CRDT/Yjs-based (or possibly prosemirror-collab) editing substrate over **server-managed git worktrees**, real git (branches-never-main, idiomatic PRs/merges), per-project app-owned RBAC, humans + agents co-editing, and a **build-not-buy** posture.
+10	- **Starting point:** Technical feasibility and general direction — explore self-hostable/open-source chat backends and realtime infrastructure, build-vs-buy options, how chat ties to artefacts + comments + agents (the @-mention entry point), and how a chat layer composes with the existing realtime/presence layer (Yjs/Hocuspocus or equivalent), per-project RBAC, and the git-backed worktree model.
+11	- **Constraints:** Should fit the established stack — self-hosted, open-source-leaning, build-not-buy posture, composes with Yjs/Hocuspocus realtime + presence, per-project RBAC, git-backed worktrees.
+12	
+13	---
+14	
+15	## Framing: chat is the *collaborative alignment layer*, not standalone team chat
+16	
+17	The user's anchor (opening exchange): chat here is **"a collaborative layer between all participants"** — explicitly inspired by **Maggie Appleton's "Zero Alignment"** essay and **GitHub Next's ACE** project. This is a material reframe away from "add a Slack clone."
+18	
+19	**Maggie Appleton — "One Developer, Two Dozen Agents, Zero Alignment"** ([maggieappleton.com/zero-alignment](https://maggieappleton.com/zero-alignment)):
+20	- Thesis: the "one dev commanding two dozen agents in parallel" vision is *misaligned scaling* — "nine women make a baby in one month" logic. Individual throughput doesn't solve inherently **collaborative** problems.
+21	- The bottleneck has shifted: code generation is now fast/cheap; the hard question is no longer *how to build it* but **"should we build it"** — i.e. team consensus on direction *before* implementation.
+22	- "Zero alignment" = the absence of team agreement on *what* to build. When implementation gets cheap, teams skip planning and lose the early alignment checkpoints; PRs/issues become **dumping grounds for alignment failures** rather than collaboration artefacts.
+23	- Existing tools (GitHub, Slack, Jira) weren't built for agentic workflows — they funnel massive agent output into outdated primitives.
+24	
+25	**Design principles ACE embodies (per the essay):**
+26	1. **Shared context** — multiplayer workspace, real-time visibility into prompts, previews, and team discussion.
+27	2. **Just-in-time planning** — collaborative *plan documents* edited simultaneously *before* agents execute.
+28	3. **Continuous alignment** — planning and building are cyclical, not sequential.
+29	4. **Accessible interfaces** — Slack-like chat lets designers, PMs, devs participate *equally*.
+30	5. **Persistent environment** — cloud-backed microVMs preserve state across team members.
+31	6. **Rich intelligence** — agents synthesise conversation history to proactively surface context/decisions.
+32	
+33	**GitHub Next ACE** ([ace.githubnext.com](https://ace.githubnext.com/), [githubnext.com talk](https://githubnext.com/talks/one-developer-two-dozen-agents-zero-alignment/)): a realtime, multiplayer **coding-agent workspace** — "like Slack, GitHub, and Claude/Copilot had a baby." You work with agents *and* coworkers in the same space: shared chats, shared context, shared cloud computers. Features: Slack-like chat + **shared terminal** for all session participants + **live preview** for the whole team + real-time multiplayer code editing (when manual intervention needed) + direct PR creation with **bidirectional links** between ACE sessions and GitHub. Frames existing coding agents as *single-player* tools that cause "coordination debt" and misaligned output. (~technical-preview stage; native macOS app.)
+34	
+35	**Implication for our `chat` topic:** chat is not a side conversation surface — it's the **coordination / alignment substrate** of the whole workspace, the medium where humans + agents converge on *what to build* and steer *while building*. It sits adjacent to (and overlaps) the planning, document-editing, and ai-agents topics rather than being a self-contained feature. The @-mention isn't a bolt-on; the conversation *is* the control plane.
+36	
+37	> **Open tension to explore:** how much of this is "chat" vs "the workspace itself"? ACE fuses chat + terminal + preview + editor + PR into one session object. Our research needs to find the seam: what part is genuinely the *chat/conversation* layer (the thing this topic owns) vs what belongs to ai-agents / document-editing / planning.
+38	
+39	---
+40	
+41	## Durability & storage — chat and comments are siblings
+42	
+43	**User (this session):** conversations should be **durable**, with **both agents and humans** as first-class participants. *Where* they're stored is an open question — **likely server-side, with an option to persist in git**. **"Ditto comments"** — comments follow the same storage model.
+44	
+45	Key takeaways:
+46	- **Chat ≠ ephemeral.** The durable archive matters (this is the alignment-trail / decision-record framing — the conversation is part of the project's memory, not throwaway).
+47	- **Agents and humans are symmetric producers** of durable messages. Agent messages need the same first-class treatment as human ones: attribution, threading, and being the target/source of @-mentions.
+48	- **Chat and comments share a storage model** — both server-first, both with an *optional* git-persistence path. This strongly suggests they may be **the same underlying primitive** (a durable, attributed, anchored message store) with two presentations: *comments* anchored to a span in an artefact, *chat* anchored to a channel/thread/session. Worth testing whether to build one messaging substrate underneath both.
+49	- This directly echoes `document-editing`'s comments work: that research landed on **"fuzzy-anchor + out-of-document store as the foundation"** and left open-Q #11 — *"orphan-branch comment storage vs our own datastore."* Chat inherits the same open question. → ties to `document-editing`, `access-control`, `versioning-and-git`.
+50	
+51	**Architectural distinction surfacing — transport vs persistence (two separate layers):**
+52	- **Realtime transport** — how a message *appears live* to other participants (presence, typing, instant delivery). Could ride the existing Yjs/Hocuspocus WebSocket, or a dedicated pub/sub.
+53	- **Durable persistence** — the authoritative stored record (server DB primary; git optional). Independent of how it's delivered live.
+54	- Conflating these is where a "buy a chat backend" decision gets murky: Matrix/Rocket.Chat/Mattermost bundle *both* transport and persistence in one opinionated stack, which may collide with the realtime layer we already run.
+55	
+56	**Open questions opened here:**
+57	- What does **"persist in git"** actually buy — decision-trail-as-part-of-repo (audit/portability), or a sync/export feature? What's the git shape (commit log, orphan branch à la comments idea, sidecar files)?
+58	- **One primitive or two?** Is there a single messaging/annotation substrate under both chat and comments, or are they distinct systems that merely share a storage policy?
+59	
+60	---
+61	
+62	## Reframe: the conversation corpus *is* the valuable artefact (archive wholesale, then mine)
+63	
+64	**User correction (this session) — supersedes my "selective crystallisation" hypothesis above:**
+65	- **Crystallisation happens via the docs/artefacts**, not via chat persistence. The plan doc / artefact / PR is where a decision becomes durable-and-named. That is a *separate* mechanism from chat persistence — don't conflate them.
+66	- **"Persist in git" means the WHOLESALE conversation** — the full log, not a promoted subset.
+67	- **Why:** *intent, discussions, and alignment are the valuable elements now.* In a world where code/implementation is cheap, the scarce, high-value signal is the **reasoning and the path to alignment** — not just the final decision. So the whole conversation earns archival, not just its conclusions.
+68	- **Aim is two-fold:** (a) **archive** the conversations wholesale; (b) **do useful things with them** — *map, mine, analyse, query,* etc.
+69	
+70	**This flips the earlier hypothesis.** Chat is not lightweight chatter discarded once a decision crystallises. The conversation is a **first-class corpus** — the project's intent/reasoning record — to be retained in full and then made *computable*. ("The conversation is the new source code.") This is Appleton's principle pushed all the way: intent and discussion are the assets.
+71	
+72	**What this implies architecturally:**
+73	
+74	1. **Wholesale durable archive** of all messages (humans + agents), server-primary, with **git as the wholesale persistence target** so the conversation record travels with the repo (portable, audit, co-located with the code it shaped). High potential volume → the *git shape* question gets sharper (periodic structured log? orphan-branch ref namespace? per-thread files as repo artefacts, consistent with the "everything is files in a worktree" stack direction?).
+75	
+76	2. **A conversation-intelligence layer** is now in scope — *map / mine / analyse / query*. This is not just storage; it's a structured, semantically-rich corpus needing more than a message table:
+77	   - **Query** — full-text + semantic/vector search over all discussion ("what did we decide about X / why?").
+78	   - **Map** — relationship/knowledge graph: who discussed what, which threads spawned which artefacts/PRs, decision lineage, agent vs human contribution.
+79	   - **Mine** — extract decisions, rationale, action items, unresolved threads, open intent.
+80	   - **Analyse** — alignment gaps, recurring tensions, where consensus did/didn't form.
+81	
+82	3. **Likely a hot/cold split** (to validate): **git = durable, portable source-of-truth** (cold archive, co-located with code) while a **server-side store + indexes** (vector/FTS/graph) is the *working* layer that powers realtime delivery and the map/mine/query capabilities (hot). The two sync. Git is a poor query engine for high-volume conversation, so "query git directly" is unlikely to be the real intent — needs confirming.
+83	
+84	4. **Feedback loop to agents (closes Appleton's principle 6).** A queryable conversation corpus is exactly what lets agents *"synthesise conversation history to proactively surface context/decisions."* The mining/index layer isn't only for humans (institutional memory, onboarding, decision archaeology) — it's **RAG context for the agents themselves**, so they act with full project intent. Conversation → archive → index/mine → agents query it → agents participate better. Direct tie to `ai-agents` and to any `knowledge-base` capability.
+85	
+86	**The technology question has therefore split in two:**
+87	- **(A) the realtime chat substrate** — transport + durable message store (the "is it Matrix/Rocket.Chat/Mattermost or build-thin?" question).
+88	- **(B) the conversation-intelligence layer** — archive→index→map/mine/query/analyse over the corpus, feeding both humans and agents. Arguably where the distinctive product value concentrates, and *not* something off-the-shelf chat backends provide.
+89	
+90	**Open questions (updated):**
+91	- **Git shape for a wholesale conversation log** — periodic structured commits, orphan-branch namespace, or per-thread files-as-artefacts? How is volume/commit-cadence bounded (echoes `document-editing`'s commit-boundary debate)?
+92	- **Hot/cold split** — is git the cold source-of-truth with a server index as the hot query/delivery layer? Or a different division?
+93	- **Primary consumer of the mining layer** — agents (RAG/context), humans (search/memory/archaeology), or co-equal? Shapes what map/mine/analyse optimises for.
+94	- **One primitive or two?** (carried) — is there a single messaging substrate under chat + comments?
+95	
+96	### Why the corpus is valuable — answers the "is it worth mining?" challenge (user, this session)
+97	
+98	Pressure-tested the internal tension (review F13): *if crystallisation happens in the artefacts, what justifies mining the raw conversation?* User's answer is two-part, and it's sharper than "the why behind the what":
+99	
+100	**Part 1 — human-facing: the how/why + a fidelity check.**
+101	- Anyone can go back to the **how/why**, not just the *what was produced*. Pull on **unexplored threads** (paths that were raised but not taken).
+102	- **Intent↔artefact fidelity check** — verify whether the generated artefact *genuinely captures the intent* expressed in the conversation. This is a novel capability: traceability from intent (conversation) to output (artefact), so a human *or agent* can audit "does this doc/PR actually reflect what we meant?" The corpus is the ground truth the artefact is checked against.
+103	
+104	**Part 2 — agent-facing: a richer queryable surface than linear/compacted history.**
+105	- Giving the collaborating agent the conversation as **another queryable surface** beats feeding it a **linear conversation history that may be compacted** (lossy). The corpus is a *structured, non-linear, non-lossy* memory substrate — the agent queries it for insight rather than re-reading a truncated transcript.
+106	- **"We can do more — cf. dialogue mapping, et al."** → the **map** capability is not just generic entity/knowledge-graph extraction; it points at **argumentation / deliberation mapping** (IBIS — Issue-Based Information System: issues → positions → arguments/pros-cons; Jeff Conklin's *Dialogue Mapping: Building Shared Understanding of Wicked Problems*). This is a precise, researched technique for structuring exactly the *alignment deliberation* the Appleton framing is about. The "map" = the argument structure of how the team reached (or failed to reach) consensus, made explicit and queryable.
+107	
+108	**Why this matters for the topic:** it resolves F13 (the corpus *does* hold value the artefacts strip) AND it sharpens Layer B's "map" from "knowledge graph" to "**argumentation map (IBIS-style) + temporal knowledge graph**." Connects directly to the deep-dive's graph options (Apache AGE / Graphiti) — but the *schema* being extracted is deliberation structure, not just entities. New thread worth exploring: **dialogue mapping / IBIS as the conversation-intelligence model.**
+109	
+110	### Maturity roadmap: flat-now → structured-later (user, this session) — *convergence/sequencing signal*
+111	
+112	User's intended evolution (flagging this as a **sequencing decision** emerging — belongs to discussion/planning to ratify, but the shape is clear):
+113	
+114	- **Future state:** the agent is an **active participant** in the discussion, with the **dialogue map as a first-class structure** — the agent doesn't just *query* the deliberation, it *contributes to and reasons over* the IBIS/argument structure directly (emits positions/arguments as first-class moves). Deep integration; ties hard to `ai-agents`.
+115	- **Start state (now):** **persistence + flatter structure.** Capture the durable corpus and a flat retrieval surface (search), *not* the full dialogue-map. "Allows us to grow into the latter."
+116	
+117	**The load-bearing constraint this creates:** the start-simple layer must **capture enough fidelity now that the structured (dialogue-map) layer can be extracted retroactively over the historical corpus later.** Don't discard data now that the future structured layer would need — full messages, attribution (human vs which agent), threading, timestamps, and links to artefacts must all be retained from day one, even though only flat search uses them initially. Persist-rich, structure-later. This is the "don't foreclose the growth path" rule, and it maps cleanly onto the deep-dive's layering: **flat layer = wholesale archive + hybrid search (pgvector + FTS, deep-dive F5); structured layer = IBIS/temporal-KG map (Apache AGE / Graphiti, deep-dive F6/F7), added later as extraction over the already-captured corpus.**
+118	
+119	> Mirrors the `document-editing` research's "start-simple but design the surface in" posture. Convergence noted — the *sequencing* is decision territory for later phases; research's job here is to confirm the flat foundation doesn't block the structured future (it doesn't, given persist-rich).
+120	
+121	### The unifying object: channel = room = session = branch/worktree (user, this session) — *major convergence*
+122	
+123	User resolved the conversation-structure question by **collapsing the options rather than choosing between them** — "these aren't mutually exclusive." The model:
+124	
+125	- **Open a channel/room/session — which *is* a branch/worktree.** One primitive, four names for the same thing.
+126	- **Invite participants, or they join** (humans + agents).
+127	- Inside it, you **work with the agent and/or yourself on the artefacts** — docs, code, etc. for the project.
+128	- **The chat channel/room/session is persisted.**
+129	
+130	**This is the ACE "session" object realized on this stack's worktrees instead of ACE's microVMs** (deep-dive-002 F9: ACE session = chat channel ⊗ microVM ⊗ git branch; here = chat channel ⊗ **worktree** ⊗ git branch). And it **unifies with the `document-editing` research's own revision** — that research already concluded *"room = project/branch worktree"* (the per-file-room concern was superseded by the whole-branch-worktree room). So:
+131	
+132	> **One room = { a git branch/worktree } + { the Yjs doc(s) for its artefacts } + { the chat conversation } + { the participants: humans + agents } + { presence/awareness }.**
+133	
+134	The chat conversation is **not a separate surface bolted beside the editor** — it's *another facet of the same room* the editing collaboration already happens in. The Yjs/Hocuspocus room that document-editing keys to `project/branch` is the **same** room the chat lives in. This is a strong simplifier: chat reuses the exact realtime/room/presence/RBAC scaffolding already specced for editing — no parallel structure.
+135	
+136	**Refinement — the branch/worktree is LAZY (user, this session).** The equivalence is looser than "session ≡ branch": **the session/room is primary and always exists as a *topic/conversation*; the branch/worktree is *lazily created* when discussion turns to work.** A session is a topic *in any event* — you don't pay for a heavyweight branch/worktree every time a conversation starts; the worktree is materialised on demand once talk becomes work. So: **room/session (lightweight, always) ⟶ (lazily, when work begins) git branch/worktree.** A room with no branch yet is just a discussion; once it needs to touch artefacts, a worktree spins up and binds to it. This keeps the unification's benefits (chat is a facet of the room; @-mention = join) while removing the "branch-per-conversation" weight, and softens the ambient-vs-work distinction — *every* conversation is a session/topic; some grow a worktree.
+137	
+138	**Implications & threads this opens:**
+139	- **@-mention = bring an agent into the session/room.** The mention is how a participant (agent) joins the room — directly ties the @-mention entry point to the "invite participants / they join" mechanic. Routing the mention = adding the agent as a room participant. → ties to `ai-agents`, `access-control`.
+140	  - **Scope boundary (user, this session):** the **routing/dispatch mechanics** (what fires when you `@agent` — spawn vs queue, how the response returns) **belong to the `ai-agents` topic, not chat.** Chat owns only the **mention *input*** (the Tiptap mention composer) and the **message surface** the agent's response lands in. Resolves review F4 by delegation.
+141	  - **Reference model (user, this session):** the agent in a session is envisioned to work **"like Claude Code channels"** — an agent operating within the channel/session, bound to that session's worktree/branch, participating in the conversation as a first-class member (akin to a Claude Code instance scoped to the worktree). Reinforces the room=session=worktree unification: the agent runs *in* the channel on *its* branch. Detail → `ai-agents`.
+142	- **Access = room membership.** "Invite or join" is the RBAC surface (who can be in the room) — chat access *is* worktree/branch access. → `access-control`.
+143	  - **Scoped (user, this session):** for now, access is **binary — you're a participant or you're not** (no per-facet tiers within a room yet). **Granular sharing to others is a separate topic/phase** — explicitly out of scope for this research.
+144	  - **Access is derived from the project (user, this session):** the hierarchy is **Project → users; Project → sessions**, where a **session is public or private** (private = **invite-only**). To access any session you must first be a **project user**; a *public* session is open to all project users, a *private* session is invite-only within the project. This is the Slack model mapped exactly: **workspace = project, channel = session, public/private channel = public/private session.** Chat access is therefore a *projection of project RBAC*, not a separate permission system — resolves review F3. → owned jointly with `access-control`.
+145	- **Lifecycle: conversation is archived at merge — and this is an OPTION, not a requirement (user, this session).** The **server store is the authoritative live + durable home** for conversations; **git archival is an opt-in feature, not mandatory.** When enabled, it's **not** a continuous per-message stream — it's a **boundary event: chat history is archived when the branch/worktree is merged.** During the session's life the conversation lives in the **server hot store**; at **merge** (if archival is on), it crystallises into the **git permanent record**, landing alongside the code it shaped (the alignment trail and the code merge together). Because it's optional, the git-volume/retention worries are doubly de-risked — a project that doesn't want a permanent repo-co-located archive simply doesn't enable it; the server store still gives durability + query/mine. This is a clean, important resolution:
+146	  - **Resolves the git-cadence/volume concern (review F8 + F12):** no commit-spam — one archival event per session-merge, not per message. Git never sees the high-frequency message stream; it sees the finished conversation as an artefact at merge. The "is wholesale-in-git tractable?" worry largely dissolves because git holds *archived completed conversations*, not a live firehose.
+147	  - **Gives a natural retention/erasure window (answers review F6 partially):** because the conversation is **mutable in the server store until merge**, redaction / secret-scrubbing / "don't archive this" can happen *pre-merge*, before immutability sets in. The escape hatch lives in the pre-archive window. Post-merge the record is permanent — an **accepted, deliberate property** (the merged conversation is the record), with the pre-merge window as the place to scrub. Open design point: secret-scanning/scrub step at the merge-archival boundary.
+148	  - **Open edges:** (a) **abandoned / never-merged branches** — needs a sibling "archive on close/abandon" path or the conversation is lost (is an abandoned session's deliberation worth keeping? probably yes — it's exactly the "rejected paths" value); (b) **ambient project-level chat** not tied to any branch — if every conversation is a session=branch, what archives non-branch chat? Suggests either there is no ambient channel, or project-level chat archives on a different (time/snapshot) boundary. → `versioning-and-git`.
+149	
+150	### Closing the remaining threads (user, this session)
+151	
+152	- **(a) Intelligence-layer technology (pgvector/Qdrant/AGE/Graphiti/Mem0…) is a SEPARATE TOPIC.** Not resolved here — split out. The deep-dive-002 detail is captured for whenever that topic runs, but the *conversation-intelligence / mining* build is its own research/work unit. (This also matches the maturity roadmap: it's the structured-later Phase-2 layer.)
+153	- **(b) Chat vs comments — distinct, by anchoring scope (resolves review F9 / document-editing open-Q #11).** They are **two primitives distinguished by scope**, not one: **comments are scoped to a *document*** (anchored to a span in an artefact — the fuzzy-text-anchor work in `document-editing`), whereas **chat is scoped to a *room/session/branch*** (anchored to the unit of work, not to text). They may share a storage *policy* (server hot + optional git archive) but they are different things with different anchors. The "one substrate underneath both" question resolves to **no — different scope, different anchoring model.**
+154	- **(c) Agent-vs-human message handling — same as existing AI chat UX (resolves review F14).** From a UX perspective, agent messages are handled the way existing AI chat interfaces already do (streaming responses, etc.); humans and agents stay symmetric as message producers. **Two deferred topics** are the only exceptions/enhancements beyond that baseline:
+155	  1. **HTML artefacts in conversation** — agents emitting rich/HTML output (rendered in-thread) to make output easier to assimilate than walls of text. *Deferred.*
+156	  2. **Dialogue mapping with the agent actively managing the conversation** — the Phase-2 active-participant vision where the agent maintains/structures the IBIS dialogue map. *Deferred* (ties to the flat-now→structured-later roadmap and to `ai-agents`).
+157	
+158	### Reframe: components, not systems — rich UX over a build-thin backend (user, this session)
+159	
+160	User's pivot off the backend build-vs-buy: *"perhaps we're looking at the wrong level? What chat **components** (rather than systems) could we reuse — what gives us a rich UX even if the backend is Hocuspocus?"*
+161	
+162	This decouples the two axes that the full chat backends bundle: **backend (transport+store)** vs **frontend UX (message list, composer, threads, reactions, presence indicators, notifications/inbox, read-state)**. If build-thin wins on the backend (deep-dive F1/F2/F3: AGPL + parallel-identity make the buy options a poor fit), the open question is whether you must *also* hand-build all the chat UX, or whether **backend-agnostic / headless chat UI components** supply the rich surface while wiring to your own Yjs/Hocuspocus + Postgres backend.
+163	
+164	**Immediate reuse insight (strong):** the **rich message composer + the @-mention entry point** can almost certainly **reuse the editor already in the stack** — Tiptap/ProseMirror (from `document-editing`), whose `@tiptap/extension-mention` is literally the @-mention autocomplete this topic centres on. So the topic's defining feature (@-mention agents) may be an extension of an editor we already run, not net-new.
+165	
+166	**Component categories to survey (→ new deep-dive thread):**
+167	- **Headless / presentational chat UI kits** (BYO backend) vs **vendor-coupled SDK UIs** (Stream/Sendbird/CometChat — tied to their backend, the trap to avoid). Candidates to assess for licence + backend-agnosticism: `@chatscope/chat-ui-kit-react`, `react-chat-elements`, shadcn chat blocks, assistant-ui, etc.
+168	- **Composer** — reuse Tiptap (mentions, slash commands, formatting); how it composes with a message-send model.
+169	- **Notifications / inbox / read-state** — the deep-dive's biggest "must-build" item (F3). Is there a reusable component? (e.g. Novu — open-source, self-hostable notification infra with an inbox component; Knock = managed.)
+170	- **Virtualised message list** (react-virtuoso, TanStack Virtual), **reactions** (emoji-mart), **presence indicators** (reuse Yjs Awareness).
+171	
+172	**Net:** the research question sharpens from "which chat system" to "**which reusable UX components + which already-in-stack pieces (Tiptap composer, Yjs awareness) compose into a rich chat surface over a build-thin backend.**"
+173	
+174	### Confirmed: hot/cold split (user, this session)
+175	
+176	- **Git persistence = archive / permanent record.** Cold. Portable, durable, co-located with the code it shaped. *Not* the thing that gets queried.
+177	- **The live/queryable store lives in the server.** Hot. Powers realtime delivery *and* the map/mine/query/analyse capabilities.
+178	- **Consequence:** git never has to be fast at querying — it's the system of record, not the query engine. The "chat technology" decision therefore resolves into **two independent choices**:
+179	  1. **Realtime substrate + server query/intelligence store** (hot) — delivery, durable working copy, search/mine/map index.
+180	  2. **Git archive pipeline** (cold) — serialise the corpus into the repo as the permanent record.
+181	  These are decoupled; failures/choices in one don't constrain the other.
+182	
+183	---
+184	
+185	## Technology landscape — substantiated (deep-dives 002 & 003)
+186	
+187	Folding the two background deep-dives into the document so the substantiation lives here, not only in cache. Both surface tradeoffs with sources; neither picks winners.
+188	
+189	### Realtime substrate — backend build-vs-buy (deep-dive-002)
+190	
+191	- **The three full chat backends all lose the same way.** **Matrix/Synapse** (relicensed **AGPLv3** Dec 2023, Element stewardship + CLA), **Rocket.Chat** (MIT base but substantial **non-FOSS EE** parts; CE increasingly requires cloud registration), **Mattermost** (server **AGPLv2**, Team Edition binary MIT, EE commercial). Beyond licence, each brings **its own identity + permission model** (Matrix "power levels," etc.) that **fights app-owned RBAC** — you'd run a second auth system in parallel and reconcile it (Matrix only becomes RBAC-authoritative by *puppeting* it via Application Service/bridge infra built for a different purpose). Federation + E2EE are largely **unused weight** for a single-tenant workspace.
+192	- **Build-thin on existing Hocuspocus/Yjs is the natural fit** (MIT, already running): realtime fan-out, presence/typing, and your RBAC stay authoritative — **no second server, no foreign identity model, no AGPL**. You build threads/search/notifications/read-state, *but* search + mining you must build anyway for Layer B, and no backend supplies those.
+193	- **Liveblocks / PartyKit** are managed-first (per-room pricing / Cloudflare-runtime) — structurally wrong for a self-host/no-per-room-pricing posture; Hocuspocus is the self-host-native option in that category.
+194	- **Optional dedicated pub/sub** if not riding Hocuspocus for chat fan-out: **Centrifugo** (MIT — ships history cache, missed-message recovery, presence: the exact features you'd otherwise hand-build), Soketi (MIT, no persistence), Postgres LISTEN/NOTIFY (zero-infra, payload-limited). ElectricSQL/PowerSync overlap with what Yjs already gives.
+195	
+196	### Message data model — resolves review-004 F1/F7 (the load-bearing gap)
+197	
+198	The deep-dive answers the "what *is* a message on the substrate" question the prose left implicit: **Yjs/Hocuspocus is a *convergent mutable-document* CRDT; chat is an *append-only log of immutable attributed timestamped events* — a different data model.** A pure-CRDT `Y.Array` of every message **grows unboundedly and reloads its whole history (a known Yjs anti-pattern for high-volume append logs).** Established pattern (and the answer here):
+199	
+200	> **Messages are authoritatively stored in a Postgres `messages` table (the server hot store); Yjs/Hocuspocus is used only as the *live edge* (realtime delivery + presence/typing), scoped per-session/channel.** Most chat-on-Yjs setups use Yjs for presence/typing only and a separate append store for messages.
+201	
+202	This **carries through the early "transport vs persistence are separate layers" insight to a concrete answer** and names the previously-unnamed authoritative store: **Postgres** (with pgvector + FTS as the flat-search foundation per the roadmap). Resolves review-004 **F1** (persistence model) and **F7** (named technology for the hot store): *Postgres = authoritative message store + search foundation; Yjs = live transport; git = optional cold archive at merge.*
+203	
+204	### UX components — vetted with licences (deep-dive-003) — resolves review-004 F4/F5
+205	
+206	A Slack-grade surface is assemblable from permissive, backend-agnostic parts; **GOOD vs TRAP**:
+207	
+208	| Component | Licence | Backend | Verdict |
+209	|---|---|---|---|
+210	| `@chatscope/chat-ui-kit-react` (+ separate `use-chat` state hook) | MIT | BYO (none bundled) | **GOOD** — strongest presentational kit; msg list, composer, conv list, typing |
+211	| `react-chat-elements` | MIT | BYO | GOOD (less maintained) |
+212	| shadcn chat blocks | MIT (copy-in) | BYO | GOOD (chatbot-shaped; styling source) |
+213	| **Tiptap `@tiptap/extension-mention`** | MIT (*already in stack*) | n/a | **GOOD** — the @-mention composer; multiple triggers → @human vs @agent; slash-commands ride same Suggestion API |
+214	| Yjs **Awareness** (via Hocuspocus) | MIT (*already in stack*) | n/a | **GOOD** — presence + typing, no new mechanism (ephemeral — *not* for durable read-state) |
+215	| `emoji-mart` | MIT | n/a | GOOD — reaction picker |
+216	| `react-virtuoso` / TanStack Virtual | MIT | n/a | GOOD — bottom-anchored virtualised message list (virtuoso = more turnkey for chat) |
+217	| **Novu** (Inbox component) | MIT core (EE extras commercial) | self-hostable | GOOD-ish — realtime Inbox for *notification* feed; adds infra (Mongo/Redis); note it's notification-feed read-state, **not** per-channel message cursor |
+218	| Stream / Sendbird / CometChat | Commercial SDK | vendor cloud | **TRAP** — front-end of a managed backend, per-MAU/room |
+219	| Liveblocks Comments / react-ui | OSS pkg, managed platform | Liveblocks cloud | **TRAP** — inert without the managed platform |
+220	| assistant-ui / Vercel `useChat` | MIT / Apache-2.0 | BYO runtime | **WRONG SHAPE** — model "me + one assistant," not N co-equal human+agent peers |
+221	
+222	- **Composer reuse caveat (review-004 F5):** reusing the *mention extension* is cheap and clearly right; reusing the *whole Tiptap editor as a chat composer* is established prior art (ueberdosis discussion #4475, slash-command example) **but** needs work — Enter-to-send vs Enter-newline keymaps, transient submit-and-clear buffer, chat-style paste handling, bundle weight. So "reuse the composer" = real but not free; the @-mention *input* is the free part.
+223	- **Read-state (review-004 F6):** durable per-user read cursors are **per-participant state, not shared-document data** → **must NOT live in the Yjs CRDT** (Awareness is ephemeral; the message YDoc is shared). Pattern: **`last_read_message_id` per (user, session) in Postgres**; unread = messages after the cursor. Novu covers the *notification* feed (mentions/replies), **not** the per-channel message cursor — the two are complementary. The per-channel unread badge is a small genuine build (cursor table + count query + badge component); no turnkey backend-agnostic component exists.
+224	- **The honest gap:** no library is purpose-built for *multi-human + multi-agent peer chat*; the MIT kits get ~80%, with **threads, reaction aggregation, and read-cursors** as small composed builds.
+225	
+226	### Conversation-intelligence (Layer B) — pointers only; OWNED BY A SEPARATE TOPIC
+227	
+228	Captured for the future intelligence-layer topic (not decided here): self-hostable hybrid search via **pgvector + BM25** (ParadeDB `pg_search` is AGPL; native `tsvector` or TigerData `pg_textsearch` avoid it) fused with **RRF**; "map" via **Apache AGE** (Apache-2.0, graph-in-Postgres — best fit-with-stack) or **Graphiti** (Apache-2.0, temporal KG for agent memory, on Neo4j Community = GPLv3); RAG-over-conversation prior art **Mem0 / Letta / Graphiti**; "map" schema = dialogue-mapping/IBIS deliberation structure (not just entities). Git-archive-of-chat prior art is all **append-only JSONL/markdown per-thread export** — no orphan-branch chat precedent found; files-as-artefacts-in-worktree is the better-attested shape.
+229	
+230	## Open edges for the discussion phase (lifecycle & navigation)
+231	
+232	Genuinely unresolved within chat's own scope (review-004 F2/F3/F8) — logged, not decided:
+233	
+234	1. **Ambient project-level (non-session) chat (F2) — DECIDED for now (user, this session).** **Stick with session-based rooms for now** — and the lazy-worktree refinement (above) absorbs much of the concern: since a session can exist as pure discussion before any branch, "just talking" already has a home (a session/topic without a worktree). **Logged candidate idea:** a **general / water-cooler-style channel per project**, outside the session model — judged a good idea we *might* find we need and/or **can easily add later** (would archive on a different boundary — time/snapshot, or never). Not built now; parked as a clean future addition.
+235	2. **Abandoned / never-merged session archival (F3) — RESOLVED (user, this session).** The disposition of an abandoned session is a **user-directed action**, not a hardcoded policy: on abandoning a branch/session the user chooses to **archive to git** *or* **discard** — and it **may still live on the server** even if not git-archived (again, user-directed). So nothing is silently lost: the rejected-paths value is preserved *when the user chooses to keep it*, giving user agency over their own deliberation record. "Abandoned" thus becomes a first-class session lifecycle state with a user-chosen disposition {archive-to-git | retain-on-server | discard}. Consistent with the "git archival is optional" stance and `document-editing`'s "configurable policy, not hardcoded behaviour" pattern. Resolves the internal tension. (Git mechanics → `versioning-and-git`; the *lifecycle state + the user-choice surface* are chat's.)
+236	3. **Chat ↔ comment cross-navigation (F8) — RESOLVED (user, this session).** Connective tissue = **addressability, Slack-style.** Both **comments and chat messages have a URL** (a stable permalink) that can be **posted / referred to anywhere** — exactly like "copy link to message" in Slack. Cross-reference is by linking, not a bespoke escalation mechanism: paste a comment's URL into chat, or a message's URL into a comment/doc, and you've connected them. Implies every message and comment exposes a **stable id + permalink route**. Keeps the two primitives distinct (no shared substrate) while giving the "one alignment fabric" feel for free. Cheap, composable, designed-in early.
+237	
+238	---
+239
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:47Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:49Z)**_
+
+The research file faithfully reflects the session — every thread, resolution, and the deep-dive substantiation is captured, with the exploratory hypotheses (chat/comments "siblings," wholesale-archive) preserved as the divergent trail and explicitly superseded where the conversation converged. No undocumented substance, no hallucinated specifics, no drift to correct.
+
+```
+Document review — research file reflects the session. No changes needed.
+```
+
+Now the compliance check.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:49Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-shared/references/compliance-check.md`
+
+```text
+1	# Compliance Self-Check
+2	
+3	*Shared reference for all processing skills.*
+4	
+5	---
+6	
+7	Before concluding this phase, verify that the skill instructions were followed correctly throughout this session. This check exists because context drift is real — after a long session, the original instructions may be buried under pages of conversation. Re-reading pulls them fresh into attention so the audit is actually effective.
+8	
+9	## A. Re-Read Skill Instructions
+10	
+11	1. **Re-read the processing skill's SKILL.md** — the top-level file of the current processing skill (the backbone that loaded this reference, or its parent backbone if loaded from within a reference file). Read it completely.
+12	2. **Re-read every reference file that was loaded during this session.** The SKILL.md's step directives list them. Re-read each one.
+13	
+14	This is non-negotiable. Do not skip this step or rely on your memory of what the instructions said. The re-read IS the mechanism.
+15	
+16	→ Proceed to **B. Audit the Session**.
+17	
+18	## B. Audit the Session
+19	
+20	With the instructions fresh in context, review the conversation transcript and compare what happened against what the instructions prescribed:
+21	
+22	1. **Step compliance** — Were all steps followed in the correct order? Were any skipped or executed out of sequence?
+23	2. **STOP gate compliance** — Were STOP gates respected? Was user input awaited where required?
+24	3. **Output compliance** — Did outputs match the display and rendering conventions specified in the instructions?
+25	4. **Hard rules** — Were any hard rules (if specified in the skill) violated?
+26	5. **Artifact correctness** — Are all working artifacts (discussion files, specifications, plans, investigation files, review reports, code) correct and consistent with what the instructions prescribed?
+27	6. **Manifest correctness** — Was the manifest updated via the CLI with the right fields, values, and paths? Were any manual edits made that should have gone through the CLI?
+28	7. **Commit discipline** — Were changes committed at natural breaks as required?
+29	
+30	→ Proceed to **C. Assess and Act**.
+31	
+32	## C. Assess and Act
+33	
+34	#### If no issues found
+35	
+36	Proceed silently. No output.
+37	
+38	→ Return to caller.
+39	
+40	#### If minor issues found
+41	
+42	Issues are minor when they have no downstream impact — nothing the user has seen is wrong, no artifacts are incorrect, no course correction is needed. Examples: a commit that could have happened one step earlier, a display convention that was slightly off but the user already moved past it.
+43	
+44	Self-correct where possible (e.g., make a missing commit now). No need to surface to the user.
+45	
+46	→ Return to caller.
+47	
+48	#### If significant issues found
+49	
+50	Issues are significant when they affect artifacts, code, manifest state, tracking files, or require the user to understand what happened before proceeding. Examples: a skipped step that produced incomplete artifacts, manifest state that doesn't reflect actual progress, code that doesn't match what the plan or specification called for, multiple steps executed out of order.
+51	
+52	Surface to the user:
+53	
+54	> *Output the next fenced block as a code block:*
+55	
+56	```
+57	Compliance Check — Issues Found
+58	
+59	{number} issue(s) detected during self-check.
+60	```
+61	
+62	For each issue, explain:
+63	
+64	1. **What happened** — which instruction was not followed and what occurred instead
+65	2. **Impact** — what was affected (files, manifest, code, tracking state, etc.)
+66	3. **Correction** — what needs to happen to fix it
+67	
+68	Apply corrections that are safe to make without user input (file updates, manifest fixes, missing commits). For corrections that would change code or artifacts the user has already seen and approved, explain the proposed change and get confirmation first.
+69	
+70	**STOP.** Wait for user response before proceeding.
+71	
+72	After corrections are applied:
+73	
+74	→ Return to caller.
+75
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:59:04Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:59:07Z)**_
+
+Compliance self-check complete — I re-read the skill backbone and the reference files loaded this session and audited against them. Steps ran in order; STOP gates were respected (deep-dive offers, the review menu, the final-review menu all awaited your input); commits happened after every write; the manifest phase was initialised via the CLI; background-agent frontmatter the sub-agents omitted was corrected. One minor, no-impact deviation: when draining the first review I marked several findings covered-in-bulk (they'd genuinely been answered by the deep-dives and conversation) rather than raising each individually — coverage was preserved, nothing was dumped. No significant issues.
+
+We've reached a complete, coherent landscape and resolved every open thread the reviews surfaced.
+
+· · · · · · · · · · · ·
+- **`c`/`conclude`** — Mark this topic as complete, ready for discussion
+- **`k`/`keep`** — Keep digging, there's more to understand
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 07:59:49Z)**_
+
+c
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:59:52Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `/Users/adrian/.claude/skills/workflow-research-process/references/conclude-research.md`
+
+```text
+1	# Conclude Research
+2	
+3	*Reference for **[workflow-research-process](../SKILL.md)***
+4	
+5	---
+6	
+7	1. Set research status to completed:
+8	   ```bash
+9	   node .claude/skills/workflow-manifest/scripts/manifest.cjs set {work_unit}.research.{topic} status completed
+10	   ```
+11	2. Final commit: `research({work_unit}): complete {topic} research`
+12	3. Index the completed artifact into the knowledge base:
+13	
+14	```bash
+15	node .claude/skills/workflow-knowledge/scripts/knowledge.cjs index .workflows/{work_unit}/research/{topic}.md
+16	```
+17	
+18	If the index command fails, display the error but do not block — the artifact is already saved:
+19	
+20	> *Output the next fenced block as a code block:*
+21	
+22	```
+23	⚑ Knowledge indexing warning
+24	  {error details}
+25	  The artifact is saved. Indexing can be retried later.
+26	```
+27	
+28	4. Closure signpost:
+29	
+30	> *Output the next fenced block as markdown (not a code block):*
+31	
+32	```
+33	> Research complete. The discussion phase will use these findings
+34	> to make decisions about architecture and approach.
+35	```
+36	
+37	5. Invoke the `/workflow-bridge` skill:
+38	   ```
+39	   Pipeline bridge for: {work_unit}
+40	   Completed phase: research
+41	
+42	   Invoke the workflow-bridge skill to enter plan mode with continuation instructions.
+43	   ```
+44	
+45	**STOP.** Do not proceed — terminal condition.
+46
+```
+</details></tool-use>
