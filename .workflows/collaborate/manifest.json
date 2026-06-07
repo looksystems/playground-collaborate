@@ -29,7 +29,7 @@
           "description": "AI agents that modify documents based on discussions and comments, invoked by @-mentioning the agent or via a separate AI chat stream. Two models: a cloud-hosted standard coding agent (e.g. in a sandbox or Lambda), and an agent running on a user's own computer sharing their terminal and connected to the session (e.g. via Claude Code channels) — the latter is flagged as potentially central to the whole system. Agent activity should be visible, with Claude Code as the reference for surfacing agent work.",
           "routing": "research",
           "source": "discovery",
-          "order": 4
+          "order": 6
         },
         "knowledge-bases": {
           "status": "in-progress",
@@ -37,7 +37,7 @@
           "description": "Management of both projects and knowledge bases, with an AI agent researching and/or co-curating content. Reference models: the Obsidian knowledge-graph approach and the Karpathy wiki; Maggie Appleton's zero-alignment piece as further inspiration.",
           "routing": "research",
           "source": "discovery",
-          "order": 5
+          "order": 9
         },
         "chat": {
           "status": "in-progress",
@@ -45,7 +45,7 @@
           "description": "A multi-user chat layer on the Slack model, providing conversation over the workspace and the entry point for @-mentioning AI agents. Ties discussion to artefacts, comments, and agent activity.",
           "routing": "discussion",
           "source": "discovery",
-          "order": 3
+          "order": 8
         },
         "client-surfaces": {
           "status": "in-progress",
@@ -53,35 +53,39 @@
           "description": "The surfaces through which the platform is delivered: a primary web application, possibly a VS Code plugin/extension, potentially a mobile app, and possibly external channels such as Slack and WhatsApp. Concerns how the collaborative workspace, chat, and agents are exposed consistently across surfaces.",
           "routing": "discussion",
           "source": "discovery",
-          "order": 6
+          "order": 10
         },
         "content-security": {
           "status": "in-progress",
           "routing": "research",
           "summary": "Sanitising and safely rendering collaboratively- and agent-authored content (HTML, SVG, Mermaid, markdown) shown in other users' browsers and committed to git",
           "description": "Safe handling of content authored by multiple humans and by AI agents, then rendered in other participants' browsers and committed to real git. Rendered HTML and Mermaid-generated SVG execute client-side, creating XSS / SVG-script / HTML-injection surface; agent-authored content is untrusted input committed to git; secondary/proxy agents add semi-trusted authors. Covers sanitisation libraries (e.g. DOMPurify), Content-Security-Policy, sandboxed/srcdoc iframes, SVG sanitisation, Trusted Types, markdown-render hardening, and Mermaid securityLevel, plus where the sanitisation boundary sits relative to the CRDT and the git commit (sanitise-on-render vs on-store). Split from document-editing (final-review finding F2).",
-          "source": "research-split:artefact-generation"
+          "source": "research-split:artefact-generation",
+          "order": 4
         },
         "artefact-generation": {
           "status": "in-progress",
           "routing": "research",
           "summary": "How artefacts are produced — AI generation/authoring from discussions and comments, templates and scaffolding — distinct from the editing substrate and the agent runtime",
           "description": "Production of artefacts (the documents, diagrams and static files the workspace edits): AI-driven generation and authoring from discussions, comments and prompts; templates and scaffolding; and the pipeline by which generated output becomes an editable, committable artefact. Distinct from document-editing (the real-time editing/CRDT/git substrate that operates on artefacts once they exist) and from ai-agents (the agent runtime: cloud sandbox vs local terminal-shared/channels). Parent of the content-security subtopic (safely sanitising and rendering generated/authored output). Surfaced during document-editing research.",
-          "source": "research-split:document-editing"
+          "source": "research-split:document-editing",
+          "order": 7
         },
         "artefact-types-and-modes": {
           "status": "in-progress",
           "routing": "research",
           "summary": "Artefact taxonomy (markdown, code, live interactive HTML), plan/develop editor modes, editing-surface-per-type, and live-artefact preview orchestration",
           "description": "The workspace edits more than markdown: also code and live/interactive HTML artefacts (Claude-artifact-style self-contained HTML+CSS+JS apps, per Thariq's 'unreasonable effectiveness of HTML'). Covers the artefact taxonomy, the plan/develop 'modes' concept, the editing-surface-per-type mapping (rich-text for markdown vs CodeMirror for code/HTML), and live-artefact preview orchestration (sandboxed-iframe execution). Key framing: the collaboration/versioning substrate (CRDT-over-text + worktree + git) is artefact-agnostic, so only the editing surface and preview vary by type; live-HTML execution leans on content-security's sandboxed-iframe model. Split from document-editing (2026-06-07).",
-          "source": "research-split:document-editing"
+          "source": "research-split:document-editing",
+          "order": 5
         },
         "access-control": {
           "status": "in-progress",
           "summary": "Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions",
           "description": "Access control surfaced repeatedly during document-editing research as a cross-cutting concern deferred each time, spanning multiple topics. Covers authentication (sync/WebSocket connection auth, token issuance/expiry/revocation, the app's integration identity to the git host) and authorization (the per-project app-owned RBAC role model, project membership, overridable folder access, and reconciliation with the git host's native collaborators/teams/branch-protections). Also owns the agent-side slice: primary edit-capable agent vs read-only/proxy secondary-agent permission tiers and how agents are authorised; plus comment-store permissions. Decided so far (start-simple): app/project owns its RBAC, authoritative at the app layer, git accessed through the app, host permissions not mirrored initially. Unexplored: the concrete role/permission matrix, membership/invitation model, token lifecycle, agent authorization, and product-vs-host reconciliation. Cross-cutting across document-editing, versioning-and-git, ai-agents, content-security, client-surfaces.",
           "routing": "research",
-          "source": "research-analysis:document-editing"
+          "source": "research-analysis:document-editing",
+          "order": 3
         }
       },
       "gap_analysis_cache": {
