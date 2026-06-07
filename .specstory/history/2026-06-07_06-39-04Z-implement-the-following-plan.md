@@ -7748,3 +7748,72 @@ _**Agent (claude-opus-4-8 2026-06-07 07:55:43Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:55:58Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit lazy-worktree + F2 resolution
+
+`git add -A && git commit -q -m "research(collaborate/chat): lazy worktree creation (session=topic always, branch on-demand); F2 — session-based for now, log per-project watercooler channel as future idea" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:56:01Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:56:03Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:56:11Z)**_
+
+Last open edge — and it's about whether the two primitives stay strangers:
+
+We settled that chat (room-scoped) and comments (document-span-scoped) are **two distinct primitives, no shared substrate**. That's clean for storage. But the Appleton framing treats the whole thing as *one alignment fabric* — and in a unified room where editing and chat live on the same surface, there's a natural pull to **move between them**: a comment thread on a paragraph that's getting heated escalates into the session chat; or a chat message that wants to point at a specific line references a comment anchor; or "resolve this comment" drops a note into the room.
+
+Whether that connective tissue exists is a UX/navigation question, not a storage one — and it's the kind of thing that's much cheaper to design in early than to retrofit.
+
+**Do you want any cross-linking between comments and chat — comment-thread ↔ session-chat escalation/reference — or are they deliberately separate surfaces that don't talk to each other (a comment stays on its span, chat stays in the room)?**
+
+---
+
+_**User (2026-06-07 07:57:39Z)**_
+
+sure, comments or chat messages have a url we can post/refer to as you can in slack
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:57:53Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:57:53Z)**_
+
+Nice — that's the lightweight version: addressability, not a bespoke escalation flow. Let me record it.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:57:59Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:58:06Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
