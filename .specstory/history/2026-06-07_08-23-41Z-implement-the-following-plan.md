@@ -20203,3 +20203,69 @@ _**Agent (claude-opus-4-8 2026-06-07 17:01:02Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:01:16Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit N9 critique note
+
+`git add -A && git commit -q -m "research(collaborate): N9 cross-session feasibility & coherence critique (adversarial) — seam merge-substrate + R4↔N7 attribution as blockers; Mode-2 preview risk; orchestrator double-meaning; alignment-thesis gap" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 17:01:33Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:01:38Z)**_
+
+Captured as **N9** in the research file — including the parts that challenge versioning-and-git's concluded resolutions, explicitly flagged for discussion to revisit rather than treated as reopening that phase. The triage (blockers / de-risk / cheap-reconcile / framing) is in there too.
+
+On my own offer — I do think it's worth not being the only voice asserting "the seam is mis-bet," since that's a strong claim against a concluded decision. So, three ways to go:
+
+- **Stress-test the critique** — dispatch an independent review agent to adversarially check *my* critique (does the R4↔N7 contradiction really hold? is text-diff3 actually rejected by the field, or did I overstate Moment.dev/rtgh?). Guards against me being confidently wrong.
+- **Dig into a blocker now** — the **R4↔N7 attribution contradiction** is squarely in this topic's scope and genuinely unresolved; working out whether accepted agent edits *can* carry op-level authorship (or whether attribution has to live somewhere other than the CRDT) would be real research, not just flagging.
+- **Wrap** — we've got a rich, honestly-caveated picture; let me run the document-review + completion so `ai-agents` is clean for discussion, N9 and all.
+
+My lean: the **stress-test**, because if the critique holds it reshapes what discussion prioritises, and an independent pass is cheap insurance against my overstating it. Your call.
+
+---
+
+_**User (2026-06-07 17:07:17Z)**_
+
+yes conversation intelligence is the main delivery of alignment through the agents but also the fact of multi player plan/prd editing provides both sync and async alignment.
+
+r11 vs orchestrator - resolved by crdt via the established pattern from tiptap et al
+
+orchestrator right now means simple files -> diff -> steps -> live doc. but becomes something more when we plan out conversational intelligence and artefact generation layers.
+
+agents will make changes attributable to themselves as participants in crdt. like all other participants these get folded into accountability layer when committed upstream.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 17:08:52Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 17:09:02Z)**_
+
+These are strong resolutions — and a couple correct me where I over-stated. Let me reflect them back, because three of the four coherence tensions actually dissolve, and one feasibility flag narrows:
+
+- **C1 (the sharpest — attribution):** resolved, and it's a real design choice, not a fudge. We make the agent a **first-class CRDT participant whose ops carry its own identity** — *not* Liveblocks' "apply as the user's edit." So R4's "every op carries its author" holds for agents too; at the commit boundary they fold into the accountability model (owner accountable, agent `Co-authored-by`) like any participant. Coherent — it costs a bit more than the off-the-shelf pattern (the agent needs a real Yjs identity/presence), but that's consistent with "agent as presence participant" anyway.
+- **C2 (R11 vs orchestrator):** resolved by the CRDT — and this is actually a *strength*. The orchestrator's diff→Steps fold into the `Y.Doc` as ops, and Tiptap/Yjs converges human+agent concurrency automatically. Moment.dev had to hand-roll three-way merge *because they had no CRDT*; we get it free. R11 isn't even needed. (Residual, minor: the CRDT converges *bytes*, not the agent's *intent* if the human moved the base mid-edit — the usual semantic caveat, already a known accepted risk.)
+- **C3 (orchestrator double-meaning):** resolved as *temporal* — right now it's just files→diff→Steps→live doc; it grows into the build-separate-artefacts role when the conversation-intelligence and artefact-generation layers land. Same role, maturity stages.
+- **C4 (alignment thesis):** you're right and I over-stated it. **Multiplayer plan/PRD co-editing is itself alignment** — sync (editing together) *and* async (the shared doc over time); conversation-intelligence adds the structured/agent-mediated layer on top. The work *does* serve the thesis; I undersold the editing-as-alignment half.
+
+And one knock-on: C2's resolution **narrows my F1 seam critique**. We use **Steps (structured)** for live agent editing — exactly what Moment.dev/rtgh use, so we're *with* the field there, not against it. Text `node-diff3` is reserved for the *coarser external-git (b)→(a) reconciliation* (PR merges, branch advances) — a narrower, more defensible use than "we picked the rejected technique." So F1 shrinks to "is text-diff3 fine for *external-git* reconciliation," which is the already-known "frostysoft" accepted risk.
+
+Capturing all of this as the resolution to the critique.
+
+_**Agent (claude-opus-4-8 2026-06-07 17:09:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>

@@ -211,6 +211,21 @@ A deliberate critical pass over the whole architecture (document-editing + chat 
 - **Reconcile, cheap:** Orchestrator double-meaning (C3) + R11-vs-Orchestrator (C2) — wording/scoping, not redesign.
 - **Honest framing:** state the alignment thesis is delivered by `conversation-intelligence`, not this work (C4).
 
+### N10. Resolutions to the N9 critique (user) — coherence tensions largely close
+
+The user resolved most of N9's coherence tensions; one feasibility flag narrows. Honest note: two of these correct N9's over-statement.
+
+- **C1 (R4 ⟂ N7 attribution) — RESOLVED.** Agents make changes **attributable to themselves as first-class CRDT participants** (their ops carry the agent's Yjs identity) — *not* Liveblocks' "apply as the user's edit." So R4's "every op carries its author" holds for agents; like every participant, agent ops fold into the **accountability layer at the commit boundary** (session owner accountable, agent `Co-authored-by`). A deliberate divergence from the off-the-shelf pattern (costs the agent a real CRDT identity/presence — consistent with H5 "agent as presence participant"). **R4 and N7 reconcile:** the runtime owns the op mechanics but stamps the agent as author.
+- **C2 (R11 ⟂ Orchestrator) — RESOLVED, and a strength.** Human+agent concurrency is handled by the **CRDT via the established Tiptap/Yjs pattern**: the orchestrator's diff→Steps fold into the `Y.Doc` as ops and converge automatically. Moment.dev needed hand-rolled three-way merge *because it has no CRDT*; we get convergence free. R11's single-writer argument isn't even needed. *Residual (minor):* CRDT converges bytes, not the agent's intent if the human moved the base mid-edit — the usual semantic caveat (known accepted risk).
+- **C3 (Orchestrator double-meaning) — RESOLVED as temporal.** Right now orchestrator = **files → diff → Steps → live doc**. It **grows into** the build-separate-artefacts / dev-machine role (N1) when the `conversation-intelligence` and `artefact-generation` layers are designed. Same role, maturity stages — not a contradiction.
+- **C4 (alignment thesis) — REFINED; N9 over-stated.** Alignment *is* served by this work: **multiplayer plan/PRD co-editing is itself alignment — sync (editing together) and async (the shared doc over time).** `conversation-intelligence` adds the structured/agent-mediated layer on top; it's the *main* delivery but not the only one. The editing-as-alignment half was undersold in N9.
+- **F1 (seam merge-substrate) — NARROWED.** C2 means we use **structured Steps for live agent editing** — aligned with Moment.dev/rtgh, *not* against the field. Text `node-diff3` is reserved for the **coarser external-git (b)→(a) reconciliation** (PR merges, branch advances), a narrower and more defensible use. F1 shrinks to "is text-diff3 adequate for *external-git* reconciliation" = the already-known "frostysoft" accepted risk (Q1).
+
+**Still genuinely open after N10 (external / empirical — not closed by design clarification):**
+- **F2 — Mode-2 on research-preview Anthropic primitives** (Channels/Remote Control: preview, subscription-only, liveness-coupled; URI-pull injection unverified). Needs a non-Channels fallback. *Carry to discussion.*
+- **Residual F1 / Q1** — text-diff3 adequacy for external-git reconciliation (semantic "frostysoft" risk) — surface auto-merged regions for review; known accepted risk.
+- **Serialization-determinism tax & worktree-per-room scale** — real ongoing/operational costs, not blockers.
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):
