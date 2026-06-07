@@ -287,6 +287,34 @@ User challenged the implication that the snapshot store is complex. **Conceded �
 
 **Implied v1 core (to confirm):** comment-pin + agent-iterate + **snapshot-highlight from day one** (it's cheap, so no reason to defer it), on the srcdoc mount; the separate-origin grow-out and full-fidelity snapshots are the fast-follow.
 
+### Minimal v1 core — options to consider (synthesis, 2026-06-07; user-requested)
+
+Decomposing mode 3 into independent pieces, then offering viable cores. **The irreducible spine** (in every option, low bespoke cost): CodeMirror source surface (off-the-shelf) + **sandboxed srcdoc render** (meta-CSP + sandbox flags + `allow`) + **agent generation/iteration** (edit = regenerate → new version) + **version history** + multiplayer presence (reused). The *bespoke* cost lives in the **comment/anchoring** layer — which is exactly what the tiers turn up or down.
+
+**Tier A — "Render + chat-iterate" (thinnest; ≈ classic Claude *Artifacts*).**
+- Spine + iteration via **chat/@mention only** (no element pinning); collaborative comments are **version-level** (plain sidebar comments on a version, reusing existing comment infra — *not* element-anchored).
+- **Cuts:** the entire postMessage bridge, token-mint render-prep, element-click capture, snapshot store, version-pinned DOM anchoring.
+- **Delivers:** multiplayer live-artefact + git versioning + agent generation — most of the epic's differentiation, very little bespoke build.
+- **Loses:** the spatial "click *this* element" gesture (the Claude-*Design* feel).
+
+**Tier B — "A + DOM-pinned agent direction" (Mechanism 1 only; ≈ Claude *Design* gesture, minimal persistence).**
+- Adds the **bridge + token-mint + element-click capture** for **agent-direction pins** (click element → instruction → agent regenerates).
+- Because these pins are **ephemeral** (consumed by the agent, fresh per version), they need **no snapshot, no persistence, no re-highlighting of old versions**. The bridge is used mostly one-way at click time (iframe→parent→agent).
+- **Cuts (vs full):** snapshot store, persistent comment storage, version-filter sidebar, old-version re-highlight.
+- **Sweet spot:** the spatial gesture that *feels* like Claude Design, without the saved-comment machinery.
+
+**Tier C — "B + collaborative saved pins" (Mechanism 2; the full design).**
+- Adds **saved, version-tied collaborative comments**: snapshot store (cheap), comment persistence, sidebar with **version filter**, re-highlight against snapshot, flow-to-others.
+- **The real differentiator** — *multiplayer* element-anchored commenting on agent artefacts (Claude Design is single-user). Highest bespoke cost (persistence + sidebar/version-filter UX + re-highlight), though the snapshot piece itself is light.
+
+**Orthogonal dials (independent of tier — each can be set low for v1):**
+- **Mount:** srcdoc (v1) → separate-origin (later) — behind the mount driver.
+- **Concurrency:** queue-only (v1) → add-to-current-run steering (later).
+- **Snapshot fidelity:** none (A) / post-script `outerHTML` (B-C v1) / full-inlined-or-screenshot (later).
+- **External resources:** self-contained + curated allowlist (v1) → expanded/SRI/snapshotted-deps/trust-tier-gated (later).
+
+**Honest read (tradeoffs, not a pick — for discussion):** Tier A captures most epic-differentiating value for the least build and is the safest first ship; Tier B adds the headline gesture cheaply by exploiting that agent-direction pins can be ephemeral; Tier C is where *multiplayer element-anchored commenting* (genuinely ahead of Claude Design) lives, at the most cost. A natural sequence is **A → B → C**, but B and C can't reuse nothing-from-A — the bridge/token-mint (introduced at B) is the gate to C. So the real fork is **"is the spatial element gesture in v1 at all?"** (A vs B/C) — if yes, the bridge is in v1 and C becomes incremental; if no, v1 is markedly cheaper but feels like Artifacts, not Design.
+
 ---
 
 ## Part C — Artefact generation (NOT yet researched — to cover)
