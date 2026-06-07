@@ -98,6 +98,19 @@ These are **orthogonal**. A doc-editing agent is "just another participant" — 
 
 (Ties to `artefact-types-and-modes`: editing-surface-per-type; the agent's *interface to the artefact* may likewise be per-type — CRDT tools vs files+shell. — to confirm with user.)
 
+### N3. Two agent modes — Participant vs Remote Instance (user, clean reframe)
+
+The organizing distinction for the topic. **Two distinct modes**, cut by *how the agent is present in the product* (not by artefact type or edit/execute — the user reframed past those):
+
+- **Mode 1 — Participant.** Participates in the conversation and shared artefacts as a **first-class member** — running **server-side OR via tools/MCP** (the CRDT-client path, N2) — under the agent permission structure (R8/H6). *In* the workspace; its edits converge as any participant's; presence/attribution for free.
+- **Mode 2 — Remote Claude instance.** A **full Claude (Code) instance running elsewhere** (e.g. the developer's machine), **interacted with via the UI** — a separate pane, or by **@-mention**. *Attached to* the workspace, surfaced as a distinct entity rather than woven in.
+
+**Supersedes the framings above as the top-level cut.** N1's dev-machine builder + lightweight viewport and the "edit vs execute" axis collapse into **Mode 2** — they were all "a remote Claude you interact with via the UI"; what it does (build a prototype, etc.) is downstream of that. N2's orthogonal-axes insight stays, but as the *internals of Mode 1* (a Participant's runtime location vs CRDT-client edit path vs governance).
+
+> Mapping: Mode 1 ≈ N2 (CRDT-client participant); Mode 2 ≈ N1 (remote instance / dev-machine builder, lightweight viewport as one expression). The two-mode cut is the user's authoritative frame.
+
+**Open for Mode 2:** its relationship to the shared context — does the remote instance *see* the shared artefact/conversation as context, or is it an independent Claude you bridge manually? (exploring next)
+
 ## Open — what this pass might own
 
 The agenda to shape with the user (not exhaustive; let the session lead):

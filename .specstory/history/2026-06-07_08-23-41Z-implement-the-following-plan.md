@@ -13350,3 +13350,63 @@ _**Agent (claude-opus-4-8 2026-06-07 14:24:21Z)**_
 The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:24:27Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit session note N2
+
+`git add -A && git commit -q -m "research(collaborate): N2 doc-editing agent = CRDT client with agent permissions (orthogonal axes); doc-tools vs filesystem split may map to artefact nature" && echo committed`
+
+```text
+committed
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 14:24:50Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:24:59Z)**_
+
+That gives me a cleaner question than the one I was about to ask — because I think I mis-drew the axis in what I just wrote, and I'd rather correct it with you than bank it.
+
+I framed the split as **prose vs code** (CRDT agent for docs, filesystem agent for code). But `artefact-types-and-modes` already established the substrate is artefact-agnostic — code and live-HTML *can* be workspace artefacts, CRDT-synced text edited in a CodeMirror surface. So code-as-text can be CRDT-edited just fine. What code (and prototypes) actually need that prose doesn't isn't a different *edit* path — it's **execution**: running the build, seeing it fail, iterating, previewing the running thing.
+
+So the truer line between your two agents might not be *prose vs code* but **edit vs execute**:
+
+- **The CRDT-client agent** edits any artefact's *text* — prose, design, or code — through doc tools, as a participant. No runtime needed.
+- **The dev-machine builder** is what you reach for when the agent has to *run* something — build, test, execute a prototype — which wants a real filesystem + shell + the dev's environment, and reports its execution back into the panel.
+
+That reframes the builder as **"the agent when it needs to execute,"** not "the agent when the artefact is code." Which also explains why the prototype is *derived/separate* (it's the running thing, not the source text we're aligning on) and why it's presence-bound to a real machine (execution needs a live runtime).
+
+Is that the distinction you're drawing — **edit (CRDT, any type, runtime-agnostic) vs execute (real machine, reports to a panel)** — or were you thinking of the line between the two agents differently?
+
+---
+
+_**User (2026-06-07 14:27:10Z)**_
+
+two roles for an agent: 1. participant in the conversation (either on server) or via tools/mcp 2. a remote claude instance which can be interacted with via the ui eg. via a separate pane or at-mention. two distinct modes.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 14:28:04Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 14:28:09Z)**_
+
+That's the cleanest cut yet, and it tells me my edit-vs-execute axis was the wrong knife — you're not slicing by *what the agent does to the artefact*, you're slicing by **how the agent is present in the product**. Let me set my framing down and take yours:
+
+**Mode 1 — Participant.** An agent that participates in the conversation and the shared artefacts as a first-class member — running server-side *or* via tools/MCP (the CRDT-client path from N2), under the agent permission structure. It's *in* the workspace.
+
+**Mode 2 — Remote Claude instance.** A full Claude (Code) instance running elsewhere — e.g. the developer's machine — that you *interact with* through the UI: a separate pane, or by @-mentioning it. It's *attached to* the workspace, surfaced as a distinct entity rather than woven into it.
+
+Two distinct modes. The thing I'd been circling — viewport, builder, edit/execute — collapses into Mode 2: it's just "a remote Claude you talk to through the UI," and whether it's building a prototype or doing anything else is downstream of that. Much simpler. Let me capture it that way.
+
+_**Agent (claude-opus-4-8 2026-06-07 14:28:19Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/ai-agents.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
