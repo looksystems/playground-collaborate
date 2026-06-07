@@ -7574,3 +7574,108 @@ echo "appended"
 appended
 ```
 </details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:45:29Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:45:32Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit folded deep-dive substantiation
+
+`git add -A && git commit -q -m "research(collaborate/chat): fold deep-dive substantiation into doc (substrate, message data-model=Postgres+Yjs-edge, vetted components, read-state); log lifecycle open edges" && echo done`
+
+```text
+done
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:45:37Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:45:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:45:50Z)**_
+
+The final review's findings split cleanly. Five were **documentation debt** — the deep-dive substantiation that wasn't in the doc yet. I've now folded those in:
+
+- **The message data-model gap (the load-bearing one):** named explicitly — messages are an append-only event log, so they live **authoritatively in Postgres**, with **Yjs/Hocuspocus as the live edge only** (presence/typing/delivery). Storing the message log *in* the YDoc is a known anti-pattern. That also names the previously-unnamed hot store: **Postgres + pgvector/FTS**.
+- **Component vetting** — the GOOD/TRAP table with licences is now in the doc; **read-state** correctly placed in Postgres (per-user cursor), *not* the CRDT; the **Tiptap-as-composer** reuse caveat (mention input = free; full editor-as-composer = real work) is recorded.
+
+What's left are **three genuinely-open edges** I've logged as open questions for the discussion phase rather than resolved — they're lifecycle/navigation, not technology:
+
+· · · · · · · · · · · ·
+Final review surfaced 3 remaining open edges (ambient non-session chat, abandoned-session archival, chat↔comment navigation).
+
+- **`r`/`review`** — Walk through them one at a time
+- **`s`/`skip`** — They're logged as open questions; conclude the topic
+· · · · · · · · · · · ·
+
+---
+
+_**User (2026-06-07 07:47:46Z)**_
+
+r
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:47:53Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:47:55Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/.cache/collaborate/research/chat/review-004.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-opus-4-8 2026-06-07 07:48:03Z)**_
+
+The sharpest of the three, because it's an internal tension rather than just a blank spot:
+
+We said the *reason* the whole corpus is worth archiving and mining is the **rejected paths** — the threads that got explored and abandoned, the why-we-didn't. But we also said archival fires **at merge**. An abandoned branch never merges. So by our own logic, **the conversations with the highest mineable value — the sessions that explored a direction and dropped it — are exactly the ones an archive-at-merge-only policy would lose.**
+
+That needs either an "archive on abandon/close" event (which implies modelling an explicit *abandoned* session state, a chat-lifecycle decision even if the git mechanics live in `versioning-and-git`), or an acceptance that abandoned deliberation is discarded — which sits awkwardly against the rejected-paths rationale.
+
+**How do you want to treat a session that's abandoned rather than merged — does it still archive (and is "abandoned" a first-class session state you'd model), or is losing that conversation an acceptable simplification for now?**
+
+---
+
+_**User (2026-06-07 07:50:00Z)**_
+
+agree - user can decide what to do when abandoning a branch. archive to git or discard - may yet live on the server but again this would be user directed action.
+
+---
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:11Z)**_
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:11Z)**_
+
+Clean — and it fits the pattern you've used elsewhere: surface the choice, don't hardcode it. Let me record it.
+
+_**Agent (claude-opus-4-8 2026-06-07 07:50:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file /Users/adrian/Work/playground-collaborate/.workflows/collaborate/research/chat.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
