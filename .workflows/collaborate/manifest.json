@@ -112,7 +112,7 @@
           "status": "completed"
         },
         "artefacts": {
-          "status": "in-progress"
+          "status": "completed"
         }
       },
       "analysis_cache": {
