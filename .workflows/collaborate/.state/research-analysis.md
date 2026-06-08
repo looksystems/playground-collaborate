@@ -2,14 +2,11 @@
 
 ## Topics
 
-### Conversation Intelligence
-- **Summary**: Archiving the conversation corpus and making it computable — map/mine/query/analyse over chat, with dialogue-mapping/IBIS structure and RAG-for-agents
-- **Routing**: research
-- **Sources**: chat.md, ai-agents.md
+_No new topics identified._
 
-### Access Control
-- **Summary**: Authentication and authorization across the workspace — per-project RBAC, roles, agent permission tiers, sync/WebSocket auth, and reconciliation with git-host permissions
-- **Routing**: research
-- **Sources**: document-editing.md, versioning-and-git.md, ai-agents.md
+Re-run after `artefacts` research completed (2026-06-08), now across five completed research files (document-editing, chat, versioning-and-git, ai-agents, artefacts). Artefacts surfaced no genuinely-new standalone topic — its themes map onto existing map items and reinforce two already on the map (both already carry `research-analysis` provenance):
 
-_Note: versioning-and-git research surfaced no new topics (folds into itself, or into access-control / ai-agents). ai-agents research (completed 2026-06-07) also surfaced no new follow-up topics — its themes fold into the topic itself (modes, runtimes, edit mechanism, multi-agent) or reinforce existing map topics: governance / prompt-injection / agent permission tiers → **access-control** (source added); orchestrator-as-consumer of dialogue-mapping + agent-as-active-participant → **conversation-intelligence** (source added); agent sandbox/runtime → the premature "server runtime / persistence substrate" infra theme (a spec-level detail of the editing/versioning substrate, not its own research question). Carry-forward open questions (governance depth, multi-agent topology, Mode-2 auth) are discussion/spec concerns within ai-agents._
+- **access-control** — artefacts adds author-trust-tier render/sanitisation policy (Q9) and design-system/allowlist RBAC (model-proposes/human-approves). Already on map (source: research-analysis:document-editing).
+- **conversation-intelligence** — artefacts assigns it the *inferred* generation trigger ("when does an artefact add value to the conversation") and the dialogue/decision signal that fires generation. Already on map (source: research-analysis:chat).
+
+Sub-concepts that stay *within* artefacts rather than becoming peer topics: the **design system / library of artefacts** (deferred customisation grow-out), the **generation verification/apply pipeline** (implementation detail), the **comment-subsystem reconciliation** (a discussion/spec integration concern across document-editing + artefacts, not a new research topic), and the **C1-specialist v1-timing** (cross-topic sequencing with ai-agents).

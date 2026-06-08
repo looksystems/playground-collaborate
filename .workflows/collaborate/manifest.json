@@ -82,13 +82,14 @@
         }
       },
       "gap_analysis_cache": {
-        "checksum": "40e22e3df1d437df9c24ba779435cc3d",
-        "generated": "2026-06-07T00:00:02Z",
+        "checksum": "f296585dd5f91070891e6cb936b5d31f",
+        "generated": "2026-06-08T06:33:26Z",
         "input_files": [
           "document-editing.md",
           "chat.md",
           "versioning-and-git.md",
-          "ai-agents.md"
+          "ai-agents.md",
+          "artefacts.md"
         ]
       },
       "dismissed": [
@@ -116,13 +117,14 @@
         }
       },
       "analysis_cache": {
-        "checksum": "40e22e3df1d437df9c24ba779435cc3d",
-        "generated": "2026-06-07T00:00:02Z",
+        "checksum": "f296585dd5f91070891e6cb936b5d31f",
+        "generated": "2026-06-08T06:32:19Z",
         "files": [
           "document-editing.md",
           "chat.md",
           "versioning-and-git.md",
-          "ai-agents.md"
+          "ai-agents.md",
+          "artefacts.md"
         ]
       }
     }
