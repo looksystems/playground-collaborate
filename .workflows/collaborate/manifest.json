@@ -114,6 +114,9 @@
         },
         "artefacts": {
           "status": "completed"
+        },
+        "access-control": {
+          "status": "in-progress"
         }
       },
       "analysis_cache": {
