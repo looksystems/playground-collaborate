@@ -8,7 +8,7 @@
   :root{
     --bg:#0f1115; --panel:#171a21; --panel2:#1d212b; --line:#2a2f3a;
     --ink:#e7eaf0; --muted:#9aa3b2; --faint:#6b7280;
-    --doc:#5aa9e6; --vg:#9b8cff; --chat:#48c79c; --agent:#f2a65a;
+    --doc:#5aa9e6; --vg:#9b8cff; --chat:#48c79c; --agent:#f2a65a; --art:#e879b9;
     --open:#e5616b; --seam:#f5d76e; --chip:#222735;
     --settled:#48c79c; --leaning:#f2a65a;
   }
@@ -93,6 +93,7 @@
   .tag.proven{color:var(--chat);border-color:#234a3c}
   .b-doc{border-left-color:var(--doc)} .b-vg{border-left-color:var(--vg)}
   .b-chat{border-left-color:var(--chat)} .b-agent{border-left-color:var(--agent)}
+  .b-art{border-left-color:var(--art)}
   .b-open{border-left-color:var(--open)}
 
   .meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:12px;margin:2px 0 14px}
@@ -164,13 +165,14 @@
 <body>
 <header>
   <h1>Collaborate — Architecture &amp; Decision Map</h1>
-  <div class="sub">Real-time collaborative editing of product-development artefacts, backed by git, with AI agents. Decisions across four research sessions.</div>
+  <div class="sub">Real-time collaborative editing of product-development artefacts, backed by git, with AI agents. Decisions across five research sessions.</div>
   <div class="controls" id="controls">
     <button class="fbtn on" data-f="all">All</button>
     <button class="fbtn" data-f="doc"><i style="background:var(--doc)"></i>document-editing</button>
     <button class="fbtn" data-f="chat"><i style="background:var(--chat)"></i>chat</button>
     <button class="fbtn" data-f="vg"><i style="background:var(--vg)"></i>versioning-and-git</button>
     <button class="fbtn" data-f="agent"><i style="background:var(--agent)"></i>ai-agents</button>
+    <button class="fbtn" data-f="art"><i style="background:var(--art)"></i>artefacts</button>
     <button class="fbtn" data-f="essentials"><i style="background:var(--seam)"></i>★ essentials</button>
     <button class="fbtn" data-f="open"><i style="background:var(--open)"></i>open only</button>
     <input id="search" type="search" placeholder="search decisions…" autocomplete="off">
@@ -191,6 +193,7 @@
     <a href="#chat">Chat</a>
     <a href="#vg">Versioning &amp; git</a>
     <a href="#agent">AI agents</a>
+    <a href="#artefacts">Artefacts</a>
     <a href="#open">Open</a>
     <a href="#inspirations">Inspirations</a>
     <a href="#index">Index</a>
@@ -240,10 +243,15 @@
       <div class="d">Persist-rich now; conversation-intelligence (IBIS / mine / map) layered later.</div>
       <span class="badge">chat</span>
     </div>
+    <div class="layer" data-topic="art" style="border-color:#5a2f4c">
+      <div class="t">Live HTML artefact &nbsp;·&nbsp; <span style="color:var(--art)">sandboxed render</span> + element-pin commenting + agent iteration</div>
+      <div class="d">Mode 3: srcdoc sandbox (→ separate-origin) · parent↔iframe token-echo bridge · isolation carries the weight (arbitrary JS). Specialist agent generates &amp; iterates; pins are its invocation surface.</div>
+      <span class="badge">artefacts</span>
+    </div>
     <div class="layer" data-topic="doc" style="border-color:#234a6b">
-      <div class="t">Editing surfaces &nbsp;·&nbsp; Tiptap (rich text) / CodeMirror (code) — per artefact type</div>
-      <div class="d">Substrate is artefact-agnostic; only surface &amp; preview vary by type.</div>
-      <span class="badge">document-editing</span>
+      <div class="t">Editing surfaces &nbsp;·&nbsp; Tiptap (mode 1) / CodeMirror (mode 2) — per artefact type</div>
+      <div class="d">Substrate is artefact-agnostic; only surface &amp; preview vary by type. Mode inferred from type, user-overridable.</div>
+      <span class="badge">document-editing · artefacts</span>
     </div>
     <div class="layer" data-topic="doc" style="border-color:#3a2f5c">
       <div class="t">Live substrate &nbsp;·&nbsp; Yjs CRDT + Hocuspocus &nbsp;·&nbsp; per-document <code>Y.Doc</code></div>
@@ -266,14 +274,14 @@
       <span class="badge">versioning-and-git</span>
     </div>
   </div>
-  <div class="note">Cross-cutting (not shown as layers): <b>access-control</b> (app-owned RBAC; agent permission tiers) and <b>content-security</b> (sanitising agent/collab-authored HTML/SVG/Mermaid) — both their own topics.</div>
+  <div class="note">Cross-cutting (not shown as layers): <b>access-control</b> (app-owned RBAC; agent permission tiers) — its own topic. <span style="color:var(--art)"><b>Content-security</b></span> (sanitising / isolating agent &amp; collab-authored HTML/SVG/Mermaid) is now folded into <b style="color:var(--art)">artefacts</b> — DOMPurify owns inert content; isolation (sandbox + CSP-egress + separate-origin) contains the live executing artefact. Three storage roles back an artefact: <b>CRDT doc</b> (source of truth) · <b>git</b> (version history + publish) · <b>blob/CDN</b> (serving + comment snapshots).</div>
   </div>
 </section>
 
 <section id="flows">
   <h2>Key flows <span class="caret">▾</span></h2>
   <div class="body">
-  <p class="lead">The three diagrams that carry the design. (Hand-drawn SVG so the artefact stays self-contained — in the product these would be Mermaid artefacts.)</p>
+  <p class="lead">The four diagrams that carry the design. (Hand-drawn SVG so the artefact stays self-contained — in the product these would be Mermaid artefacts.)</p>
   <div class="diagrams">
 
     <figure>
@@ -369,6 +377,40 @@
       <figcaption>Every working implementation routes the model through <i>intent</i> a deterministic runtime applies. The Participant path <b>is</b> R8 propose-approve; the Orchestrator path <b>is</b> the worktree seam.</figcaption>
     </figure>
 
+    <figure>
+      <svg viewBox="0 0 920 290" role="img" aria-label="Artefact generation and iteration loop">
+        <defs><marker id="ap" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#e879b9"/></marker></defs>
+        <text x="10" y="24" font-size="13" font-weight="700">④ Artefact generation/iterate loop — the agent is the sole writer; the version is the unit</text>
+        <rect class="box" x="30" y="60" width="180" height="78" rx="10" style="stroke:var(--art)"/>
+        <text x="120" y="92" text-anchor="middle" font-size="13" font-weight="650">Pin / @mention</text>
+        <text x="120" y="111" text-anchor="middle" font-size="10.5" class="svm">click element OR chat</text>
+        <text x="120" y="127" text-anchor="middle" font-size="10.5" class="svm">multi-user open window</text>
+        <rect class="box" x="300" y="60" width="200" height="78" rx="10" style="stroke:var(--art)"/>
+        <text x="400" y="88" text-anchor="middle" font-size="13" font-weight="650">C1 specialist agent</text>
+        <text x="400" y="107" text-anchor="middle" font-size="10.5" class="svm">payload: {pin, element,</text>
+        <text x="400" y="122" text-anchor="middle" font-size="10.5" class="svm">source region, comment}</text>
+        <rect class="box" x="590" y="60" width="200" height="78" rx="10"/>
+        <text x="690" y="88" text-anchor="middle" font-size="13" font-weight="650">apply-validate stack</text>
+        <text x="690" y="107" text-anchor="middle" font-size="10.5" class="svm">model picks intent · host</text>
+        <text x="690" y="122" text-anchor="middle" font-size="10.5" class="svm">picks mechanism by size</text>
+        <rect class="box" x="590" y="180" width="200" height="78" rx="10" style="stroke:var(--vg)"/>
+        <text x="690" y="208" text-anchor="middle" font-size="13" font-weight="650">New version</text>
+        <text x="690" y="227" text-anchor="middle" font-size="10.5" class="svm">CRDT doc → git checkpoint</text>
+        <text x="690" y="242" text-anchor="middle" font-size="10.5" class="svm">agent-author · owner-acct</text>
+        <rect class="box" x="300" y="180" width="200" height="78" rx="10" style="stroke:var(--art)"/>
+        <text x="400" y="208" text-anchor="middle" font-size="13" font-weight="650">Sandboxed render</text>
+        <text x="400" y="227" text-anchor="middle" font-size="10.5" class="svm">srcdoc → separate-origin</text>
+        <text x="400" y="242" text-anchor="middle" font-size="10.5" class="svm">headless verify feeds back</text>
+        <line x1="210" y1="99" x2="298" y2="99" stroke="#e879b9" stroke-width="1.6" marker-end="url(#ap)"/>
+        <line x1="500" y1="99" x2="588" y2="99" stroke="#e879b9" stroke-width="1.6" marker-end="url(#ap)"/>
+        <line x1="690" y1="138" x2="690" y2="178" stroke="#e879b9" stroke-width="1.6" marker-end="url(#ap)"/>
+        <line x1="590" y1="219" x2="502" y2="219" stroke="#e879b9" stroke-width="1.6" marker-end="url(#ap)"/>
+        <line x1="400" y1="180" x2="400" y2="140" stroke="#e879b9" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#ap)"/>
+        <text x="430" y="164" font-size="10" fill="#e879b9">comment again</text>
+      </svg>
+      <figcaption>"Editing" an HTML artefact = directing a regeneration, not typing into it. One writer (the agent), unit of change = the whole generation/version. Queue-by-default; "add to current run" folds a comment into the open window. Mode-2 CodeMirror is the human source-edit escape hatch. Prior art: Claude Design (click-comment-batch-regenerate), Onlook (token anchoring), Morph/Relace (fast-apply).</figcaption>
+    </figure>
+
   </div>
 </section>
 
@@ -377,9 +419,9 @@
   <div class="body">
   <p class="lead">How the decisions hold each other up. <b>Hover</b> a node to isolate its relationships; <b>click</b> it to jump to the card. Edges: <span style="color:#9b8cff">depends / supports</span>, <span style="color:#48c79c">refines / supersedes</span>, <span style="color:#e5616b">opens</span>.</p>
   <figure>
-    <svg id="depgraph" viewBox="0 0 1000 540" role="img" aria-label="Interactive decision dependency graph"></svg>
+    <svg id="depgraph" viewBox="0 0 1000 680" role="img" aria-label="Interactive decision dependency graph"></svg>
   </figure>
-  <div class="gkey"><span><b>Tip:</b> the spine reads left→right — foundations (H*) → versioning resolutions (R*) → agent decisions (N*) → open (N8).</span></div>
+  <div class="gkey"><span><b>Tip:</b> the spine reads left→right — foundations (H*) → versioning resolutions (R*) → agent decisions (N*) → artefacts (A*) → open.</span></div>
   </div>
 </section>
 
@@ -439,10 +481,10 @@
 </section>
 
 <section id="agent">
-  <h2><i class="dot" style="background:var(--agent)"></i>AI agents <span class="pill">research in progress</span><span class="caret">▾</span></h2>
+  <h2><i class="dot" style="background:var(--agent)"></i>AI agents <span class="pill">research complete</span><span class="caret">▾</span></h2>
   <div class="body">
   <p class="intro"><b>In plain terms:</b> how AI agents fit — how they run, how you invoke them, how their work is shown, and how they're kept safe. The spine is two questions: <b>how is an agent present</b> (woven into the workspace vs. attached as a remote Claude on your machine), and <b>what can it do</b> (just edit, or also run/build). These are this session's decisions, so still research-tentative.</p>
-  <div class="meta"><span>How agents run, are invoked, made visible, governed</span><span>·</span><span>current session</span></div>
+  <div class="meta"><span>How agents run, are invoked, made visible, governed</span><span>·</span><span>research complete · still research-tentative (N-series)</span></div>
   <div class="grid">
     <div class="card b-agent" data-topic="agent" data-key="1" id="card-N3"><div class="id"><span class="keystar" title="key decision">★</span> N3<span class="firm l">leaning</span></div><div class="h">Two modes (presence axis)</div><div class="b"><b>Participant</b> — in-workspace, CRDT, server-side or tools/MCP. <b>Remote Instance</b> — full Claude on the dev's machine, via pane / @-mention.</div><div class="alt"><b>✕ considered:</b> an edit-vs-execute axis; a presence-only taxonomy — both reframed past during the session.</div><div class="src"><a href="https://code.claude.com/docs/en/channels" target="_blank" rel="noopener">Channels ↗</a> · <a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Remote Control ↗</a></div><div class="rel"><span class="lbl">supersedes</span><span class="refchip" data-to="card-N1">N1–N2</span></div></div>
     <div class="card b-agent" data-topic="agent" id="card-N6"><div class="id">N6 <span class="firm l">leaning</span></div><div class="h">Two roles (capability axis)</div><div class="b">Co-curate (edit-only) vs orchestrate/execute (run-loop, skills, builds). Orthogonal to presence.</div></div>
@@ -454,6 +496,40 @@
     <div class="card b-agent" data-topic="agent"><div class="id">RUNTIME <span class="firm l">leaning</span></div><div class="h">Cloud paths: Agent SDK in a sandbox</div><div class="b">Claude Agent SDK inside an E2B/Firecracker microVM; Managed Agents as the hosted fast-path.</div><div class="src"><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK ↗</a> · <a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Managed ↗</a></div></div>
     <div class="card b-agent" data-topic="agent"><div class="id">UX <span class="firm l">leaning</span></div><div class="h">Two invocation doors + visible work</div><div class="b">@-mention &amp; chat pane. Visibility mirrors Claude Code: stream-json / AG-UI feed, inline diffs, agent-as-presence.</div><div class="src"><a href="https://docs.ag-ui.com/introduction" target="_blank" rel="noopener">AG-UI ↗</a></div></div>
   </div>
+  </div>
+</section>
+
+<section id="artefacts">
+  <h2><i class="dot" style="background:var(--art)"></i>Artefacts <span class="pill">research complete</span><span class="caret">▾</span></h2>
+  <div class="body">
+  <p class="intro"><b>In plain terms:</b> what actually gets produced and edited — markdown docs, code, and <b>live interactive HTML</b> — and how that content is rendered <i>safely</i> in everyone's browser. This topic merged three threads (artefact types/modes, content-security, artefact-generation) that turned out to be one cluster: the collaboration/git substrate is owned by document-editing &amp; versioning-and-git; <b>this topic owns the artefacts that ride on it</b>. Three parts: <b>A</b> types/modes &amp; commenting, <b>B</b> content-security, <b>C</b> generation.</p>
+  <div class="meta"><span>What gets produced &amp; edited, in how many forms, rendered safely</span><span>·</span><span>3 parts merged · 2 deep-dives · A→B→C, Tier-B v1</span></div>
+
+  <h3>Part A — types, modes &amp; commenting</h3>
+  <div class="grid">
+    <div class="card b-art" data-topic="art" data-key="1" id="card-A1"><div class="id"><span class="keystar" title="key decision">★</span> A1<span class="firm s">settled</span></div><div class="h">Three modes, inferred-from-type + override</div><div class="b"><b>1</b> markdown (Tiptap) · <b>2</b> code (CodeMirror) · <b>3</b> HTML artefact (custom rendered surface). Mode is <code>type → {default, allowed}</code> with a per-view override — no heavyweight mode object. Substrate is artefact-agnostic; only surface &amp; preview vary.</div><div class="alt"><b>✕ considered:</b> open-ended per-type matrix; content-sniffing detection — rejected (declared-on-generation, extension-on-import).</div><div class="rel"><span class="lbl">related</span><span class="refchip" data-to="card-A2">A2</span><span class="refchip" data-to="card-A4">A4</span></div></div>
+    <div class="card b-art" data-topic="art" data-key="1" id="card-A4"><div class="id"><span class="keystar" title="key decision">★</span> A4<span class="firm s">settled</span></div><div class="h">Mode-3 commenting = <code>(version, DOM)</code> anchoring</div><div class="b">Pin to a rendered DOM element paired with the artefact <b>version</b>, mapped back to source. Frozen-to-version render makes the address reproducible. <b>Two mechanisms, one substrate:</b> (1) ephemeral <i>agent-direction</i> pins — consumed live, fresh per version; (2) <i>collaborative</i> saved pins — persist, flow to others. Sidebar + version filter (default latest).</div><div class="alt"><b>✕ considered:</b> live-following the rendered DOM (fragile across re-render) — replaced by version-pinning. Diverges from prose comments (live-follow) by design.</div><div class="src"><a href="https://www.reidbarber.com/blog/reverse-engineering-claude-artifacts" target="_blank" rel="noopener">Claude Artifacts ↗</a> · <a href="https://docs.onlook.com/developers/architecture" target="_blank" rel="noopener">Onlook data-oid ↗</a></div><div class="rel"><span class="lbl">enables</span><span class="refchip" data-to="card-A2">A2</span></div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-CONC <span class="firm s">settled</span></div><div class="h">Queue-by-default + add-to-current-run</div><div class="b">No CRDT race: the artefact has a <b>single writer</b> (the agent). The race is producer/consumer on the iteration loop — solved by queuing comments to the next version by default, with an explicit "add to current run" steer. <b>Per-artefact</b> iteration line + lock → artefacts iterate in parallel.</div><div class="alt"><b>✕ considered:</b> a room-wide orchestrator serializing everything — rejected for per-artefact lines.</div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-BRIDGE <span class="firm l">leaning</span></div><div class="h">Cross-sandbox comment bridge</div><div class="b"><b>Parent mints a token, iframe echoes it back</b> (identity-by-reference, not origin — the sandbox is opaque-origin). <b>Inert-data discipline:</b> inbound messages are echoes, never authority; never routed to <code>innerHTML</code>/nav/<code>eval</code>. Highlight resolves against a <b>stored snapshot</b> (most secure + most deterministic).</div><div class="src"><a href="https://github.com/onlook-dev/onlook" target="_blank" rel="noopener">Onlook + penpal ↗</a> · <a href="https://bugherd.com/website-annotation-tool" target="_blank" rel="noopener">BugHerd ↗</a></div><div class="rel"><span class="lbl">depends on</span><span class="refchip" data-to="card-A3">A3</span></div></div>
+  </div>
+
+  <h3>Part B — content security</h3>
+  <div class="grid">
+    <div class="card b-art" data-topic="art" data-key="1" id="card-A3"><div class="id"><span class="keystar" title="key decision">★</span> A3<span class="firm s">settled</span></div><div class="h">Option (b) — arbitrary JS, contained by isolation</div><div class="b">Live artefacts run arbitrary JS (consistent with "agent builds a working prototype"). <b>DOMPurify owns inert content</b> (markdown / SVG / Mermaid-strict); <b>isolation</b> (sandbox without <code>allow-same-origin</code> + CSP egress-control + Permissions-Policy + separate-origin) carries the live artefact. Defence-in-depth — exactly Claude's model.</div><div class="alt"><b>✕ considered:</b> (a) sanitisable-subset only (declarative, much less capable) — rejected for capability.</div><div class="src"><a href="https://web.dev/articles/sandboxed-iframes" target="_blank" rel="noopener">sandboxed iframes ↗</a> · <a href="https://www.sobele.com/en/blogs/security-breach-analysis/bulk-exploitation-of-verified-users-in-the-claudeai-artifact-system" target="_blank" rel="noopener">confused-deputy CVE ↗</a></div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-FLOOR <span class="firm l">leaning</span></div><div class="h">Staged floor → grow-out</div><div class="b"><b>Floor:</b> markdown no-raw-HTML + DOMPurify + Mermaid <code>strict</code> + strict CSP + store-raw/render-sanitise (one shared render-sanitiser). <b>Grow:</b> separate-origin iframe + Trusted Types + Mermaid <code>sandbox</code> + CVE-pinning in CI. No single layer trusted (mXSS residual).</div><div class="src"><a href="https://web.dev/articles/trusted-types" target="_blank" rel="noopener">Trusted Types ↗</a></div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-MOUNT <span class="firm s">settled</span></div><div class="h">srcdoc v1 → separate-origin, behind a driver</div><div class="b">v1 = <code>srcdoc</code> + sandbox-without-same-origin (accept opaque-origin, meta-CSP injection, <code>allow</code>-attr capability control). Grow into separate-origin <code>src</code> (Claude's <code>claudeusercontent.com</code> model) — restores <code>event.origin</code> validation. A <b>mount driver/strategy</b> makes the swap a swap, not a rewrite.</div><div class="alt"><b>✕ considered:</b> separate-origin from day one — deferred (infra cost) behind the driver.</div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-SCOPE <span class="firm s">settled</span></div><div class="h">v1 artefact = single self-contained HTML file</div><div class="b">Static <i>or</i> interactive (JS in v1); may pull from a <b>vetted allowlist</b> (in the floor). Snapshot keeps anchoring stable despite changeable CDN content. Deferred: custom-editing-interfaces (write-back), markdown-embedded live-HTML (when added, static-only).</div><div class="src"><a href="https://thariqs.github.io/html-effectiveness/" target="_blank" rel="noopener">Thariq — HTML effectiveness ↗</a></div></div>
+  </div>
+
+  <h3>Part C — generation</h3>
+  <div class="grid">
+    <div class="card b-art" data-topic="art" data-key="1" id="card-A2"><div class="id"><span class="keystar" title="key decision">★</span> A2<span class="firm s">settled</span></div><div class="h">A specialist artefact agent (C1)</div><div class="b">Not the general doc-participant — a <b>specialist</b> that produces &amp; iterates artefacts (a concrete vote for per-capability agents on <b>N6</b>'s role axis). Invoked via <b>@mention</b> + <b>on-artefact pins</b> (spatial); the <i>inferred</i> trigger belongs to conversation-intelligence. Its v1-timing vs ai-agents' rollout is a cross-topic open.</div><div class="alt"><b>✕ considered:</b> a generic orchestrator — rejected; the specialist's design generalises to the guest/MCP-publish path.</div><div class="rel"><span class="lbl">depends on</span><span class="refchip" data-to="card-N7">N7</span><span class="refchip" data-to="card-N6">N6</span></div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-ITER <span class="firm s">settled</span></div><div class="h">Model chooses edit-scope; sole-writer stands</div><div class="b">Hand the agent <b>{pin, element, source region, comment}</b> under a permissive prompt → it chooses <b>inline-edit vs rewrite</b> (like a coding agent). Agent is <b>sole writer</b>; the <b>generation = the version</b> (not CRDT char-edits). Gate = <b>direct-apply-then-review + rollback</b>; multi-steerer = the open comment window.</div><div class="alt"><b>✕ considered:</b> hard-coding patch-vs-regenerate — rejected (model-decides). Earlier "not a Y.Doc" over-correction retracted (see storage).</div><div class="src"><a href="https://aider.chat/docs/more/edit-formats.html" target="_blank" rel="noopener">Aider edit-formats ↗</a></div></div>
+    <div class="card b-art" data-topic="art" data-key="1" id="card-A5"><div class="id"><span class="keystar" title="key decision">★</span> A5<span class="firm s">settled</span></div><div class="h">Verify/apply stack + three storage roles</div><div class="b"><b>Apply-validate-retry-fallback</b> beneath the model (forgiving applier + post-apply HTML validation + headless render feeding errors back). Storage: <b>CRDT doc</b> (source of truth, agnostic-substrate restored) · <b>git</b> (a version = a checkpoint; publish = compressed remote) · <b>blob/CDN</b> (serving + snapshots). Single-writer is a <i>usage pattern</i>, not a separate store.</div><div class="alt"><b>✕ considered:</b> a server-side blob version store (invented third substrate) — retracted; it's the same CRDT, written version-at-a-time.</div><div class="src"><a href="https://www.morphllm.com/fast-apply-model" target="_blank" rel="noopener">Morph fast-apply ↗</a> · <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool" target="_blank" rel="noopener">str_replace tool ↗</a></div><div class="rel"><span class="lbl">built on</span><span class="refchip" data-to="card-H2">H2</span><span class="refchip" data-to="card-R10">R10</span></div></div>
+    <div class="card b-art" data-topic="art"><div class="id">A-DS <span class="firm l">leaning</span></div><div class="h">Design-system templating (deferred grow-out)</div><div class="b">v1 floor = agent-internal scaffolds for Thariq's nine categories. Grow-out = an <b>optional user-created "design system"</b> (house style/tokens/components) delivered as a <b>project-scoped skill</b> (ties ai-agents N6) — itself a versioned artefact. Multiple systems; per-project default or per-session pick.</div><div class="src"><a href="https://explainx.ai/blog/unreasonable-effectiveness-html-claude-code-thariq-2026" target="_blank" rel="noopener">nine categories ↗</a></div></div>
+  </div>
+
+  <div class="note"><b>Tiered v1 (A→B→C, ambition = Tier B):</b> <b>A</b> render + chat-iterate (thinnest, ≈ Claude Artifacts) → <b>B</b> + DOM-pinned <i>ephemeral</i> agent-direction (the spatial gesture, ≈ Claude Design — no snapshot/persistence needed) → <b>C</b> + saved collaborative pins (the real differentiator: <i>multiplayer</i> element-anchored commenting). v1 ambition is <b>Tier B</b>: the bridge + token-mint + element-click capture are in v1; snapshot store / persistence / version-filter sidebar are the Tier-C fast-follow. <span style="color:var(--faint)">Deep-dives: sandbox-comment-bridge (002), in-place-editing (004). See Inspirations ↓</span></div>
   </div>
 </section>
 
@@ -470,6 +546,12 @@
     <div class="card b-open" data-topic="vg" data-open="1"><div class="id">v&amp;g <span class="firm o">open</span></div><div class="h">GitBackend operational edges</div><div class="b">GitLab token lifecycle, committer fidelity, self-managed floor, &gt;20-commit truncation, MR-vs-PR.</div><div class="owner">→ resolves in: specification</div></div>
     <div class="card b-open" data-topic="vg" data-open="1"><div class="id">v&amp;g / agents <span class="firm o">open</span></div><div class="h">App-RBAC ⇄ host permissions</div><div class="b">App commits via integration identity; an app-editor without host write access is a reconciliation question.</div><div class="owner">→ resolves in: discussion (access-control)</div></div>
     <div class="card b-open" data-topic="doc" data-open="1"><div class="id">cross <span class="firm o">open</span></div><div class="h">CRDT persistence substrate</div><div class="b">Postgres vs object storage vs managed; self-host vs buy the sync backend. Direction set, choice unpinned.</div><div class="owner">→ resolves in: specification</div></div>
+    <div class="card b-open" data-topic="art" data-open="1" id="card-A6"><div class="id">A6 · artefacts <span class="firm o">open</span></div><div class="h">Concrete live-artefact CSP / sandbox recipe</div><div class="b">The exact <code>srcdoc</code> recipe: meta-CSP directive set (<code>connect-src</code> egress), sandbox-flag set, nonce vs <code>'unsafe-inline'</code>-in-isolation, Permissions-Policy (WebRTC), token-stamping render-prep ownership. User flagged a focused deep-dive.</div><div class="owner">→ resolves in: deep-dive → spec</div></div>
+    <div class="card b-open" data-topic="art" data-open="1"><div class="id">artefacts <span class="firm o">open</span></div><div class="h">Author-trust-tier render policy</div><div class="b">Does the author's tier (human / agent / proxy) change the sanitisation/egress policy — uniform-strict vs differentiated render path? Inputs now exist in RBAC + agent tiers.</div><div class="owner">→ resolves in: discussion (access-control)</div></div>
+    <div class="card b-open" data-topic="art" data-open="1"><div class="id">artefacts <span class="firm o">open</span></div><div class="h">Render-surface enumeration + VSCode webview</div><div class="b">Sanitise-on-render only holds if <i>every</i> surface enforces it: web DOM, <b>VSCode webview</b> (its own CSP/nonce/<code>asWebviewUri</code>; does iframe-in-webview + the bridge survive nesting?), exports, API consumers reading git. Centralise the render-sanitiser.</div><div class="owner">→ resolves in: specification</div></div>
+    <div class="card b-open" data-topic="art" data-open="1"><div class="id">artefacts / cross <span class="firm o">open</span></div><div class="h">Comment-subsystem reconciliation</div><div class="b">Three anchoring families across the epic: prose live-follow, review-on-commit (git line+sha), mode-3 <code>(version, DOM)</code> snapshot. Never laid side-by-side — one subsystem or three families?</div><div class="owner">→ resolves in: discussion → spec (cross-topic)</div></div>
+    <div class="card b-open" data-topic="art" data-open="1"><div class="id">artefacts / agents <span class="firm o">open</span></div><div class="h">C1 specialist v1-timing vs ai-agents</div><div class="b">The specialist <i>is</i> the execute-capable agent ai-agents N6 sequences as "later". Belongs to both topics; the order/timing is a cross-topic sequencing call. Tier-B-in-v1 ambition is contingent on it.</div><div class="owner">→ resolves in: discussion (cross-topic)</div></div>
+    <div class="card b-open" data-topic="art" data-open="1"><div class="id">artefacts <span class="firm o">open</span></div><div class="h">Design-system / allowlist config</div><div class="b">v1 allowlist is developer-owned/global; grow-out makes it configurable inside the design system (model-proposes / human-approves under RBAC). Design-system templating itself is a deferred future enhancement.</div><div class="owner">→ resolves in: spec (future enhancement)</div></div>
   </div>
   </div>
 </section>
@@ -544,6 +626,27 @@
       <div class="took"><b>Took:</b> proof the model emits <i>intent</i>, a runtime owns the ops (N7) — nobody streams raw CRDT ops.</div>
     </div>
 
+    <div class="icard">
+      <h4><i class="dot" style="background:var(--art)"></i>Claude Design + Claude Artifacts <a href="https://www.reidbarber.com/blog/reverse-engineering-claude-artifacts" target="_blank" rel="noopener">↗</a></h4>
+      <div class="role">the direct prior art for mode 3</div>
+      <p><b>Artifacts</b> render on a <b>separate origin</b> (<code>claudeusercontent.com</code>), code injected via <code>postMessage</code>, DOMPurify + strict CSP — the sandbox/origin model. <b>Claude Design</b> (2026-04) ships the mode-3 loop itself: <i>click an element → comment → queue multiple changes → send as a batch → one regeneration</i>. Independently validates our queue-by-default + batch model.</p>
+      <div class="took"><b>Took:</b> sandbox/origin model (A3) from Artifacts; the click-comment-queue-regenerate UX (A4) from Design. We differ on <b>multiplayer + real-git + agnostic-substrate</b> (Design is single-user).</div>
+    </div>
+
+    <div class="icard">
+      <h4><i class="dot" style="background:var(--art)"></i>Onlook · BugHerd · Vercel <a href="https://docs.onlook.com/developers/architecture" target="_blank" rel="noopener">↗</a></h4>
+      <div class="role">element-anchoring &amp; visual-feedback prior art</div>
+      <p><a href="https://github.com/onlook-dev/onlook" target="_blank" rel="noopener">Onlook</a> injects build-time <code>data-oid</code> tokens (+ penpal) that "work like a sourcemap, survive re-renders" — the parent-mints/iframe-echoes anchoring pattern. <a href="https://bugherd.com/website-annotation-tool" target="_blank" rel="noopener">BugHerd</a> / <a href="https://vercel.com/docs/comments/using-comments" target="_blank" rel="noopener">Vercel preview comments</a> show multi-signal graceful degradation (token + coords + screenshot).</p>
+      <div class="took"><b>Took:</b> token-echo-back anchoring (A-BRIDGE) from Onlook; multi-signal redundancy as a fallback option.</div>
+    </div>
+
+    <div class="icard">
+      <h4><i class="dot" style="background:var(--art)"></i>Aider · Morph / Relace · Thariq <a href="https://aider.chat/docs/unified-diffs.html" target="_blank" rel="noopener">↗</a></h4>
+      <div class="role">reliable code-edit application</div>
+      <p><a href="https://aider.chat/docs/unified-diffs.html" target="_blank" rel="noopener">Aider</a>: a <b>forgiving applier</b> (disabling it → 9× more errors) + unified diffs to kill "lazy" edits (20%→61%). <a href="https://www.morphllm.com/fast-apply-model" target="_blank" rel="noopener">Morph</a> / <a href="https://www.relace.ai/blog/instant-apply" target="_blank" rel="noopener">Relace</a> fast-apply (a cheap model merges a lazy snippet). <a href="https://thariqs.github.io/html-effectiveness/" target="_blank" rel="noopener">Thariq</a>: the nine HTML-artefact categories + scaffolding.</p>
+      <div class="took"><b>Took:</b> the apply-validate-retry stack (A5) — the model's edit is never the source of truth, the host applier is; the nine categories shape templating (A-DS).</div>
+    </div>
+
   </div>
   </div>
 </section>
@@ -604,6 +707,40 @@
       <li><a href="https://docs.ag-ui.com/introduction" target="_blank" rel="noopener">AG-UI protocol</a></li>
     </ul>
   </div>
+  <div class="srcgroup">
+    <h3>Artefacts — types, modes &amp; commenting</h3>
+    <ul class="srclist">
+      <li><a href="https://thariqs.github.io/html-effectiveness/" target="_blank" rel="noopener">Thariq — the unreasonable effectiveness of HTML</a></li>
+      <li><a href="https://www.reidbarber.com/blog/reverse-engineering-claude-artifacts" target="_blank" rel="noopener">Reverse-engineering Claude Artifacts</a></li>
+      <li><a href="https://simonwillison.net/tags/claude-artifacts/" target="_blank" rel="noopener">Simon Willison — Claude Artifacts notes</a></li>
+      <li><a href="https://docs.onlook.com/developers/architecture" target="_blank" rel="noopener">Onlook architecture (data-oid)</a> · <a href="https://github.com/onlook-dev/onlook" target="_blank" rel="noopener">repo</a></li>
+      <li><a href="https://bugherd.com/website-annotation-tool" target="_blank" rel="noopener">BugHerd annotation</a> · <a href="https://vercel.com/docs/comments/using-comments" target="_blank" rel="noopener">Vercel preview comments</a></li>
+    </ul>
+  </div>
+  <div class="srcgroup">
+    <h3>Artefacts — content security &amp; the sandbox bridge (deep-dive 002)</h3>
+    <ul class="srclist">
+      <li><a href="https://web.dev/articles/sandboxed-iframes" target="_blank" rel="noopener">web.dev — sandboxed iframes</a></li>
+      <li><a href="https://web.dev/articles/trusted-types" target="_blank" rel="noopener">web.dev — Trusted Types</a></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Channel_Messaging_API/Using_channel_messaging" target="_blank" rel="noopener">MDN — Channel Messaging</a></li>
+      <li><a href="https://github.com/Aaronius/penpal" target="_blank" rel="noopener">penpal (iframe RPC)</a></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP XSS prevention</a></li>
+      <li><a href="https://www.sobele.com/en/blogs/security-breach-analysis/bulk-exploitation-of-verified-users-in-the-claudeai-artifact-system" target="_blank" rel="noopener">Claude Artifact confused-deputy breach</a></li>
+      <li><a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1073952" target="_blank" rel="noopener">Firefox srcdoc+sandbox CSP bypass (CVE-2017-7788)</a></li>
+    </ul>
+  </div>
+  <div class="srcgroup">
+    <h3>Artefacts — generation &amp; in-place editing (deep-dive 004)</h3>
+    <ul class="srclist">
+      <li><a href="https://aider.chat/docs/unified-diffs.html" target="_blank" rel="noopener">Aider — unified diffs / lazy edits</a></li>
+      <li><a href="https://aider.chat/docs/more/edit-formats.html" target="_blank" rel="noopener">Aider — edit formats</a> · <a href="https://aider.chat/docs/troubleshooting/edit-errors.html" target="_blank" rel="noopener">edit errors</a></li>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool" target="_blank" rel="noopener">Claude str_replace text-editor tool</a></li>
+      <li><a href="https://www.morphllm.com/fast-apply-model" target="_blank" rel="noopener">Morph fast-apply</a> · <a href="https://www.relace.ai/blog/instant-apply" target="_blank" rel="noopener">Relace instant-apply</a></li>
+      <li><a href="https://fabianhertwig.com/blog/coding-assistants-file-edits/" target="_blank" rel="noopener">Coding-assistant file edits</a></li>
+      <li><a href="https://arxiv.org/html/2510.12487v1" target="_blank" rel="noopener">Diff-XYZ benchmark (arXiv 2510.12487)</a></li>
+      <li><a href="https://arxiv.org/html/2410.16472v1" target="_blank" rel="noopener">DocEdit-v2 (arXiv 2410.16472)</a></li>
+    </ul>
+  </div>
   </div>
 </section>
 
@@ -615,6 +752,7 @@
     <span><b>H#</b> harvested / inherited machinery — established before this session, carried forward.</span>
     <span><b>R#</b> resolution — a decision settled in the <i>versioning-and-git</i> session (R1–R11).</span>
     <span><b>N#</b> note / decision from the <i>ai-agents</i> session (N1–N8) — research-tentative.</span>
+    <span><b>A#</b> decision from the <i>artefacts</i> session (A1–A6) — types/modes, content-security, generation.</span>
     <span><b>F#</b> finding — surfaced by a background review agent, or an earlier research session.</span>
   </div>
   <div class="idx">
@@ -639,6 +777,14 @@
       <div class="row"><span class="refchip" data-to="card-N8">N8</span><span class="t">Orchestrator auth / billing (open)</span></div>
       <div class="row"><span class="refchip" data-to="card-F8">F8</span><span class="t">Comments &amp; messages are addressable (chat)</span></div>
     </div>
+    <div class="grp"><h5>Artefacts (A)</h5>
+      <div class="row"><span class="refchip" data-to="card-A1">A1</span><span class="t">Three modes — markdown / code / HTML-artefact</span></div>
+      <div class="row"><span class="refchip" data-to="card-A2">A2</span><span class="t">Specialist artefact agent (C1)</span></div>
+      <div class="row"><span class="refchip" data-to="card-A3">A3</span><span class="t">Option (b) — arbitrary JS, contained by isolation</span></div>
+      <div class="row"><span class="refchip" data-to="card-A4">A4</span><span class="t">Mode-3 commenting = (version, DOM) anchoring</span></div>
+      <div class="row"><span class="refchip" data-to="card-A5">A5</span><span class="t">Verify/apply stack + three storage roles</span></div>
+      <div class="row"><span class="refchip" data-to="card-A6">A6</span><span class="t">Concrete CSP / sandbox recipe (open)</span></div>
+    </div>
     <div class="grp"><h5>Also referenced</h5>
       <div class="row"><span class="t" style="color:var(--faint)">H4 host-agnostic GitBackend · R5 layered granularity · R11 concurrency-gated merge · F12 one-primary-agent (document-editing)</span></div>
     </div>
@@ -649,8 +795,8 @@
 </main>
 <footer>
   Collaborate epic · architecture &amp; decision map · generated 2026-06-07 ·
-  sessions: document-editing &amp; chat (complete, harvested) · versioning-and-git (complete) · ai-agents (in progress).
-  IDs like <code>R8</code> / <code>N7</code> / <code>F12</code> reference resolutions &amp; findings in <code>.workflows/collaborate/research/</code>.
+  sessions: document-editing &amp; chat (complete, harvested) · versioning-and-git (complete) · ai-agents (complete) · artefacts (complete).
+  IDs like <code>R8</code> / <code>N7</code> / <code>A4</code> / <code>F12</code> reference resolutions &amp; findings in <code>.workflows/collaborate/research/</code>.
 </footer>
 
 <script>
@@ -720,16 +866,26 @@
     {id:'N3',x:720,y:300,t:'agent',label:'N3',sub:'two modes'},
     {id:'N6',x:720,y:440,t:'agent',label:'N6',sub:'two roles'},
     {id:'N7',x:910,y:230,t:'agent',label:'N7',sub:'mechanism'},
-    {id:'N8',x:910,y:440,t:'open',label:'N8',sub:'auth (open)'}
+    {id:'N8',x:910,y:440,t:'open',label:'N8',sub:'auth (open)'},
+    {id:'A1',x:160,y:580,t:'art',label:'A1',sub:'3 modes'},
+    {id:'A2',x:380,y:580,t:'art',label:'A2',sub:'specialist agent'},
+    {id:'A3',x:600,y:580,t:'art',label:'A3',sub:'isolation (b)'},
+    {id:'A4',x:600,y:440,t:'art',label:'A4',sub:'(version,DOM)'},
+    {id:'A5',x:820,y:580,t:'art',label:'A5',sub:'gen→version'},
+    {id:'A6',x:820,y:440,t:'open',label:'A6',sub:'CSP recipe (open)'}
   ];
   var EDGES=[
     ['H1','H2','dep'],['H1','R2','dep'],['H3','R2','dep'],
     ['H2','N7','dep'],['R8','N7','dep'],['N6','N7','dep'],
     ['R2','R3','ref'],['R4','R3','dep'],['R4','R6','dep'],['R4','R9','ref'],
     ['R6','R10','ref'],['R3','R10','ref'],
-    ['N3','N6','dep'],['N3','N8','open'],['N6','N8','open']
+    ['N3','N6','dep'],['N3','N8','open'],['N6','N8','open'],
+    ['N7','A2','dep'],['N6','A2','dep'],['A1','A2','dep'],['A1','A4','dep'],
+    ['A2','A3','dep'],['A4','A3','dep'],['A2','A5','dep'],
+    ['R10','A5','ref'],['H2','A5','dep'],
+    ['A3','A6','open'],['A4','A6','open']
   ];
-  var COL={vg:'#9b8cff',agent:'#f2a65a',open:'#e5616b'};
+  var COL={vg:'#9b8cff',agent:'#f2a65a',art:'#e879b9',open:'#e5616b'};
   var ECOL={dep:'#9b8cff',ref:'#48c79c',open:'#e5616b'};
   var svg=document.getElementById('depgraph');
   var pos={}; NODES.forEach(function(n){pos[n.id]=n;});
