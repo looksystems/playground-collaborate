@@ -394,6 +394,21 @@ Investigated whether "let the model choose inline-edit vs regenerate" is reliabl
 
 **Open threads for Part C:** the C1 specialist's relationship to the other agent roles; the generated-output → **editable-committable-artefact handoff** (where does a fresh generation land — a new branch/worktree? straight into the room? as a proposed/pending artefact?); template model (internal vs first-class vs project-defined); and the **from-what** question (generate from a prompt / a discussion thread / a comment / an existing artefact).
 
+### C5 — creation, versioning & publishing model (user, 2026-06-08; the Part-C synthesis)
+
+**The one-sentence model (user):** *artefact versions are **single-player (agent) edits to a "document," initiated from multiplayer steers, born from any source.*** This crystallises everything: the *editing* is single-player (the agent, sole writer); the *initiation/steering* is multiplayer (comments from multiple users via the open window); the *origin* is any source.
+
+- **Born anywhere → lands as a new version.** Generation from a **prompt / discussion thread / comment / existing artefact** all resolve the same way: produce a **new version of the artefact**. No separate draft/proposal substrate — it's just version *n* (direct-apply-then-review; rollback covers "didn't want it"). The "from a discussion thread" path is the most epic-aligned (align in conversation → produce the artefact).
+- **v1 generation mechanism = whole-rewrite default** (user "yes" to the deep-dive-004 lean): small single-file artefacts are exactly the regime where whole-rewrite is most reliable; targeted-edit/fast-apply is the grow-out for larger artefacts. *Model chooses intent; host can pick mechanism by size later.*
+
+**Versioning & publishing (user) — server-authoritative history, deliberate git publish:**
+- **Version history is retained on the server** (every agent generation = a version, server-side). This is the artefact's working timeline — *not* one git commit per generation.
+- **Publishing to git pushes the *current* version as the final version** — a deliberate publish action commits the current state, not the whole flurry of intermediate generations.
+- **Optional archive-to-git** of the full version history **if the user enables that option** — otherwise git only ever sees published finals.
+- **Clean fit with `versioning-and-git`:** mirrors its **archiving ≠ publishing** distinction and hot/warm/cold retention — server holds the live/working history (hot), git gets deliberate publishes, and full-history archival is an opt-in (warm/cold). Also **resolves the F16 boundary cleanly**: generation-versions live server-side (not per-commit); the git commit boundary is the *publish*, so "every generation is a version" and "versions ≠ git commits" coexist without contradiction.
+
+**Net Part-C spine:** a **specialist agent** (C1), invoked via **@mention / on-artefact pins / inferred** (C2), generates artefacts **from any source** into **server-side versions** (C5), iterating as **single-writer whole-or-targeted edits** under a **permissive model-chooses-scope prompt + apply-validate-retry layer** (C4), steered by a **multiplayer open comment window** with **agent-author / owner-accountable** attribution (C4/F17); **design-system templating** is the deferred customisation grow-out (C3); git sees **deliberate publishes** (current=final), with **opt-in history archival** (C5).
+
 ---
 
 ## Cross-topic ties
