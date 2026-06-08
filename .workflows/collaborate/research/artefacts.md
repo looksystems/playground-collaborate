@@ -6,7 +6,7 @@ The artefact layer of the `collaborate` workspace — **what gets produced and e
 - **Types & modes** — the artefact *taxonomy* (markdown / code / live-interactive HTML), plan/develop modes, editing-surface-per-type, preview orchestration.
 - **Content security** — *safely rendering* collaboratively- and agent-authored content (HTML/SVG/Mermaid/markdown) in other users' browsers and committing it to git.
 
-> **Merge note (2026-06-07):** consolidated from `artefact-types-and-modes` (in-progress research, folded below), `content-security` (in-progress research + rich background pass in `research-scratch/content-security.md`, folded below), and `artefact-generation` (was fresh — its scope is carried as the un-researched **Part C** to cover). The collaboration/versioning substrate is owned by `document-editing` + `versioning-and-git`; this topic owns the artefacts that ride on it. Status: **in research** (types-and-modes + content-security partly explored; generation not yet).
+> **Merge note (2026-06-07):** consolidated from `artefact-types-and-modes` (in-progress research, folded below), `content-security` (in-progress research + rich background pass in `research-scratch/content-security.md`, folded below), and `artefact-generation` (was fresh — its scope is carried as the un-researched **Part C** to cover). The collaboration/versioning substrate is owned by `document-editing` + `versioning-and-git`; this topic owns the artefacts that ride on it. Status: **research complete (2026-06-08)** — all three parts worked: A (types/modes, mode-3 commenting, anchoring, concurrency, the cross-sandbox bridge, tiered v1 with Tier-B ambition), B (content-security option (b), staged floor→grow-out, srcdoc-v1 mount), C (specialist agent, invocation, iteration mechanic + verification stack, creation/versioning/publishing). Deliberate deferrals + discussion/spec-phase carries listed under Open questions.
 
 ## Starting Point
 
@@ -288,6 +288,7 @@ User challenged the implication that the snapshot store is complex. **Conceded �
 **So the real bespoke cost of mode 3 is NOT the snapshot** — it's the **postMessage bridge + token-mint render-prep + the queue/lock iteration loop + the mount driver**. F14's "size it" concern stands for *those*; the snapshot is correctly in v1 (cheap *and* load-bearing for security + determinism).
 
 **Implied v1 core (to confirm):** comment-pin + agent-iterate + **snapshot-highlight from day one** (it's cheap, so no reason to defer it), on the srcdoc mount; the separate-origin grow-out and full-fidelity snapshots are the fast-follow.
+> **⚠️ Superseded by the Tier-B v1 decision (below):** v1 ambition is **Tier B (ephemeral agent-direction pins)**, which **does not need the snapshot store** (ephemeral pins are consumed by the agent, never re-highlighted). **Snapshot-highlight is Tier C**, the fast-follow — not "day one." This "implied core" was written before the tier framing.
 
 ### Minimal v1 core — options to consider (synthesis, 2026-06-07; user-requested)
 
@@ -460,7 +461,7 @@ The reviewer (F23) caught that "server-side version store, neither CRDT nor git"
 
 The difference between prose and artefacts is *how the CRDT is written* (char-at-a-time vs version-at-a-time), not *where it's stored*; the blob layer is shared delivery infrastructure either way.
 
-**Net Part-C spine:** a **specialist agent** (C1), invoked via **@mention / on-artefact pins / inferred** (C2), generates artefacts **from any source** into **server-side versions** (C5), iterating as **single-writer whole-or-targeted edits** under a **permissive model-chooses-scope prompt + apply-validate-retry layer** (C4), steered by a **multiplayer open comment window** with **agent-author / owner-accountable** attribution (C4/F17); **design-system templating** is the deferred customisation grow-out (C3); git sees **deliberate publishes** (current=final), with **opt-in history archival** (C5).
+**Net Part-C spine:** a **specialist agent** (C1), invoked via **@mention / on-artefact pins** (+ *inferred*, owned by `conversation-intelligence`) (C2), generates artefacts **from any source** into **versions of the artefact's own CRDT doc, checkpointed to git** (C5), iterating as **single-writer (usage-pattern) whole-or-targeted edits** under a **permissive model-chooses-scope prompt + apply-validate-retry layer** (C4), steered by a **multiplayer open comment window** with **agent-author / owner-accountable** attribution (C4/F17); **design-system templating** is the deferred customisation grow-out (C3); git sees **deliberate publishes** (current=final, compressed), with **opt-in history archival** (C5). Three storage roles: **CRDT doc** (source of truth) / **git** (version history + publish) / **blob-CDN** (serving + snapshots).
 
 ---
 
@@ -498,6 +499,7 @@ The difference between prose and artefacts is *how the CRDT is written* (char-at
 
 **Resolved/carried from review set 003:** F15/F16/F21 (single-writer + generation-as-unit + server-versioning — see C4/C5); F17 (gate/attribution — see C4); F20 (generation-determinism dissolved by targeted-edit + apply-layer — see C4/deep-dive-004). **F22** (per-artefact vs session-scope agent rule) — **resolved-for-artefacts** (agent sole writer per artefact; parallel artefacts independent) with the *topology* (one orchestrator vs per-agent) carried to `ai-agents` N6 as a cross-topic open, already noted under Part A concurrency.
 
-**Generation (un-researched):**
-10. Generation triggers and the templates/scaffolding model.
-11. The generated-output → editable-committable-artefact handoff pipeline.
+**Generation (Part C — now researched, 2026-06-08):**
+- ~~Generation triggers and the templates/scaffolding model.~~ **Resolved:** triggers = @mention + on-artefact pins (explicit, this topic) + *inferred* (→ `conversation-intelligence`, F26); templates = optional user-created **design system** (C3, future enhancement).
+- ~~The generated-output → editable-committable-artefact handoff pipeline.~~ **Resolved:** born-anywhere → **new version of the artefact's CRDT doc**, direct-apply-then-review, git-checkpoint per generation, deliberate publish (C5). Verification/apply layer in the generation service (C4-V/F25).
+- **Carried (discussion/spec or cross-topic):** custom-editing-interfaces (Q4, deferred); design-system templating + allowlist-config (C3/F19, future); the C1-specialist **v1-timing** vs `ai-agents` rollout (F24, cross-topic); guest-agent **MCP-publish** (future); the **"library of artefacts"** concept (F26 step 2, forward).
